@@ -3,9 +3,8 @@
  *
  * **What the archive is.** A third party's checkout of Logitech's infrared database,
  * `github.com/pickysysadmin/logitech-harmony-ir-archive`, holding **Logitech's own definition for 684
- * protocol families, verbatim**, where this project has measured the timings for 37. Decision 15 in
- * `docs/plans/002-the-roadmap.md` is what may cross from it into this repository: durations and names, through this
- * converter, and never a file of the archive's own.
+ * protocol families, verbatim**, where this project has measured the timings for 37. What may cross from it
+ * into this repository is durations and names, through this converter, and never a file of the archive's own.
  *
  * **Why a converter and not a table.** Their definition states a family's rhythm in its own vocabulary,
  * a list of segments each carrying a header, one atom pair per bit value and a trailer. Our table states
@@ -15,19 +14,18 @@
  * `bin/protocols.ts` needs: it uses this to **name** a rhythm it measured off the corpus, and to
  * **add** the families the corpus holds no code of.
  *
- * **The naming job is why this exists at all.** A corpus measured entry used to take its family name
- * from Logitech's **analyser**, which section 160 retired as evidence, and all three of the entries
- * named that way were wrong: two carried another family's durations under a name whose real carrier is
- * 38.2 kHz, and one carried Toshiba's durations under Memorex's name. Their **catalogue** states the
- * rhythm, so the rhythm can be looked up in it, and 653 of the 684 definitions are distinct on carrier
- * and durations alone. The 24 collisions that remain are one family at several bit widths, Sony 12, 15
- * and 20 for instance, so `keycodeFields` supplies the width and 17 groups still collide after it.
- * Those are **refused** rather than guessed at, which is what `familiesOfRhythm` returning a list is for.
+ * **The naming job is why this exists at all.** Logitech's **analyser** is no evidence for a family name, since all
+ * three corpus entries it named were wrong: two carried another family's durations under a name whose real carrier is
+ * 38.2 kHz, and one carried Toshiba's durations under Memorex's name. Their **catalogue** states the rhythm, so the
+ * rhythm can be looked up in it, and 653 of the 684 definitions are distinct on carrier and durations alone. The 24
+ * collisions that remain are one family at several bit widths, Sony 12, 15 and 20 for instance, so `keycodeFields`
+ * supplies the width and 17 groups still collide after it. Those are **refused** rather than guessed at, which is what
+ * `familiesOfRhythm` returning a list is for.
  *
  * **The schema version is the drift guard.** The archive states its own `schemaVersion` in
  * `manifest.json`, and this refuses any value it was not written against. That is deliberately the only
  * guard: checking in a few of the archive's files as test fixtures would put its JSON in this
- * repository, which decision 15 forbids, so the tests skip without a checkout exactly as the corpus
+ * repository, and the files are Logitech's, so the tests skip without a checkout exactly as the corpus
  * tests skip without a lab.
  *
  * **Two modules beside it.** `archiveblock.ts` derives a whole block from a definition and
@@ -50,13 +48,13 @@ export * from './archiveblock.ts';
  *
  * A different value is a refusal and not a warning: the layout of a definition is what every duration
  * here is read out of, so a changed schema means the numbers may be right, wrong or absent with nothing
- * to tell them apart. Pinned commit `d84df0b`, 30 August 2026, 684 definitions, at version 1.
+ * to tell them apart. Pinned commit `d84df0b`, 684 definitions, at version 1.
  *
  * **Version 2 was re-read before it was accepted**, commit `f85f217`, and it is additive: against
  * `d84df0b` nothing under `codesets/` or `protocols/` changed, and in `devices/` every one of the
  * 276236 records lost exactly one line, its `model`, which came back with the same value and a comma
  * because new blocks follow it: `timing`, and on most records `power`, `inputs`, `channelTuning` and
- * `states`, the device features Logitech's service hands out per catalogue entry, section 305. So
+ * `states`, the device features Logitech's service hands out per catalogue entry. So
  * every field this reader takes is byte for byte what version 1 held, and the new blocks are read by
  * nothing here yet.
  */
@@ -85,9 +83,8 @@ export interface ArchiveProtocol {
    *
    * @privateRemarks
    * This is where a family's bit width comes from, rather than the `irp` string, which states it too
-   * and would have to be parsed. It said `NumberOfBits` was null on every definition read
-   * here<!--superseded-->, and that was this reader looking in the wrong place: the field sits inside a
-   * segment's `Payload` and is set on all 884 of them. Section 232. This is still the place to ask,
+   * and would have to be parsed. A segment's `NumberOfBits` sits inside its `Payload` and is set
+   * on all 884 of them. This is still the place to ask,
    * because a **code**'s widths are per field and a segment states one width for itself.
    */
   readonly keycodeFields: Readonly<Record<string, {
@@ -146,8 +143,8 @@ export function archiveManifestOf(parsed: unknown): ArchiveManifest {
 
 /** The carrier as our table states it: a period in nanoseconds, **truncated and never rounded**. */
 export function periodOfCarrier(hz: number): number {
-  // Section 41: a record stores floor(1e9 / f). Rounding instead reports 30 of 37 families as
-  // disagreeing with this archive by one nanosecond, which is how this was got backwards once.
+  // A record stores floor(1e9 / f). Rounding instead reports 30 of 37 families as
+  // disagreeing with this archive by one nanosecond.
   return Math.floor(1e9 / hz);
 }
 
@@ -205,7 +202,7 @@ export interface ArchiveRhythm {
   readonly timings?: FrameTimings;
   readonly biphase?: BiphaseTimings;
   /**
-   * The cell table, where the family sends more than one bit per cell, section 231.
+   * The cell table, where the family sends more than one bit per cell.
    *
    * Set instead of the other two. `CellTimings` in `irframe.ts` carries the argument for its shape; the
    * short of it is that a cell is a list of intervals and nothing about it is assumed, because three
@@ -263,7 +260,7 @@ function frameSegment(protocol: ArchiveProtocol): Segment | undefined {
 }
 
 /**
- * Read a definition whose cell is one of four or one of sixteen lengths, section 231.
+ * Read a definition whose cell is one of four or one of sixteen lengths.
  *
  * **Every cell is taken as written and nothing about its shape is required.** That is the whole reading
  * and it is why it is short: our two cell shape needs a constant half because a stored record states one
@@ -284,12 +281,11 @@ function cellRhythm(
   const cells: number[][] = [];
   for (const one of encodings) {
     const atoms = one.Atoms ?? [];
-    // **A zero length atom is kept**, section 233, which is the reverse of what this did for a day. It
-    // was dropped on the argument that no renderer can express a zero, since a Pronto word floors at
-    // one; the archive's renderer expresses it as exactly that floor, measured on the nine `QE` test
+    // **A zero length atom is kept**, although a Pronto word floors at one: the archive's renderer
+    // expresses it as exactly that floor, measured on the nine `QE` test
     // patterns, whose trailer is a zero mark and a long space and whose rendering is `1` and then the
     // space. So the definition's own statement is carried through and each consumer floors it.
-    // **An empty cell is carried rather than refusing the whole family**, section 233. Two families
+    // **An empty cell is carried rather than refusing the whole family**. Two families
     // state one: `Ferguson 9 Bit Toggle` declares four symbols and leaves the fourth empty, and
     // `iMonFixed2` declares sixteen and fills ten. A symbol with no intervals cannot be sent, but that
     // is a fact about a **code** that uses it, and refusing the family refused 43 codes of which most
@@ -355,14 +351,12 @@ export function rhythmOfDefinition(
   // is no shape here at all.
   const encodings = segment.Payload?.Encodings ?? [];
   if (encodings.length === 0) return { refusal: 'no bit encodings' };
-  // **A family that sends more than one bit per cell is read as a cell table**, section 231: base four
-  // where `Quad` in the name is the base of its digits, base sixteen where `Hex` is. Two refusals stood
-  // here until 31 August 2026 and between them they were the largest block of Logitech's catalogue this
-  // project could not emit, 142 families.
+  // **A family that sends more than one bit per cell is read as a cell table**: base four
+  // where `Quad` in the name is the base of its digits, base sixteen where `Hex` is. That is 142 families.
   if (encodings.length === 4 || encodings.length === 16) {
     return cellRhythm(protocol, segment, encodings);
   }
-  // **A two cell family that fits none of the specific readings is a cell table of two**, section 233,
+  // **A two cell family that fits none of the specific readings is a cell table of two**,
   // and it is a fallback rather than a second way of saying the same thing: it is reached only where
   // every reading below has refused. Those readings carry meaning a cell table does not, a constant
   // half and which half carries the bit, and our own decoder needs them to read a stored train back. A
@@ -380,8 +374,7 @@ export function rhythmOfDefinition(
 /**
  * The two cell readings: a pulse distance or pulse width frame, or a biphase one.
  *
- * Split out of `rhythmOfDefinition` in section 233 so that a cell table of two can stand behind it as a
- * fallback. Nothing about the readings themselves moved.
+ * Apart from `rhythmOfDefinition` so that a cell table of two can stand behind it as a fallback.
  */
 function twoCellRhythm(
   protocol: ArchiveProtocol, segment: Segment, encodings: readonly Encoding[],
@@ -441,7 +434,7 @@ function twoCellRhythm(
     };
   }
 
-  // Which half of the cell carries the bit. Both halves varying is the `oneMark` shape of section 170,
+  // Which half of the cell carries the bit. Both halves varying is the `oneMark` shape,
   // where the mark rides with its own cell's bit; neither varying would be a protocol that cannot
   // encode anything and does not occur.
   let carries: FrameCarrier;
@@ -472,10 +465,7 @@ function twoCellRhythm(
   // 32 of them the wire is identical: the segment's own header is a lone mark of exactly the constant
   // length, so it **is** the first constant half and the rest is one alternating chain. `FrameTimings`
   // carries the full argument on `carriedFirst`; two things break the equivalence and both were found by
-  // comparing against the archive's renderings, section 230.
-  //
-  // This was a pair of refusals for one day, which was the honest answer while the emitter could not
-  // say it: 1058 commands of five families were being emitted wrongly, and refusing beat approximating.
+  // comparing against the archive's renderings.
   const carriedFirst = carries === 'space' && !off.markFirst
     && (oneMark !== undefined || (segment.Header ?? []).length === 0);
 
@@ -489,7 +479,7 @@ function twoCellRhythm(
   // * the mark carries the bit, as Sony's does, and the cell's constant space is the header's space:
   //   their `header [2400], cell (600 space, 600 or 1200 mark)` is our `header [2400, 600], flat 600`
   // * the space carries and there is a lead in **in another slot**, as JVC's is: their
-  //   `JVC 16 Bit KeyCodeStart` code segment holds `8400, 4200`, which is section 159's finding in
+  //   `JVC 16 Bit KeyCodeStart` code segment holds `8400, 4200`, JVC's lead in written in
   //   Logitech's own vocabulary, and the lone mark is then the first bit cell's
   // * the space carries and there is no lead in at all, as the Sharp scheme has none: the lone mark is
   //   the opening burst our table calls `firstMark`, 270 against 260 for all fourteen later cells
@@ -546,7 +536,7 @@ function twoCellRhythm(
 /**
  * Read one **named** segment of a definition as a rhythm, rather than the family's frame segment.
  *
- * **A family can send several rhythms inside one repetition**, section 232, and 44 of Logitech's 684
+ * **A family can send several rhythms inside one repetition**, and 44 of Logitech's 684
  * definitions do: `Classe 16 Bit Toggle` states four mode bits at a 442 microsecond half cell, one bit
  * at 880 and sixteen data bits back at 442, as three segments with three different cells. Reading only
  * the frame segment can emit a third of such a command.
@@ -598,8 +588,8 @@ export function rhythmKey(
   periodNs: number,
   shape: { timings?: FrameTimings; biphase?: BiphaseTimings; cells?: CellTimings },
 ): string {
-  // A cell table family states no durations at all, only whole cells, so its key is its cells,
-  // section 231. The prefix keeps it from ever colliding with a two symbol family's key, the way the
+  // A cell table family states no durations at all, only whole cells, so its key is its cells.
+  // The prefix keeps it from ever colliding with a two symbol family's key, the way the
   // biphase one does.
   const c = shape.cells;
   if (c !== undefined) {
@@ -669,7 +659,7 @@ export function familiesOfRhythm(
 /**
  * The width of each frame a code of this family states, as the definition states them.
  *
- * **The family's own name is not enough and section 230 measured where it fails.** `statedCode` takes a
+ * **The family's own name is not enough, and where it fails was measured.** `statedCode` takes a
  * frame's width from the name, which is where Logitech put it and which is right for 179 of the 202
  * families whose codes state several values: `Akai 32 Bit` states two values of 32 bits each. On the
  * other **23** the name states the **total**: `Daewoo 16 Bit` sends two frames of 8 bits, and reading
@@ -681,13 +671,13 @@ export function familiesOfRhythm(
  * width is all there is.
  *
  * **In bits, always.** Their field states a **digit** count for a family whose cell carries more than one
- * bit, and this multiplies it out, so a caller never has to know which unit it is holding. Section 231.
+ * bit, and this multiplies it out, so a caller never has to know which unit it is holding.
  */
 /**
  * The definition's keycode fields in the order a code states their values.
  *
  * **The order is by `sequence` and then by `token`, and `token` alone is ambiguous on 103 of the 681
- * definitions that state fields**, section 232. `Cisco 16 Bit Hex` states four fields whose tokens are
+ * definitions that state fields**. `Cisco 16 Bit Hex` states four fields whose tokens are
  * 0, 1, 0, 1, and what separates the pairs is that two belong to the start block and two to the repeat
  * cycle. Ordering by token alone left those to whatever order the JSON object happened to hold, which
  * this file's own docstring says must not be relied on, and it put the repeat cycle's value in the start
@@ -708,7 +698,7 @@ export function orderedFields(protocol: ArchiveProtocol): readonly {
 /**
  * How wide one of a code's values is and what base its digits are written in, resolved once.
  *
- * **Two sources state a value's width and the code's own index says which applies**, section 233. A
+ * **Two sources state a value's width and the code's own index says which applies**. A
  * keycode writes each value as `<index>x<digits>`, and that index is a **segment id**: Logitech's
  * `Imon Multi Bit Hex` holds ten segments of seven, eight, nine and ten digits and its codes pick one
  * per group, so the width belongs to the segment the code names and not to the field's position. Ten
@@ -739,7 +729,7 @@ function statedShape(
     return { bits: field.bits * per, per };
   })();
   if (shape === undefined || slot === undefined) return shape;
-  // **A cell family's own digit count wins where it is wider than the stated width**, section 233, and
+  // **A cell family's own digit count wins where it is wider than the stated width**, and
   // the reason it applies to a cell family alone is what makes it a reading rather than a fit. Where a
   // digit is a whole cell, the number of digits **is** the number of cells the code sends, so a code
   // writing eight digits against a width of seven is stating a longer frame: `Galaxis 16 Bit Quad
@@ -762,7 +752,7 @@ export interface FrameSlot {
 /**
  * The values a keycode writes, in order, as the segment each names and the digits each spells.
  *
- * Both halves are needed to say how wide a value is, section 233: the index names the segment whose
+ * Both halves are needed to say how wide a value is: the index names the segment whose
  * `NumberOfBits` states the width, and the digit count overrides it upward for a cell family, where a
  * digit is a whole cell and the code's own spelling is therefore a statement about length.
  */
@@ -784,12 +774,12 @@ export function frameWidths(
 ): number[] | undefined {
   const fields = orderedFields(protocol);
   if (fields.length === 0) return undefined;
-  // **Per segment and not per family**, section 232. A family sending several rhythms can mix the bases:
+  // **Per segment and not per family**. A family sending several rhythms can mix the bases:
   // `Motorola 16 Bit Quad Toggle` states eight base four digits, then **one** plain bit, then seven more
   // base four digits, so multiplying every field by the frame segment's two put an extra cell in the
   // middle of all 679 of its commands. A field with no segment of its own falls back to the family's.
   //
-  // **And per the code's own segment where it names one**, section 233: pass the code's indices and each
+  // **And per the code's own segment where it names one**: pass the code's indices and each
   // width comes from the segment that index names, which is what the `Imon` families need.
   const positions = slots ?? fields.map(() => undefined);
   return positions.map((slot, at) =>
@@ -799,7 +789,7 @@ export function frameWidths(
 /**
  * What base each of this family's values is written in, one entry per field, parallel to `frameWidths`.
  *
- * **The base is per field for the same reason the width is**, section 233, and this is the second half
+ * **The base is per field for the same reason the width is**, and this is the second half
  * of a correction that landed with only its first half. `frameWidths` was made per segment when
  * `Motorola 16 Bit Quad Toggle` turned out to mix a base four field with a plain bit, and the base a
  * keycode's digits are **parsed** in stayed one number for the whole family. On `Grundig 7 Bit Quad`
@@ -824,7 +814,7 @@ export function frameDigitBases(
  *
  * **A field's width is in digits where a cell carries more than one bit**, and that is Logitech's own
  * `EncodingType`, 2 or 3 for those families. Read off the cell count instead, which says the same thing
- * and is already in hand: four cells carry two bits each and sixteen carry four. Section 231.
+ * and is already in hand: four cells carry two bits each and sixteen carry four.
  *
  * The reason this is a function rather than a constant is that a second unit in one field is how a reader
  * ends up sending half a command, so every width that leaves this file is in bits.
@@ -833,7 +823,7 @@ export function frameDigitBases(
  * family's own name gets wrong. `Quad 5 Bit` names the word and is an ordinary two symbol family: five
  * bits, two encodings, its values plain hexadecimal. Read as quaternary its `0x13` becomes 7 and three
  * of its five renderable codes came out wrong, each with the leading digits of another number. So a
- * caller passes this into `statedCode` rather than letting the name decide. Section 231.
+ * caller passes this into `statedCode` rather than letting the name decide.
  */
 export function bitsPerDigit(protocol: ArchiveProtocol, of?: Segment): number {
   const segment = of ?? frameSegment(protocol);
@@ -867,7 +857,7 @@ export function segmentRefs(protocol: ArchiveProtocol): Map<string, SegmentRef> 
 }
 
 /**
- * One segment's length as the definition states it, and whether it closes a frame, section 308.
+ * One segment's length as the definition states it, and whether it closes a frame.
  *
  * **What a held power press is counted against.** Logitech's compiler fills a power step held for a
  * stated time with as many frames as **start** inside it, and it times each frame at the length the
@@ -895,7 +885,7 @@ const FRAME_GAP_US = 10000;
 /**
  * Every segment of a definition with a length the rule above can state, keyed the way a stated code
  * names it, `segmentRefs`. A payload segment with other than two cells and no `TotalLength` is left out,
- * the mean of two cells being all section 308 measured, and a caller needing it then refuses.
+ * the mean of two cells being all that was measured, and a caller needing it then refuses.
  */
 export function statedSegmentLengths(protocol: ArchiveProtocol): Map<string, StatedSegmentLength> {
   const sum = (atoms: readonly Atom[] | null | undefined) => (atoms ?? []).reduce((total, one) => total + one.Value, 0);
@@ -968,12 +958,11 @@ ${body}
 /**
  * The three cycles **one command** states, in the shape the definition states its own default in.
  *
- * **A definition's `KeyCode` is the family's default and a command may name other segments**, which is
- * section 230's correction and which nothing here read for a while. `RCAV1 24 Bit 2` defaults to
- * repeating its second segment, whose lead in is 4000 microseconds; every command of it in Logitech's
- * catalogue writes `(0xE301CF)(0xE301CF)()`, both groups naming segment 0, whose lead in is 19800, and
- * the archive's renderer sends the 19800 in the repeat. So a held block built from the definition alone
- * is the family's default rather than that command's, and for this family they differ on every code.
+ * **A definition's `KeyCode` is the family's default and a command may name other segments**. `RCAV1 24 Bit 2` defaults
+ * to repeating its second segment, whose lead in is 4000 microseconds; every command of it in Logitech's catalogue
+ * writes `(0xE301CF)(0xE301CF)()`, both groups naming segment 0, whose lead in is 19800, and the archive's renderer
+ * sends the 19800 in the repeat. So a held block built from the definition alone is the family's default rather than
+ * that command's, and for this family they differ on every code.
  *
  * Returns undefined where a group names an id the definition does not hold, which is a refusal rather
  * than a guess.
@@ -1008,7 +997,7 @@ export function keyCodeOfStatedCode(
  * So a **rendering** of a command has to pick one, and the archive picks zero on all 13.29 million of
  * them, which its own README states. That is a condition on the comparison rather than a fact about the
  * command, and honouring it took 429 disagreements off the list: 369 `Thomson 12 Bit Toggle`, 52
- * `Videocrypt 11 Bit Toggle` and 8 `Philips RC5 13 Bit Toggle`. Section 230.
+ * `Videocrypt 11 Bit Toggle` and 8 `Philips RC5 13 Bit Toggle`.
  *
  * **The position is counted from the top of the field**, which their own IRP string is the check on:
  * `Thomson 12 Bit Toggle` states `toggleBit` 4 over 12 bits and writes `Code0A:4, T:1, Code0B:7`, so the
@@ -1024,7 +1013,7 @@ export function keyCodeOfStatedCode(
  * renderer takes the last field for the extras, which is what `Philips 13 Bit` needs: one field of 13
  * bits and codes that state the same value three times. So the lookup **clamps** rather than requiring
  * the two counts to match, and requiring it is what left two of its commands and one of `Streamzap 14
- * Bit`'s with their toggle bit uncleared, section 230.
+ * Bit`'s with their toggle bit uncleared.
  */
 function fieldAt(protocol: ArchiveProtocol, at: number, of: number):
 { bits: number; toggleBit: number | null; segment: string } | undefined {
@@ -1055,10 +1044,10 @@ export function withStatedWidths(
   // **In bits, like everything that leaves this file.** Their field states a digit count where a cell
   // carries more than one bit, and taking it raw is what made every base four family emit half its
   // symbols: `Mapletree 11 Bit Quad` sent six cells where the archive's renderer sends eleven, on all 1972
-  // of its commands. Section 231.
+  // of its commands.
   return frames.map((frame, at) => {
-    // **The digit width is the field's own segment's**, section 232, since a family sending several
-    // rhythms can mix the bases, and the **code's** own segment's where it names one, section 233.
+    // **The digit width is the field's own segment's**, since a family sending several
+    // rhythms can mix the bases, and the **code's** own segment's where it names one.
     const shape = statedShape(protocol, at, frames.length, slots?.[at]);
     if (shape === undefined || shape.bits === frame.bits) return frame;
     return { ...frame, bits: shape.bits, value: frame.value & ((1n << BigInt(shape.bits)) - 1n) };
@@ -1087,16 +1076,16 @@ function toggleMask(protocol: ArchiveProtocol, at: number, of: number, bits: num
 
 /**
  * The same frames with every toggle bit flipped: what the code sends on every second press, and what
- * Logitech's compiler writes into a record's **second pointer group**, section 365.
+ * Logitech's compiler writes into a record's **second pointer group**.
  *
  * **What a configuration stores for a toggling code.** The remote cannot compute a bit, since the action
- * list language has no arithmetic reaching a duration stream, section 134, so the record carries the code
+ * list language has no arithmetic reaching a duration stream, so the record carries the code
  * twice: the first pointer group as the code states it and the second with its toggle bit flipped, in its
  * first and held blocks; no toggling record in the lab has a tail. Measured on every record matched to a
  * toggling catalogue code in the lab's configurations, on the Harmony One, 650, 700 and 350 and the
  * contributed Harmony 880 or 885 configurations: the second group is this function's frames and nothing
  * else. The firmware picks the group, one bit per infrared group flipped on each send that reaches the
- * record start, read on the Harmony 650's 0.2 image and the Harmony One's 3.4, section 365.
+ * record start, read on the Harmony 650's 0.2 image and the Harmony One's 3.4.
  *
  * `undefined` where no frame carries a toggle bit, so a caller can tell a code that toggles from one whose
  * flip would change nothing.
@@ -1116,29 +1105,26 @@ export function withToggleFlipped<F extends { readonly bits: number; readonly va
 
 /**
  * One catalogue code read at the widths and in the bases its family's definition states, rather than the
- * ones its name spells: the reading `waveformOfArchiveCommand` makes, and the one the catalogue composer
- * makes since section 359. `undefined` where even the definition's widths do not read it.
+ * ones its name spells: the reading `waveformOfArchiveCommand` and the catalogue composer both make.
+ * `undefined` where even the definition's widths do not read it.
  *
- * **Why this is a function of its own.** Until section 359 it was three lines inside
- * `waveformOfArchiveCommand`, and the composer read the same codes with `statedCode` alone, which takes
- * each width from the number before `Bit` in the family's name. Of the 142 families whose cell carries more
- * than one bit that number is the digit count on 66 and neither the digit nor the bit count on 72, section
- * 231; 43 names state no width at all, section 233; and a few state the right width and write values wider
- * than it, which the definition's route masks. So the composer refused 53304 commands of 156 families as unreadable while the
- * renderer that `make prontocheck` holds against every rendering in the archive read 53132 of them. Two
- * readings of one string is the state `CLAUDE.md` warns precedes two diverging answers, and it had
- * diverged: on 224 codes of three Quad Toggle families both read the code and the composer's widths sent
- * a different block. So both callers read through here.
+ * **Why this is a function of its own.** `statedCode` alone takes each width from the number before `Bit`
+ * in the family's name. Of the 142 families whose cell carries more than one bit that number is the digit
+ * count on 66 and neither the digit nor the bit count on 72; 43 names state no width at all; and a few
+ * state the right width and write values wider than it, which the definition's route masks. Read that way,
+ * 53304 commands of 156 families are unreadable where the renderer that `make prontocheck` holds against
+ * every rendering in the archive reads 53132 of them, and on 224 codes of three Quad Toggle families the
+ * two readings send different blocks. So both callers read through here, and there is one reading.
  */
 export function statedCodeOfDefinition(protocol: ArchiveProtocol, keycode: string): StatedCode | undefined {
-  // **The code's own spelling decides each value's width**, section 233: the segment its index names
+  // **The code's own spelling decides each value's width**: the segment its index names
   // states the width, and for a cell family its digit count can widen it.
   const slots = frameSlots(keycode);
   const widths = frameWidths(protocol, slots);
   const perDigit = frameDigitBases(protocol, slots) ?? [bitsPerDigit(protocol)];
   // The definition's widths go **into** the reader and not over its answer: a base four or base sixteen
   // code is refused outright against the width its family's name states, so correcting it afterwards
-  // would never see the code. Section 231.
+  // would never see the code.
   return statedCode(keycode, widths === undefined
     ? { bitsPerDigit: perDigit } : { widths, bitsPerDigit: perDigit });
 }
@@ -1163,9 +1149,8 @@ export type WaveformRefusal =
  * takes the family's rhythm, the definition's own field widths, the keycode grammar, the command's own
  * cycles rather than the family's default, the widths and the toggle bit imposed on the values, the
  * block derivation, and the extra rhythms a repetition may send. `make prontocheck` and
- * `test/infrared/pronto.test.ts` both need all seven, and the test carried its own copy until section 232, where
- * the copy fell two readings behind: it built a shape of two fields where there are three, so every cell
- * table family threw, and it had drifted silently once before that.
+ * `test/infrared/pronto.test.ts` both need all seven, and take them from here: a copy of its own falls
+ * behind the readings, as one did, building a shape of two fields where there are three.
  *
  * `storedForm` is the one microsecond a configuration's last duration carries and a rendering does not,
  * so a comparison against the archive's renderer passes `false` and a writer wants the default.
@@ -1173,14 +1158,12 @@ export type WaveformRefusal =
  * **`asStored` is the writer's other two differences from a rendering**, and it exists so
  * that the composer reads a command through these same seven readings rather than an eighth copy. A
  * rendering clears every toggle bit, which is the archive's convention for comparing, and a writer sends
- * the value the code states, which is what Logitech's compiles hold on every toggle family section 348
+ * the value the code states, which is what Logitech's compiles hold on every toggle family
  * compared. And a rendering appends the release block to the first transmission, where a configuration
  * keeps it behind a pointer of its own: so under `asStored` the release block comes back separately as
  * `release`, and `once` is the record's first block alone. `toggleFlipped` builds the record's second
  * pointer group: the same blocks with the toggle bit flipped, and the stated
  * frames where no frame carries one.
- *
- * section 348; section 365.
  */
 export function waveformOfArchiveCommand(
   protocol: ArchiveProtocol, keycode: string,
@@ -1215,7 +1198,7 @@ export function waveformOfArchiveCommand(
       };
     }
     return {
-      // **The release block goes on the end of the first transmission**, section 233, which is where
+      // **The release block goes on the end of the first transmission**, which is where
       // the archive's renderer puts it: its string has two sections and a press cycle has three
       // blocks. A configuration keeps it in a pointer of its own, which is why `built` hands it over
       // separately rather than already joined.

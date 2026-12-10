@@ -1,12 +1,10 @@
 /**
  * Base slot 7, the font table, and the run length encoded glyphs it addresses.
  *
- * Ported from `src/harmony/gspm.py`. `docs/findings.md` section 46, which is also the section
- * that was corrected in place the day after it landed: the set header's first byte is the glyph
- * height and not a slot count, and the wrong reading made the inline string codes look like they
- * overran their set. The lesson is in the section, and section 78 had to apply it a second time
- * to the two header bytes below the height: they are a first code and a count, not a count and a
- * spare that swap places by architecture.
+ * Ported from `src/harmony/gspm.py`. The set header's first byte is the glyph height and not a slot
+ * count, which read the other way makes the inline string codes look like they overran their set;
+ * and the two header bytes below the height are a first code and a count, not a count and a spare
+ * that swap places by architecture.
  *
  * As with the screen language, a glyph carries the byte length it decoded to, which the Python
  * original does not return. The byte accounting needs it and the decoder is the only place that
@@ -22,18 +20,18 @@ export { IMAGE_TABLE_SLOT };
 export const IMAGE_SET_HEADER = 3;
 export const IMAGE_END = 0x00;
 export const IMAGE_SKIP = 0x80;
-/** A pixel is two bytes. A one byte pixel fails almost every closure in section 46. */
+/** A pixel is two bytes. A one byte pixel fails almost every closure of the font table. */
 export const IMAGE_PIXEL_BYTES = 2;
 /**
- * The architectures whose glyph encoding is read. **Arch 10 joined on measurement, not by analogy**,
- * section 180: handed the arch 9 packed form its containers yield zero font sets and handed the
+ * The architectures whose glyph encoding is read. **Arch 10 joined on measurement, not by analogy**:
+ * handed the arch 9 packed form its containers yield zero font sets and handed the
  * unpacked form they yield all eight, and 213 of a Harmony 890's 237 glyph shapes are then named by
  * the arch 8 alphabet where the Harmony One's alphabet names none.
  */
 export const IMAGE_ARCHITECTURES: ReadonlySet<number> = new Set([8, 9, 10, 12, 14]);
 /**
  * The first code a set covers when the header does not state one. Zero terminates an inline
- * string, so nothing can name the first glyph by the code zero. Sections 40 and 46.
+ * string, so nothing can name the first glyph by the code zero.
  */
 export const GLYPH_FIRST_CODE_DEFAULT = 1;
 
@@ -42,14 +40,14 @@ export interface FontSetHeader {
   /** The code the first pointer belongs to, so a glyph's index is `code - first`. */
   first: number;
   count: number;
-  /** The byte the count sits at, 1 or 2. Not decided by the architecture, section 78. */
+  /** The byte the count sits at, 1 or 2. Not decided by the architecture. */
   countAt: 1 | 2;
   /** Whatever the other byte holds, carried rather than assumed. */
   spare: number;
 }
 
 /**
- * Read a set's three byte header, section 78.
+ * Read a set's three byte header.
  *
  * ```
  * +0x00  u8   glyph height in pixels
@@ -57,13 +55,12 @@ export interface FontSetHeader {
  * +0x02  u8   the glyph count
  * ```
  *
- * **unless `+0x02` is zero**, and then the count is at `+0x01` and the first code is 1. Section 46
- * read that as an architecture rule, `1` at `+0x01` on arch 8, 9 and 14 and the count there on
- * arch 12, and it is not one: the One's own safe mode container carries the other shape, which is
- * why 47 of its inline strings resolved through a set the reader had cut to a single glyph. What
- * settled the meaning of `+0x01` is the arch 9 safe mode container, whose sets start at code 32:
- * its strings render as English only when the index is `code - 32`, and the glyphs it ships are
- * exactly the ASCII characters its own text uses.
+ * **unless `+0x02` is zero**, and then the count is at `+0x01` and the first code is 1. That is not an architecture
+ * rule, `1` at `+0x01` on arch 8, 9 and 14 and the count there on arch 12: the One's own safe mode container carries
+ * the other shape, and read by architecture 47 of its inline strings resolve through a set cut to a single glyph. What
+ * settles the meaning of `+0x01` is the arch 9 safe mode container, whose sets start at code 32: its strings render as
+ * English only when the index is `code - 32`, and the glyphs it ships are exactly the ASCII characters its own text
+ * uses.
  */
 export function fontSetHeader(blob: Uint8Array, off: number): FontSetHeader {
   const height = u8(blob, off);
@@ -75,9 +72,9 @@ export function fontSetHeader(blob: Uint8Array, off: number): FontSetHeader {
 }
 
 /**
- * Arch 9 shares the set header and the terminator and packs the glyph itself a second way, section
- * 63. The 5xx remotes have a monochrome panel, so a pixel is two bits rather than two bytes, and
- * that is the same lesson section 62 learned one slot over about the picture bank.
+ * Arch 9 shares the set header and the terminator and packs the glyph itself a second way. The
+ * 5xx remotes have a monochrome panel, so a pixel is two bits rather than two bytes, as in the picture
+ * bank one slot over.
  *
  * ```
  * +0x00  u8   width in pixels
@@ -137,7 +134,7 @@ export interface Glyph {
   /**
    * One entry per pixel, `undefined` for a background pixel the encoding skipped. Arch 9 never
    * skips, so no entry is `undefined` there, and its values are two bit grey levels rather than
-   * the sixteen bit ones the other three architectures store. Section 63.
+   * the sixteen bit ones the other three architectures store.
    */
   rows: (number | undefined)[][];
   /** Bytes the encoded glyph occupies, the leading width byte included. */
@@ -163,12 +160,12 @@ export function glyphHeight(glyph: Glyph): number {
  * Opcode 16 of the screen language indexes it. `fontSetHeader` carries the argument for the two byte
  * reading of an entry's own header.
  *
- * **The section's array is read as a header and not as the whole section**, which is a correction
- * section 184 forced. This used to call `pointerArray`, which accepts a counted array only when it
- * accounts for the section exactly, and that is true on arch 8, 9, 12 and 14 and false on arch 10
- * (Harmony 890 and 895), where the glyph bodies sit **inside** base slot 7's own section: 8 pointers
- * in 25 bytes of a 2325 byte section. Section 36's hazard, the third structure here to have it after
- * base slot 5's arrays inside base slot 4 and base slots 9, 14 and 16 above their records.
+ * **The section's array is read as a header and not as the whole section.** `pointerArray` accepts
+ * a counted array only when it accounts for the section exactly, and that is true on arch 8, 9, 12
+ * and 14 and false on arch 10 (Harmony 890 and 895), where the glyph bodies sit **inside** base slot
+ * 7's own section: 8 pointers in 25 bytes of a 2325 byte section. A section's size is not the gap to
+ * the next pointer, as with base slot 5's arrays inside base slot 4 and base slots 9, 14 and 16 above
+ * their records.
  *
  * So the count's width is stated rather than searched, and it is calibrated rather than assumed: a
  * `u16` on all six containers measured, four of them architectures where `pointerArray`'s strict test
@@ -246,19 +243,16 @@ export const FONT_SET_MINIMUM = 8;
  * fourteen containers, with nothing missed and nothing spurious. 0 admits **179** false positives,
  * because a run of zeroes is a run of null pointers and passes everything else; 6 loses one real set
  * and 8 loses four. So what carries the weight is requiring **any** live glyph at all, and 3 is the
- * middle of the band rather than a boundary. Section 180.
- *
- * The first version of this comment claimed 1 and 2 produce false positives. They do not, and it was
- * written before the sweep was run rather than after it.
+ * middle of the band rather than a boundary. 1 and 2 produce no false positives.
  */
 export const FONT_SET_MINIMUM_GLYPHS = 3;
 
 /**
- * Every font set found by searching the blob, with no pointer slot read. Section 180.
+ * Every font set found by searching the blob, with no pointer slot read.
  *
  * **The companion to `pictureBankByClosure`, and for the same architecture.** Base slot 7 names the
  * font table, so `fontSets` cannot answer on arch 10 (Harmony 890 and 895) where the slot mapping is
- * refuted, section 178. Unlike the picture bank, a font set is not adjacent to anything already
+ * refuted. Unlike the picture bank, a font set is not adjacent to anything already
  * located: measured across thirteen containers, the top of the font table sits between 1918 and 48385
  * bytes below the picture bank, so "the bank's lower edge" is not a locator and was checked before
  * being relied on.
@@ -339,7 +333,6 @@ export function fontSetsByClosure(
  * encoding of an architecture nobody has read is exactly the kind of silent wrong answer the arch 10
  * slot rail exists to prevent. A caller passing it is asserting a hypothesis, and the row tiling
  * check above is what tests it: a wrong encoding does not produce a worse glyph, it produces none.
- * Section 180.
  */
 export function glyphAt(
   c: Container,
@@ -373,7 +366,7 @@ export function glyphAt(
       for (let k = 0; k < op; k += 1) {
         // High byte first, as a picture's pixel: the firmware sends a glyph's two bytes to the panel in
         // stored order through the routine that sends a picture's, read on the Harmony 600, 650, 700 and
-        // One. This read them low byte first until section 367, which drew every text in the wrong colour.
+        // One. Read low byte first, every text would draw in the wrong colour.
         row.push((u8(c.blob, at) << 8) | u8(c.blob, at + 1));
         at += IMAGE_PIXEL_BYTES;
       }
@@ -391,10 +384,10 @@ export function glyphAt(
 /**
  * A glyph's bytes from its width and its rows, the inverse of `glyphAt` on arch 8, 10, 12 and 14.
  *
- * **The same greedy rule `encodeBitmap` in `screen.ts` follows for a picture**, section 363: each row cut
+ * **The same greedy rule `encodeBitmap` in `screen.ts` follows for a picture**: each row cut
  * into maximal runs of skipped and literal pixels, 127 at a time, a trailing skip included, a `0x80`
  * between rows, which `glyphAt` reads as a skip of nothing and which every stored glyph carries, and the
- * end byte after the last row. A pixel is stored high byte first, as `glyphAt` reads it, section 367. Every glyph of the
+ * end byte after the last row. A pixel is stored high byte first, as `glyphAt` reads it. Every glyph of the
  * 37 containers on arch 8, 10, 12 and 14 `test/families/harmony-600-650-700/pictures.test.ts` reads comes back byte for byte from its own
  * rows by this rule, so the rail
  * that a glyph cannot be re-encoded from its pixels does not hold for Logitech's glyphs; which letters a
@@ -417,7 +410,7 @@ export function encodeGlyph(width: number, rows: readonly (readonly (number | un
         out.push(run);
         for (let k = 0; k < run; k += 1) {
           const value = line[x + k] as number;
-          // High byte first, `glyphAt`'s order and the panel's, section 367.
+          // High byte first, `glyphAt`'s order and the panel's.
           out.push(value >> 8, value & 0xff);
         }
       }
@@ -489,12 +482,9 @@ function packedGlyph(
 /**
  * The set's own height, enforced rather than described.
  *
- * `FontSet.height` said "shared by every glyph in the set, and checked against every decoded glyph"
- * and nothing checked it: the only comparison was an assertion in `screen.test.ts`, so the promise
- * held for the corpus and not for a caller. It is a real guarantee now, on every route that has a
- * set in hand, and it costs nothing today because all 3772 glyphs in the corpus agree with their
- * set's header. What it buys is the container that does not, which is the shape section 46 and
- * section 78 each found once in this very field. Section 139.
+ * `FontSet.height` is shared by every glyph in the set, and this checks it on every route that has a
+ * set in hand, not only for the corpus. It costs nothing, because all 3772 glyphs in the corpus agree
+ * with their set's header. What it buys is the container that does not.
  */
 function ofDeclaredHeight(font: FontSet, glyph: Glyph | undefined): Glyph | undefined {
   if (glyph === undefined || glyph.rows.length !== font.height) return undefined;
@@ -559,7 +549,7 @@ export interface DecodedGlyph {
  * The glyph an inline string's code names, or undefined if it names nothing.
  *
  * The index is `code - font.first`, which is the code minus one in every user config and the code
- * minus 32 in the arch 9 safe mode container. Section 78; the subtraction lives here rather than
+ * minus 32 in the arch 9 safe mode container. The subtraction lives here rather than
  * in every caller.
  */
 export function glyphOf(c: Container, font: FontSet, code: number): Glyph | undefined {

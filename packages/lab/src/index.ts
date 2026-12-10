@@ -32,44 +32,43 @@ export const LAB: string | undefined = process.env['HARMONY_LAB'] || defaultLab(
  */
 export const IMAGES: Readonly<Record<string, string>> = {
   one34_code: 'one-3.4-code-base0x20000.bin',
-  // The 525's whole internal program flash, read over USB on 8 August 2026: the bootloader at
+  // The 525's whole internal program flash, read over USB: the bootloader at
   // 0x0000 and the application from 0x1000. The only arch 9 firmware this project has, and a
-  // PIC18F4550, so a listing needs `--part 4550`. findings.md sections 76 and 80.
+  // PIC18F4550, so a listing needs `--part 4550`.
   h525_code: '20260808-harmony-525-internal-0x0000.bin',
   // The first arch 8 firmware this project has ever held, two images of one build differing in
-  // two bytes: the skin, 0x0F for the 880 and 0x11 for the 885. Contributed on 10 August 2026
+  // two bytes: the skin, 0x0F for the 880 and 0x11 for the 885. Contributed
   // through harmony-decompiler discussion 17, dumped with `concordance -b -f`, which works on
-  // arch 8 precisely where it fails on arch 12 and 14. They load at 0x010000. Sections 113 and 114.
+  // arch 8 precisely where it fails on arch 12 and 14. They load at 0x010000.
   arch8_code_880: 'H880-firmware.bin',
   arch8_code_885: 'H885-firmware.bin',
   // What `concordance --dump-safemode` returns on arch 8, and **it is not safe mode**: both images
   // declare software type 3, which Logitech's own firmware package calls Boot mode, where arch 12 and
   // arch 14 safe mode declares 4. So these are bootloaders. They carry the reset vector the
   // application images lack, load at 0x000000, and hand both interrupt vectors to the application at
-  // 0x010400 and 0x010800. Section 116. Named for what they hold rather than for the flag that
+  // 0x010400 and 0x010800. Named for what they hold rather than for the flag that
   // produced them, which is the third time a file called "safe" here has held something else.
   arch8_boot_880: 'H880-safemode.bin',
   arch8_boot_885: 'H885-safemode.bin',
-  // The 64 KiB below the staged application, read over USB on 8 August 2026. Named "the safe mode
-  // application" in checksums.md on the strength of its `HG` header alone, and that label was
-  // confirmed three days later by a remote stranded in safe mode reporting five accessor values that
-  // are inside this image and inside no other. Section 118.
+  // The 64 KiB below the staged application, read over USB. The safe mode application: its `HG`
+  // header says so, and a remote stranded in safe mode reported five accessor values that are inside
+  // this image and inside no other.
   h525_safemode_firmware: '20260808-harmony-525-flash-800000.bin',
-  // The 525's whole external firmware region, read over USB on 8 August 2026: the staged application
-  // from 0x810000 and the arch 9 safe mode container at +0x8000 that section 76 cut out of it.
+  // The 525's whole external firmware region, read over USB: the staged application
+  // from 0x810000 and the arch 9 safe mode container at +0x8000.
   h525_external_firmware: '20260808-harmony-525-flash-810000.bin',
   // The second internal program page of the three bench remotes, whole, read over USB and verified
-  // against each unit's backup. It holds the per unit blocks Logitech's client names, and section 150
-  // is what they turn out to hold, which is almost nothing.
+  // against each unit's backup. It holds the per unit blocks Logitech's client names, which turn out
+  // to hold almost nothing.
   one_page_ff: 'one-internal-ff-full.bin',
   one_spare_page_ff: 'one2-internal-ff-full.bin',
   h600_page_ff: '600-internal-ff-full.bin',
-  // The bench Harmony 650's, section 281.
+  // The bench Harmony 650's.
   h650_page_ff: '20260927T0840Z-h650-internal-ff-region.bin',
-  // The same staged application, read again on 11 August 2026 while the remote was stranded in safe
+  // The same staged application, read again while the remote was stranded in safe
   // mode. Kept alongside rather than replacing anything, because its whole value is the comparison:
   // it is byte identical to the other two copies, which is how we know entering safe mode erased
-  // internal program flash and left external flash alone. Section 118.
+  // internal program flash and left external flash alone.
   h525_staged_firmware: '20260811-harmony-525-flash-810000-safemode.bin',
   one34_region2: 'one-3.4-Region_2-decoded.bin',
   one_safemode: 'one-safemode-gspm-base0x2000-raw64k.bin',
@@ -93,10 +92,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_code: '650-0.4-Region_2-code-base0x9000.bin',
   h650_safemode_gspm: '650-0.4-Region_3-gspm-base0x20000.bin',
   // The bench Harmony 650's own application, 0.2 where the package is 0.4, read off the remote across
-  // both internal pages. Section 281.
+  // both internal pages.
   h650_bench_code: '650-0.2-code-base0x9000-bench.bin',
   // The Harmony 300 and Harmony 350 firmware, fetched from Logitech's own software update service
-  // on 28 August 2026, section 196. **The fourth published Harmony firmware and the first that did
+  // **The fourth published Harmony firmware and the first that did
   // not come from a third party repair site**: the service serves it under skin 104 and its own
   // manifest names skins 78, 79 and 104.
   // **It is the Harmony 350's application and not the Harmony 300's**, which is a near copy of it,
@@ -1170,9 +1169,9 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h525_region_820000: '20260906T0917Z-h525-region-820000-region.bin',
   // The other four blocks of that region, read the same day, so the whole of the 525's
   // configuration region is in hand rather than the one block the rehearsal needed. **Two are not
-  // blank**, section 270: the configuration ends at flash 0x82C7FA and 7630 bytes sit at the start
-  // of 0x830000 with 1780 at the start of 0x840000, which is section 215's finding on a second
-  // architecture. Flash is erased only where a write needs the room, so a shorter configuration
+  // blank**: the configuration ends at flash 0x82C7FA and 7630 bytes sit at the start of 0x830000
+  // with 1780 at the start of 0x840000, the space past a config not being blank, as on the Harmony
+  // One. Flash is erased only where a write needs the room, so a shorter configuration
   // leaves the tail of a longer one behind it. The top two are 0xFF throughout and identical.
   //
   // None of the four parses, each beginning in the middle of a container rather than at one, so
@@ -1181,8 +1180,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h525_region_840000: '20260906T1100Z-h525-region-840000-region.bin',
   h525_region_850000: '20260906T1100Z-h525-region-850000-region.bin',
   h525_region_860000: '20260906T1100Z-h525-region-860000-region.bin',
-  // The Harmony 650's first configuration block, 27 September 2026, section 281: the arch 14 write
-  // target's rehearsal dump. It begins with the configuration, which is 907660 bytes and so does not
+  // The Harmony 650's first configuration block: the write target's rehearsal dump for the Harmony
+  // 600, 650 and 700. It begins with the configuration, which is 907660 bytes and so does not
   // end inside it, and it equals the whole external flash read of the same morning at `0x030000`.
   h650_region_030000: '20260927T0906Z-h650-region-030000-region.bin',
   h650_config_region: '20260927T1022Z-h650-config-region.bin',
@@ -1190,10 +1189,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // from `h650_config_region` in exactly the delay byte and the trailer checksum. The compare base
   // for the revert.
   h650_delay90_region: '20260927T1110Z-h650-delay90-region.bin',
-  // The same region after the next write, section 285: the composed LG television, byte for byte the
+  // The same region after the next write, the composed LG television, byte for byte the
   // file written, block 0x040000 and the erased tail unchanged. The compare base for the next write.
   h650_lg_region: '20260928T0705Z-h650-lg-region.bin',
-  // And after section 286's write, the introduction tour skipped: `h650_lg_region` with list 660's
+  // And after the write that skipped the introduction tour: `h650_lg_region` with list 660's
   // second instruction and the trailer checksum changed, three bytes. The compare base after that.
   h650_notour_region: '20260928T0752Z-h650-notour-region.bin',
   // The same content read again before the activity write, reaching 0x120000 since that write ends inside the block
@@ -1206,16 +1205,16 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // and the trailer checksum, two bytes. Read after a battery pull cleared a black screen.
   h650_glow20_region: '20260928T1318Z-h650-glow20-region.bin',
   // And after it went to 10 seconds: `h650_glow20_region` in the same two bytes. The compare base after
-  // that, and what the 650 holds at the end of section 292.
+  // that, and what the 650 holds once the screen light timeout was measured.
   h650_glow10_region: '20260928T1449Z-h650-glow10-region.bin',
-  // After section 294's write, LG kijken's own device list: the written file byte for byte and the
+  // After the write of LG kijken's own device list: the written file byte for byte and the
   // rest of the block at 0x110000 erased. The compare base after that.
   h650_devicelist_region: '20260929T1032Z-h650-devicelist-region.bin',
-  // The 650 before a test device with held power steps was written, section 309: `h650_panasonic_config`
+  // The 650 before a test device with held power steps was written: `h650_panasonic_config`
   // byte for byte and erased flash after it, seventeen blocks from 0x030000. The compare base for it.
   h650_plasma_base: '20261002T1408Z-h650-pre-plasma-region-region.bin',
-  // The 650 after section 309's one byte write, seventeen blocks from 0x030000: the compare base for
-  // the seventh device, the first on a new device list page, section 312.
+  // The 650 after that device's one byte write, seventeen blocks from 0x030000: the compare base for
+  // the seventh device, the first on a new device list page.
   h650_seventh_base: '20261003T1404Z-h650-pre-seventh-region-region.bin',
   // The 650 after the seventh device, read back identical to that write: the compare base for the
   // combined bench file.
@@ -1227,7 +1226,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_combined3_base: '20261007T0535Z-h650-pre-combined-3-region.bin',
   h650_kpn_gap_base: '20261007T0601Z-h650-pre-kpn-gap-region.bin',
   h650_denon_gap_base: '20261007T0610Z-h650-pre-denon-gap-region.bin',
-  // The delay between devices on the bench, section 335. The two region reads above hold the
+  // The delay between devices on the bench. The two region reads above hold the
   // configuration the 650 ran the first and second bench runs on, every InterDeviceDelay at 5 and then
   // the KPN box's at 20; this is the file written for the third, the Denon's at 20 and the KPN box's
   // back at 5, which nothing read back off the remote afterwards. Then the three runs, in that order.
@@ -1249,17 +1248,17 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // by MyHarmony and read off the bench 650 for what the two options change: the region and the container.
   h650_options_base: '20261008T1237Z-h650-options-region.bin',
   h650_options_config: '20261008T1238Z-h650-options-config.bin',
-  // The 650 holding section 341's emptied Listen to Music key, read before the first composed sequence's write, section 342.
+  // The 650 holding an emptied Listen to Music key, read before the first composed sequence's write.
   h650_bench_4_2_base: '20261008T1507Z-h650-bench-4-2-region.bin',
-  // Logitech's compile of the options setup with one sequence on Red in TV kijken, section 343.
+  // Logitech's compile of the options setup with one sequence on Red in TV kijken.
   h650_sequence_config: '20261009T0742Z-h650-sequence-config.bin',
-  // Logitech's compile with four favourites on the KPN box and four on the LG, section 344, and the
+  // Logitech's compile with four favourites on the KPN box and four on the LG, and the
   // remote after a sync with a second activity whose channels the LG changes.
   h650_favourites_config: '20261009T0850Z-h650-favourites-config.bin',
   h650_favourites_base: '20261009T0847Z-h650-favourites-synced-region.bin',
-  // The same setup compiled with MyHarmony's Remote Assistant set off, section 345.
+  // The same setup compiled with MyHarmony's Remote Assistant set off.
   h650_assistant_off_config: '20261009T0930Z-h650-assistant-off-config.bin',
-  // And with the tilt sensor off as well, section 346.
+  // And with the tilt sensor off as well.
   h650_tilt_off_config: '20261009T0950Z-h650-tilt-off-config.bin',
   // The region read before the write of our whole test setup, its compare base and restore point.
   h650_milestone_5_1_base: '20261009T1006Z-h650-milestone-5-1-before-region.bin',
@@ -1299,9 +1298,9 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_assistant_on: '20261205T1416Z-h650-assistant-on-region.bin',
   // The bench Harmony 650 holding the one bit letters control, read before the Panasonic's Power Off compile was written.
   h650_chapter7_base: '20261205T1740Z-h650-chapter7-base-region.bin',
-  // The bench Harmony 700's region before its empty configuration was written, section 382.
+  // The bench Harmony 700's region before its empty configuration was written.
   h700_before_empty: '20261013T1617Z-h700-before-empty-region.bin',
-  // The same with the empty configuration on it, section 383: the compare base for putting the original back.
+  // The same with the empty configuration on it: the compare base for putting the original back.
   h700_empty_on: '20261014T0610Z-h700-empty-on-region.bin',
   h700_before_setup: '20261014T1108Z-h700-before-setup-region.bin',
   h700_six_on: '20261014T1202Z-h700-six-on-region.bin',
@@ -1484,7 +1483,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   learned_channel_up_four_units_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
   kpn_channel_up_original_run: 'reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
   kpn_channel_up_original_monitor_log: 'reads/20261201T1108Z-ir-monitor.jsonl',
-  // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
+  // The bench Harmony 700 as it arrived, in safe mode: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two
   // pages read again after a Harmony Desktop sync are byte identical, so that sync wrote no application
@@ -1498,7 +1497,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // restored and nothing else changed.
   h700_repaired_internal_fe: '20260929T1345Z-h700-repaired-internal-fe-region.bin',
   h700_repaired_internal_ff: '20260929T1345Z-h700-repaired-internal-ff-region.bin',
-  // Either side of a Harmony Desktop sync with the remote running 2.5, section 296: the firmware and
+  // Either side of a Harmony Desktop sync with the remote running 2.5: the firmware and
   // the staging chip untouched, and two records appended to the settings store in page 0xFF.
   h700_prehd_internal_fe: '20260929T1422Z-h700-prehd-internal-fe-region.bin',
   h700_prehd_internal_ff: '20260929T1422Z-h700-prehd-internal-ff-region.bin',
@@ -1506,7 +1505,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_posthd_internal_fe: '20260929T1426Z-h700-posthd-internal-fe-region.bin',
   h700_posthd_internal_ff: '20260929T1426Z-h700-posthd-internal-ff-region.bin',
   h700_posthd_staging_region: '20260929T1426Z-h700-posthd-staging-region.bin',
-  // Section 297: the staging region blank after a stage run stopped past its erase, then the unit
+  // The staging region blank after a stage run stopped past its erase, then the unit
   // after 2.8 was staged and installed, its application the 2.8 image and nothing else changed.
   h700_after_failed_stage_region: '20260929T1538Z-h700-after-failed-stage-region.bin',
   h700_28_internal_fe: '20260929T1541Z-h700-28-internal-fe-region.bin',
@@ -1519,7 +1518,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // anything was written to it, and the compare base for its first block rehearsal. Its container
   // is `h600_config` exactly, which is why it is out of the corpus.
   h600_config_region: '20261001T0900Z-h600-config-region-region.bin',
-  // Section 302: the whole external flash before, the rehearsal's own output for block 0x030000,
+  // The whole external flash before, the rehearsal's own output for block 0x030000,
   // and the two reads after it in a new session, the region and the 192 KiB below it.
   h600_external_region: '20261001T0859Z-h600-external-region.bin',
   h600_internal_fe_region: '20261001T0857Z-h600-internal-fe-region.bin',
@@ -1606,30 +1605,30 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h600_delay_ir_after: '20261001T100643Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
   h600_delay_ir_monitor_before: '20261001T0934Z-ir-monitor.jsonl',
   h600_delay_ir_monitor_after: '20261001T0940Z-ir-monitor.jsonl',
-  // The settings store read over USB, section 304: the first run, which refused the first reply on a
+  // The settings store read over USB: the first run, which refused the first reply on a
   // status byte this library had misread, and the run after the correction, 41 of 41 agreeing.
   h600_settings_read_refused: '20261001T1300Z-h600-settings-read.txt',
   h600_settings_read: '20261001T1310Z-h600-settings-read.txt',
   // The store's two blocks before and after the KPN box's saved delay was cleared over USB, and the
-  // write's journal, section 305. The two names above sort after these and were read before them: their
+  // write's journal. The two names above sort after these and were read before them: their
   // stamps are labels, not the time of the read.
   h600_settings_before_clear: '20261001T1306Z-h600-settings-before.bin',
   h600_settings_after_clear: '20261001T1306Z-h600-settings-after.bin',
   h600_settings_clear_journal: '20261001T1306Z-h600-settings-journal.txt',
-  // After the battery pull that followed the clear: the bench test, the variable bank and the store,
-  // section 305. Its frames are in the monitor log of section 303's second run, still being appended to.
+  // After the battery pull that followed the clear: the bench test, the variable bank and the store.
+  // Its frames are in the monitor log of the second run that heard the saved delay override the
+  // configuration's, still being appended to.
   h600_delay_ir_cleared: '20261001T134324Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
   h600_ram_after_clear: '20261001T1400Z-h600-ram-e00-after-clear.txt',
   h600_settings_read_after_start: '20261001T1401Z-h600-settings-read-after-start.txt',
-  // The configuration's delay raised to 45 again with nothing saved over it, heard, and put back,
-  // section 305.
+  // The configuration's delay raised to 45 again with nothing saved over it, heard, and put back.
   h600_kpn45_second_write_log: '20261001T1420Z-h600-kpn45-second-write-run.log',
   h600_delay_ir_kpn45_heard: '20261001T140541Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
   h600_ram_after_kpn45_second: '20261001T1440Z-h600-ram-e00-after-kpn45-second.txt',
   h600_kpn15_second_restore_log: '20261001T1442Z-h600-kpn15-second-restore-write-run.log',
   // The Harmony 650 programmed through MyHarmony with the same Panasonic television as the 600, its whole
-  // configuration read over USB, and that account record's power settings for every device on it,
-  // section 305: the television's PowerOn and PowerOff held for 1000 ms and no other device's held.
+  // configuration read over USB, and that account record's power settings for every device on it:
+  // the television's PowerOn and PowerOff held for 1000 ms and no other device's held.
   h650_panasonic_config: '20261001T1434Z-h650-panasonic-config.bin',
   h650_panasonic_account_features: '20261001-h650-account-power-features.json',
   // And the catalogue's own features for that model, copied the way MyHarmony's add device flow does.
@@ -1637,36 +1636,37 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // And that catalogue entry's own timing record, read off the service the same day.
   h650_panasonic_catalogue_device: 'GlobalDeviceManager_GetGlobalDevices.json',
   // The archive's raw capture of every catalogue device's features, a release asset of the archive and
-  // not in its checkout: what its projected action lists are checked against for order, section 305.
+  // not in its checkout: what its projected action lists are checked against for order.
   // Named by its path: `make catalogue-raw` keeps a superseded release's files in a `previous-` folder
   // beside it under the same file name, and the capture in use is the one at this path.
   ir_archive_raw_features: 'work/ir-archive-raw/device_features_raw.jsonl.gz',
   // Logitech's own compiles of the first test account's Harmony 700 and Harmony 650 records with five
-  // catalogue devices added for the purpose, each holding a power press for a stated time, section 306.
+  // catalogue devices added for the purpose, each holding a power press for a stated time.
   h700_power_hold_compile: '20261002-h700-power-hold-compile.EzHex',
   h650_power_hold_compile: '20261002-h650-power-hold-compile.EzHex',
-  // Two more rounds of the same, section 307: five families on the 700 and 650 records, then three devices
+  // Two more rounds of the same: five families on the 700 and 650 records, then three devices
   // in the Panasonic television's own family on the 700, each round's devices removed again.
   h700_power_hold_compile_2: '20261002-h700-power-hold-2-compile.EzHex',
   h650_power_hold_compile_2: '20261002-h650-power-hold-2-compile.EzHex',
   h700_power_hold_compile_3: '20261002-h700-power-hold-3-compile.EzHex',
-  // A fourth, section 308: three devices on the 700, each chosen so one of section 307's readings stood alone.
+  // A fourth: three devices on the 700, each chosen so that each reading of the frame count predicted,
+  // on one device, a count the other two did not.
   h700_power_hold_compile_4: '20261002-h700-power-hold-4-compile.EzHex',
   // The Panasonic television's original remote, power taps and holds, as the bench infrared monitor heard
-  // them, cut out of its running log so the window cannot grow, section 306.
+  // them, cut out of its running log so the window cannot grow.
   panasonic_original_remote_power: '20261002T1148Z-panasonic-original-remote-power.jsonl',
   // A bench run timing how long the Panasonic's Power must be held to switch it on, from its own remote
-  // and from the Harmony 650, and that run's slice of the monitor log, section 306.
+  // and from the Harmony 650, and that run's slice of the monitor log.
   panasonic_power_threshold_run: '20261002T115945Z-ir-test-panasonic-television-how-long-must-power-be-held-and-what-the-harmony-650-sends.json',
   panasonic_power_threshold_frames: '20261002T1159Z-panasonic-power-threshold.jsonl',
-  // The same region read after block 0x030000 was written back unchanged, section 300.
+  // The same region read after block 0x030000 was written back unchanged.
   h700_after_rehearsal_region: '20260929T1923Z-h700-after-rehearsal-config-region-region.bin',
   // And the rehearsal's own output for that write, which is the only record that it erased.
   h700_rehearsal_log: '20260929T1922Z-h700-block-030000-rehearsal-run.log',
   // The same region after the 700's first real configuration write, the Denon's power on delay from
   // 60 to 90 tenths: two bytes differ from the read above. The compare base for putting it back.
   h700_delay90_region: '20261001T0758Z-h700-delay90-region.bin',
-  // The 700's Denon power on delay write, section 301: the writer's own output for the raise to 90
+  // The 700's Denon power on delay write: the writer's own output for the raise to 90
   // tenths, for the revert's first attempt that stopped on a read after its first erase, and for
   // the rerun that completed it; the region read after the revert, byte for byte the read before
   // the raise; and the three infrared test runs, before, after and restored.
@@ -1681,17 +1681,16 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_delay_ir_monitor: '20261001T0625Z-ir-monitor.jsonl',
   // The 650's internal page 0xFE, whose safe mode image carries the same install routine.
   h650_internal_fe: '20260927T0840Z-h650-internal-fe-region.bin',
-  // Three snapshots of the 650's state variables across an activity and a bare restart, section 283.
+  // Three snapshots of the 650's state variables across an activity and a bare restart.
   h650_ram_activity_restart: '20260927T1150Z-h650-ram-activity-restart.bin',
-  // The 650's data memory 0x000..0xDFF before and after a third bare restart, section 283.
+  // The 650's data memory 0x000..0xDFF before and after a third bare restart.
   h650_ram_across_restart: '20260927T1210Z-h650-ram-across-restart.bin',
-  // The 650's data memory bank 0xE00..0xEFF before and after a fourth bare restart, at rest,
-  // section 283.
+  // The 650's data memory bank 0xE00..0xEFF before and after a fourth bare restart, at rest.
   h650_bank_e_across_restart: '20260927T1320Z-h650-bankE-across-restart.bin',
-  // The arch 9 safe mode container, cut out of the 525's own firmware region at flash 0x818000 on
-  // 8 August 2026. Section 76 kept it out of the corpus because it contradicted six corpus claims;
-  // section 77 read one of them and section 78 read four more, so what is left is base slot 1's
-  // extent and the log area's range, both recorded rather than asserted. It is the only container
+  // The arch 9 safe mode container, cut out of the 525's own firmware region at flash 0x818000. It
+  // is kept out of the corpus because it contradicted six corpus claims; five of them have since been
+  // read, so what is left is base slot 1's extent and the log area's range, both recorded rather than
+  // asserted. It is the only container
   // whose font sets do not start at code 1, which is what made that field readable at all.
   h525_safemode_ahcm: '20260808-harmony-525-safemode-ahcm.bin',
   arch8_config_a: 'Update.EZHex',
@@ -1711,27 +1710,27 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h890_config: 'H890-Bedroom-1.EZHex',
   // The Harmony 895, arch 10, contributed as issue 34 on 25 August 2026 and the **first arch 10
   // sample whose contents its owner stated**: six devices and five activities, named in the issue.
-  // That makes it the calibration case the slot mapping search never had, and section 178 is what it
-  // settled. Read 2 of five, the consensus: reads 2, 4 and 5 are byte identical where 1 and 3 differ,
-  // which is the arch 10 read corruption of section 122 being mitigated by reading five times.
+  // That makes it the calibration case the slot mapping search never had: it shows the Harmony 890
+  // and 895's layout is not the base layout with insertions. Read 2 of five, the consensus: reads 2, 4
+  // and 5 are byte identical where 1 and 3 differ, which is an arch 10 read's duplicated 54 byte chunks
+  // being mitigated by reading five times.
   h895_config: 'H895-Read-2.EZHex',
   // A second read of the same remote, ten hours later. Its container is byte identical and the file is
   // 594 bytes shorter, all of it trailing slack past the trailer, so this is what a **stable** arch 10
-  // read looks like and it is the control for the pair below. Section 122.
+  // read looks like and it is the control for the pair below.
   h890_config_rescan: 'H890-Bedroom-1-New.EZHex',
   // The second 890, here for being **inconsistent with itself**: its header declares an end 864 bytes
   // before its own end marker, and its trailer checksum does not recompute under any extent tried. It
-  // is what turned the circular base check into one that can fail. Section 117.
+  // is what turned the circular base check into one that can fail.
   h890_config_2: 'H890-Bedroom-2.EZHex',
   // A second read of **that** remote, and the pair is the finding: this one puts the end marker 108
   // bytes past the declared end where the first put it 864, and recomputes a different checksum, while
   // both declare the same header, the same 23 pointers and the same clock record byte for byte. So it
   // is one config read twice, and what separates the reads is **whole 54 byte chunks duplicated**, 16
-  // in the first and 2 in this one, with nothing lost. Remove them and this file verifies. Section 122,
-  // which is where section 117's writer rail came off.
+  // in the first and 2 in this one, with nothing lost. Remove them and this file verifies.
   h890_config_2_rescan: 'H890-Bedroom-2-New.EZHex',
-  // Three more reads of the same remote, contributed on 12 August 2026 after section 122 was written,
-  // which is what makes them its out of sample test: 11, 13 and 17 chunks over the config where the
+  // Three more reads of the same remote, contributed after the duplicated chunks were described,
+  // which is what makes them an out of sample test: 11, 13 and 17 chunks over the config where the
   // prediction was a whole number and nothing else. All three are damaged and all three repair to the
   // same 396225 bytes. The extension is the contributor's own typo, left as sent.
   h890_config_2_redump_1: 'H890-Bedroom-2-Redump-1.EZHez',
@@ -1743,24 +1742,24 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_config: 'harmony700.EZHex',
   h700_config_2: 'harmony700-2.EZHex',
   // Two Harmony 650 configurations posted by two other owners as harmony-decompiler issues 36 and 8,
-  // downloaded 7 October 2026. Read for section 323's key calibration only: activities set up by people
+  // read for the key calibration of an activity's key map only: activities set up by people
   // outside this project, on the model the bench compiles for.
   h650_issue36_config: 'H650-Config.EZHex',
   h650_issue8_config: 'Harmony_650.EZHex',
   // The first harvest compile, the Denon AVR-X4800H and the LG OLED65G26LA on a test account's Harmony
-  // One record, and the same two devices on its Harmony 650 record, with no activity, 7 October 2026.
+  // One record, and the same two devices on its Harmony 650 record, with no activity.
   // Copies of `work/harvest/first-run` and `check-650`'s `compile-001-Result.EzHex` under a name of
-  // their own, since every harvest compile carries that name. Section 337.
+  // their own, since every harvest compile carries that name.
   harvest_one_two_devices: 'harvest-one-two-devices.EzHex',
   harvest_650_two_devices: 'harvest-650-two-devices.EzHex',
   // The three harvest compiles of `work/harvest/families-one`, infrared families on a test account's
-  // Harmony One record, seven catalogue devices among them, 7 October 2026, copied under names of their
-  // own as the first one was. Registered for section 393, where a Harmony One device's power on delay is the catalogue's.
+  // Harmony One record, seven catalogue devices among them, copied under names of their
+  // own as the first one was. Registered to show that a Harmony One device's power on delay is the catalogue's.
   harvest_one_families_1: 'harvest-one-families-1.EzHex',
   harvest_one_families_2: 'harvest-one-families-2.EzHex',
   harvest_one_families_3: 'harvest-one-families-3.EzHex',
-  // Two remotes given by a friend, Danny's own since 11 October 2026: a Harmony One with a dead display
-  // as it came and after his legacy setup was synced onto it, and a Harmony 525 as it came.
+  // Two remotes given by a friend and now ours: a Harmony One with a dead display as it came and after
+  // a legacy setup was synced onto it, and a Harmony 525 as it came.
   // `dumps/danny/harmony-one-friend/` and `harmony-525-friend/`.
   one_friend_asfound_config: 'one-friend-asfound-config.bin',
   one_friend_legacy_sync_config: 'one-friend-legacy-sync-config.bin',
@@ -1815,15 +1814,15 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // own configuration back. Filed under these names, without the read's stamp, so they could be named before the read.
   h665_combined_on: 'h665-combined-on-region.bin',
   h665_combined_on_2: 'h665-combined-on-2-region.bin',
-  // The spare Harmony One either side of a sync, 7 August 2026. findings.md section 58.
+  // The spare Harmony One either side of a sync: a pair compiled to order by Logitech's service.
   one_spare_before_sync: 'one-spare-before-sync-config.bin',
   one_spare_after_sync: 'one-spare-after-sync-config.bin',
-  // A third state of that same unit, 23 August 2026: Danny's real Classic era configuration,
+  // A third state of that same unit: a real Classic era configuration of ours,
   // imported into a MyHarmony account and synced onto it by Logitech's own software. **The richest
   // known answer sample here**, because the account behind it is one we hold credentials for, so
   // every device and activity name a reader extracts can be checked against what Logitech says the
   // account holds. Five devices and seven activities against the other three samples' three and two.
-  // Out of the corpus wide lists like them. Section 155.
+  // Out of the corpus wide lists like them.
   one_spare_myharmony: 'one-spare-myharmony-config.bin',
   // A fourth state of that same unit, read on 30 August 2026 **because the write rehearsal refused**:
   // the remote held a configuration none of the three above matches, six devices and 475 codes
@@ -1834,12 +1833,11 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // where `packages/usb` is withheld whole, so a comment in this file pointing at the write path
   // widens what a reviewer sees. `TheWriteReviewWithholdListIsComplete` caught the first wording.
   one_spare_20260830: '20260830T1430Z-harmony-one-spare-config.bin',
-  // The same unit read again **after** the first write this project ever performed, section 222: one
-  // 64 KiB block of its own configuration erased and put back unchanged on 30 August 2026. It is byte
+  // The same unit read again **after** the first write this project ever performed: one
+  // 64 KiB block of its own configuration erased and put back unchanged. It is byte
   // identical to `one_spare_20260830` and that identity is the whole point of keeping it, which is
   // also why it is excluded from the parseable population: counting it would count one configuration
-  // twice. The verification read failed twice before it succeeded, section 222, which is recorded
-  // there and unexplained.
+  // twice. The verification read failed twice before it succeeded, which is unexplained.
   one_spare_after_first_write: '20260830T1618Z-harmony-one-spare-after-first-write-config.bin',
   // The same unit again, read on 1 September 2026 **after the first write that changed something**:
   // two power on delay operands raised, in one 64 KiB block, checksum neutral because both sit at
@@ -1850,7 +1848,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // the device having been changed, this is now the only image its byte compare can match.
   one_spare_20260901_delay: '20260901T0555Z-one-spare-20260831-delay-config.bin',
   // And the state after the **second** changing write, an hour later: the receiver's power on delay
-  // raised from six seconds to ten, which is the change the bench could see, section 236. Registered
+  // raised from six seconds to ten, which is the change the bench could see, since the delay is per
+  // device. Registered
   // for the same reason as the row above, which is the reason itself: after a write the remote
   // matches no dump, so the compare in front of the next write refuses until a fresh read exists, and
   // that includes the write that puts the original bytes back. Excluded from the parseable population
@@ -1865,8 +1864,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // makes it a second independent read rather than a new claim. Excluded from the parseable
   // population for the same reason the reads above are.
   one_spare_20260901_region: '20260901T084229Z-one-spare-region-0x40000-0x1e0000.bin',
-  // **The first configuration this project's own codec produced and put on a remote**, 1 September
-  // 2026, section 237. It is `one_spare_20260830` with one device's power on delay raised from six
+  // **The first configuration this project's own codec produced and put on a remote.** It is
+  // `one_spare_20260830` with one device's power on delay raised from six
   // seconds to ten, through `setPowerOnDelay` and `applyEdits`, so it differs in two bytes: the
   // operand, and the trailer checksum a megabyte further on that `applyEdits` restamped. Those two
   // land in different 64 KiB blocks, which is the measurement behind a same length edit costing two
@@ -1876,71 +1875,73 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // The same state read as a region, so the revert has known good content for both blocks. Its
   // leading bytes are `one_spare_written_by_us` exactly and its tail is unchanged from
   // `one_spare_20260901_region`, which together say the write reached those two bytes and nothing
-  // else in 1703936. **This is the fourth region or container of one unit registered in a day**, and
-  // that is the wart section 237 records rather than solves: a write invalidates the dump the next
+  // else in 1703936. **This is the fourth region or container of one unit registered in a row**, and
+  // that is a wart recorded rather than solved: a write invalidates the dump the next
   // one compares against, so the compare that makes a write recoverable is also what makes it one
   // way until a fresh read exists.
   one_spare_written_region: '20260901T091517Z-one-spare-written-region-0x40000-0x1e0000.bin',
-  // The spare as the first write that added a device left it, 3 September 2026, section 242: the
-  // first candidate of section 241 byte for byte over its 1668321 bytes, then zero fill. The compare
+  // The spare as the first write that added a device left it: the first candidate of the seventh
+  // device composed onto a third page, byte for byte over its 1668321 bytes, then zero fill. The compare
   // base for the second write, which carries readable labels and a stamp.
   one_spare_plus_lg_region: '20260903T092929Z-one-spare-plus-lg-region-0x40000-0x1e0000.bin',
-  // The state the second device write left the spare in, 3 September 2026: 24 of its 25 blocks hold
+  // The state the second device write left the spare in: 24 of its 25 blocks hold
   // the second candidate and 0x70000 is erased flash. Read because the previous dump had stopped
-  // being the unit's content, which is what the writer's compare refused on. Section 242.
+  // being the unit's content, which is what the writer's compare refused on.
   one_spare_mixed_region: '20260903T104804Z-one-spare-mixed-region-0x40000-0x1e0000.bin',
-  // The state the second device write left the spare in once it was finished, 3 September 2026: the
+  // The state the second device write left the spare in once it was finished: the
   // mixed region above with 0x70000 filled in, so its first 1668291 bytes are the second candidate
   // byte for byte. Read as the compare base for the first write to use the whole eight step
-  // sequence, section 246, since the dump a write compares against is invalidated by that write.
+  // sequence, since the dump a write compares against is invalidated by that write.
   one_spare_plus_lg2_region: '20260903T172120Z-one-spare-plus-lg2-region-0x40000-0x1e0000.bin',
-  // And the same unit after the first write to use the whole eight step sequence, section 247:
+  // And the same unit after the first write to use the whole eight step sequence:
   // one power on delay raised, so it is the region above with two bytes different, the operand
   // and the trailer checksum, in two different erase blocks.
   one_spare_denon65_region: '20260903T174116Z-one-spare-denon65-region-0x40000-0x1e0000.bin',
-  // And after the revert that was also section 248's control: **byte for byte identical to
+  // And after the revert that was also the control separating the sequence's two steps: **byte for byte identical to
   // `one_spare_plus_lg2_region` over all 1703936 bytes**, which is why it is here rather than
   // being left out as a duplicate. The identity is the claim, and it is asserted.
   one_spare_reverted_region: '20260903T175608Z-one-spare-reverted-region-0x40000-0x1e0000.bin',
-  // The region as it stands after the first activity write, read 7 September 2026 because that
+  // The region as it stands after the first activity write, read because that
   // write invalidated every dump a later one compares against: the remote no longer matches
   // `one_spare_reverted_region`, so this is the known good content for the next erase. Its
-  // configuration is the one whose state table header section 276 refuses, so it is deliberately
+  // configuration is the one whose state table header is refused, its `wide` too small for the state
+  // variables above it, so it is deliberately
   // **not** a sample of anything: it is the only artefact here holding a container this project
   // built and the remote will not run.
   one_spare_lg_activity_region: '20260907T1042Z-one-spare-lg-activity-region.bin',
-  // And after the second activity write, read 8 September 2026 as the compare base for the third.
-  // The configuration on it is the one whose power variable sits **above** `narrow`, section 277,
+  // And after the second activity write, read as the compare base for the third.
+  // The configuration on it is the one whose power variable sits **above** `narrow`,
   // so like the entry above it holds a container this project built and the remote runs without
   // starting the device. Not a sample of anything: it is a known good baseline for an erase.
   one_spare_narrow_base: '20260908T1323Z-one-spare-narrow-base-region.bin',
-  // And after the third activity write, 8 September 2026. **It is also the proof that a read like
-  // this is unnecessary**, section 277: the previous region with the container overlaid equals this
+  // And after the third activity write. **It is also the proof that a read like
+  // this is unnecessary**: the previous region with the container overlaid equals this
   // read on all 1703936 bytes, so a write's compare base can be constructed rather than read.
   one_spare_probe_base: '20260908T1347Z-one-spare-probe-base-region.bin',
   one_spare_retarget_base: '20260908T1513Z-one-spare-retarget-base-region.bin',
   one_spare_paired_base: '20260908T1532Z-one-spare-paired-base-region.bin',
-  // After the paired write, read as the compare base for the working screen write, section 279. It
+  // After the paired write, read as the compare base for the working screen write. It
   // equals `one_spare_paired_base` with the paired container laid over it, all 1703936 bytes.
   one_spare_screen_base: '20260924T1430Z-one-spare-screen-base-region-region.bin',
-  // After the working screen write, the compare base for the power off write, section 280. It equals
+  // After the working screen write, the compare base for the power off write. It equals
   // `one_spare_screen_base` with that write's container laid over it, all 1703936 bytes.
   one_spare_poweroff_base: '20260924T1514Z-one-spare-poweroff-base-region-region.bin',
   // After the power off write and everything since, read as the compare base for the four page
-  // activity menu write, section 293.
+  // activity menu write.
   one_spare_page4_base: '20260929T0533Z-one-spare-page4-base-region-region.bin',
   one_spare_track_start: '20261015T1122Z-one-spare-track-start-region.bin',
   // The same unit unchanged, read 28 blocks long because the configuration with our look outgrew the read above.
   one_spare_look_base: '20261016T1030Z-one-spare-look-base-region.bin',
-  // The spare after the configuration with our look was written, section 399: the compare base for the next.
+  // The spare after the configuration with our look was written: the compare base for the next.
   one_spare_look_written: '20261016T1104Z-one-spare-look-written-region.bin',
   // The spare after the light timer test: the same configuration with timers 2 and 7 raised.
   one_spare_glow_written: '20261016T1131Z-one-spare-glow-written-region.bin',
-  // The spare after the page key light write, section 400.
+  // The spare after the page key light write.
   one_spare_arrows_written: '20261016T1200Z-one-spare-arrows-written-region.bin',
   one_spare_bottom_written: '20261017T0858Z-one-spare-bottom-written-region.bin',
   one_spare_light60_written: '20261017T0944Z-one-spare-light60-written-region.bin',
-  // The spare at 20 s without the Remote Assistant at start, section 403: the compare base for section 404's write.
+  // The spare at 20 s without the Remote Assistant at start: the compare base for the write that
+  // gave a composed device page's rows their click.
   one_spare_noassistant_written: '20261017T1106Z-one-spare-noassistant-written-region.bin',
   one_spare_tourfree_base: '20261023T0704Z-one-spare-tourfree-base-region.bin',
   one_spare_tourfree_written: '20261023T0909Z-one-spare-tourfree-written-region.bin',
@@ -1964,31 +1965,30 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts`.
   one_subscreens_icon_document: 'work/subscreens-one-spare/one-subscreens-icon.json',
   one_subscreens_icon_run: 'reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json',
-  // Two configs Logitech compiled to a specification we wrote, 13 August 2026: the corpus's only
-  // known answer samples. Section 132. Not in the corpus wide lists, on purpose; see tests/lab.py.
+  // Two configs Logitech compiled to a specification we wrote: the corpus's only
+  // known answer samples. Not in the corpus wide lists, on purpose; see tests/lab.py.
   calibration_one: 'calibration-one-spare.bin',
   calibration_h600: 'calibration-h600.bin',
-  // The third, 23 August 2026: the same account and the same Harmony One as `calibration_one`, with
+  // The third: the same account and the same Harmony One as `calibration_one`, with
   // three favourite channels added and nothing else. **The first config anywhere to populate base
-  // slot 16**, which section 39 read out of firmware and no found config exercises. Section 154.
+  // slot 16**, which was read out of firmware and which no found config exercises.
   calibration_favchannels: 'calibration-favchannels.bin',
-  // The fourth, 23 August 2026, and the first from the **second** test account: Danny's spare Harmony
+  // The fourth, and the first from the **second** test account: the spare Harmony
   // One with five favourite channels, two of them written with a leading zero. Those two do not use
   // base slot 16 at all, they send one digit code each in order, which is what this sample settled.
   // Six devices, one of them referenced by no activity, which refutes the note that the generator
-  // drops such a device. Section 156.
+  // drops such a device.
   calibration_favzero: 'calibration-favzero.bin',
-  // The fifth, 24 August 2026, and the largest: fifteen appliances chosen so that every protocol family
+  // The fifth, and the largest: fifteen appliances chosen so that every protocol family
   // in Logitech's catalogue that the corpus could not settle appears in it, compiled by their own
-  // generator. It is what eighteen of the rhythm table's entries are measured off, sections 160 to 163.
-  // **Renamed twice, and both times the name was saying something false.** Their service hands it back
-  // as `Result.EzHex`, and eight files in this lab carry that name, so a lookup by it resolves to
-  // whichever the walk reaches first. It is also not an EZHex: there is no XML header on it at all,
-  // just the bare container, which is what section 132 said the download is. Under the old extension it
-  // joined the population of EZHex files whose signed header is checked and failed four of those
-  // checks, correctly. Section 165.
+  // generator. It is what eighteen of the rhythm table's entries are measured off.
+  // **Named for what it is.** Their service hands it back as `Result.EzHex`, and eight files in this
+  // lab carry that name, so a lookup by it resolves to whichever the walk reaches first. It is also not
+  // an EZHex: there is no XML header on it at all, just the bare container, which is what the download
+  // is. Under an EZHex extension it would join the population of EZHex files whose signed header is
+  // checked and fail four of those checks.
   compiled_protocols: 'compiled-20260824-protocols-gspm.bin',
-  // **The second of these, 24 August 2026 in the evening**, made the same way and for the same reason:
+  // **The second of these**, made the same way and for the same reason:
   // ten more appliances chosen so that Logitech's compiler emits the families the first one did not
   // reach. It sits beside a `catalogue-commands.json` of its own, which is the fix for what went wrong
   // between the two: the first sample's catalogue capture lived at one mutable path in the working
@@ -1997,45 +1997,44 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // The third, an hour later: the four appliances the second sitting had no room for, plus the
   // Microsoft one whose account name the rebuilt capture of the first could not recover.
   compiled_protocols_3: 'compiled-20260824c-protocols-gspm.bin',
-  // The phase 7 pair, 25 August 2026: the calibration account's Harmony One compiled without and
+  // The phase 7 pair: the calibration account's Harmony One compiled without and
   // with the LG 42LM3400, ten minutes apart, nothing else changed between the two. The known
   // answer for `docs/adding-a-device.md` phase 7: what Logitech's generator adds for the same
   // television `composeDevice` adds, compared in `packages/config/test/compose/compose.test.ts`. Not in the
-  // corpus wide lists, like every compiled-to-order sample. Section 174.
+  // corpus wide lists, like every compiled-to-order sample.
   // The Harmony 350, arch 16, read with concordance since this library's transport does not reach
-  // the file based family, section 193. Named here so the golden comparison can load it; it is
-  // deliberately outside every corpus wide population, section 194.
+  // the file based family. Named here so the golden comparison can load it; it is
+  // deliberately outside every corpus wide population.
   h350_config: 'harmony-350-config.bin',
-  // The **programmed** Harmony 350, read off the remote by this library rather than by concordance,
-  // section 262. Danny put four devices, one activity and five favourite channels on it through
+  // The **programmed** Harmony 350, read off the remote by this library rather than by concordance.
+  // Four devices, one activity and five favourite channels were put on it through
   // Logitech's service, so it is a known answer sample of the same kind as the two compiled ones:
   // what is on the remote was chosen before the file was read. Its pair with the factory
   // configuration is what named the number sender, since only one slot goes from a count of zero to
   // a count of one. Outside every corpus wide population, like its factory twin.
   h350_programmed_config: 'harmony-350-programmed-config.bin',
-  // The same remote again with the **Playstation 3 removed and nothing else changed**, section 263.
+  // The same remote again with the **Playstation 3 removed and nothing else changed**.
   // A one device differential, where the pair before it moved the device count and the favourites
   // together: this is what named raw slot 6 as one entry per device and settled which infrared group
   // each device owns, since exactly one group empties. Outside every corpus wide population.
   h350_three_devices_config: 'harmony-350-three-devices-config.bin',
-  // A second hand **Harmony 300** read as it arrived, section 264. The second model on arch 16, where
+  // A second hand **Harmony 300** read as it arrived. The second model on arch 16, where
   // everything before it rested on one remote, and Logitech separates the two skins in the places
   // that count: four devices against eight and no long press against long press. Nobody here
   // programmed it, so its configuration is a previous owner's and its device names are a stranger's.
   // Outside every corpus wide population, like the three Harmony 350 containers.
   h300_config: 'harmony-300-config.bin',
-  // The same Harmony 300 after Danny put four devices on it through MyHarmony, section 265. It is
+  // The same Harmony 300 after four devices were put on it through MyHarmony. It is
   // the second remote whose before and after this project holds, and what it settles is what the
-  // as-found configuration alone could not: raw slot 8 holds twice the device count here too, so
-  // section 264's refutation was reading the **compiler's** age rather than the model, its one
-  // outlier having been built in 2011. Its own number sender is the other half: four favourite
+  // as-found configuration alone could not: raw slot 8 holds twice the device count here too, so an
+  // as-found configuration where it does not reflects the **compiler's** age rather than the model,
+  // its one outlier having been built in 2011. Its own number sender is the other half: four favourite
   // channels, 1, 2, 3 and 666, were entered on this remote before the read and the file states those
-  // four, so it is a known answer sample. This said "no favourite channel was chosen for it"<!--superseded--> until 9
-  // October 2026, the premise section 265 withdrew. Outside every corpus wide population, like the
+  // four, so it is a known answer sample. Outside every corpus wide population, like the
   // four before it.
   h300_programmed_config: 'harmony-300-programmed-config.bin',
-  // A Harmony 350 configuration another owner posted as harmony-decompiler issue 37, received 7 October
-  // 2026: the only configuration here that gives a device key a second device, which is where
+  // A Harmony 350 configuration another owner posted as harmony-decompiler issue 37: the only
+  // configuration here that gives a device key a second device, which is where
   // the stored form of a device key's long press was read. The file is a ZIP (LZMA) holding Description.xml and the
   // bare container as `Result.EzHex`, a name eight lab files share, so the fixture is the ZIP and a reader
   // takes the container out of it. Neither parser takes the ZIP, so it stays outside every parseable and
@@ -2043,9 +2042,9 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h350_issue37_config: 'H350-Config.EZHex',
   phase7_before: 'phase7-before-gspm.bin',
   phase7_after: 'phase7-after-gspm.bin',
-  // The account's own command list, captured 13 August 2026: a name and a stated code per command,
+  // The account's own command list: a name and a stated code per command,
   // for the three devices of the calibration account. Not an image and not a config. It is here so
-  // that section 154's naming closure is a test rather than a paragraph: the digit tables of a number
+  // that naming base slot 16's records is a test rather than a paragraph: the digit tables of a number
   // sender are matched against these names through a decoded infrared frame, which needs both a
   // container reader and a frame decoder, and only TypeScript has the second.
   account_commands: 'GetCommands_mine.json',
@@ -2055,9 +2054,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // tables are asserted equal: a fixture on one side only is the drift this parity test exists for,
   // and it caught exactly that on the day this entry was added.
   desktop_webapp_main: 'en.desktop-app-main.js',
-  // MyHarmony decompiled to C#, three files of the sync flow. The reference client, decision 2: their
-  // code and the firmware are both read before anything is derived. Sections 202 and 203 are claims
-  // about what this code does, and `tests/logitech/test_host_client.py` recomputes them, so they are named here
+  // MyHarmony decompiled to C#, three files of the sync flow. The reference client: its
+  // code and the firmware are both read before anything is derived. That MyHarmony compiles no
+  // configuration for a Harmony Touch, and that a Touch fetches its own, are claims about what this
+  // code does, and `tests/logitech/test_host_client.py` recomputes them, so they are named here
   // only to keep the two fixture tables identical, which is what the parity test is for.
   myharmony_sync_model: 'RemoteSyncUserControlModel.cs',
   myharmony_update_manager: 'RemoteUpdateManager.cs',
@@ -2071,9 +2071,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // against a local stand-in for its discontinued server. 69572 lines, of which 69344 are packets.
   // It is the only capture here of a remote being driven by an implementation that is not ours, so
   // it is the one place our command encoder can be checked against an independent one rather than
-  // against itself. `software/classic/reports/run.log`, section 210.
+  // against itself. `software/classic/reports/run.log`.
   classic_read_capture: 'run.log',
-  // The classic client's three single byte memory services, decompiled. Section 211 is a claim about
+  // The classic client's three single byte memory services, decompiled. That the client verifies
+  // every byte it writes, within bounds sixteen times tighter than our rail, is a claim about
   // what this code does, so the claim has to be recomputable from the source rather than transcribed.
   // Logitech's expression, so it stays in the lab and nothing of it is quoted: what travels is which
   // bound is asserted and what happens after a write, which is functional fact. Python reads them;
@@ -2081,7 +2082,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   classic_ram_service: 'RamHidService.java',
   classic_eeprom_service: 'EepromHidService.java',
   classic_program_service: 'ProgramHidService.java',
-  // Five more of the same client's HID services, section 213: the shared base that all of them send
+  // Five more of the same client's HID services: the shared base that all of them send
   // through, the flash service that carries the write transfer, the system service with the identity
   // block erase, the state variable service, and the diagnostic service the liveness ping goes to.
   // Same rule as above: their code stays in the lab, and what travels is functional fact.
@@ -2090,8 +2091,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   classic_system_service: 'SystemHidService.java',
   classic_state_service: 'StateVariableHidService.java',
   classic_diagnostic_service: 'DiagnosticHidService.java',
-  // The update service, section 214. Section 210 mined its write transfer without registering
-  // it; what this fixture is for is the other half, the region address and size table, which
+  // The update service. Its write transfer is checked against the wire capture above; what this
+  // fixture is for is the other half, the region address and size table, which
   // is the source end of the closure in `packages/usb/test/transport/classic-capture.test.ts`.
   classic_update_service: 'UpdateHidService.java',
   // The same client's constants for arch 8, `Protocol8`, for one closure: the bootloader unlock it
@@ -2099,7 +2100,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // 880 and 885 bootloaders test, `tests/harmony_880_885/test_harmony_885_bootloader.py`. Two numbers travel, nothing else.
   classic_protocol8: 'Protocol8.java',
   // Two flash regions off the spare Harmony One, read by **Logitech's own client** rather than by
-  // anything here, section 215. The user config region is the first independent check this project
+  // anything here. The user config region is the first independent check this project
   // has ever had on `packages/remote/src/read.ts`: its leading bytes and our own dump of the same
   // unit agree exactly. The embedded one has no counterpart in the lab at all.
   vendor_region_user_config: 'vendor-region4-user-config.bin',
@@ -2463,7 +2464,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
 
 /**
  * Fixtures that parse as a container but must not join a corpus wide population, because the
- * container they parse to is **already in it under another name**. Section 215. Mirrors
+ * container they parse to is **already in it under another name**. Mirrors
  * `PARSEABLE_EXCLUDED` in `tests/lab.py`, and `parity.test.ts` compares the two.
  *
  * `vendor_region_user_config` is the whole user config region of the spare Harmony One as Logitech's
@@ -2493,7 +2494,7 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     // `vendor_region_user_config` above and the same shape: a region whose container is already
     // counted under the read it came from.
     'h525_region_820000',
-    // The Harmony 650's configuration region, section 282, excluded for a different reason: its
+    // The Harmony 650's configuration region, excluded for a different reason: its
     // container is counted nowhere, and whether the 650's configuration joins the corpus is a
     // decision of its own rather than a side effect of registering a compare base.
     'h650_config_region',
@@ -2501,7 +2502,7 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     'h650_delay90_region',
     // And after the composed LG television's write, for the same reason.
     'h650_lg_region',
-    // And after section 286's write, the introduction tour skipped, for the same reason.
+    // And after the write that skipped the introduction tour, for the same reason.
     'h650_notour_region',
     // And the same read again before the composed activity's write, one block longer, for the same reason.
     'h650_pre144_region',
@@ -2511,40 +2512,40 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     'h650_glow20_region',
     // And after it went to 10 seconds, for the same reason.
     'h650_glow10_region',
-    // And after LG kijken got its own device list, section 294.
+    // And after LG kijken got its own device list.
     'h650_devicelist_region',
     // The Harmony 700's configuration region on 2.8, for the same reason.
     'h700_28_config_region',
     // The Harmony 600's region before its first write, whose container is `h600_config` exactly.
     'h600_config_region',
-    // And after its first block was written back unchanged, section 302.
+    // And after its first block was written back unchanged.
     'h600_after_rehearsal_region',
     // External flash of the 600 from 0x000000, whole and its first 192 KiB: the container they parse
-    // to is the safe mode one at 0x020000. Section 302.
+    // to is the safe mode one at 0x020000.
     'h600_external_region',
     'h600_after_rehearsal_low',
     // And after the KPN box's power on delay was raised to 45 tenths.
     'h600_kpn45_region',
     // And after it was put back.
     'h600_kpn15_restored_region',
-    // And after its first block was written back unchanged, section 300.
+    // And after its first block was written back unchanged.
     'h700_after_rehearsal_region',
     // And after its Denon's power on delay was raised to 90 tenths.
     'h700_delay90_region',
-    // And after it was put back, section 301.
+    // And after it was put back.
     'h700_delay60_restored_region',
     // The Harmony 650's configuration after the Panasonic television was added through MyHarmony,
-    // section 305, out of the corpus for the reason
+    // out of the corpus for the reason
     // `h650_config_region` is: whether the 650 joins it is a decision of its own.
     'h650_panasonic_config',
     // Two compiles of account records carrying test devices that were removed straight afterwards, so no
-    // remote ever held either, section 306.
+    // remote ever held either.
     'h700_power_hold_compile', 'h650_power_hold_compile',
     'h700_power_hold_compile_2', 'h650_power_hold_compile_2', 'h700_power_hold_compile_3',
     'h700_power_hold_compile_4',
-    // The 650's region before section 309's test device, whose container is `h650_panasonic_config`.
+    // The 650's region before the held power test device, whose container is `h650_panasonic_config`.
     'h650_plasma_base',
-    // The 650's region after section 309's one byte write, a container already counted plus that edit.
+    // The 650's region after that device's one byte write, a container already counted plus that edit.
     'h650_seventh_base',
     // The 650's region after the seventh device, whose container is that write's file.
     'h650_combined_base',
@@ -2555,7 +2556,7 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     'h650_combined3_base',
     'h650_kpn_gap_base',
     'h650_denon_gap_base',
-    // The file written for section 335's third bench run, a container already counted plus one
+    // The file written for the third bench run of the delay between devices, a container already counted plus one
     // variable's value and the stamps a write restamps.
     'h650_denon_gap_config',
     // The region before the clock check, whose container is `h650_denon_gap_config`.
@@ -2574,18 +2575,18 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     'h650_power_off_long_press_compile', 'h650_assistant_offline_build',
     // External flash of the bench Harmony 700 from 0x000000, kept for the staged application at its
     // start. The container at 0x020000 is byte for byte `h700_gspm`, the embedded config the 2.8
-    // package carries as its region 3, so counting it would count that one twice. Section 295.
+    // package carries as its region 3, so counting it would count that one twice.
     'h700_staging_region',
-    // The same range either side of a Harmony Desktop sync, byte for byte the read above. Section 296.
+    // The same range either side of a Harmony Desktop sync, byte for byte the read above.
     'h700_prehd_staging_region', 'h700_posthd_staging_region',
-    // The blank staging region and the 2.8 staged one, section 297, whose container at 0x020000 is
+    // The blank staging region and the 2.8 staged one, whose container at 0x020000 is
     // `h700_gspm`'s like the others.
     'h700_after_failed_stage_region', 'h700_28_staging_region',
     // Two contributed Harmony 650 configurations, out of the corpus for the reason `h650_config_region`
     // is: whether the 650 joins it is a decision of its own, not a side effect of a calibration.
     'h650_issue36_config', 'h650_issue8_config',
     // Two harvest compiles of test devices removed straight afterwards, so no remote ever held either,
-    // the reason section 306's compiles are here.
+    // the reason the power hold compiles are here.
     'harvest_one_two_devices', 'harvest_650_two_devices',
     'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3',
     // The friend's Harmony One and Harmony 525, out of the corpus wide totals until joining is decided,
@@ -2646,7 +2647,7 @@ const SCRATCH = 'work';
  * `desktop_webapp_main` to its own directory and to a mirror seven levels down, and in both cases the
  * traversal order handed back the copy. The bytes are identical in both pairs, measured, so nothing
  * was wrong and nothing would have said so if a `work/` copy were edited: `docs/checksums.md`
- * claims provenance for a file that was not the one read. Section 139.
+ * claims provenance for a file that was not the one read.
  */
 function rank(path: string): [number, number, string] {
   const relative = LAB === undefined ? path : path.slice(LAB.length + 1);
@@ -2697,11 +2698,10 @@ function labIndex(): Map<string, string[]> {
       for (const entry of entries) {
         if (entry.startsWith('.')) continue;
         const full = join(dir, entry);
-        // **One guarded stat, not two.** The name match called `statSync` outside the `try`, so a
-        // dangling symlink carrying a lab image's name threw `ENOENT` out of `imagePath`, which made
-        // `skipUnless` throw instead of returning a skip and took the whole test file with it. The
-        // comment on the catch below already said a dangling symlink is not worth failing a run
-        // over, three lines under the call that did. Section 139.
+        // **One guarded stat, not two.** A `statSync` outside the `try` lets a dangling symlink
+        // carrying a lab image's name throw `ENOENT` out of `imagePath`, which makes `skipUnless`
+        // throw instead of returning a skip and takes the whole test file with it. A dangling
+        // symlink is not worth failing a run over.
         let entryStat;
         try {
           entryStat = statSync(full);
@@ -2800,12 +2800,10 @@ export function require_(name: keyof typeof IMAGES | string): Uint8Array {
  * configuration and **this project would be the one publishing it**, on behalf of a contributor who
  * sent a dump and was not asked. Publishing a checksum is fine; publishing that map for them is not.
  *
- * **The line is consent, not the data**, and saying it the other way put this in contradiction with
- * `packages/probe`, whose `SectionReport` publishes per slot addresses and lengths deliberately.
- * That is the same shape of information and the opposite situation: the probe runs on a contributor's
- * own machine, on their own remote, and produces a file they decide whether to send. Two stated
- * policies in one repository with no way for a reader to tell which was meant, found by review on
- * 13 August 2026 and reconciled here and in `report.ts` in one commit. Section 139.
+ * **The line is consent, not the data**, which is why this agrees with `packages/probe`, whose
+ * `SectionReport` publishes per slot addresses and lengths deliberately. That is the same shape of
+ * information and the opposite situation: the probe runs on a contributor's own machine, on their
+ * own remote, and produces a file they decide whether to send. `report.ts` says the same.
  */
 export function goldenVector(name: string): Record<string, unknown> | undefined {
   if (!LAB) return undefined;
@@ -2865,10 +2863,10 @@ const UNITS_DIRECTORY = 'units';
  * The recorded identity of a named unit, as hex text, or undefined when the lab has no record.
  *
  * **Why the lab and not this repository**: a unit identity is that remote's hardware identity, the
- * two GUIDs Logitech's own service takes as a serial, and this repository is public. Danny's
- * decision on 30 August 2026. FreeHarmony will keep the same value with the user's own data, which is
- * the same arrangement with a different owner, so the stored form is deliberately the plain hex
- * `unitIdentityText` produces rather than anything this package invents.
+ * two GUIDs Logitech's own service takes as a serial, and this repository is public. FreeHarmony
+ * will keep the same value with the user's own data, which is the same arrangement with a different
+ * owner, so the stored form is deliberately the plain hex `unitIdentityText` produces rather than
+ * anything this package invents.
  *
  * Undefined rather than throwing, like `load`, so a caller decides whether a missing record is a skip
  * or a refusal. Every write path here treats it as a refusal: without a record there is nothing to
@@ -2903,8 +2901,8 @@ export function unitIdentityPath(label: string): string {
  * rules about what may be copied out of each are opposite, so nothing here should read as though one
  * locator served both.
  *
- * Decision 15 in `docs/decisions.md` is what may cross into this repository from it: durations and
- * names, through our own converter, and never a file of the archive's own.
+ * What may cross into this repository from it is durations and names, through our own converter,
+ * and never a file of the archive's own.
  */
 function defaultIrArchive(): string | undefined {
   const sibling = normalize(join(REPO_ROOT, '..', 'logitech-harmony-ir-archive'));
@@ -2987,7 +2985,7 @@ export function skipUnlessIrArchiveRelease(release: string = IR_ARCHIVE_MEASURED
  * that the sample holds only what is listed; a test that reaches for a file outside it fails on that file's name,
  * which is the cue to list it and take the sample again.
  *
- * **In the lab, because the files are Logitech's**: decision 15 lets durations and names cross into this repository
+ * **In the lab, because the files are Logitech's**: only durations and names cross into this repository
  * and never a file of the archive's own, so the copy is private like everything else the lab holds, and a test that
  * reads it skips without the lab. **What this repository holds is the list**, `ir-archive-sample.sha256` beside this
  * package's manifest: every path of the sample with the SHA-256 it was copied at, checksums being what may be

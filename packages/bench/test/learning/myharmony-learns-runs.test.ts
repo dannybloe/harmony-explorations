@@ -1,6 +1,6 @@
 /**
  * Every learning unit on the bench learned the KPN box's Channel Up once more, off the box's own remote, after the
- * learn session was brought in line with Logitech's client, decision 61: its waits, the stop and the close after a
+ * learn session was brought in line with Logitech's client: its waits, the stop and the close after a
  * wait that runs out, a cancel moving on to the rest, and the readers on the file protocol and on the Harmony Touch
  * taking the first report's own sequence. Eight units ran it: the Harmony Touch, 300, 350, 600, 650, 665 and 700 and
  * the spare Harmony One. Seven kept a code from two presses that agree; the 700 did not until its sixth and seventh
@@ -11,8 +11,7 @@
  * it", one learn step per unit, the KPN box's own remote held close to each; its record is
  * `reads/20261204T084649Z-ir-test-...`, and a second start of the same test, `reads/20261204T085942Z-ir-test-...`,
  * ran the 700's step alone. Three more 700 learns, 090318Z, 090434Z and 090455Z, are filed by no step of either
- * record. What each unit showed is in its test notes, under "The learn as MyHarmony drives it, the KPN's Channel Up":
- * `docs/test-notes/harmony-touch.md`, `-300`, `-350`, `-600`, `-650`, `-665`, `-700` and `harmony-one.md`.
+ * record.
  *
  * **What it measured, each against something independent of it.**
  *
@@ -78,11 +77,11 @@
  *
  * **Sources checked first**: the earlier learns' tests, `first-learns-runs.test.ts` beside this one and
  * `harmony-600-650-700/learn-runs.test.ts`, whose reading of a run this shares through `learnruns.ts`; the Touch's
- * first learn in `docs/test-notes/harmony-touch.md`, which no test reads but its kept session's capture; the
- * session's own tests against Logitech's client, `packages/usb/test/write/touchlearn.test.ts` and `filelearn.test.ts`;
+ * first learn, which no test reads but its kept session's capture; the session's own tests against Logitech's client,
+ * `packages/usb/test/write/touchlearn.test.ts` and `filelearn.test.ts`;
  * `reference/architectures/harmony-600-650-700/usb.md` and `reference/usb-protocol/file-protocol.md`, "Learning a
- * code"; decision 61. Logitech's client was read for the session's waits and handling when those were written, and is
- * not read again here.
+ * code". Logitech's client was read for the session's waits and handling when those were written, and is not read
+ * again here.
  *
  * The files carry the unit's label and no identity; this file asserts equalities, counts and numbers.
  */
@@ -125,7 +124,7 @@ type Against650 =
 
 /** What each learn that kept a code is expected to show, every value stated, in the order the learns were made. */
 interface Expected {
-  /** The model, as its test notes name it, and the learn's time where the model kept more than one code. */
+  /** The model, and the learn's time where the model kept more than one code. */
   readonly model: string;
   readonly which?: string;
   readonly numbering: Numbering;

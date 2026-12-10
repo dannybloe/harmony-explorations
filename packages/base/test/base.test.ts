@@ -1,7 +1,7 @@
 /**
  * What makes `packages/base` a base: nothing native, nothing reading the disk, nothing outside Node's own.
  *
- * Plan 013 decision 4. The point of the package is that a browser page, an Electron window and the codec
+ * The point of the package is that a browser page, an Electron window and the codec
  * can all load it without the HID transport, so the property that matters is about its imports, and no
  * other test would notice one being added. The key reader page publishes `keys.ts` and `models.ts` to a
  * stranger's browser as they are, which is the strictest reader: there, any import at all is a file

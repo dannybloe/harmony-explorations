@@ -1,6 +1,6 @@
 /**
  * Sync a document to the one Harmony 300 or Harmony 350 attached, through `syncDocument`, the function an application
- * calls, under decision 26 and, through a record, decision 47.
+ * calls, as a unit of the bench list or through the remote's adoption record.
  *
  *   node packages/remote/bin/file-family-sync.ts --unit h350 --backup <lab file> --document <lab file>
  *   node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <lab file> [--when-differs <stop|write>]

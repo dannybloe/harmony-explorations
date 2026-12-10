@@ -11,8 +11,10 @@
  *
  * **What it does not do is decide where an insertion is safe.** The bytes between structures are
  * mechanical; the choice of `at` is not. Inserting inside an implied chain, a picture's rows or a
- * screen program's instruction run, produces a file that parses and means something different,
- * which is section 117's cloning demonstration, so a caller inserts at a stated boundary and the
+ * screen program's instruction run, produces a file that parses and means something different, as
+ * a device cloned into a configuration once showed: it passed both checksums and this codec's
+ * parser with the infrared tables moved under pointers that still named the old place. So a
+ * caller inserts at a stated boundary and the
  * corpus check in `test/edit/relocate.test.ts` is what demonstrates those boundaries hold. The floor
  * and ceiling here refuse the only offsets that are wrong for **every** caller: the header and
  * section table, whose layout is the format's own arithmetic, and the trailer.
@@ -21,8 +23,8 @@
  * must not accidentally take this road: the two are separate entry points on purpose, and nothing
  * in `edit.ts` calls this.
  *
- * **The six steps of a relocation**, which moved here from `reference/config-format/relocation.md`
- * (plan 009's move table) because they describe this code rather than the format. The reference page
+ * **The six steps of a relocation**, kept here rather than in `reference/config-format/relocation.md`
+ * because they describe this code rather than the format. The reference page
  * keeps the census, the costs and what no address protects; this is the procedure built on them.
  *
  * 1. **Decide the insertion point and get the cost from the census.** `insertionCost` in `growth.ts`
@@ -84,14 +86,13 @@ const POINTER_CEILING = 0xffffff;
 /**
  * The lowest offset an insertion can go, which is **past the key table** and not merely past the
  * marker, and the corpus check is what established that rather than a reading: a parse reads the
- * key table at a fixed offset after the marker, section 52, so filler between the two would be read
+ * key table at a fixed offset after the marker, so filler between the two would be read
  * as key records whatever the mode table's rewritten pointer says. The one place in the format where
  * a structure's position is stated by a pointer **and** demanded by arithmetic at once, which is why
  * it gets its own function rather than a constant.
  *
- * **Whose parse that is was corrected by section 328.** This said "the firmware's own parse", from
- * section 172; on the Harmony 600 0.2, 650 0.2 and 0.4 and 700 2.8 images no instruction loading a
- * literal loads the key table's offset, and mode 0 is reached through base slot 6, section 311. So
+ * **Whose parse that is.** On the Harmony 600 0.2, 650 0.2 and 0.4 and 700 2.8 images no instruction
+ * loading a literal loads the key table's offset, and mode 0 is reached through base slot 6. So
  * the floor is this codec's readers' demand, and the remote's is not shown either way: the Harmony One's
  * firmware half is unread, and no container with the key table elsewhere has been written.
  */
@@ -113,7 +114,7 @@ export function relocationFloor(c: Container): number {
  *
  * `omitForTest` disables the rewrite of one census holder class and exists only so the corpus
  * check can prove it would notice: a file relocated with a class omitted is exactly the valid
- * looking wrong file section 117 warns about, which is why the option's name says what it is for.
+ * looking wrong file a cloned device once produced, which is why the option's name says what it is for.
  */
 export function relocate(
   c: Container,
@@ -198,8 +199,9 @@ export function relocate(
  * instruction that holds one: a text drawn by reference, `SCREEN_TEXT_AT`, is six bytes whose last three
  * point at another text's glyphs, and cutting the instruction takes its pointer with it and leaves nothing
  * naming anything that moved. A field the cut only overlaps is still refused, and so is a pointer landing
- * inside the cut, either way. Added on 16 October 2026 for the Harmony One's colour buttons, whose words
- * Logitech's compiles draw by reference, 360 of 424, findings section 399; a screen entry showing an icon or nothing has its words cut the same way, `entrylooks.ts`.
+ * inside the cut, either way. Needed for the Harmony One's colour buttons, whose words Logitech's compiles
+ * draw by reference, 360 of 424; a screen entry showing an icon or nothing has its words cut the same way,
+ * `entrylooks.ts`.
  */
 export function excise(c: Container, at: number, count: number, options: { wholeFields?: boolean } = {}): Relocated {
   if (!Number.isInteger(at) || !Number.isInteger(count) || count <= 0) {
@@ -271,8 +273,8 @@ export interface Rebased extends Relocated {
  * **Why it is needed.** A container states absolute flash addresses, so one built for one place is
  * wrong anywhere else. The Harmony 650's status screen library, the container its firmware package
  * carries, is linked for `0x020000`, and written unchanged at the configuration's `0x030000` every
- * one of its addresses pointed sixty four kilobytes short, which the writer's read back refused,
- * section 353. Placing a container where it was not built is the whole of what this does.
+ * one of its addresses pointed sixty four kilobytes short, which the writer's read back refused.
+ * Placing a container where it was not built is the whole of what this does.
  *
  * **The same census as `relocate`**, which is what makes the two agree on what an address is: an
  * insertion moves the pointers landing above it, a rebase moves all of them, so a reader that joins
@@ -283,7 +285,7 @@ export interface Rebased extends Relocated {
  * census field on the same byte naming the same byte. That is only as complete as the census, so a
  * kind of pointer the census does not know would pass it; what reads the result, the section claims,
  * the screen text and the keys, is the check that does not share the census's blind spots, and the
- * tests hold both, section 353. The input check is what refuses every Harmony 890 file in the lab,
+ * tests hold both. The input check is what refuses every Harmony 890 file in the lab,
  * none of which passes its own checks, and whose census reads differently at another base.
  */
 export function rebase(c: Container, base: number, options: { omitForTest?: string } = {}): Rebased {

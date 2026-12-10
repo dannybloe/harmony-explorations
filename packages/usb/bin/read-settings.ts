@@ -6,7 +6,7 @@
  *   node packages/usb/bin/read-settings.ts --product 0xc122 --compare h600_internal_ff_region
  *
  * One `0x13 0xB2` read per setting of the two delay tables in the shape of the build the remote runs,
- * `delayTablesOf`, and one of setting `0x80`, sections 303 and 304: 49 on a 0.2 build, whose tables are
+ * `delayTablesOf`, and one of setting `0x80`: 49 on a 0.2 build, whose tables are
  * `0x00` to `0x17` and `0x18` to `0x2F`, and 65 on 0.4, 0.5 and 2.8, `0x00` to `0x1F` and `0x20` to `0x3F`.
  * A build whose tables nobody read is refused before any setting is read. The request and its reply
  * are the firmware's statement and this is the first thing to send them, so a reply in any other
@@ -67,7 +67,7 @@ const remote = new HarmonyRemote(
 
 try {
   // `getVersion` pins the architecture, which `readSetting` requires to be 14, and retries once on a
-  // remote that has been idle, section 155. The tables' shape is the build's, so it is read first.
+  // remote that has been idle. The tables' shape is the build's, so it is read first.
   const version = await remote.getVersion();
   const firmware = readVersion(version).firmware;
   const tables = delayTablesOf(architectureFromVersion(version), firmware);

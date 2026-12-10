@@ -1,6 +1,6 @@
 /**
  * **A device the catalogue does not know, made of codes the Harmony 600 learned off original remotes, sent from its
- * device mode and read back as a learned device**, R11 for the Harmony 600: the last two bench tests of a session of nine
+ * device mode and read back as a learned device**: the last two bench tests of a session of nine
  * on the bench unit. Three Mutes learned through the unit's own receiver, made into Old TV, Acme X1, a television powered
  * by one toggle, by `recipe.learnedDevice` and `recipe.addDevice`, synced through the unit's adoption record and run on
  * the infrared monitor.
@@ -45,8 +45,7 @@
  * **What this does not show**: what Old TV's devices did, none was watched; how the screens looked, seen at the bench;
  * a learned device on any model but the 600 and the 650.
  *
- * **Sources checked first**: the session's test notes, `docs/test-notes/harmony-600.md`, "A bench session of nine
- * tests", session C; the Harmony 650's `learned-device-runs.test.ts`, whose shape this follows, and
+ * **Sources checked first**: the Harmony 650's `learned-device-runs.test.ts`, whose shape this follows, and
  * `packages/bench/test/learning/first-learns-runs.test.ts` for the 600's learn session; the codec's learned device test,
  * `packages/config/test/families/learned-device.test.ts`. Logitech's client was not consulted here: the device's names
  * and its power come from the toolkit, whose test header, `packages/config/test/recipe/learneddevice.test.ts`, records

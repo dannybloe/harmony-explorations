@@ -4,8 +4,8 @@
  *
  * **The form rule is the configuration's and it is measured on both families**: the first text in address
  * order to draw a run of glyph codes draws it inline (opcode 5), and every later one points at that copy's
- * codes, three bytes past its start (opcode 4). Section 358 measured it over every text draw of 24 Harmony
- * 600, 650 and 700 compiles, and section 406 over every text draw of the 19 Harmony One compiles. The match is
+ * codes, three bytes past its start (opcode 4). It is measured over every text draw of 24 Harmony
+ * 600, 650 and 700 compiles, and over every text draw of the 19 Harmony One compiles. The match is
  * on the codes alone, whatever font draws them, and on whole runs. `shareRuns` is that rule, once.
  *
  * `withScreenTexts` and its types moved here from the four slot family's `screentexts.ts`, unchanged, when the

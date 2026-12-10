@@ -150,7 +150,7 @@ test('readSettingsStore on a Harmony 525 and on a Harmony 885 is refused before 
 
 test('readUpdateStatus on a Harmony 700 and a Harmony One sends B2 06 00 and returns the byte the remote holds', async () => {
 
-  // The Harmony One's READ_MISC selector 6 answers data memory 0x100 for an index of 0, as the 700's does, decision 62.
+  // The Harmony One's READ_MISC selector 6 answers data memory 0x100 for an index of 0, as the 700's does.
   for (const architecture of [14, 12] as const) {
     for (const status of [0, 2, 4]) {
       const { pretend, remote } = opened({

@@ -26,7 +26,7 @@
  *
  * * **A device's definition**, its record, its commands and where it came from, with the protocol definitions its
  *   commands are written in. `addDevice` takes a device as a search fetched it and refuses one whose source is not
- *   known, decision 11; a device carried from one document into another is the same definition moved, and its source,
+ *   known; a device carried from one document into another is the same definition moved, and its source,
  *   known or not, moves with it unchanged, never filled in. It is never looked up in the catalogue again: refreshing a
  *   device from its source is the library's route.
  * * **The library entry a device was copied from**, `RecipeDevice.copiedFrom`, which no toolkit change writes: the same
@@ -48,9 +48,6 @@
  * follows its selection across.
  *
  * Loads anywhere, like the rest of the main entry: nothing here imports a Node module.
- *
- * @privateRemarks
- * R60.
  */
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
@@ -234,9 +231,6 @@ export interface CopyChoice {
  * Refused as a `ChangeRefused`, `unknown`, for an id the source does not hold, and `invalid` for an answer naming a
  * device of the target that is not the same device; as a `RecipeError` for a document that did not come through
  * `recipe.open` or `recipe.create`; and as a change on the target's model is refused, a model no family serves.
- *
- * @privateRemarks
- * R60.
  */
 export function copyIntoDocument(source: Recipe, target: Recipe, chosen: CopyChoice): Adapted {
 
@@ -751,9 +745,6 @@ class Adapter {
    * The activity key of the activity imported as `id`, unless it takes the key off an activity the target
    * held, which an import changes nothing of: then it is kept off, said as refused `invalid` in the words of what it would
    * have done to that activity. Taking it off an activity copied before it is what the source said, and goes ahead.
-   *
-   * @privateRemarks
-   * R29.
    */
   private copyActivityKey(from: ActivityId, id: ActivityId, changes: ActivityChanges): void {
 
@@ -944,7 +935,7 @@ class Adapter {
 
     items.forEach((item, at) => {
 
-      // A subscreen does not come across to another model yet, so its entry is left out and said, R36.
+      // A subscreen does not come across to another model yet, so its entry is left out and said.
       if ('subscreen' in item) {
         entriesLeft.push({
           left: 'screen-entry',
@@ -976,7 +967,7 @@ class Adapter {
           device: fate.id,
           command: item.command,
           ...(item.label === undefined ? {} : { label: item.label }),
-          // What it shows and what stands behind it go with it, decision 53; a model whose build draws neither has
+          // What it shows and what stands behind it go with it; a model whose build draws neither has
           // the check say so, as for any field its build does not read.
           ...(item.icon === undefined ? {} : { icon: item.icon }),
           ...(item.blank === undefined ? {} : { blank: item.blank }),

@@ -8,7 +8,7 @@
  * erased, which is the one outcome worse than where it started. `test/write/firmware.test.ts` holds the two
  * copies to the same answers on lab images, so they cannot drift.
  *
- * The layout, `docs/findings.md` section 3 and Logitech's own `magicsection` in the per skin
+ * The layout, Logitech's own `magicsection` in the per skin
  * firmware upgrade template:
  *
  * | offset | width | field |
@@ -26,7 +26,7 @@
  * took offset 4 as a sixteen bit field and offset 6 as a family byte, `0x00` on arch 12 and `0x01`
  * on arch 14, and recovers the length by trying every candidate sixteen bits allow. The Harmony
  * 700's safe mode image reads the three bytes at offset 4 as one number and adds 8, install routine
- * at `0x02B90`, section 295: so the "family byte" is the length's top byte, `0x01` on every image
+ * at `0x02B90`: so the "family byte" is the length's top byte, `0x01` on every image
  * here over 64 KiB, the Harmony 350's included, which is not arch 14. Trying candidates is ambiguous in a way
  * the remote is not: a synthetic image whose bytes repeat every 256 verified at two lengths, and a rail
  * built on the wrong one would approve an image the remote then copies at the other.

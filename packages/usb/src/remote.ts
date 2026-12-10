@@ -13,9 +13,8 @@
  * trip over, which looked exactly like a device with a size limit.
  *
  * `readInternalMemory` works and refuses an **odd** count, because an odd read of that region does
- * not terminate and has restarted a remote. Not a one chunk cap, which is what this said: 124 bytes
- * is two chunks and is fine, and section 94 read the mechanism. See the method. Every write path has
- * still never touched a device.
+ * not terminate and has restarted a remote. Not a one chunk cap: 124 bytes is two chunks and is
+ * fine, and the method says why.
  *
  * The one thing the firmware makes certain is that **replies are asynchronous**: a handler parses
  * its arguments, sets a state, and returns; the main loop acts on the state later. So every read
@@ -99,7 +98,7 @@ import type { Transport } from './transport.ts';
  * and `3.5 % 2` is `1.5`, so a negative odd count and a fractional one both read as even and walked
  * straight through the rail that exists because an odd internal read does not terminate: the loop
  * emits two bytes, subtracts two, and exits on equality with zero, with `CLRWDT` inside it so the
- * watchdog cannot end it either. Section 94. A rail whose predicate is wrong for a whole class of
+ * watchdog cannot end it either. A rail whose predicate is wrong for a whole class of
  * inputs is worse than none, because the tests around it all pass.
  */
 function refusableInternalCount(count: number): boolean {
@@ -124,9 +123,6 @@ export interface RemoteOptions {
    * Which architecture's address rule applies, since the remote's own check of an address is not the same on all of
    * them. The default is the rule of the Harmony One, 600, 650 and 700; a Harmony 525 needs `9`, or every address
    * that works is refused before it is sent. `getVersion` sets it from the remote's own answer when it is not given.
-   *
-   * @privateRemarks
-   * `docs/findings.md` section 76.
    */
   readonly architecture?: number;
 }
@@ -153,7 +149,7 @@ export type StagingProgress =
  * is for.
  *
  * **Whose firmware, though**: `0xFFC0` is arch 14's (Harmony 600 and 700). Arch 12 (Harmony One)
- * bounds the same offset at `0xFFF8`, section 175, so this constant is stricter than the Harmony
+ * bounds the same offset at `0xFFF8`, so this constant is stricter than the Harmony
  * One's firmware rather than equal to it. Stricter is the safe direction and one constant is worth
  * keeping, but the provenance has to say which part it was measured on, because "the firmware's own
  * bound" invites somebody to raise it to match a device and reach for the wrong number.
@@ -193,7 +189,7 @@ export class HarmonyRemote {
    * Narrows rather than overrides: it refuses to change an architecture the caller supplied, so a
    * script that pinned one keeps it and a caller that pinned the wrong one still gets the refusal
    * it asked for. It exists because the address rule has to come from somewhere and the remote's
-   * own answer is the best source available, section 118.
+   * own answer is the best source available.
    *
    * **This does not touch the write rails.** `ARCHITECTURES_WITH_A_WRITE_TARGET` is consulted
    * separately, so learning a remote's architecture cannot make it writable: arch 14 is on that list
@@ -220,9 +216,6 @@ export class HarmonyRemote {
    * could authorise anything at all; `authorise.ts` holds it now and the barrel does not export that
    * file. An unguarded transport, which is what the tests use, ignores the record entirely, so they
    * keep their raw access with no branch here to get wrong.
-   *
-   * @privateRemarks
-   * section 224.
    */
   private async send(report: Uint8Array): Promise<void> {
     authoriseReport(this.transport, report);
@@ -287,9 +280,6 @@ export class HarmonyRemote {
    * to a remote. A general retry inside `exchange` would resend whatever it was given, which for a
    * write is the one thing this package must never do, and the evidence covers this command and no
    * other.
-   *
-   * @privateRemarks
-   * Section 155.
    */
   private async exchangeVersion(): Promise<Reply> {
     try {
@@ -312,10 +302,9 @@ export class HarmonyRemote {
    * compared against `concordance -i` on the same unit identified six of them first, and eleven have a
    * reading now; `reference/usb-protocol/version-block.md` has the mapping and its caveats.
    *
-   * **The length is stated by the reply and is not a constant.** This used to insist on twelve, so
-   * an arch 9 remote answering `0x27` and seven good fields was refused twice over: once because
-   * the decoder matched the whole byte and once because of this check. Measured on a unit on
-   * 8 August 2026; `docs/findings.md` section 76.
+   * **The length is stated by the reply and is not a constant.** An arch 9 remote answers `0x27` and
+   * seven good fields, measured on a unit, so a decoder that matched the whole byte or a check that
+   * insisted on twelve would refuse it.
    *
    * Raw bytes, not a labelled object, and that stays true until a second remote agrees. Ten labels
    * on bytes nobody has identified would be worse than none, because they would be believed.
@@ -336,8 +325,7 @@ export class HarmonyRemote {
     // `regionOf` falls back to arch 12 (Harmony One)'s rule, under which a Harmony 525's internal
     // program flash at top byte `0x00` is ordinary config flash, so the odd count refusal does not
     // apply and a 63 byte read reaches the wire. Narrowing here rather than at every call site means
-    // the default cannot outlive the answer. Section 139, and section 118 is where the same defect
-    // was found once already in `read-window.ts`.
+    // the default cannot outlive the answer.
     const stated = architectureFromVersion(reply.fields);
     if (stated !== undefined) this.useArchitecture(stated);
     return reply.fields;
@@ -354,14 +342,13 @@ export class HarmonyRemote {
    * is the first use, by watching the keypad scanner's index while every key is pressed.
    *
    * **It refuses on arch 9 (Harmony 525), and that refusal is a finding rather than caution.** Only
-   * selector `0x01` has a body in that firmware's `READ_MISC` executor, section 90, so every other
+   * selector `0x01` has a body in that firmware's `READ_MISC` executor, so every other
    * selector emits two bytes it has just cleared: this call would return a plausible **zero** for
    * every address on the device. `decodeReply` says as much in the comment on `value`, that on arch 9
-   * the byte after the selector is the high half of a sixteen bit word, and section 137 is what that
-   * cost: selector 1 was read as answering zero **for a year** because the decoder took the byte
-   * before the one carrying the value. Returning a zero nobody can distinguish from a real zero is
-   * the failure this whole section is about, so the honest answer is an error naming the reason.
-   * Arch 9 has no route to its data memory at all, section 137: `READ_FLASH`'s window at top byte
+   * the byte after the selector is the high half of a sixteen bit word, so a decoder taking the byte
+   * before the one carrying the value reads selector 1 as answering zero. Returning a zero nobody can
+   * distinguish from a real zero is the failure to avoid, so the honest answer is an error naming the
+   * reason. Arch 9 has no route to its data memory at all: `READ_FLASH`'s window at top byte
    * `0x40` answers zero for the bank 2 bytes holding the offset of the read that is answering.
    */
   async readRam(dataAddress: number): Promise<number> {
@@ -369,9 +356,8 @@ export class HarmonyRemote {
       // **Which byte carries the value is architecture dependent**, so answering without knowing the
       // architecture is answering from a guess. `decodeReply` gives `value` as the byte after the
       // selector, correct on arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) and the wrong
-      // half on arch 9 (Harmony 525), section 90. The refusal below could not fire on an unpinned
-      // remote at all, which is exactly the case a Harmony 525 arrives as. `getVersion` narrows this
-      // now, so the fix for a caller is to call it first. Section 139.
+      // half on arch 9 (Harmony 525). A Harmony 525 arrives unpinned, so `getVersion` narrows this,
+      // and the fix for a caller is to call it first.
       throw new RemoteError(
         'the architecture is unknown, and which byte of a misc reply carries the value depends on '
           + 'it; call getVersion() first, or pass architecture to the constructor',
@@ -400,7 +386,7 @@ export class HarmonyRemote {
    * `RemoteError` when the architecture is not known yet and on a Harmony 525, as `readRam` does.
    *
    * @privateRemarks
-   * Section 212. On the Harmony 650's 0.2 build the arm
+   * On the Harmony 650's 0.2 build the arm
    * at `0x0CB44` fills `0xD64` and `0xD63`, high and low, detail 0 clearing the high byte and copying
    * data memory `0x3FF` into the low one, detail 1 taking `PRODH` and `PRODL` from `0x11184`, and the
    * sender at `0x0CB68` emits `0xD64` and then `0xD63`. So the reply's `word` is the value. Refused on
@@ -445,17 +431,14 @@ export class HarmonyRemote {
     // Throws for a top byte the device's own rule rejects, and tells us which region this is.
     const region = regionOf(address, this.architecture);
     if (region === 'internal-program-memory' && refusableInternalCount(count)) {
-      // The odd count refusal, enforced here rather than only in `readInternalMemory`. It lived
-      // there alone until 8 August 2026, which was fine while internal memory was only reachable
-      // through the `0xFE` window that method builds. On arch 9 (Harmony 525) it is at plain low
+      // The odd count refusal, enforced here rather than only in `readInternalMemory`, whose `0xFE`
+      // window is not the only way in: on arch 9 (Harmony 525) internal memory is at plain low
       // addresses, so every caller of `readFlash` could reach it unguarded. The hazard is in
       // `readInternalMemory`'s comment: a read of this region has restarted a remote, five times, on
       // arch 12 (Harmony One).
       //
-      // **Not a chunk cap**, which is what this and the module docstring both called it: 124 bytes is
-      // two chunks and is fine, and the same comment below says so. Section 94 read the trigger and
-      // it is the parity, so a comment naming the bound that was tried before the mechanism was found
-      // is a superseded reading sitting on top of the correct code.
+      // **Not a chunk cap**: 124 bytes is two chunks and is fine, and the same comment below says so.
+      // The trigger is the parity.
       throw new RemoteError(
         `an internal memory read of ${count} bytes is an odd count, and the firmware's fetch loop ` +
           `decrements by two and exits on zero, so an odd count never terminates; ask for an even one`,
@@ -475,8 +458,8 @@ export class HarmonyRemote {
     try {
       return await this.readFlashStream(address, count);
     } catch (error: unknown) {
-      // **A failed read leaves the remote streaming, and the next command inherits it.** Measured on
-      // 30 August 2026, section 223: every induced failure poisoned the following run, whose
+      // **A failed read leaves the remote streaming, and the next command inherits it.** Measured:
+      // every induced failure poisoned the following run, whose
       // `GET_VERSION` was answered with a flash data reply. So the failure is reported after the pipe
       // is clean, not before, and the caller gets a session it can use rather than one that fails
       // next for a reason that has nothing to do with what it asked.
@@ -501,8 +484,8 @@ export class HarmonyRemote {
    *
    * @privateRemarks
    * The drain on a failed read, below, cleans a pipe this session dirtied. It cannot clean one a
-   * **previous** session left: on 3 September 2026 the remote re-enumerated in the middle of a flash
-   * read, section 242, the handle that read died with it, and the next session's `GET_VERSION` was
+   * **previous** session left: a remote once re-enumerated in the middle of a flash
+   * read, the handle that read died with it, and the next session's `GET_VERSION` was
    * answered with the rest of that read. So a session that has to be right, the writer's, drains
    * first. Reads only, bounded like the drain below, and quiet when there is nothing to take.
    */
@@ -570,11 +553,11 @@ export class HarmonyRemote {
         );
       }
       sequence = reply.sequence;
-      // **A chunk carrying more than was asked for is an error.** `Math.min` discarded the surplus
-      // in silence, so a device or a transport sending more than the request encoded still satisfied
-      // `filled === count` and the read reported clean. That is the same pipe hygiene failure this
+      // **A chunk carrying more than was asked for is an error.** Discarding the surplus in silence
+      // would let a device or a transport sending more than the request encoded still satisfy
+      // `filled === count` and report a clean read. That is the same pipe hygiene failure this
       // method's own completion check exists for, in the other direction: the bytes nobody wanted
-      // are evidence the request was encoded wrongly, and throwing them away hides it. Section 139.
+      // are evidence the request was encoded wrongly, and throwing them away hides it.
       if (reply.data.length > count - filled) {
         throw new RemoteError(
           `flash chunk carries ${reply.data.length} bytes with ${count - filled} still wanted, `
@@ -601,9 +584,7 @@ export class HarmonyRemote {
    * A `READ_FLASH` whose top address byte is `0xFE` or `0xFF` reads internal memory by table read
    * instead of the external config flash. **The two are separate 64 KiB pages and both read**,
    * measured at six offsets: `0xFE` maps from program address zero, where the three PIC18 vectors
-   * are, and `0xFF` is a different page whose top holds the remote's identity block. An earlier
-   * measurement here had that backwards and recorded `0xFE` as returning nothing, which came from a
-   * single probe rather than from the device. `docs/findings.md` section 22.
+   * are, and `0xFF` is a different page whose top holds the remote's identity block.
    */
   /**
    * The unit's own 64 byte identity block, which is what says **which** remote this is: two remotes of one model
@@ -612,15 +593,14 @@ export class HarmonyRemote {
    * and an application keeps the value it expects with its user's own data.
    *
    * @privateRemarks
-   * One `READ_FLASH`, so no new protocol and no write. **Where it reads is per architecture**, and
-   * that was found on hardware on 6 September 2026: this method sent internal page `0xFF` offset
-   * `0xF400` for every remote, which is right for arch 12 (Harmony One) and arch 14 and is an
-   * address arch 9 (Harmony 525) does not have. A 525 threw from the address validator rather than
-   * answering, so the rail caught it; `IDENTITY_ADDRESS` in `identity.ts` carries the location per
+   * One `READ_FLASH`, so no new protocol and no write. **Where it reads is per architecture**:
+   * internal page `0xFF` offset `0xF400` is right for arch 12 (Harmony One) and arch 14 and is an
+   * address arch 9 (Harmony 525) does not have, so a 525 asked there throws from the address
+   * validator rather than answering; `IDENTITY_ADDRESS` in `identity.ts` carries the location per
    * architecture and where each one came from, and on a 525 the block is in the on chip EEPROM.
    *
    * The arch 12 address was predicted before it was read and confirmed on three remotes across two
-   * architectures, `docs/findings.md` section 22, and the closure is that all three GUIDs `concordance -i`
+   * architectures, and the closure is that all three GUIDs `concordance -i`
    * prints for one exact unit appear in it in the same order.
    *
    * **What it is for**: two Harmony Ones enumerate identically, so `targetIsTheSpareRemote` was a
@@ -634,7 +614,7 @@ export class HarmonyRemote {
   async readUnitIdentity(): Promise<Uint8Array> {
     const address = identityAddress(this.architecture);
     // Arch 12 (Harmony One) and arch 14 keep going through `readInternalMemory`, which is the path
-    // carrying section 94's odd count refusal, so that rail is untouched for the memory it protects.
+    // carrying the odd count refusal, so that rail is untouched for the memory it protects.
     // Arch 9 (Harmony 525) reads the EEPROM window instead, where that hazard does not live: the
     // runaway is the internal program memory fetch loop, and 64 is even in any case.
     if ((address >>> 16) === IDENTITY_PAGE) {
@@ -660,10 +640,10 @@ export class HarmonyRemote {
       //   124 bytes at 0x1000  fine, twice, and that is two full chunks
       //
       // So it is not the chunk count: 124 is two chunks and is fine. What 63 has that 64 and 124 do
-      // not is a final chunk of exactly one byte. Offset 0 looked exempt, and is not: section 96
-      // predicted 63 bytes at offset 4 would hang, and it does, four bytes away.
+      // not is a final chunk of exactly one byte. Offset 0 looked exempt, and is not: 63 bytes at
+      // offset 4 hang, four bytes away.
       //
-      // **The mechanism is read now, and it is not the chunk shape at all**, section 94. The fetch
+      // **The mechanism is read, and it is not the chunk shape at all.** The fetch
       // at `0x26BC8` on the One calls a primitive that can only read a *word*, emits both bytes,
       // and does `count -= 2` with an exit test of `count == 0`. An odd count steps 1, 255, 253 and
       // never lands on zero, so the loop runs forever, and `CLRWDT` at the top of it means the
@@ -675,7 +655,7 @@ export class HarmonyRemote {
       // than the hazard: `> FLASH_CHUNK_DATA` refused the 64 byte read Logitech's own client makes,
       // and `% FLASH_CHUNK_DATA == 1` would have let 65 and 127 through.
       //
-      // **And an odd read that comes back is not a success**, section 96. The sender at `0x20394`
+      // **And an odd read that comes back is not a success.** The sender at `0x20394`
       // has no bound, so the loop walks a write pointer up through data memory writing what it
       // reads, and after 2247 bytes it overwrites its own counter with a byte of flash. An even byte
       // there is the only reason a read ever returns, and by then it has scribbled over 2247 bytes
@@ -696,12 +676,10 @@ export class HarmonyRemote {
       // Refusing here reports the rule; sending it anyway would have the device silently clamp.
       throw new RemoteError(`offset 0x${offset.toString(16)} is outside the 0x0000..0xFFC0 window`);
     }
-    // **And the count, which the bound above used to be justified by rather than joined to.** The
-    // comment read "an offset plus one report cannot leave the window", and that held only while
-    // this method was capped at one chunk, a cap that section 139 entry 17 found does not exist. So
-    // `readInternalMemory(0xff, 0xffc0, 512)` walked off the end of the 64 KiB page with the
-    // library's blessing, and what the device serves past it is unread: a plausible wrong answer
-    // about which page was read. Section 139.
+    // **And the count, joined to the bound above.** An offset inside the window plus a count of more
+    // than one report can still leave it: `readInternalMemory(0xff, 0xffc0, 512)` would walk off the
+    // end of the 64 KiB page, and what the device serves past it is unread, a plausible wrong answer
+    // about which page was read.
     if (count < 0 || offset + count > INTERNAL_PAGE_SIZE) {
       throw new RemoteError(
         `${count} bytes from offset 0x${offset.toString(16)} runs past the end of the `
@@ -720,7 +698,7 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * Section 175 derived every packet, `writes.ts` builds them, and `rails.ts` decides whether they
+   * The firmware's command handlers give every packet, `writes.ts` builds them, and `rails.ts` decides whether they
    * may be sent. This method's own contribution is small and worth stating, because all three of
    * these have already been the shape of a defect in the read path.
    *
@@ -733,7 +711,7 @@ export class HarmonyRemote {
    * compares, because a method that verified itself would be verifying with the same assumptions it
    * wrote with, and because the compare belongs to the rehearsal that owns the erase too.
    *
-   * **The firmware asks for no pacing, so the default is derived rather than hopeful**, section 175:
+   * **The firmware asks for no pacing, so the default is derived rather than hopeful**:
    * the command dispatcher returns whether work is pending as its value and its caller drains the
    * staging buffer in the same service call, on all three images, so a packet is programmed before the
    * dispatcher can be entered again and the done cannot overtake the last packet.
@@ -760,9 +738,8 @@ export class HarmonyRemote {
    * rather than `writeFlash` growing a second permission.
    *
    * **Runtime private, `#`, and not TypeScript's `private`**, which is a compile time label: a cast
-   * reaches a `private` method on the prototype, and this one writes anywhere it is pointed.
-   * Section 297's reviewer found that, the shape of section 224. The class's older helpers are
-   * `private` still, `send` and `exchange` among them, which is the same hole and is open.
+   * reaches a `private` method on the prototype, and this one writes anywhere it is pointed. The class's older
+   * helpers are `private` still, `send` and `exchange` among them, which is the same hole and is open.
    */
   async #writeFlashUnchecked(
     address: number,
@@ -812,7 +789,7 @@ export class HarmonyRemote {
   async #eraseFlashUnchecked(address: number): Promise<void> {
     const reply = await this.exchange(eraseFlashRequest(address));
     if (reply.kind !== 'ack') throw new RemoteError('erase was not acknowledged');
-    // Which command was acknowledged, not merely that something was. Section 139.
+    // Which command was acknowledged, not merely that something was.
     if (reply.command !== ERASE_FLASH) {
       throw new RemoteError(
         `the remote acknowledged command 0x${reply.command.toString(16)}, not ERASE_FLASH`,
@@ -825,12 +802,10 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * **This said "volatile, and still gated" and the first half was an assumption**, section 139: the
-   * request carries a sixteen bit data address and bank 15 from `0xF40` up is the special function
-   * registers, `EECON1`, `EECON2`, `TABLAT` and `TBLPTR` among them, which are what a PIC18 self
-   * programming sequence is made of. Whether the firmware bounds the address is unread, so
-   * `assertRamWriteAllowed` bounds it here and the refusal says why. Below the SFR page the write is
-   * volatile and a hang resets the device, section 100.
+   * **Not merely volatile**: the request carries a sixteen bit data address and bank 15 from `0xF40` up is the
+   * special function registers, `EECON1`, `EECON2`, `TABLAT` and `TBLPTR` among them, which are what a PIC18 self
+   * programming sequence is made of. Whether the firmware bounds the address is unread, so `assertRamWriteAllowed`
+   * bounds it here and the refusal says why. Below the SFR page the write is volatile and a hang resets the device.
    */
   async writeRam(
     p: {
@@ -881,7 +856,7 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * `docs/findings.md` sections 97 and 99. This is the one thing that lets a remote take the
+   * This is the one thing that lets a remote take the
    * unconditional path out of USB mode when its cable goes, instead of sitting in USB mode until its
    * batteries come out. It writes no storage of any kind.
    *
@@ -904,12 +879,12 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * **Why a write needs it**, section 245: concordance's own comment is that it exists "so that
+   * **Why a write needs it**: concordance's own comment is that it exists "so that
    * nothing will attempt to reference it while we're working", and arch 12 executes its
-   * configuration in place out of the flash a write is about to erase. Ours did not send it, and two
-   * writes on 3 September 2026 broke off part way through a block.
+   * configuration in place out of the flash a write is about to erase. Writes without it have broken
+   * off part way through a block.
    *
-   * **What it actually does was read before it was ever sent**, section 246: three five byte records
+   * **What it actually does was read before it was ever sent**: three five byte records
    * in data memory and a two byte entry each in a second table, no flash gate reached, nothing
    * persistent. So the name upstream gives it, invalidate flash, is misleading, and `MISC_INVALIDATE`
    * carries the correction.
@@ -935,9 +910,8 @@ export class HarmonyRemote {
    * @hidden
    * @privateRemarks
    * `0x02` sets a flag whose single reader drives the top level mode to 3, and mode 3 waits and then
-   * executes the PIC18 `RESET` instruction, section 97. concordance sends this and then waits for the
-   * remote to reappear on the bus, which replaces taking the batteries out by hand after every write,
-   * section 245.
+   * executes the PIC18 `RESET` instruction. concordance sends this and then waits for the
+   * remote to reappear on the bus, which replaces taking the batteries out by hand after every write.
    *
    * **No reply is waited for and the handle is finished afterwards.** Nothing acknowledges a command
    * that ends in a reset, and the device leaves the bus, so a caller closes the handle and, if it
@@ -955,7 +929,7 @@ export class HarmonyRemote {
    * Throws `RemoteError` on any other model.
    *
    * @privateRemarks
-   * Section 304. A saved delay is four of these, section 303: `latestSettings` and `delaySlots` in `settings.ts`
+   * A saved delay is four of these: `latestSettings` and `delaySlots` in `settings.ts`
    * read the same thing out of a read of the settings page, so the two can be compared. Refused on any other
    * architecture, since on the Harmony One the same report is a version request with stray bytes and
    * elsewhere it is unread.
@@ -985,7 +959,6 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * Section 304.
    * **Everything the rail judges is read here, off the remote**: the architecture and the firmware build
    * off the version block, the unit off its identity block, and the store itself, whose shape decides
    * whether the firmware's append does what `predictStoreAfter` says. The caller supplies the recorded
@@ -1012,7 +985,7 @@ export class HarmonyRemote {
       writes,
     );
     // Every reply is kept, the failing one included, so a caller can file what the remote said rather
-    // than what this inferred from it. Section 305's run filed none, and its review asked for them.
+    // than what this inferred from it.
     const replies: Uint8Array[] = [];
     let error: string | undefined;
     for (const { setting, value } of writes) {
@@ -1089,7 +1062,7 @@ export class HarmonyRemote {
    * model.
    *
    * @privateRemarks
-   * Section 295; the Harmony One's by decision 62, its `READ_MISC` selector 6 answering data memory `0x100` for an
+   * The Harmony One's is its `READ_MISC` selector 6 answering data memory `0x100` for an
    * index of 0 in the application and in safe mode alike. Refused on any other architecture, since selector 6 is a
    * different accessor elsewhere and a plausible byte from the wrong one is the failure `readRam` documents.
    */
@@ -1112,12 +1085,10 @@ export class HarmonyRemote {
    * restart it so that it does. It has to be in safe mode or running an application
    * build whose status byte handler is read, which `assertReinstallAllowed` judges.
    * The restart goes to whichever is running; the 0.2, 2.5 and 2.8 applications' escape handlers are
-   * read, 298 and 97, and no safe mode image's.
+   * read, and no safe mode image's.
    *
    * @hidden
    * @privateRemarks
-   * Section 295.
-   * section 297; sections 282.
    * This writes no flash. On arch 14 a firmware install is two halves: the host writes the new image
    * into external flash at `0x000000`, and the remote's safe mode image copies it into internal flash
    * at start up when the update status byte says 2. This sends only the second half, exactly as
@@ -1189,8 +1160,6 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * Section 297.
-   * decision 18.
    * This is Logitech's own sequence for skin 66 up to, and not including, the part that makes the
    * remote act on it: the status byte set to 0 and read back, so that a restart in the middle installs
    * nothing; the region's 64 KiB blocks erased; the image written; and the whole region read back and
@@ -1208,7 +1177,7 @@ export class HarmonyRemote {
    * **It takes no backup and checks none**: the rule that the region must match a backup read before
    * anything is erased is the caller's, `installFirmware`'s, so another caller of this method does not get it.
    * The transfers are `STAGING_TRANSFER`'s per architecture: 32 KiB on arch 14, which is not Logitech's 25200
-   * nor the configuration writer's 3150 and worked, section 297; the configuration writer's 3150 on the
+   * nor the configuration writer's 3150 and worked; the configuration writer's 3150 on the
    * Harmony One, the size every write to it has used.
    *
    * **`onProgress` is told where the stage is**, `StagingProgress`, and nothing it does reaches the remote: it is
@@ -1275,8 +1244,8 @@ export class HarmonyRemote {
       total: image.length,
     });
 
-    // In 32 KiB transfers, since a write's count is sixteen bits and an image is not. The first run
-    // passed the whole image and was refused building its first packet, after the erase, section 297.
+    // In 32 KiB transfers, since a write's count is sixteen bits and an image is not: the whole image
+    // in one is refused building its first packet, after the erase.
     for (let at = 0; at < image.length; at += transfer) {
 
       const end = Math.min(image.length, at + transfer);
@@ -1325,7 +1294,7 @@ export class HarmonyRemote {
 
 /**
  * **How many bytes one flash write of `stageFirmware` announces, per architecture**: 32 KiB on arch 14, which worked
- * on the Harmony 700, section 297; on the Harmony One the configuration writer's 3150, `MAX_TRANSFER` in
+ * on the Harmony 700; on the Harmony One the configuration writer's 3150, `MAX_TRANSFER` in
  * `blockwrite.ts`, the size every write to it has used, since a larger announce was never sent to one.
  */
 const STAGING_TRANSFER: Readonly<Record<number, number>> = {

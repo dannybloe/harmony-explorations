@@ -4,10 +4,10 @@
  * This lives here rather than in `packages/usb` because it needs the codec as well as the remote,
  * and `packages/usb` deliberately does not depend on the codec. It is the only test in the workspace
  * that reads live RAM and a container in the same breath, which is exactly the claim it is for:
- * **section 111**, that an arch 12 remote on USB has read its own base slot 15.
+ * that an arch 12 remote on USB has read its own base slot 15.
  *
  * Three bytes carry it. `0x110` is the display light band, `0x112` the saved state and `0x113` the
- * cached level, and section 103 read the state machine that ties them together: state 6 maps band 0
+ * cached level, and a state machine in the firmware ties them together: state 6 maps band 0
  * to 3 onto states 2 to 5, and each band's level is one of the four base slot 15 group 1 states. So
  * the test is that the three agree with each other **through the attached unit's own config**, which
  * three plausible numbers would not.

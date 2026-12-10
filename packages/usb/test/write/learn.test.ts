@@ -15,7 +15,7 @@
  * `0x0F32C` to `0x0F3D0`. Near the action queue, `0x0E40A` to `0x0E776`, the two differ in three call targets, at
  * `0x0E702`, `0x0E716` and `0x0E72A`, of a routine the restart command's path does not take. The 0.4, 0.5, 2.5 and
  * 2.8 builds are not read for any of it but the restart command's arm. Checked before the work started: the reference's learning section and its sources,
- * findings sections 91 and 98, Logitech's MyHarmony client (the learn template of skin 66 and its teach parser),
+ * Logitech's MyHarmony client (the learn template of skin 66 and its teach parser),
  * and the firmware. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", states the facts.
  *
  * * **The bracket.** The command entry at `0x0BC74` masks the command and takes the escape first, at `0x0BCC2`;

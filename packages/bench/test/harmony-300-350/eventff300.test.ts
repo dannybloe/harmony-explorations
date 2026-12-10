@@ -43,8 +43,8 @@
  * step 13 was silent as predicted. Steps 2 and 6 are the two long presses that did not take, and 4 and 8 heard
  * the group 5 and group 7 codes the prediction names.
  *
- * **Sources checked first.** `reference/architectures/harmony-300-350/firmware.md`, `docs/test-notes/
- * harmony-300.md` 4.3, `packages/bench/test/harmony-300-350/setup350.test.ts` for the method. Logitech's client was not consulted.
+ * **Sources checked first.** `reference/architectures/harmony-300-350/firmware.md`,
+ * `packages/bench/test/harmony-300-350/setup350.test.ts` for the method. Logitech's client was not consulted.
  *
  * **What would falsify it.** A frame of a group above 3 in the three runs that is not in the lists below, or a
  * group among 4 to 7 never heard.

@@ -4,8 +4,6 @@
  * Base slot 17 holds the hit map, a page of rectangles per screen, and `tables.ts` reads it. What this
  * module adds is the two things a caller needs to use it: **which** page belongs to which screen, and
  * how a rectangle in the panel's own coordinates relates to a pixel on the display.
- *
- * `docs/findings.md` sections 45 and 125.
  */
 import { Container } from '../container/gspm.ts';
 import { TOUCH_MAP_ARCHITECTURE, touchPages } from '../container/tables.ts';
@@ -77,7 +75,7 @@ export function pixelPoint(x: number, y: number): { x: number; y: number } {
  * **The firmware's own rule**: walk the page in the order the container stores it and return the first
  * rectangle containing the point, with the test half open on both axes. That is not a detail. 104
  * pairs of rectangles on one page overlap across the corpus, so a caller that took the smallest or the
- * last would disagree with the remote on exactly those pairs. Section 45 read the loop at `0x25E5A`.
+ * last would disagree with the remote on exactly those pairs. The loop is at `0x25E5A`.
  */
 export function touchOwner(
   areas: readonly TouchArea[],
@@ -94,9 +92,9 @@ export function touchOwner(
 
 /**
  * The hit map page a mode page uses, which is what the arch 12 byte in front of the page's pointers
- * says. Section 125.
+ * says.
  *
- * That byte had been sitting in `ModePage.lead` unread since section 66. It is a plain zero based
+ * That byte is `ModePage.lead`, a plain zero based
  * index into base slot 17's page array: its values are exactly `0` to `pages - 1` with no gaps in
  * either config, 42 of 42 and 32 of 32, and the closure is that a page never binds a key code its
  * indexed hit page does not offer, on 268 and 104 pages, where shifting the index by anything at all

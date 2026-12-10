@@ -12,7 +12,7 @@
  * picked, it does. The check is the same comparison turned round: not "which of 54610 code sets holds these numbers"
  * but "does this one".
  *
- * **A build of ours names its own choices.** Its configuration carries our record, decision 52, which names per device
+ * **A build of ours names its own choices.** Its configuration carries our record, which names per device
  * the catalogue device the document stated and per activity its type, so a takeover of it offers those as the choices
  * made, and a document lost on the application's side is taken over again with nothing looked up; the person may still
  * choose otherwise, and everything else is read off the configuration as for any other.
@@ -32,7 +32,7 @@
  * application says the choice could not be checked.
  *
  * **Each code is also read as the runs its record holds**, `TakeoverCode.kept`, so a code no device chosen sends is
- * kept as the remote had it, decision 51: word for word and never joined, since that is what every class 1 record of
+ * kept as the remote had it: word for word and never joined, since that is what every class 1 record of
  * the lab's images gives back written again, `reference/config-format/infrared-records.md`, "For a writer". A class 5
  * record, a Harmony 525's, 515's or 555's, is not. With each code comes the label its device's own screen draws for
  * it, and with each device the codes its power and its inputs are switched by, which name a device kept on its own
@@ -87,9 +87,6 @@
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
  * among them, and the documents of a Harmony Touch; what each reader covers is its own to say. Nothing here builds,
  * and nothing reads the disk.
- *
- * @privateRemarks
- * R83; decision 50.
  */
 import { ARCHIVE_SOURCE_NAME, type CarriedDevice, type FoundDevice } from '../catalogue/search.ts';
 import { Container, EVENT_MASK, EVENT_PRESS } from '../container/gspm.ts';
@@ -155,9 +152,6 @@ export interface TakeoverDevice {
    * `TakeoverStep.code`: the number it spells, the code held as pulses where reading it and writing it again gives
    * the code back, and the label the device's own screen draws for it. What a takeover keeps of a code no chosen device
    * holds.
-   *
-   * @privateRemarks
-   * Decision 51.
    */
   readonly stored: readonly TakeoverCode[];
   /**
@@ -171,9 +165,6 @@ export interface TakeoverDevice {
    * written, in the order written. Logitech's compiles write so the input a device comes on at, the catalogue's
    * `power.onReset`, so the remote's remembered input is where the device is after it comes on: a Plasma's input type
    * on the Harmony 650, a television's input and input type on the Harmony One. Absent where its power on writes none.
-   *
-   * @privateRemarks
-   * R14; R15.
    */
   readonly resets?: readonly { readonly variable: string; readonly value: number }[];
   /**
@@ -188,9 +179,6 @@ export interface TakeoverDevice {
    * shows, each as `TakeoverVariable` states it. What `inputs` sums up per input, here with every step in its order,
    * so a device kept on its own codes is moved as the remote moved it, `finishTakeover`. The input variable first;
    * empty where the configuration keeps no input for it.
-   *
-   * @privateRemarks
-   * R15; R83.
    */
   readonly variables: readonly TakeoverVariable[];
   /**
@@ -199,9 +187,6 @@ export interface TakeoverDevice {
    * A key whose press sends nothing is not listed, so a key of the remote's that is not here does nothing in device
    * mode. A key may send a command of another device. `not-read` where the configuration keeps no device mode for the
    * device, one that sends nothing on any key or screen entry among them.
-   *
-   * @privateRemarks
-   * R32; R83.
    */
   readonly keys: readonly TakeoverKey[] | 'not-read';
   /**
@@ -209,9 +194,6 @@ export interface TakeoverDevice {
    * a Harmony 300's or 350's: each favourite key holding one, in the order of the family's favourite keys, by its place
    * in that order, counted from 0, and the key's scan code, with the channel as text, a leading zero kept, and what a press runs, one code per digit,
    * `TakeoverStep`. A key holding a channel is here and not among `keys`. Absent where the family reads none.
-   *
-   * @privateRemarks
-   * R45; R83.
    */
   readonly favourites?: readonly {
     readonly place: number;
@@ -225,9 +207,6 @@ export interface TakeoverDevice {
    * through, which calls a list for every digit whichever digits the channels hold. So a device kept on its own codes
    * has a code for each digit a favourite channel may send, its commands named by no key. Absent where the family reads
    * none, or the device holds no favourite.
-   *
-   * @privateRemarks
-   * R45; R83.
    */
   readonly digits?: readonly (readonly TakeoverStep[])[];
   /**
@@ -235,18 +214,12 @@ export interface TakeoverDevice {
    * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
    * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's
    * screen yet, an 880's or 885's.
-   *
-   * @privateRemarks
-   * R35; R83.
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
   /**
    * **The device key it is on**, on a remote with a key per device and no screen, a Harmony 300's or 350's: the key's
    * place and press as a document states them, read off its infrared group by its remote's family,
    * `Family.deviceKeyOf`. Absent on a remote that reaches a device through a screen, and for a device with no group.
-   *
-   * @privateRemarks
-   * R39; R83.
    */
   readonly key?: { readonly place: number; readonly press: 'short' | 'long' };
   /**
@@ -254,9 +227,6 @@ export interface TakeoverDevice {
    * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
    * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
    * for a device the record names none for, one the document kept on the codes a remote stored.
-   *
-   * @privateRemarks
-   * Decision 52; R3.
    */
   readonly catalogue?: FoundDevice;
   /**
@@ -265,9 +235,6 @@ export interface TakeoverDevice {
    * delay its input's own sends are sent at, each where the configuration states one that reads one way,
    * `deviceTimings`. Absent where it states none. What a takeover holds against what a build would give the device, and
    * states where the two differ, `finishTakeover`.
-   *
-   * @privateRemarks
-   * R16; R83.
    */
   readonly timing?: TakeoverTiming;
   /**
@@ -275,9 +242,6 @@ export interface TakeoverDevice {
    * a Harmony Touch: what a search for the device starts from, `findDevices`, a query of the catalogue's own words, so
    * that a person is offered first the device the remote was set up with and still chooses. Absent where
    * the configuration names no maker and model, a compiled configuration's, whose devices are named by a person.
-   *
-   * @privateRemarks
-   * Decision 50; R83.
    */
   readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
   /**
@@ -286,9 +250,6 @@ export interface TakeoverDevice {
    * Logitech numbers it, where the record states one. No catalogue holds such a device, so none is offered,
    * `catalogue`, and a takeover that chooses none for it keeps it on the codes the remote stored as a learned device
    * again, `finishTakeover`. Absent for every other device.
-   *
-   * @privateRemarks
-   * R11; decision 52; decision 58.
    */
   readonly learned?: { readonly manufacturer?: string; readonly model?: string; readonly type?: number };
   /**
@@ -297,9 +258,6 @@ export interface TakeoverDevice {
    * the key being its last digits. Kept by the takeover so a sync can name a saved delay by the document's device,
    * `TakenOver.formerIdentifiers`; never built into a configuration, whose devices take identifiers of ours. Absent
    * where the configuration names none.
-   *
-   * @privateRemarks
-   * R44, R16; decision 60.
    */
   readonly identifier?: number;
 }
@@ -307,9 +265,6 @@ export interface TakeoverDevice {
 /**
  * **A device's delays as a configuration states them**, `TakeoverDevice.timing`, in milliseconds, each member absent
  * where the configuration states none that reads one way.
- *
- * @privateRemarks
- * R16.
  */
 export type TakeoverTiming = Readonly<Partial<Pick<DeviceTiming, 'powerOnDelay' | 'interDeviceDelay' | 'interKeyDelay' | 'inputDelay'>>>;
 
@@ -324,9 +279,6 @@ const MS_PER_TENTH = 100;
  * where the value changes, `reference/config-format/state.md`. A move's steps in order: a code of the device by its place
  * among `TakeoverDevice.stored`, a wait of its own in tenths of a second, a wait following a code being the code's own
  * and no step, or another of the device's variables set to a value, which runs that variable's move in turn.
- *
- * @privateRemarks
- * R15; R83.
  */
 export interface TakeoverVariable {
   readonly name: string;
@@ -344,9 +296,6 @@ export interface TakeoverVariable {
 
 /**
  * One code of a device, `TakeoverDevice.stored`.
- *
- * @privateRemarks
- * R83; decision 51.
  */
 export interface TakeoverCode {
   /** The number it spells, as `TakeoverDevice.numbers` writes one; absent where it reads no way. */
@@ -367,9 +316,6 @@ export interface TakeoverActivity {
   /**
    * The name the remote shows for it; undefined where none could be read. On a build of ours whose record names it, the
    * record's name, which is whole where the build drew it cut short with `..`.
-   *
-   * @privateRemarks
-   * Decisions 52 and 54.
    */
   readonly name: string | undefined;
   /**
@@ -408,9 +354,6 @@ export interface TakeoverActivity {
    * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
    * compiles keep them there, `Family.readsActivitySteps`, which the Harmony One's and the Harmony 600, 650 and
    * 700's say.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly start: readonly TakeoverActivityStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
@@ -421,9 +364,6 @@ export interface TakeoverActivity {
    * another, `RecipeActivity.activityKey`. Empty where no key starts it; absent where the remote's family has no
    * activity keys, the Harmony One's, 300's and 350's among them, or where no family serves the remote or its keys could
    * not be read.
-   *
-   * @privateRemarks
-   * R29.
    */
   readonly activityKeys?: readonly string[];
   /**
@@ -431,9 +371,6 @@ export interface TakeoverActivity {
    * the documents state it, a Harmony Touch's: the type to give it, `TakeoverActivityChoice.type`, unless a person
    * chooses another. Absent where the configuration carries no record this build reads, or the record names no activity
    * of this name.
-   *
-   * @privateRemarks
-   * Decision 52; R3.
    */
   readonly type?: string;
   /**
@@ -447,9 +384,6 @@ export interface TakeoverActivity {
    * `wait`, a device it switches by a toggle keeping a wait of the activity's own after it that is not the device's
    * own power on delay, `TakeoverDevice.timing`, where a build writes the one delay in both places. Absent on an
    * activity read off a record.
-   *
-   * @privateRemarks
-   * R83.
    */
   readonly readByFamily?: {
     readonly type: string;
@@ -485,9 +419,6 @@ export type TakeoverStep =
  * sequence of the same steps where its keys or screen run one, and a name of its own otherwise, which it says it made
  * up, `sequence-name-made-up`. A sequence of one command and no pause is told from a step sending the command by the
  * list called: the copy holds a call of the command's send list, where a command step calls that send list itself.
- *
- * @privateRemarks
- * R30; R37.
  */
 export type TakeoverActivityStep = TakeoverStep | { readonly runs: readonly TakeoverStep[] };
 
@@ -506,17 +437,11 @@ export interface TakeoverScreenEntry {
   /**
    * The colour its picture shows behind it, where the remote's family reads pictures: a colour key by its name,
    * `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
-   *
-   * @privateRemarks
-   * R34; R35; decision 53.
    */
   readonly circle?: string | false;
   /**
    * The symbol its picture shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where the
    * family's reader recognises one.
-   *
-   * @privateRemarks
-   * R34; R35; decision 53.
    */
   readonly icon?: string;
 }
@@ -539,9 +464,6 @@ export interface TakeoverKey {
    * `TakeoverDevice.keys`; undefined on an activity's key, where no family serves the remote, where its device map takes
    * no command at this scan, or where the build fills the key from a device it chooses by the devices' types, a Harmony
    * 300's or 350's volume keys.
-   *
-   * @privateRemarks
-   * R32; R83.
    */
   readonly command?: string;
   /**
@@ -597,9 +519,6 @@ export interface Takeover {
   /**
    * **The documents the takeover was begun from**, on a remote given documents, a Harmony Touch: what its family
    * finishes it from, `finishTakeover`, which an application passes back unread. Absent on a takeover of a configuration.
-   *
-   * @privateRemarks
-   * R83.
    */
   readonly documents?: TakeoverDocuments;
   /**
@@ -609,9 +528,6 @@ export interface Takeover {
    * the start sends, on a Harmony One.
    * `finishTakeover` states each where it differs from what a build of the document makes with nothing stated. Absent
    * where the configuration's family reads none back, and on a takeover of documents, whose family reads its own.
-   *
-   * @privateRemarks
-   * R47; R83.
    */
   readonly settings?: Readonly<Record<string, boolean | number>>;
 }
@@ -620,9 +536,6 @@ export interface Takeover {
  * **A remote's configuration as documents**, a Harmony Touch's, as `readHeld` gives them from its adoption record,
  * `HeldDocuments`, which is this shape: the model by the libraries' name, its skin where known, and the documents by
  * their key, as parsed JSON. What `beginTakeover` takes in place of a parsed configuration.
- *
- * @privateRemarks
- * R83.
  */
 export interface TakeoverDocuments {
   readonly kind: 'documents';
@@ -644,9 +557,6 @@ export interface TakeoverDocuments {
  *
  * Not built yet: the takeover of a document family that takes nothing over, `NotBuiltError`. The one family given
  * documents, the Harmony Touch's, takes its documents over, so no model meets it.
- *
- * @privateRemarks
- * R83; decision 50.
  */
 export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
 
@@ -1142,7 +1052,7 @@ function activityKeysOfConfiguration(c: Container): readonly ActivityKeyState[] 
 }
 
 /**
- * **The takeover with what our record names offered as its choices**, decision 52: each device the record names a
+ * **The takeover with what our record names offered as its choices**: each device the record names a
  * catalogue device for, `TakeoverDevice.catalogue`, and each activity's type, `TakeoverActivity.type`, found by the name
  * the remote shows, the first of the record's entries under that name not taken yet. Nothing is offered where the
  * configuration carries no record of ours, carries one of a version this build does not read, or carries a damaged one:
@@ -1155,9 +1065,6 @@ function activityKeysOfConfiguration(c: Container): readonly ActivityKeyState[] 
  * the cut is the build's and never the document's, so a takeover that kept it would write it into the next document.
  * A device's name is read off the configuration's text and never drawn, so it comes back whole; it is matched the same
  * way, which changes nothing for it.
- *
- * @privateRemarks
- * Decisions 52 and 54.
  */
 function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
@@ -1534,9 +1441,6 @@ function ownLabels(c: Container, group: number, codesOfList: ReadonlyMap<number,
  * through. A class 5 record is never kept, its blocks being bodies of indices,
  * `reference/config-format/infrared-records.md`, "For a writer". Exported for the count of the lab's records that come
  * back whole, `bin/infraredcensus.ts`, so the count is this judgement and not a copy of it; on no entry.
- *
- * @privateRemarks
- * Decision 51; decision 11.
  */
 export function keptCode(c: Container, address: number): RecipeLearnedCode | undefined {
 
@@ -1621,9 +1525,6 @@ function numberOf(c: Container, address: number | undefined): string | undefined
  * `keycodeCarriers`, so a code set of one number at 56 kHz does not send a remote's code at 38 kHz, which the
  * receiver it was taught for does not read. Where the stored code is not held as pulses, `TakeoverCode.kept`, its kind
  * and carrier are not known and the number alone decides, as it does for a code that cannot be kept either way.
- *
- * @privateRemarks
- * R83; decision 51.
  */
 export function keycodeSends(keycode: string, code: TakeoverCode): boolean {
 
@@ -1684,9 +1585,6 @@ function kindsOfCode(code: TakeoverCode): ReadonlySet<string> | undefined {
  * **`not-checked` where there is nothing to hold the choice against**: a device whose codes spell no number, being of
  * rhythms no reading reaches, and a device that sends nothing. Its own answer and never a count of none of none, which
  * would read as a choice that fits; how many codes the device has is `TakeoverDevice.codes`.
- *
- * @privateRemarks
- * Decision 51.
  */
 export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit | 'not-checked' {
 
@@ -1708,9 +1606,6 @@ export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): Choice
  * **The takeover of the family that serves a model given documents**, `DocumentFamily.takeover`: refused as the
  * registry refuses a model no family serves, as not built for a document family that takes nothing over, and for a
  * model whose family builds a configuration, which is never given documents.
- *
- * @privateRemarks
- * R83.
  */
 export function documentTakeoverOf(given: { readonly model: string; readonly skin?: number }): NonNullable<DocumentFamily['takeover']> {
 

@@ -44,11 +44,11 @@ test('the six confirmed skins name the models they were confirmed as', () => {
 
 test('the One is the only touch panel, which is what the firmware says too', () => {
   // The one capability field confirmed here, and by a negative: base slot 17 is a touch hit map on
-  // arch 12 and names the picture bank everywhere else, sections 45 and 62. So the only architecture
+  // arch 12 and names the picture bank everywhere else. So the only architecture
   // with a touch model must be 12, and no other may have one.
   //
-  // The assertion is that **every** touch model is arch 12, not that there is one of them: since
-  // section 131 there are two, the Harmony One and its European variant, and listing names here would
+  // The assertion is that **every** touch model is arch 12, not that there is one of them: there are
+  // two, the Harmony One and its European variant, and listing names here would
   // have to be edited again the next time a regional pair is recognised. What cannot change without
   // the finding changing is the architecture.
   const touch = Object.values(MODELS_BY_SKIN).filter((m) => m.touch);
@@ -122,9 +122,7 @@ test('a skin nobody has recorded is undefined rather than a plausible wrong mode
 });
 
 test('a regional pair is two skins of one model, and both resolve', () => {
-  // Section 131. 59 and 73 were the two numbers section 81 could not explain, and this test asserted
-  // that both were undefined for as long as they were believed to be numbering artefacts. They are
-  // the European Harmony One and the European Harmony 600, so a remote reporting one is a remote this
+  // 59 and 73 are the European Harmony One and the European Harmony 600, so a remote reporting one is a remote this
   // library must recognise. The pairs are the ones whose model is described here; the catalogue has
   // more, and those are in SKINS_WITHOUT_A_MODEL_RECORD.
   const pairs: readonly [number, number][] = [[54, 59], [66, 69], [71, 73], [72, 74]];
@@ -165,16 +163,14 @@ test('a regional twin is the other printing of those four models alone, and no a
 });
 
 test('the two incompleteness lists are disjoint, and one of them is empty', () => {
-  // **Renamed on 13 August 2026.** It was called `every model without a skin really has no skin`,
-  // and the loop that would check that runs zero times because `MODELS_WITHOUT_A_SKIN` is `[]`, so
-  // the title named the one thing the test could not be checking. The emptiness is now stated rather
-  // than implied by a loop nobody notices is empty, and the loop is kept for the day it is not.
-  assert.equal(MODELS_WITHOUT_A_SKIN.length, 0, 'empty since section 131; state it if it changes');
+  // The loop below runs zero times because `MODELS_WITHOUT_A_SKIN` is `[]`, so the emptiness is
+  // stated rather than implied by a loop nobody notices is empty, and the loop is kept for the day it is not.
+  assert.equal(MODELS_WITHOUT_A_SKIN.length, 0, 'empty; state it if it changes');
   const named = new Set(Object.values(MODELS_BY_SKIN).map((m) => m.name));
   for (const m of MODELS_WITHOUT_A_SKIN) {
     assert.ok(!named.has(m.name), `${m.name} is not also in the skin table`);
   }
-  // This list is empty since section 131, and the statement of incompleteness moved to the skins the
+  // This list is empty, and the statement of incompleteness is the skins the
   // vendor names that no model record covers. That list is what must stay non-empty, because it is
   // measured rather than being the residue of what nobody had looked up.
   assert.ok(
@@ -193,7 +189,7 @@ test('no model this library describes offers a long press, and the list is why',
   // project can read never has one. That was written as a sentence in the application's own model file,
   // which makes it a fact with no test in the repository that owns the capability table.
   //
-  // Stated as the positive list, from `ProductsManager/GetAllProducts` on 24 August 2026: 37 of 120
+  // Stated as the positive list, from `ProductsManager/GetAllProducts`: 37 of 120
   // product records declare `LongPressAction`, 15 of them with a skin number, and every one of those 15
   // is outside `MODELS_BY_SKIN`. So the two sets being disjoint is the assertion, and it is what fails if
   // a model with the feature is ever added to the table with `hasLongPress` left saying no.

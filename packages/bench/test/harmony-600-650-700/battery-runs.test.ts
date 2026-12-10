@@ -1,7 +1,7 @@
 /**
  * The battery reported by a sync from a unit, on every bench model that has the read: the Harmony 600 on application
  * 0.2, the 650 on 0.2, the 665 on 0.5, the 700 on 2.8 and the spare Harmony One on 3.4, a dry run each through the
- * unit's adoption record, R65.
+ * unit's adoption record.
  *
  * **What the battery check is, for a person holding the remote.** Before a sync writes anything it asks the remote for
  * its battery in millivolts and says what the remote itself would make of that number: `low` where the remote's own
@@ -29,7 +29,7 @@
  *
  * The readings: 2631 mV on the 600, 2755 on the 650, 3088 on the 665, 2661 on the 700 and 3899 on the One, every one
  * fine. **No multimeter was put on the cells at these runs**, so nothing here compares a reading with a meter; the
- * meter comparisons, taken at another moment on other charge, are the units' test notes'.
+ * meter comparisons were taken at another moment on other charge.
  *
  * **What would have falsified it**: a journal with no battery line, a sync line whose state or thresholds differ from
  * the judgement made again over the remote's own curve, or a run that was not a dry run on the adopted unit.
@@ -38,7 +38,7 @@
  * drained cells; the 650's 0.4 and the 700's 2.5. **Which architectures**: 14, the Harmony 600, 650, 665 and 700 on the
  * builds named, and 12, the Harmony One on 3.4, one unit and one run each.
  *
- * **Sources checked first**: the units' test notes, `reference/architectures/harmony-600-650-700/firmware.md` "The
+ * **Sources checked first**: `reference/architectures/harmony-600-650-700/firmware.md` "The
  * battery", the Harmony One's firmware page, and the battery module's header. Logitech's client was not consulted:
  * neither of their clients applies a battery threshold before a sync.
  *

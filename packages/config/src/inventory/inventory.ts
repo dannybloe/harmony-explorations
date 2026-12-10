@@ -4,7 +4,6 @@
  * Everything else in this codec is about bytes. This module is about the two nouns the
  * application's interface is built from, and it exists because both turn out to be stated rather
  * than inferred: an infrared group is a device, and one state variable counts the activities.
- * `docs/findings.md` section 86.
  *
  * **The names in here are the user's own equipment.** This module hands them back, because the
  * application is reading its owner's own config; what does not happen is quoting one in a document
@@ -34,9 +33,6 @@ export * from './power.ts';
 export interface Inventory {
   /**
    * The architecture the config states, which is the only place it says so.
-   *
-   * @privateRemarks
-   * section 20.
    */
   architecture?: number;
   /** When the config was built, from base slot 3. On the Harmony One this is also what the clock is set to. */

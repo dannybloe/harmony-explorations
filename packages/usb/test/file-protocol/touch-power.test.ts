@@ -9,7 +9,7 @@
  *   the named door is shut. The allowance is a list keyed by product, `INERT_PATHS_OF_PRODUCT`, held here whole as a
  *   literal, the Touch's two names and the Harmony 300 and 350's one, each name with what it may be opened for, so a list emptied or widened
  *   fails: the power source, for reading, and the test switch `/tde/enable`, for reading here and written only on a
- *   route of its own behind a flag of its own, decision 57, whose write route `test/touch/touch-file-transfer.test.ts`
+ *   route of its own behind a flag of its own, whose write route `test/touch/touch-file-transfer.test.ts`
  *   holds.
  * * **It stays refused for writing on every route, whatever the flags.** In this process, where no flag is set, the
  *   guard refuses every mode but `R`; the file write route's list and allow list and the request route's allow list
@@ -71,7 +71,7 @@ describe('the guard opens /tde/powerstate for reading on a Touch alone', () => {
   it("holds the Touch's two names, each opened for reading alone, and the 300 and 350's one, and the family wide list holds none", async () => {
     // Each name the list may hold, with what it may be opened for. The power source is read and never written. The
     // test switch is read through this list, and written only through a route of its own, the one value 1 or 0,
-    // behind the two request flags and the file transfer flag, decision 57 and `test/touch/touch-file-transfer.test.ts`.
+    // behind the two request flags and the file transfer flag, `test/touch/touch-file-transfer.test.ts`.
     const meant: [string, string][] = [
       ['/tde/powerstate', 'read'],
       ['/tde/enable', 'read; written 1 or 0 on its own route alone'],

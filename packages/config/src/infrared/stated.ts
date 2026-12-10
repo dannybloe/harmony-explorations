@@ -1,12 +1,12 @@
 /**
  * Turning a code stated as a protocol name and a number into the rhythm a remote sends.
  *
- * **This is the step between Logitech's device database and a config.** Their catalogue gives
- * `G:Sony 12 Bit:()(0x910)():3`, a family and a number, and never the rhythm: the raw field was null on
- * all 419 commands ever fetched from it. A config holds durations. Section 152 measured that the
- * durations of a code can be copied off any other code of the same **appliance**, exactly, which serves a
- * config that already drives it and cannot serve a document starting from nothing. `protocols.ts` is the
- * measured table that removes the sibling, and this is the lookup and the encoder over it.
+ * **This is the step between Logitech's device database and a config.** Their catalogue gives `G:Sony 12
+ * Bit:()(0x910)():3`, a family and a number, and never the rhythm: the raw field was null on all 419 commands ever
+ * fetched from it. A config holds durations. The durations of a code can be copied off any other code of the same
+ * **appliance**, exactly, which serves a config that already drives it and cannot serve a document starting from
+ * nothing. `protocols.ts` is the measured table that removes the sibling, and this is the lookup and the encoder over
+ * it.
  *
  * **It sits beside `irframe.ts` rather than inside it** for one reason: the generated table imports a type
  * from that file, so putting the lookup there would make the pair circular. Nothing else is different, and
@@ -70,12 +70,11 @@ import { SEGMENT_LENGTHS } from './segmentlengths.ts';
  * | 7 | a value | a value | Pioneer 32 Bit 2 |
  *
  * @privateRemarks
- * **Two things the old reading was getting wrong, and both are the same quiet failure.** Reading slot B
- * alone **refused** every `Toshiba 32 Bit` code, because it found the word `Repeat` where it wanted a
- * number, and Toshiba is the family the most appliances in the census use. And on
- * `G:Pioneer 32 Bit 2:(0xC53A9966)(0xF50A5DA2)():3` it emitted the **second** frame as the whole
- * command, which parses cleanly, comes back from Logitech's own analyser carrying the number it was
- * built from, and sends half of what it should.
+ * **Reading slot B alone fails twice, and quietly both times.** It **refuses** every `Toshiba 32 Bit` code, because it
+ * finds the word `Repeat` where it wants a number, and Toshiba is the family the most devices in the census use. And on
+ * `G:Pioneer 32 Bit 2:(0xC53A9966)(0xF50A5DA2)():3` it emits the **second** frame as the whole command, which parses
+ * cleanly, comes back from Logitech's own analyser carrying the number it was built from, and sends half of what it
+ * should.
  *
  * **The words name what a frame is instead of stating it**, which is why they can be words: `Repeat` is
  * the ditto frame of the protocol concerned, `Start` a lead in sent once before the payload, `Trailer` a
@@ -122,7 +121,7 @@ export interface StatedCode {
    * **`items` deliberately loses the boundary and this deliberately keeps it**, because the two answer
    * different questions. An encoder building one transmission wants the flat order, which is the order
    * the frames go out in. A **repeat** wants the boundary: the second slot is the group a remote sends
-   * again for as long as the key is held, and section 230 measured a family where it names a different
+   * again for as long as the key is held, and in one measured family it names a different
    * segment from the one the protocol's own default names, so a held block derived from the definition
    * alone sends the wrong lead in.
    */
@@ -132,7 +131,7 @@ export interface StatedCode {
 /**
  * The words seen, as a closed set, so a fifteenth one is a refusal rather than a guess.
  *
- * **A word is the name of a segment and not a punctuation mark**, section 233, which is why the set
+ * **A word is the name of a segment and not a punctuation mark**, which is why the set
  * could be grown from three to fourteen without deciding what any of them means: a keycode names its
  * frames by number and its framing by name, and `keyCodeOfStatedCode` looks every one of them up in the
  * definition's own segment list. Measured over the whole catalogue, all fourteen name a segment their
@@ -164,43 +163,35 @@ function valueOf(digits: string, base: number): bigint {
  * that is what makes the pairing a reading rather than a convention: a wrong pairing would put a 20 bit
  * number in a 16 bit frame somewhere.
  *
- * **A value that does not fit its width is a refusal, not a wider frame.** That check is what found the
- * one family in the census whose digits are not hexadecimal, and it is now what confirms the fix rather
- * than what refuses it: see the base below.
+ * **A value that does not fit its width is a refusal, not a wider frame.** That check is what finds a
+ * family whose digits are not hexadecimal, and what confirms the base below.
  *
  * **`Galaxis 16 Bit Quad Toggle` writes its digits in base four**, and reading them as hexadecimal
- * overstated every one of its values. This was written up as `Quad` in a family name being the base of
- * its digits<!--superseded-->, which section 231 refutes as a rule about the word: `Quad 5 Bit` names it
- * and states two symbols and five bits. `Galaxis 16 Bit Quad Toggle` is the only family in the
- * census that names it, and under base 16 its three values need 26, 1 and 26 bits against the 16 the name
- * states, so all 69 of its codes were refused. Under base **4**, two bits a digit, all 69 fit, and their
+ * overstates every one of its values: under base 16 its three values need 26, 1 and 26 bits against the
+ * 16 the name states, so all 69 of its codes are refused. Under base **4**, two bits a digit, all 69 fit, and their
  * digit counts are 1, 7 and 8, an eight digit value being exactly the 16 bits the name claims. Three
  * things hold the reading up. Every digit of every value of every Galaxis code is 0, 1, 2 or 3, 69 of 69.
  * The width check goes from 0 of 69 fitting to 69 of 69, which is the same falsifier that caught the
  * error. And `Quad` cannot be a frame count here, because these codes state **three** values, where the
  * four families naming `Dual` state two.
  *
- * **The name is not the discriminator, and the second family naming `Quad` is what settled it**. This said the name was the discriminator and the digit set only corroboration, and named the
- * condition that would reopen it: a second family naming the word, measured. `Quad 5 Bit` is that family
- * and it is an ordinary two symbol family, five bits, its values plain hexadecimal, so the word carries
+ * **The name is not the discriminator.** `Quad 5 Bit` also names the word, and it is an ordinary two
+ * symbol family, five bits, its values plain hexadecimal, so the word carries
  * the base on one family and nothing at all on the other. Logitech's own definition states the base, as
  * the number of cells its frame segment holds, and a caller that has the definition passes it in.
  *
- * **The safeguard named for exactly this case does not bite**, which is the part worth keeping. The
- * argument was that a quaternary reading of hexadecimal digits refuses on the digit set alone, so a
- * wrongly quaternary family would be caught rather than mis-sent. Every digit of every `Quad 5 Bit` code
- * is 0 to 3, so all twenty passed the digit check, and three of the five whose waveform can be built
- * came out as a different number with no refusal anywhere. What caught it was the archive's rendering.
+ * **The digit set is no safeguard.** A quaternary reading of hexadecimal digits would refuse on the
+ * digit set alone, but every digit of every `Quad 5 Bit` code is 0 to 3, so all twenty pass the digit
+ * check, and read as quaternary three of the five whose waveform can be built come out as a different
+ * number with no refusal anywhere. The archive's rendering is what shows it.
  * The digit set stays as corroboration and is not evidence: six families have codes whose digits all
  * happen to be 0 to 3.
  *
- * A family naming one width and stating two values means the width **across the pair**, which was open
- * here until section 166 read it off the wire: "Samsung 38 Bit" sends one frame of 17 plus 21 bits, the
+ * A family naming one width and stating two values means the width **across the pair**, read off the
+ * wire: "Samsung 38 Bit" sends one frame of 17 plus 21 bits, the
  * sections' widths summing to exactly the 38 the name states, with each section's final set bit carried
  * structurally. The per value widths are not in the name; they are stated by the rhythm table entry's
  * `sections`, so this reader keeps `bits` as the name's width on every frame of such a code.
- *
- * section 231.
  */
 export function statedCode(
   keyCode: string,
@@ -209,7 +200,7 @@ export function statedCode(
      * The width of each value in **bits**, from the definition rather than the name.
      *
      * @privateRemarks
-     * **The name is not enough and section 231 is where it stops being enough at all.** For an ordinary
+     * **The name is not enough.** For an ordinary
      * family the number before `Bit` is a bit count and is right on 179 of the 202 families that state
      * several values. For one of the 142 families whose cell carries more than one bit it is worth
      * nothing: it is the digit count on 66 of them, the bit count on 4, and neither on 72. Every one of
@@ -233,8 +224,6 @@ export function statedCode(
      * quaternary digits, and reading the second field in hexadecimal sends 16 where the appliance is
      * told 4. `frameDigitBases` in `archive.ts` is what supplies these; a single number still means the
      * whole code.
-     *
-     * section 233; section 231.
      */
     readonly bitsPerDigit?: number | readonly number[];
   } = {},
@@ -259,7 +248,7 @@ export function statedCode(
   // caller has the definition: `Quad` in a name means base four on `Galaxis 16 Bit Quad Toggle` and
   // means nothing at all on `Quad 5 Bit`, which states two symbols and five bits and writes its values
   // in hexadecimal. Three of that family's codes came out as another number entirely before this took
-  // the definition's word for it. Section 231.
+  // the definition's word for it.
   //
   // **The name's number is a bit count and is never multiplied out**, which is the reading this had
   // wrong for an afternoon: it multiplied by the digit width, on the ground that a family stating its
@@ -275,7 +264,7 @@ export function statedCode(
   // Read in slot order and keep it, since the order is the order the frames go out in. `at` records
   // which slot each item came from, which is all `groups` needs to put the boundary back. The digits
   // are kept as text here and read into a number below, because **which base to read them in depends
-  // on how many values the code turned out to state**, section 233, and that is not known yet.
+  // on how many values the code turned out to state**, and that is not known yet.
   const raw: ({ digits: string; index: number; at: number } | { word: StatedWord; at: number })[] = [];
   for (const [at, slot] of [parsed[2]!, parsed[3]!, parsed[4]!].entries()) {
     if (slot.trim() === '') continue;
@@ -301,7 +290,7 @@ export function statedCode(
   // definition has fields is a shape nobody has read, so it stays a refusal.
   const stateds = options.widths !== undefined && values.length % options.widths.length === 0
     ? options.widths : undefined;
-  // **A name stating no width at all is only a refusal for a caller that needs the name**, section 233.
+  // **A name stating no width at all is only a refusal for a caller that needs the name**.
   // 43 families write no `Bit` in their name, `Philips RC5Ex` and the four `Epson ... Quad` among them,
   // and every one of them states its widths in Logitech's own `keycodeFields`, so refusing them before
   // looking at the definition threw away 8500 codes to save reading a field that was already in hand.
@@ -309,7 +298,7 @@ export function statedCode(
   if (stateds === undefined
     && (widths.length === 0 || (widths.length !== 1 && widths.length !== values.length))) return undefined;
   if (stateds === undefined && widths.some((one) => one === 0)) return undefined;
-  // **The widths repeat where a code states a whole multiple of them**, section 232, which is one rule
+  // **The widths repeat where a code states a whole multiple of them**, which is one rule
   // covering two measured cases. `Philips 13 Bit` states one field and codes that state its value three
   // times, and there repeating is the same as taking the only width. `Galaxis 16 Bit Quad Toggle` states
   // three fields and 31 of its codes write out **three repetitions**, nine values, and there repeating
@@ -345,7 +334,7 @@ export function statedCode(
   // The check that makes the width pairing a reading rather than a convention. A wrong pairing puts a
   // number in a frame too narrow to hold it, and that is visible; a value read in the wrong base is too.
   //
-  // **It applies only where the width came from the family's name**, section 233. Where the caller
+  // **It applies only where the width came from the family's name**. Where the caller
   // passed the definition's own widths there is no pairing to check, and a value that overflows one is
   // a statement of Logitech's rather than a misreading of ours: `Microsoft 30 Bit` writes values
   // needing 31 bits on 70 of its commands and `Philips RC6` needs 7 where its field says 6, and their
@@ -360,7 +349,7 @@ export function statedCode(
  * The entry for a family, at a carrier where one is given.
  *
  * **The carrier is part of the key and that is measured, not tidiness.** SharpO1 48 Bit arrives at 36.4
- * and 38 kHz and its durations came out as two sets until they were split that way, after which each half
+ * and 38 kHz and its durations come out as two sets unless they are split that way, and then each half
  * reproduces every one of its codes to the microsecond. So asking without a carrier is asking for
  * whichever variant was measured over more codes, which is the best guess available and is not the same
  * question.
@@ -381,7 +370,7 @@ export function statedProtocol(family: string, periodNs?: number): StatedProtoco
  * one bits the code carries. Tabling it would make one protocol look like one protocol per code.
  */
 export function timingsOf(entry: StatedProtocol): FrameTimings | undefined {
-  // A biphase family has none of these fields, section 162, so there is nothing to build and the
+  // A biphase family has none of these fields, so there is nothing to build and the
   // caller wants `biphaseOf` instead. Returning `undefined` rather than throwing keeps the two shapes
   // symmetrical: each function answers for its own kind of family and nothing for the other.
   if (entry.header === undefined || entry.flat === undefined || entry.zero === undefined
@@ -393,16 +382,16 @@ export function timingsOf(entry: StatedProtocol): FrameTimings | undefined {
     flat: entry.flat,
     // `exactOptionalPropertyTypes`, so the field is present or it is not there at all.
     ...(entry.firstMark === undefined ? {} : { firstMark: entry.firstMark }),
-    // The set cell's own mark, on the families whose mark rides with the bit, section 170.
+    // The set cell's own mark, on the families whose mark rides with the bit.
     ...(entry.oneMark === undefined ? {} : { oneMark: entry.oneMark }),
-    // The cell's own order, on the five families where the other spelling would change the wire,
-    // section 230. Carried through here because a table row that loses it emits a wrong waveform in
+    // The cell's own order, on the five families where the other spelling would change the wire.
+    // Carried through here because a table row that loses it emits a wrong waveform in
     // silence, which is the whole defect that field exists to fix.
     ...(entry.carriedFirst === true ? { carriedFirst: true } : {}),
     zero: entry.zero,
     one: entry.one,
     carries: entry.carries,
-    // The sectioned form, section 166: the value is one frame sent in sections, the boundary space and
+    // The sectioned form: the value is one frame sent in sections, the boundary space and
     // the closing each carrying a section's final set bit, so the encoder needs all three together.
     ...(entry.sections === undefined ? {} : { sections: entry.sections,
       sectionSpace: entry.sectionSpace!, closing: entry.closing! }),
@@ -431,12 +420,9 @@ export function closingSpace(
  * nothing, presented as one that works, so a family this table does not hold is refused rather than
  * approximated.
  *
- * **The biphase families are in the table and this said they were not**, until 29 August 2026. Four of
- * them are, `Microsoft 30 Bit`, `Kreatel IP 22 Bit`, `Magnavox 13 Bit` and `Philips RC5 13 Bit Toggle`,
- * each carrying a `biphase` shape and each reproducing its own records exactly; `biphaseOf` and the
- * encoder twenty lines below emit them. The dead paragraph named `Microsoft 30 Bit` as the example of
- * what could not be emitted, which is one of the four. It was also attached to the wrong function,
- * describing `pulsesOfStatedCode` from a docstring on the biphase accessor.
+ * **The biphase families are in the table**, four of them, `Microsoft 30 Bit`, `Kreatel IP 22 Bit`,
+ * `Magnavox 13 Bit` and `Philips RC5 13 Bit Toggle`, each carrying a `biphase` shape and each
+ * reproducing its own records exactly; `biphaseOf` and the encoder twenty lines below emit them.
  */
 /** The entry's biphase shape as the encoder's own type, or `undefined` on a pulse timing family. */
 export function biphaseOf(entry: StatedProtocol): BiphaseTimings | undefined {
@@ -453,7 +439,7 @@ export function biphaseOf(entry: StatedProtocol): BiphaseTimings | undefined {
 /**
  * The entry's cell table as the encoder's own type, or `undefined` on a family whose bit is a length.
  *
- * A cell table family sends one of four or sixteen whole cell shapes per digit, section 231, so it has
+ * A cell table family sends one of four or sixteen whole cell shapes per digit, so it has
  * none of the five durations and none of the biphase fields. The accessor exists for the same reason
  * `biphaseOf` does: the table's row shape is a published type and the encoder's is not.
  */
@@ -488,13 +474,13 @@ export function pulsesOfStatedCode(
  * above and the rendering lives here, once.
  */
 export function pulsesOfStatedRow(entry: StatedProtocol, bits: number, value: bigint): Pulse[] | undefined {
-  // **A cell table family is emitted by its own encoder too**, section 231: the bit is which of four or
+  // **A cell table family is emitted by its own encoder too**: the bit is which of four or
   // sixteen cell shapes goes out, so neither the five durations nor the biphase half cell applies.
   const c = cellsOf(entry);
   if (c !== undefined) {
     try { return pulsesOfCellFrame(c, bits, value); } catch { return undefined; }
   }
-  // **A biphase family is emitted by its own encoder**, section 162: one half cell, a fixed prelude and
+  // **A biphase family is emitted by its own encoder**: one half cell, a fixed prelude and
   // which half of the cell means a set bit, with none of the five durations below.
   const b = biphaseOf(entry);
   if (b !== undefined) return pulsesOfBiphaseFrame(b, bits, value);
@@ -821,9 +807,8 @@ const MIN_ROW_BITS = 8;
  * Logitech's definitions, the first frame as the start and the second as the repeat, so a press at a count of 1 sends
  * each once and one at 3 sends the second three times, and both are the one code. Logitech's compiles of a Roku for the
  * Harmony 700 send its codes so, each frame once, where a build at the catalogue device's count of 3 sends the second
- * three times; keyed by the first frame where the second went once, the two keyed apart while sending the same two
- * frames. A block that sends each frame once kept the first frame's reading alone until then, on the reading that a
- * pair which does not repeat does not show itself to be one command; the definitions say it is one.
+ * three times; keyed by the first frame where the second went once, the two would key apart while sending the same
+ * two frames. A pair which does not repeat is still one command: the definitions say so.
  *
  * **Two blocks keep the first frame's reading alone**, each measured over the lab's images:
  *
@@ -1360,12 +1345,12 @@ function segmentWalkOf(read: StatedCode):
 }
 
 /**
- * How many frames Logitech's compiler puts in a power step held for `holdMs`, section 308.
+ * How many frames Logitech's compiler puts in a power step held for `holdMs`.
  *
  * **The frames that start inside the hold, each timed at the length the definition states**: the code's
  * first slot, then its second for as long as it takes, a segment that does not close a frame joining the
  * frame after it. `SEGMENT_LENGTHS` holds the lengths and `statedSegmentLengths` in `archive.ts` says
- * how they are read. It reproduces all 27 held records of the six compiles sections 306 to 308 read,
+ * how they are read. It reproduces all 27 held records of the six power hold compiles,
  * ten families, arch 14 (Harmony 650 and 700) only.
  *
  * Undefined where the family has no stated lengths, a slot names a segment it does not hold, or the
@@ -1400,12 +1385,12 @@ export function longPressFramesOfStatedCode(code: string | StatedCode, holdMs: n
 /**
  * The whole first block a stated code sends: the frame in its copies, the gaps, the closing.
  *
- * **This is what a record actually stores**, and `pulsesOfStatedCode` deliberately stops short of it,
- * section 152: nothing after the frame follows from the bits. What fills the gap is section 171's per
- * family measurement, three ways. A family whose shape already carries the whole record (the
+ * **This is what a record actually stores**, and `pulsesOfStatedCode` deliberately stops short of it:
+ * nothing after the frame follows from the bits. What fills the gap is a measurement per family, three
+ * ways. A family whose shape already carries the whole record (the
  * sectioned, long toggle and quaternary ones) is emitted by that shape. A family with a measured
  * `tail` is the frame plus its copies, literal words and pads, `pulsesOfBlock`. And a family with
- * neither is `undefined` rather than a guess, because a tail can hold a second command, section 152,
+ * neither is `undefined` rather than a guess, because a tail can hold a second command,
  * and replaying one record's tail for another value would send it.
  *
  * Takes the catalogue's own string (or its parse), not a bare number, because the whole record shapes
@@ -1436,7 +1421,7 @@ export function blockOfStatedCode(
     catch { return undefined; }
   }
   if (entry.sections !== undefined) {
-    // One frame sent in sections, section 166: the value is the concatenation of the stated section
+    // One frame sent in sections: the value is the concatenation of the stated section
     // values, most significant section first, and the emitted train is already the whole block.
     if (values.length !== entry.sections.length) return undefined;
     const t = timingsOf(entry);
@@ -1461,11 +1446,11 @@ export function blockOfStatedCode(
     ...(t === undefined ? {} : { timings: t }),
     ...(b === undefined ? {} : { biphase: b }),
     ...(c === undefined ? {} : { cells: c }),
-    // **The other rhythms this family sends**, section 232, for a block whose copies are not all one
+    // **The other rhythms this family sends**, for a block whose copies are not all one
     // shape. Absent on every row but the four whose repetition mixes cell widths.
     ...(entry.also === undefined ? {} : { also: entry.also }),
   };
-  // Every stated frame goes in, because a tail item may name the code's second one, section 171
+  // Every stated frame goes in, because a tail item may name the code's second one
   // stage two; a tail asking for a frame the code does not state is a refusal inside the encoder.
   try { return pulsesOfBlock(shape, read.frames, block); }
   catch { return undefined; }
@@ -1477,9 +1462,9 @@ const HELD_FRAME_GAP_US = 10000;
 /**
  * The long press version of a power code, the block of a power step the catalogue holds for `holdMs`,
  * which the remote sends whole on one tap: as many frames as Logitech's compiler puts
- * in it, `longPressFramesOfStatedCode`, laid out the way its held records are, section 309.
+ * in it, `longPressFramesOfStatedCode`, laid out the way its held records are.
  *
- * **What their records hold**, read off all 27 held records of sections 306 to 308: one block and no
+ * **What their records hold**, read off all 27 held records of the six power hold compiles: one block and no
  * held or tail pointer, no lead in silence, and the ordinary press's frames, the ones carrying the code's
  * first slot once and the second slot's cycled to the count, each followed by the gap the press gives
  * it. The press's last gap carries the microsecond every block ends in, so that frame's gap between
@@ -1499,14 +1484,14 @@ const HELD_FRAME_GAP_US = 10000;
  * arch 14 (Harmony 650 and 700) only.
  *
  * `given` is the press derived at the device's count, `ComposeCommand.blocks`, for a family the table
- * holds no block for and for one whose block is at another device's count, sections 348 and 350, and it
+ * holds no block for and for one whose block is at another device's count, and it
  * wins over the table's press where given. No held power record of such a family has been compared with a
  * compile, so that path rests on the press being right and the cutting being the family independent
- * rule section 309 measured.
+ * rule measured on the long press version.
  *
  * **`counted` says whose hold it is.** `'stated'`, the default, is Logitech's count, the frames that start inside the
  * hold at the lengths the definition states, `longPressFramesOfStatedCode`, which is what their compiles hold for a
- * catalogue power step. `'played'` is a person's hold, R89: the frames counted at the length they are played, each
+ * catalogue power step. `'played'` is a person's hold: the frames counted at the length they are played, each
  * frame of the press with the gap the press gives it, as many as it takes for the block to last the hold from its
  * first frame, so the hold stated is the least the remote sends and never more than one frame over it. The two
  * differ wherever a definition states a frame longer than the code plays it: a Panasonic plasma's mute plays a frame
@@ -1525,7 +1510,7 @@ export function longPressBlockOfStatedCode(
   const stated = longPressFramesOfStatedCode(read, holdMs);
   const walk = segmentWalkOf(read);
   // The caller's press where it gives one, else the table's: a family whose definition states no repeat
-  // count has its press derived at the device's count, sections 348 and 350, and the hold is cut from that.
+  // count has its press derived at the device's count, and the hold is cut from that.
   const press = given === undefined ? blockOfStatedCode(read, periodNs, 'once') : [...given];
   if (stated === undefined || walk === undefined || press === undefined) return undefined;
   // How many frames carry part of the first slot, a segment that closes none joining the frame after it,

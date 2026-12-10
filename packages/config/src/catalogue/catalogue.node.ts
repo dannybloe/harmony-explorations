@@ -1,7 +1,7 @@
 /**
  * Logitech's device catalogue read off an archive checkout on disk, beside the parsers its files feed, `catalogue.ts`,
- * and the one place a builder's `CatalogueSource` is made from a path, `archiveAt`. Kept out of that module, plan
- * 013 decision 5, so the catalogue's reading loads where there is no disk: each reader here finds and reads a file and
+ * and the one place a builder's `CatalogueSource` is made from a path, `archiveAt`. Kept out of that module, so
+ * the catalogue's reading loads where there is no disk: each reader here finds and reads a file and
  * hands what it parsed to the half that stayed, `manufacturersOfIndex`, `modelsOfIndex`, `deviceOfRecord` and
  * `commandsOfCodeset`.
  *

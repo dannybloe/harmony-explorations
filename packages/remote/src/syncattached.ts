@@ -101,7 +101,7 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
   // that out of `adoptedOrRefused`, which the compiler cannot.
   const keeper = remote.keeper as CompiledKeeper | AdoptedKeeper;
 
-  // The configuration states the number the remote reports, decision 23, or its record's where the enumeration gave
+  // The configuration states the number the remote reports, or its record's where the enumeration gave
   // none; the document's where neither is known.
   const stated = reported ?? adoption?.skin;
   // The moment it is built at: the record's where it states one, the moment of a write through it that began and is

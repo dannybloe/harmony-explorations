@@ -26,8 +26,7 @@
  *
  * **What is not claimed.** Anything about a remote: the pretend remote answers what it is given and the stand in what
  * the test hands it. The thresholds themselves are `packages/remote/test/read/battery.test.ts`'s, read in the firmware;
- * that the read answers millivolts on a unit is the battery sections of the test notes. No sync has reported a battery
- * from a unit, which is why R65 is open on every model.
+ * that the read answers millivolts was measured on a unit. No sync has reported a battery from a unit.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

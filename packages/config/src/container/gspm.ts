@@ -84,18 +84,15 @@ export const FAMILIES: readonly Family[] = [
 /**
  * The section table's own layout. An item is four bytes: one spare byte, then a three byte little
  * endian flash pointer. So the table begins at 0x0B and the pointers land on 0x0C, 0x10, 0x14 and
- * so on, which is what this file read directly while treating 0x0B as header.
+ * so on.
  *
- * That cost one section. The last item's pointer occupies the three bytes immediately before the
- * trailer marker, and the old derivation subtracted exactly those three bytes as unexplained
- * padding, so every container was parsed one slot short. It went unnoticed because the final
- * section is NULL in all 33 containers the lab can parse, which the `last_section_is_null` check
- * is what asserts.
+ * The last item's pointer occupies the three bytes immediately before the trailer marker, so
+ * reading 0x0B as header parses every container one slot short, and that does not show because the
+ * final section is NULL in all 33 containers the lab can parse, which the `last_section_is_null`
+ * check asserts.
  *
  * The reading is closed by arithmetic rather than by inspection: 0x0B + 4 * count lands exactly on
- * the measured marker offset in every sample of all four architectures, which the old reading
- * could only match by subtracting three bytes it could not account for. See
- * `docs/findings.md` section 20.
+ * the measured marker offset in every sample of all four architectures.
  */
 export const SECTION_TABLE_OFFSET = 0x0b;
 export const SECTION_ITEM_SIZE = 4;
@@ -106,15 +103,14 @@ export const MARKER_SEARCH_LIMIT = 0x200;
 /**
  * The pointer count a header states, which is what its second word actually is.
  *
- * Section 194. The high byte's value is the number of pointer slots, exact on all 30 containers
+ * The high byte's value is the number of pointer slots, exact on all 30 containers
  * here across six architectures: `0x14` is 20 on arch 9 and 14, `0x15` is 21 on arch 8, `0x16` is
  * 22 on arch 12, `0x17` is 23 on arch 10 and `0x0F` is 15 on arch 16, the Harmony 350.
  *
- * This replaces an allow-list of counts, which had two problems. It stopped at 22, so every arch 10
- * container reported as unrecognised while its own header had been stating 23 all along. And it
- * bundled two different questions: whether the file is internally consistent, and whether this
- * project has a slot layout for that length. Those are separate, and only the first is a property
- * of the file, so only the first belongs in a container check.
+ * It is read rather than checked against an allow-list of counts, which would report an arch 10 container as
+ * unrecognised while its own header states 23, and would bundle two different questions: whether the file is internally
+ * consistent, and whether this project has a slot layout for that length. Those are separate, and only the first is a
+ * property of the file, so only the first belongs in a container check.
  */
 export function statedPointerCount(formatRaw: number): number {
   return (formatRaw >>> 8) & 0xff;
@@ -141,7 +137,7 @@ export const MINIMUM_HEADER_LENGTH =
  *
  * **Moved rather than copied, for the file family's write rail.** That rail
  * refuses a container whose stored checksum does not recompute, and it has to compute it itself: a rail
- * that asks its caller whether the checksum is right is a rail the caller answers, section 225. So the
+ * that asks its caller whether the checksum is right is a rail the caller answers. So the
  * one copy has to sit where both the codec and `packages/usb` can reach it. It went into
  * `packages/usb` first, which made the codec depend on the transport and its native module, and now it
  * is in `packages/base`, which both depend on and which depends on nothing. The parse
@@ -171,27 +167,26 @@ export const ARCH_RECORD_SLOT = 1;
 /**
  * Where arch 10 (Harmony 890 and 895) keeps it instead, because it has no base slot 0.
  *
- * Section 182. Every other architecture puts the `0xFEED` name tree at raw slot 0, so this is tried
+ * Every other architecture puts the `0xFEED` name tree at raw slot 0, so this is tried
  * second and only accepted on a fully formed record.
  */
 export const ARCH_RECORD_FALLBACK_SLOT = 0;
-/** Byte `+3` of the record, constant across all eight containers that carry one. Section 182. */
+/** Byte `+3` of the record, constant across all eight containers that carry one. */
 export const ARCH_RECORD_CONSTANT = 0x0d;
 export const ARCH_RECORD_LENGTH = 7;
-/** The version word is a `u16` at `+2`, so a shorter record does not carry one. Section 79. */
+/** The version word is a `u16` at `+2`, so a shorter record does not carry one. */
 export const ARCH_VERSION_WORD_END = 4;
 
 /**
  * How many bytes of base slot 1 belong to it, given the room before the next section.
  *
  * Seven in every generated config and three in the arch 9 (Harmony 525) safe mode container, where
- * reading a fixed seven takes the version word out of base slot 2. Sections 36, 76 and 79.
+ * reading a fixed seven takes the version word out of base slot 2.
  *
  * **A function because this rule existed three times**: here in `parse`, in `coverage.ts`'s claim and
  * in `emit.ts`'s rebuilder, spelled `Math.min(ARCH_RECORD_LENGTH, room)` in all three with the
- * undefined case handled differently in each. They agreed, which is the state this repository's oldest
- * rule is about: two copies of a derivation are two copies until one of them moves, and here there
- * were three. `undefined` room means nothing bounds it, so the record is its full length.
+ * undefined case handled differently in each, and two copies of a derivation drift apart once one of
+ * them moves. `undefined` room means nothing bounds it, so the record is its full length.
  */
 export function archRecordExtent(room: number | undefined): number {
   return room === undefined ? ARCH_RECORD_LENGTH : Math.min(ARCH_RECORD_LENGTH, room);
@@ -199,9 +194,9 @@ export function archRecordExtent(room: number | undefined): number {
 
 /**
  * An event code is an event type in the top two bits plus a scan code in the rest. NOT a matrix
- * address with 0x80 as an "is a key" flag; see `docs/findings.md` section 17 for the correction
- * and its evidence. The old reading split the arch 14 table into 108 "matrix" and 54 "non matrix"
- * codes, which is really 54 press plus 54 repeat against 54 release.
+ * address with 0x80 as an "is a key" flag: that reading splits the arch 14
+ * table into 108 "matrix" and 54 "non matrix" codes, which is really 54 press plus 54 repeat against
+ * 54 release.
  */
 export const EVENT_MASK = 0xc0;
 export const SCAN_MASK = 0x3f;
@@ -268,12 +263,10 @@ export const IR_TABLE_SLOT = 5;
 export const IMAGE_TABLE_SLOT = 7;
 /**
  * Base slot 10 is a table of addresses of action lists, and everything that runs points at one of its lists.
- * `docs/findings.md` section 17.
  */
 export const ACTION_LIST_TABLE_SLOT = 10;
 /**
  * Base slot 8, the key press bindings, whose section opens with one ordinary action list.
- * `docs/findings.md` sections 27 and 83.
  */
 export const BINDING_SLOT = 8;
 export const INSTRUCTION_LENGTH = 3;
@@ -294,8 +287,8 @@ export interface Instruction {
 
 /**
  * An action list's bytes, the inverse of `Container.actionList`: a one byte count, then per instruction
- * the operand, low byte first, and the opcode, section 26. The one encoder of the form for lists built
- * from a description, the four slot family's `wiring.ts`'s and the firmware screens', section 357.
+ * the operand, low byte first, and the opcode. The one encoder of the form for lists built
+ * from a description, the four slot family's `wiring.ts`'s and the firmware screens'.
  */
 export function actionListBytes(body: readonly Instruction[]): Uint8Array {
   if (body.length > 0xff) throw new RangeError(`a list of ${body.length} instructions is more than its count holds`);
@@ -401,10 +394,9 @@ export class Container {
    *
    * `frameLength` is the field, and for an empty frame the field is **zero**, which is a sentinel
    * meaning `EMPTY_FRAME_LENGTH` and nothing in the type says so. Three call sites decoded it
-   * separately and a fourth writing `frameLength + FRAME_END_LENGTH` would get 2 where the answer
-   * is 7. Measured before this existed: the frame tiles to the next section on 24 of the 26
-   * containers that have one, and the two misses are exactly the two empty frames, so the sentinel
-   * was already producing a wrong extent in a probe written to check something else.
+   * separately and a caller writing `frameLength + FRAME_END_LENGTH` gets 2 where the answer
+   * is 7: so read, the frame tiles to the next section on 24 of the 26 containers that have one, and
+   * the two misses are exactly the two empty frames.
    */
   get frameExtent(): number | undefined {
     if (this.frameLength === undefined) return undefined;
@@ -413,9 +405,6 @@ export class Container {
   }
 
   /** The pointer count the header states, independent of `pointerCount`.
-   *
-   * @privateRemarks
-   * Section 194.
    */
   get statedPointerCount(): number {
     return statedPointerCount(this.formatRaw);
@@ -428,9 +417,6 @@ export class Container {
    * version for `0x14` to `0x17` and as nonsense otherwise: a Harmony 350's container comes
    * out `0.15`, a lower version than a remote five years older. The byte is the pointer count: prefer
    * `statedPointerCount`.
-   *
-   * @privateRemarks
-   * Section 194 read the byte instead.
    */
   get formatVersion(): string {
     return `${this.formatRaw >>> 12}.${(this.formatRaw >>> 8) & 0xf}`;
@@ -446,12 +432,9 @@ export class Container {
    * Undefined for a NULL pointer and for an address outside the blob.
    *
    * @privateRemarks
-   * It used to test only
-   * `address === 0`, so it was a NULL test wearing a range test's signature: it answered 16515071
-   * for a 1.6 MB blob and -16 for an address below the base. Every caller guarded the upper bound
-   * and none guarded the lower, so a pointer below the base reached `u8` and `u24` and threw a
-   * `BytesError` out of functions typed `| undefined`, which is a crash where the type says
-   * "no answer". Nothing in the corpus carries such a pointer; a container whose base came from
+   * Both bounds are tested here, since a pointer below the base reaching `u8` and `u24` would throw
+   * a `BytesError` out of functions typed `| undefined`, a crash where the type says "no answer".
+   * Nothing in the corpus carries such a pointer; a container whose base came from
    * the marker fallback can.
    */
   blobOffsetOf(address: number): number | undefined {
@@ -479,14 +462,14 @@ export class Container {
    *
    * @privateRemarks
    * The header does not state section lengths, so they come from the layout: the non NULL
-   * pointers ascend with the slot number in every sample, which the `sections_ascend` check now
+   * pointers ascend with the slot number in every sample, which the `sections_ascend` check
    * verifies rather than this comment asserting it. NULL slots have no length.
    *
    * The **last** section's end is the end marker's own position and not the header's `endAddr`,
-   * which is the same correction the base got in section 117 and for the same reason: `endAddr` is
-   * a declared field, and where a container actually ends is data. They agree on 31 of the 33
-   * parseable containers here; on the two that disagree, both damaged reads of one Harmony 890,
-   * this used to report the last section 864 and 324 bytes short with nothing saying so. The
+   * for the same reason the base is anchored on data: `endAddr` is a declared field, and where a
+   * container actually ends is data. They agree on 31 of the 33 parseable containers here; on the two
+   * that disagree, both damaged reads of one Harmony 890, `endAddr` would make the last section 864
+   * and 324 bytes short with nothing saying so. The
    * marker's position is where `end_addr_points_at_end_marker` looks, so the file that fails that
    * check is exactly the file where the two answers differ.
    */
@@ -544,7 +527,7 @@ export class Container {
     if (slot === 0 && this.frameLength !== undefined) return undefined;
     // A table with no entry is its count alone, zero, and only a caller that knows the section is a table
     // may take it as one: 222 sections of one or two zero bytes over the lab's 153 containers are not
-    // tables, or not known to be, while a configuration with no device holds an empty infrared table, section 376.
+    // tables, or not known to be, while a configuration with no device holds an empty infrared table.
     if (empty && (length === 1 || length === 2) && uint(this.blob, off, length) === 0) {
       return { values: [], start: off, length, width: length };
     }
@@ -613,9 +596,6 @@ export class Container {
    *
    * Returns undefined on exactly the conditions `actionList` does, so a caller that has a parsed
    * list has an offset list of the same length.
-   *
-   * @privateRemarks
-   * section 277.
    */
   actionListSites(address: number): { operandAt: number; opcodeAt: number }[] | undefined {
     const off = this.blobOffsetOf(address);
@@ -709,7 +689,7 @@ export function findMagic(data: Uint8Array): { family: Family; offset: number } 
  * Derived rather than looked up: it is the first run of four uppercase letters that is preceded
  * by three zero bytes.
  *
- * Those three bytes are not padding, which is what this comment used to imply. They are the final
+ * Those three bytes are not padding. They are the final
  * section's pointer, and it is NULL in every sample, so the heuristic works for a reason rather
  * than by luck. It would stop working on a container whose last section is populated, and nothing
  * in the format says one cannot be.
@@ -747,13 +727,13 @@ export function findMarker(blob: Uint8Array): number {
  * what distinguishes a real frame from the `ed fe` byte pair that turns up by chance roughly once
  * per 64 KiB: the One's 1.6 MB config holds 31 of those pairs and only one of them is a frame.
  *
- * **The length is 24 bits and not 16.** This read a `u16` with the byte at `+0x04` described as
- * "zero in every sample", which it is, because no name tree in the corpus reaches 64 KiB. Logitech
+ * **The length is 24 bits and not 16.** The byte at `+0x04` is zero in every sample, because no name
+ * tree in the corpus reaches 64 KiB. Logitech
  * 's own client reads three bytes here, `reference/config-format/header-records.md`, and that is client sourced and
  * unconfirmed. It is adopted anyway because the two readings cannot disagree on any sample this
  * project has, `test/container/gspm.test.ts` says so, and the wider one is the one that survives a config
- * the corpus does not contain. Same family as the font header's spare byte<!--superseded-->, which was
- * the first glyph code, section 78: when a byte next to a length is always zero, suspect the length.
+ * the corpus does not contain. When a byte next to a length is always zero, suspect the length: a font
+ * header's byte that looked spare is the first glyph code.
  */
 export function frameLength(blob: Uint8Array, off: number): number | undefined {
   if (!matchesAt(blob, off, FRAME_COOKIE)) return undefined;
@@ -772,7 +752,7 @@ export function frameLength(blob: Uint8Array, off: number): number | undefined {
  * Exported because it is the extent the **trailer checksum** is computed over, and two callers need
  * it. `packages/probe` had its own idea of that extent, which was "the whole file", so on a raw flash
  * read with fill past the end marker it read the stored `u16` out of the fill and reported a checksum
- * failure for a container that is fine: two of the four Harmony 890 reads here, section 139. A
+ * failure for a container that is fine: two of the four Harmony 890 reads here. A
  * contribution probe saying a good config is damaged is the worst direction for that error, since
  * nobody chases a file the tool has already condemned.
  *
@@ -827,7 +807,7 @@ export function parse(data: Uint8Array): Container {
   // the base be anchored on one of them rather than on the marker's position. The marker
   // subtraction stays as the fallback, and it is the reading that `end_addr_points_at_end_marker`
   // can only test once it is no longer the reading that produced the base. See
-  // `recoverFlashBase`, and `docs/findings.md` section 117.
+  // `recoverFlashBase`.
   const flashBase =
     recoverFlashBase(blob, sections.map((s) => s.address)) ??
     // `blob` ends four bytes past the end marker, so the marker's own offset is that less four.
@@ -858,7 +838,7 @@ export function parse(data: Uint8Array): Container {
   }
 
   // Raw slot 1 on arch 8, 9, 12 and 14, and raw slot 0 on arch 10, which has no base slot 0 at all.
-  // Tried in that order, and the fallback is admitted only on a **fully formed** record: section 182.
+  // Tried in that order, and the fallback is admitted only on a **fully formed** record.
   for (const slot of [ARCH_RECORD_SLOT, ARCH_RECORD_FALLBACK_SLOT]) {
     if (container.architecture !== undefined) break;
     const archSection = sections[slot];
@@ -866,7 +846,7 @@ export function parse(data: Uint8Array): Container {
     const o = archSection.address !== 0 ? archSection.address - flashBase : -1;
     // The record is seven bytes in every generated config and three in the arch 9 safe mode
     // container, so its extent is the distance to the next pointer, like every other section's.
-    // Reading a fixed seven takes the version word out of slot 2 there. Sections 36 and 79.
+    // Reading a fixed seven takes the version word out of slot 2 there.
     const room = container.sectionLength(slot) ?? 0;
     if (o < 0 || o + archRecordExtent(room) > blob.length) continue;
     // The architecture is stored twice. Reading it only when the two copies agree keeps a
@@ -892,10 +872,9 @@ export function parse(data: Uint8Array): Container {
     if (room >= ARCH_VERSION_WORD_END) container.versionWord = u16(blob, o + 2);
   }
 
-  // **Through the mapping, not by raw index.** A comment two blocks down used to justify indexing
-  // base slots 1 and 3 directly, on the grounds that both sit below arch 8's and arch 12's first
-  // insertion at slot 8. That was true of every architecture then established and arch 10 breaks it:
-  // its clock record is raw slot 4. The architecture is read just above, so it is available here.
+  // **Through the mapping, not by raw index.** Base slots 1 and 3 sit below arch 8's and arch 12's first insertion at
+  // slot 8, but arch 10 breaks that: its clock record is raw slot 4. The architecture is read just above, so it is
+  // available here.
   const clockSlot = container.architecture === undefined
     ? CLOCK_RECORD_SLOT
     : (SLOT_MAPS[container.architecture]?.[CLOCK_RECORD_SLOT] ?? CLOCK_RECORD_SLOT);
@@ -909,24 +888,23 @@ export function parse(data: Uint8Array): Container {
 
   const endOff = endAddr - flashBase;
   container.checks = {
-    // A real check since the base stopped coming out of the marker's position. It asks whether the
+    // A real check, since the base does not come out of the marker's position. It asks whether the
     // end the header declares is where the end marker actually is, and it fails on
     // `H890-Bedroom-2`, whose header describes a container 864 bytes shorter than the body behind
-    // it. Under the old circular reading it could not fail on any input at all.
+    // it. With the base taken from the marker it could not fail on any input at all.
     end_addr_points_at_end_marker: matchesAt(blob, endOff, bytesOf(family.endMarker)),
     // The one thing about a **fallback** base that can fail, and the reason it is a check rather
     // than an assumption: when the clock anchor refuses, the base comes from the marker's own
     // position, and then the check above passes by construction. Three Harmony 890 reads take that
     // path and every one of them lands off a block boundary. A container is written at the start
-    // of a flash block, so an unaligned base is not a base. `recoverFlashBase`, section 122.
+    // of a flash block, so an unaligned base is not a base. `recoverFlashBase`.
     flash_base_is_block_aligned: flashBase % FLASH_BASE_ALIGNMENT === 0,
     // Both halves of the format word are read, because the version only uses the top two nibbles
     // and nothing said the rest is zero. It is, in all 33 parseable containers, and without this
     // a `formatRaw` of 0x00011600 would render as "17.6" rather than being refused.
     format_high_half_is_zero: formatRaw >>> 16 === 0,
     // The table has to end exactly where the marker begins, which fails if the marker offset is
-    // not congruent to the table start. This is the check that would have caught the off by one
-    // had it existed: under the old derivation the table stopped three bytes short.
+    // not congruent to the table start, so it catches a table read three bytes short.
     section_table_ends_at_the_marker:
       SECTION_TABLE_OFFSET + SECTION_ITEM_SIZE * pointerCount === markerOffset,
     last_section_is_null: sections[sections.length - 1]?.isNull === true,
@@ -954,10 +932,8 @@ export function parse(data: Uint8Array): Container {
     slot0_is_a_feed_frame: container.frameLength !== undefined,
     slot1_states_the_architecture: container.architecture !== undefined,
     // Passing this means the stored day of week agrees with the date, so it is a closure and not
-    // just a shape match. **Both records are located through the slot mapping now**: this comment
-    // used to say slots 1 and 3 sit below the first insertion at 8 so a base slot number indexes
-    // them directly, which was true of the four architectures established at the time and is false
-    // on arch 10, where they are raw slots 0 and 4. Section 183.
+    // just a shape match. **Both records are located through the slot mapping**: on
+    // arch 10 they are raw slots 0 and 4.
     slot3_is_a_timestamp: container.builtAt !== undefined,
     // The one check a writer cannot skip: the remote refuses a config whose trailer checksum does
     // not recompute, so this is the boot validator's own test run here.
@@ -971,9 +947,8 @@ export function parse(data: Uint8Array): Container {
       if (o + 4 > blob.length) break;
       container.keys.push(new KeyRecord(k, u8(blob, o), u16(blob, o + 1), u8(blob, o + 3)));
     }
-    // The loop above stops at the end of the blob and used to say nothing about having stopped, so
-    // a damaged read with a short tail yielded fewer records than the table declares while section
-    // 17's whole argument about the key table is a count. Declared and parsed agree on every
+    // The loop above stops at the end of the blob, so a damaged read with a short tail yields fewer
+    // records than the table declares, and this says so. Declared and parsed agree on every
     // container here, so this is a guard rather than a live defect.
     container.checks['key_table_is_complete'] = container.keys.length === count;
   }

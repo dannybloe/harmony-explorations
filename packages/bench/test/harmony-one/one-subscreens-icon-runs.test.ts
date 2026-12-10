@@ -30,7 +30,7 @@
  * 5. **Muziek's icon is the gamepad's**: the pictures the build holds are those of the same document built with
  *    Muziek of the type PlayGame, whose icon `gamepad-variant` is, and Muziek's start up screen draws as its icon the
  *    picture that build draws there. The person at the bench saw the game controller on Muziek's row of the activity
- *    menu and on its start up screen, and the subscreens, their titles and the left key's words, test notes.
+ *    menu and on its start up screen, and the subscreens, their titles and the left key's words.
  *
  * **The control**: the commands the document states on the other subscreens, held to the same presses, fail at every
  * step a subscreen's command was pressed; and the same document with Muziek's icon left out builds pictures the remote
@@ -43,7 +43,7 @@
  * **What this does not show**: how a subscreen looks beyond what the person reported; Exit or any hard key on a
  * subscreen; any build of the left key's word since this one.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-one.md`; the codec's tests of the build,
+ * **Sources checked first**: the codec's tests of the build,
  * `packages/config/test/families/harmony-one/onesubscreens.test.ts` and `oneactivityicon.test.ts`; the 650's runs test
  * of the same setup, `../harmony-600-650-700/subscreens-runs.test.ts`, whose shape this follows;
  * `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". Logitech's client was

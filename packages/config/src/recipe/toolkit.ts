@@ -1,6 +1,6 @@
 /**
  * The document toolkit, the contract: everything an application does to one remote's setup, as functions on the
- * recipe, decision 37. On the main entry as the namespace `recipe`.
+ * recipe. On the main entry as the namespace `recipe`.
  *
  * **The document is the recipe, plain data.** An application holds a `Recipe` and never looks inside it: it changes
  * it through the functions here, each of which returns a new document and leaves the one it was given alone, asks it
@@ -11,13 +11,13 @@
  * **Things are addressed by id, never by name or position.** A device, an activity and a sequence each carry an id
  * the toolkit gave them, `open` giving one to whatever arrives without. A name is a label a person changes; an id is
  * what an application keeps in its selection and its undo. How the recipe refers to a device internally is the
- * toolkit's business, which is what "no knowledge of how a recipe is laid out" means in R76.
+ * toolkit's business, so an application needs no knowledge of how a recipe is laid out.
  *
  * **A change reports what else it touched.** Removing a device takes it out of the activities and favourites that
- * used it, R13; the `Change` says so in `effects`, each with its place. Since nothing is changed in place, an
+ * used it; the `Change` says so in `effects`, each with its place. Since nothing is changed in place, an
  * application shows the effects and then keeps the new document or drops it: there is no separate preview.
  *
- * **The same calls for every model**, decision 43. A Harmony One's document and a Harmony Touch's are one shape, and
+ * **The same calls for every model**. A Harmony One's document and a Harmony Touch's are one shape, and
  * every change here takes either. What a model lacks is a named answer, never a second function.
  *
  * **What a change answers at once, and what waits for the check** is one rule, stated where an application reads
@@ -42,7 +42,7 @@
  * timing, power, inputs and channel tuning, one command's code and tuning, a command of the definition taken away, an
  * activity's opening screen, favourites, power order and extra steps, and the remote's settings; the lists, a device's
  * commands and inputs, the sequences, what uses something, and the check; and the questions about keys and screens,
- * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One,
+ * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, the Harmony One,
  * the Harmony 600, 650 and 700 and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
  * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, the look, an
  * activity's activity key and a favourite's icon; an activity's own icon is set on every model and drawn by the build of
@@ -137,9 +137,6 @@ export type Owner = { readonly activity: ActivityId } | { readonly device: Devic
  * knows the key by is the family's and never the document's, `RecipeKey`. `press` tells a key's second command, sent
  * when it is held, from its first, and in the document's version 2 its double press; absent is the short press,
  * `RecipePress`.
- *
- * @privateRemarks
- * R38.
  */
 export interface KeyPlace {
   readonly owner: Owner;
@@ -162,17 +159,11 @@ export type Place =
    * device of the activity has that role any more. A role is the document's and the same word on every model, and never
    * required; what a model does without it, such as volume keys that then send nothing, is the model's
    * family's and not said here.
-   *
-   * @privateRemarks
-   * decision 44.
    */
   | { readonly kind: 'role'; readonly activity: ActivityId; readonly role: ActivityRoleName }
   /**
    * An activity's mark of needing attention, `RecipeActivity.attention`: where a change says it set
    * the mark, or added a reason to it, and why.
-   *
-   * @privateRemarks
-   * R93; decision 44.
    */
   | { readonly kind: 'attention'; readonly activity: ActivityId }
   | { readonly kind: 'step'; readonly activity: ActivityId; readonly when: 'start' | 'end'; readonly step: number }
@@ -183,9 +174,6 @@ export type Place =
   | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number; readonly subscreen?: string }
   /**
    * A subscreen of an owner, by its name, `RecipeSubscreen`.
-   *
-   * @privateRemarks
-   * R36.
    */
   | { readonly kind: 'subscreen'; readonly owner: Owner; readonly subscreen: string }
   | { readonly kind: 'sequence'; readonly sequence: SequenceId }
@@ -247,7 +235,7 @@ export const PROBLEM_CODES = [
   // A sequence longer than the remote survives.
   'sequence-too-long',
   // Not wrong, not finished: an activity that uses no device yet, which a build and a sync leave out until it has one,
-  // decision 44, and an input not chosen.
+  // and an input not chosen.
   'unfinished',
 ] as const;
 /** What kind of problem a check found, one of `PROBLEM_CODES`. */
@@ -256,9 +244,6 @@ export type ProblemCode = typeof PROBLEM_CODES[number];
 /**
  * One problem of a document. An `error` is something a build or a sync refuses on; a `note` is worth showing
  * and stops nothing. `place` is what it concerns, `message` an English sentence naming it.
- *
- * @privateRemarks
- * R78.
  */
 export interface Problem {
   readonly severity: 'error' | 'note';
@@ -278,9 +263,6 @@ export type { RefusalReason } from './changes.ts';
  * A code for a device's command: the catalogue's own notation, or pulses learned from the device's
  * original remote, which the definition then marks as learned. The document holds it as `RecipeCommandCode`, in
  * `RecipeDevice.commands`, so this is that type.
- *
- * @privateRemarks
- * R19 and R11.
  */
 export type CommandCode = RecipeCommandCode;
 
@@ -300,9 +282,6 @@ export type {
 /**
  * A device as it is added: what the remote calls it and the definition a search fetched for it, or one built
  * from learned commands, `learnedDevice`.
- *
- * @privateRemarks
- * R10; R11.
  */
 export interface NewDevice {
   readonly name: string;
@@ -327,35 +306,22 @@ export type MemberChanges<T> = { readonly [K in keyof T]?: T[K] | 'default' };
  * catalogue's statement, **member by member**: a member given is the person's, `'default'` on a member gives that one
  * back, and `'default'` for the whole gives every one back. The document keeps only what a person chose,
  * so a definition fetched again replaces none of it, `refreshDevice`.
- *
- * @privateRemarks
- * R12.
- * R14 to R18.
  */
 export interface DeviceChanges {
   /** Its name. Every reference to the device follows, since references are by id. */
   readonly name?: string;
   /**
    * Kept on when an activity that does not use it starts.
-   *
-   * @privateRemarks
-   * R14.
    */
   readonly keptOnBetweenActivities?: boolean;
   /**
    * How it is powered, the catalogue's members and `alwaysOn`, a device never switched off.
-   *
-   * @privateRemarks
-   * R14.
    */
   readonly power?: MemberChanges<RecipeDevicePower> | 'default';
   /**
    * Which inputs it has and how it changes them, in the catalogue's own member names, `DeviceInputs`: `list`, each
    * input by the name an activity chooses it by with the steps that reach it, stated whole; and `next`, `previous`,
    * `start`, `finish`, `type` and `canSkip`. Each step names a command of the device.
-   *
-   * @privateRemarks
-   * R15.
    */
   readonly inputs?: MemberChanges<DeviceInputs> | 'default';
   /**
@@ -363,39 +329,24 @@ export interface DeviceChanges {
    * `DeviceState`, and **each stated whole**: a state given stands in place of the definition's state of that name,
    * `'default'` on one gives the definition's back, and `'default'` for the whole gives every one back. Each step names
    * a command of the device.
-   *
-   * @privateRemarks
-   * R15; decision 55.
    */
   readonly states?: MemberChanges<Readonly<Record<string, DeviceState>>> | 'default';
   /**
    * Its input sent every time an activity puts it on one, whatever the remote remembers of where it is; false gives back
    * the remote's way of sending it only where it believes the device is elsewhere. An input that cannot be sent so, one
    * reached by stepping or by holding a key or its only input, is listed by `check`.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly alwaysSendInput?: boolean;
   /**
    * The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`.
-   *
-   * @privateRemarks
-   * R16 and R17.
    */
   readonly timing?: MemberChanges<DeviceTiming> | 'default';
   /**
    * How a channel number is entered, its steps naming the device's commands by name.
-   *
-   * @privateRemarks
-   * R18.
    */
   readonly channelTuning?: MemberChanges<DeviceChannelTuning> | 'default';
   /**
    * The device key it goes on, on a model with a key per device.
-   *
-   * @privateRemarks
-   * R39.
    */
   readonly deviceKey?: RecipeDeviceKey | 'none';
 }
@@ -405,9 +356,6 @@ export interface DeviceChanges {
  * definition's code again, and how that one command is sent, member by member as a device's timing is: how many
  * times a press sends the code, how long a press holds it, how long a held key waits and how fast it then repeats,
  * and the silence before the code, `RecipeSending`, which says which values go together and how far each goes.
- *
- * @privateRemarks
- * R19 and R89.
  */
 export interface CommandChange {
   readonly code?: CommandCode | 'original';
@@ -416,9 +364,6 @@ export interface CommandChange {
 
 /**
  * One device's part in an activity: the input it is switched to, or none to leave it alone, and its roles.
- *
- * @privateRemarks
- * R22 to R24.
  */
 export interface ActivityDeviceChoice {
   readonly device: DeviceId;
@@ -430,9 +375,6 @@ export interface ActivityDeviceChoice {
  * One step of an activity's start or end beyond what its devices need anyway: a command of one of the activity's
  * devices, a pause in tenths of a second, one of the activity's own sequences, or a channel tuned through one of its
  * devices, its digits as text so a leading zero survives, `RecipeChannelStep`.
- *
- * @privateRemarks
- * R30.
  */
 export type ActivityStep =
   | { readonly device: DeviceId; readonly command: string }
@@ -442,9 +384,6 @@ export type ActivityStep =
 
 /**
  * An activity as it is added: its name, its type, and its devices with their roles.
- *
- * @privateRemarks
- * R21.
  */
 export interface NewActivity {
   readonly name: string;
@@ -460,10 +399,6 @@ export interface NewActivity {
 /** What a person changes about an activity; a member left out is left as it is. */
 export interface ActivityChanges {
   /** Its name.
- *
- * @privateRemarks
-   * R22 to R24 and R28.
- * R25.
  */
   readonly name?: string;
   /** Its type, one of `ACTIVITY_TYPES`; a word outside the list is refused by the change, `invalid`. */
@@ -471,16 +406,10 @@ export interface ActivityChanges {
   /** The devices and their roles, in the order the activity lists them. */
   readonly devices?: readonly ActivityDeviceChoice[];
   /** Its own icon, by its name in Material Design Icons, over its type's; `'none'` gives the type's back.
-   *
-   * @privateRemarks
-   * R27.
    */
   readonly icon?: string | 'none';
   /**
    * Extra steps at its start and its end, each list whole; `'default'` is none.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly start?: readonly ActivityStep[] | 'default';
   readonly end?: readonly ActivityStep[] | 'default';
@@ -488,48 +417,30 @@ export interface ActivityChanges {
    * Which activity key starts it, by the key's place counted from 0 in the order the model's capabilities list its
    * activity keys, `ModelProperties.activityKeys`; `'none'` puts it on none, and `'default'` gives back the key of its
    * type. An activity on the key given before is taken off it, `RecipeActivity.activityKey`.
-   *
-   * @privateRemarks
-   * R29.
    */
   readonly activityKey?: number | 'none' | 'default';
   /**
    * The screen it opens on, by the word the model's family names it by; `'default'` is the family's.
-   *
-   * @privateRemarks
-   * R91.
    */
   readonly opensOn?: string | 'default';
   /**
    * Whether it shows the favourite channels of the device it changes channels with: true takes the mark off whichever
    * activity had it, since one activity shows them; false and `'default'` leave it showing none.
-   *
-   * @privateRemarks
-   * R45; decision 46.
    */
   readonly favourites?: boolean | 'default';
   /**
    * The order it switches its devices on and off in, every device of the activity once; `'default'` is the family's.
-   *
-   * @privateRemarks
-   * R90.
    */
   readonly powerOrder?: readonly DeviceId[] | 'default';
   /**
    * Whether it is switched on: false keeps it in the document and out of every build and sync, which
    * say they left it out; true switches it on again, the same activity under the same id.
-   *
-   * @privateRemarks
-   * R92; decision 44.
    */
   readonly enabled?: boolean;
 }
 
 /**
  * One step of a sequence: a device's command by its name, or a pause in tenths of a second.
- *
- * @privateRemarks
- * R37.
  */
 export type SequenceStep = { readonly device: DeviceId; readonly command: string } | { readonly pause: number };
 
@@ -537,9 +448,6 @@ export type SequenceStep = { readonly device: DeviceId; readonly command: string
  * A sequence as it is added: its name and its steps. **A sequence is its activity's**: it is added to one
  * activity, its steps send to that activity's devices, and a key, a screen entry or an extra step of the same activity
  * runs it, by its id.
- *
- * @privateRemarks
- * decision 43.
  */
 export interface NewSequence {
   readonly name: string;
@@ -548,9 +456,6 @@ export interface NewSequence {
 
 /**
  * What a key does: a command of any device, a sequence, or nothing at all.
- *
- * @privateRemarks
- * R31 and R32.
  */
 export type KeyAction =
   | { readonly device: DeviceId; readonly command: string }
@@ -566,9 +471,6 @@ export type KeyAction =
  * `RecipeScreenCommand` states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
  * nothing, one of the three; `circle` a colour key's colour by its name or a `#rrggbb`, and `false` for none. Each left
  * out is its default, `screenEntryLook`.
- *
- * @privateRemarks
- * R34 and R35; R36; decision 53.
  */
 export type ScreenItem =
   | {
@@ -585,9 +487,6 @@ export type ScreenItem =
 /**
  * A favourite channel: the number as text, since a leading zero is a channel of its own, and the name a person gave it,
  * which a remote with no screen keeps in the document alone.
- *
- * @privateRemarks
- * R45 and R46.
  */
 export interface Favourite {
   readonly channel: string;
@@ -605,9 +504,6 @@ export type Removable = { readonly device: DeviceId } | { readonly activity: Act
 /**
  * What `move` puts at another position: a device in the device list, an activity in the activity menu, or a
  * device within one activity's list.
- *
- * @privateRemarks
- * R28.
  */
 export type Movable =
   | { readonly device: DeviceId }
@@ -643,9 +539,6 @@ export interface DeviceSummary {
    * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions. Information that
    * limits nothing. Absent where the document does not say: a device carrying no definition, or one carried before the
    * document recorded where definitions came from.
-   *
-   * @privateRemarks
-   * Decision 11; decision 15; decision 58.
    */
   readonly source?: string;
 }
@@ -658,26 +551,17 @@ export interface ActivitySummary {
   readonly devices: readonly ActivityDeviceChoice[];
   /**
    * False where a person switched it off: a build and a sync leave it out, and say so.
-   *
-   * @privateRemarks
-   * R92.
    */
   readonly enabled: boolean;
   /**
    * **Why a build and a sync leave it out**, absent where it takes part: `switched-off`, as `enabled` says,
    * or `no-device`, since it uses none. The same answer a build gives in `Built.leftOut`, asked without building, so an
    * application can show it beside the activity before a sync.
-   *
-   * @privateRemarks
-   * decision 44.
    */
   readonly leftOut?: LeftOutReason;
   /**
    * Why it needs attention, each reason as the document records it, `Attention`; empty where it needs none. An
    * activity needing attention is still built and synced: it is never invalid.
-   *
-   * @privateRemarks
-   * R93; decision 44.
    */
   readonly attention: readonly Attention[];
 }
@@ -687,9 +571,6 @@ export interface ActivitySummary {
  * happened, `device-removed` or `marked`; the device by the name it had, since one removed has no id left; every press
  * of the activity whose answer the removal changed, with what it did and does, where the keys are known; and a sentence
  * in English. **Data an application words itself**: the sentence is there for one that does not.
- *
- * @privateRemarks
- * R93, decision 44.
  */
 export type Attention = RecipeAttention;
 
@@ -737,9 +618,6 @@ export interface CommandSummary {
  * What the questions about keys and screens are given beside the document: an archive serving the definitions of
  * the devices the document carries none of. A definition the document carries is served first, `carriedCatalogue`, so a
  * document that carries every device's definition needs nothing here.
- *
- * @privateRemarks
- * R77.
  */
 export interface QuestionSources {
   readonly archive?: CatalogueSource;
@@ -750,9 +628,6 @@ export interface QuestionSources {
  * our record, as `BuildSources.record` says it, true where not given. So a check judges the document by
  * the same build it is about to be handed to: a record too large to carry, and a record on a model none of whose
  * firmware builds is read for one, are said only where the build would write a record.
- *
- * @privateRemarks
- * Decisions 48 and 52; R3.
  */
 export interface CheckSources extends QuestionSources {
   readonly record?: boolean;
@@ -782,9 +657,6 @@ export type KeyBinder = MapBinder;
  * One key of a document's model as `keyNames` answers it: Logitech's word for it, where it is, the presses it has
  * on this model, the short press first, whose map binds it, whether a person's choice on it is built, and why not
  * where it is not. The places are the model's family's, `FamilyMaps.places`, the ones its build binds by.
- *
- * @privateRemarks
- * R77.
  */
 export interface KeyPlaceSummary {
   readonly key: string;
@@ -804,9 +676,6 @@ export interface KeyPlaceSummary {
  * build of a Harmony One does a stated delay between devices. Whether this model's build
  * reads a stated field is what `check` lists, a problem at the device saying the field is not built; an application
  * shows both, the person's value here and the problem there.
- *
- * @privateRemarks
- * R16 and R17; R77; R89.
  */
 export interface SettingAnswer<T> {
   readonly value: T;
@@ -855,9 +724,6 @@ export interface CommandTuningAnswer {
  * How a press's command is sent: the target device's settings, and beside them the tuning of that one command
  * where the document states one. The settings are the device's and stored on it alone, so two keys that send one
  * device's commands answer the same settings, and a change to them changes both.
- *
- * @privateRemarks
- * R77.
  */
 export interface SendingAnswer {
   readonly settings: DeviceSettingsAnswer;
@@ -893,9 +759,6 @@ interface PressCommon {
 /**
  * One press of a key and what it does: a device's command, with how it is sent; one of the activity's sequences,
  * by its name, with its steps; or nothing, where the place is unbound or a person chose nothing.
- *
- * @privateRemarks
- * R77.
  */
 export type PressAnswer =
   | PressCommon & { readonly action: { readonly device: DeviceId; readonly command: string }; readonly sending: SendingAnswer }
@@ -915,9 +778,6 @@ export type PressAnswer =
  * **Not answered: whether a key repeats while held.** Repeating is a property of the command's code, its held part, and
  * not of the key, `reference/how-a-harmony-works.md`, and how a code's held part is sent is decided when a build
  * writes it; nothing in the document or the catalogue's statement of a device says it.
- *
- * @privateRemarks
- * R77.
  */
 export interface KeyAnswer {
   readonly owner: Owner;
@@ -932,9 +792,6 @@ export type ScreenEntryAnswer =
   /**
    * A device's command, labelled with its own name where no label is given, with what it shows and what stands behind
    * it where the document states them.
-   *
-   * @privateRemarks
-   * decision 53.
    */
   | {
     readonly device: DeviceId;
@@ -951,9 +808,6 @@ export type ScreenEntryAnswer =
   | { readonly label: string; readonly client: string; readonly isDefault: boolean }
   /**
    * An entry opening one of the owner's subscreens, by the subscreen's name, which is the label it draws.
-   *
-   * @privateRemarks
-   * R36.
    */
   | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean };
 
@@ -961,9 +815,6 @@ export type ScreenEntryAnswer =
  * An owner's screen: its entries in order, each marked default or the person's, and whether the list as a whole
  * is the default. A person states a screen whole, so every entry has the list's mark; the list's own mark is what tells
  * a screen a person emptied from one the family leaves empty.
- *
- * @privateRemarks
- * R77.
  */
 export interface ScreenAnswer {
   readonly owner: Owner;
@@ -994,9 +845,6 @@ export type { SettingUnit };
  * also where it is written as text; a value the family's build refuses is answered as the document states it, and
  * `check` lists it. **A value equal to the default is still the person's**, `isDefault` false, since the document
  * states it and it stays when the family's default changes; `setSetting` with `'default'` gives it back.
- *
- * @privateRemarks
- * R47.
  */
 export interface RemoteSettingAnswer {
   readonly name: string;
@@ -1126,7 +974,7 @@ function keyOwnerBuilt(model: RecipeModel, kind: 'device' | 'activity', asked: A
   return owners === undefined || owners === kind;
 }
 
-/** The maps of a document's model, decision 43, as `mapsOfModel` gives them: undefined where its family states none yet. */
+/** The maps of a document's model, as `mapsOfModel` gives them: undefined where its family states none yet. */
 function mapsOf(model: RecipeModel, asked: Asked): ModelMaps | undefined {
   servedBy(model, asked);
   return mapsOfModel(model);
@@ -1144,7 +992,7 @@ interface KeysToAnswer {
 /**
  * The places and the resolution a question about keys answers from, or the reason it cannot answer, in the words an
  * application shows. **Two routes, one answer each**: the model's maps where its family carries them, resolved by
- * `resolveMaps` as the build resolves them, decision 43; or, where its family carries none, the places and the
+ * `resolveMaps` as the build resolves them; or, where its family carries none, the places and the
  * resolution its builder states, `builtKeysOfModel`, the Harmony 300's and 350's, read off a build of the document.
  * **Not built** for a model with neither, naming the model, as for a model no family serves. A document carrying a Harmony Touch's own block, the earlier form, never reaches a question: the reader
  * refuses it, naming the converter.
@@ -1261,7 +1109,7 @@ const resolvedDocuments = new WeakMap<Recipe, Resolved>();
 
 /**
  * **The one route to a document's maps for every question**: the model's family's maps, and `resolveMaps` over them,
- * the function the build calls, so what an application is shown of a key is what is built, decision 43. Nothing here
+ * the function the build calls, so what an application is shown of a key is what is built. Nothing here
  * derives a map, a default or a place of its own; `test/recipe/toolkitkeys.test.ts` holds the questions to what
  * `resolveMaps` answers and this module to calling nothing else for a map.
  *
@@ -1477,7 +1325,7 @@ function idsOf(document: Recipe, kind: IdKind): (string | undefined)[] {
 
 /**
  * The highest number an id of a kind has carried in the document: the one it records, `highestIds`, or a higher one an
- * id it holds carries. **Ids are never reused**, decision 43: an application keeps ids in its selection and its undo,
+ * id it holds carries. **Ids are never reused**: an application keeps ids in its selection and its undo,
  * and a Harmony Touch's documents key a device's favourites by the id its own follows, so a device added after one was
  * removed must not inherit the removed one's id and what was keyed by it. The toolkit counts from this, records it in
  * the document whenever it gives an id, `givenId`, and keeps it whenever a removal takes the highest away,
@@ -1716,7 +1564,7 @@ function inputsMissing(
 
 /**
  * What every change asks of a document before it touches it: that it came through `create` or `open`, so everything
- * in it has an address. **Every field of version 2 is followed by every change**, decision 43, through a rename, a
+ * in it has an address. **Every field of version 2 is followed by every change**, through a rename, a
  * removal and the ids given, so no document is refused for stating one; and a document carrying a Harmony Touch's own
  * block of the earlier form never gets here, since the reader refuses it and names its converter.
  */
@@ -1846,7 +1694,7 @@ function commandUses(document: Recipe): CommandUse[] {
       if ('device' in key.action) out.push({ place: keyPlace(owner, key), ...key.action, where: `${what}'s ${key.key} key`, kind: 'key' });
     }
   };
-  // On the owner's screen and on its subscreens alike, R36.
+  // On the owner's screen and on its subscreens alike.
   const screenOf = (owner: Owner, of: { readonly screen?: readonly RecipeScreenItem[]; readonly subscreens?: readonly RecipeSubscreen[] }, what: string): void => {
     for (const { item, subscreen, at } of screenAndSubscreenEntries(of)) {
       if (!('device' in item)) continue;
@@ -1952,7 +1800,7 @@ function runsOf(activity: RecipeActivity, name: string, entries: boolean): Menti
  * say the same thing of the same loss.
  *
  * **A role is the document's**, Logitech's word for what a device does in an activity, `ActivityRoleName`, and the same
- * on every model. **It is never required**, decision 44: an activity with no device for the volume may be just what a
+ * on every model. **It is never required**: an activity with no device for the volume may be just what a
  * person wants, so this is said as an effect, a fact a person may want to know, and never as a problem. What a model's
  * remote then does, such as an activity's volume keys sending nothing where a family follows the volume role for them,
  * is the family's, and what it does to the keys is the attention mark's to say, `attentionOf`. A device with no role, a
@@ -1973,7 +1821,7 @@ function rolesLeft(before: RecipeActivity['devices'], after: RecipeActivity['dev
 const roleLeftMessage = (where: string, device: string): string => `${where} was ${device}'s, and no device of the activity has it now`;
 
 /**
- * **Every press of each activity named whose answer differs between two documents**, decision 44: every press of the
+ * **Every press of each activity named whose answer differs between two documents**: every press of the
  * activity's map that does one thing in `before` and another in `after`, with both. Read off the resolved maps of the
  * two documents, `resolveMaps`, the maps the build binds by and the questions answer from, so what is listed is
  * exactly what a person asking `keys` would see change: a key that sent the removed device's command, and as much a
@@ -2082,7 +1930,7 @@ function attentionMessage(device: string, keys: readonly RecipeAttentionKey[] | 
 }
 
 /**
- * **The mark a removal of a device sets**, decision 44: for each activity that used `device`, a reason, `RecipeAttention`,
+ * **The mark a removal of a device sets**: for each activity that used `device`, a reason, `RecipeAttention`,
  * with every press of the activity whose answer the removal changed, and the effect that tells a person, at the
  * activity's mark. Every activity that used the device is marked, whether or not a key changed, since the removal of a
  * device it used is worth a look; `after` is the document the removal makes, its activities given the reasons here.
@@ -2190,7 +2038,7 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
     found.push({ place: { kind: 'favourite', device: device.id!, favourite: 0 }, kind: 'favourites', where: counted });
   }
   // The activity showing the favourite channels of the device it changes channels with, where that is this device:
-  // the device's favourites go with it, so the activity shows none and its mark goes, decision 46; and where it opens
+  // the device's favourites go with it, so the activity shows none and its mark goes; and where it opens
   // on the screen of the favourites, it opens on its default screen.
   found.push(...favouritesShownMentions(document, device));
   return found;
@@ -2237,7 +2085,7 @@ function favouritesScreenOf(model: RecipeModel): string | undefined {
  * **What removing an activity touches beyond itself**, the one walk `uses` and `remove` take for an activity: nothing
  * names an activity, its sequences and everything running them go with it, and only its mark on the favourite channels
  * is the document's, `RecipeActivity.favourites`. The activity showing them, `favouritesShower`, leaves them shown by
- * none, since nothing moves them to another, decision 46, so a person is told, at the document, since the mark has no
+ * none, since nothing moves them to another, so a person is told, at the document, since the mark has no
  * place of its own; a mark that showed nothing goes with its activity unsaid.
  */
 function activityMentions(document: Recipe, activity: RecipeActivity): Mention[] {
@@ -2505,7 +2353,7 @@ function protocolsWith(document: Recipe, carried: CarriedDevice): readonly Reado
  * with the account its adoption record holds.
  *
  * @privateRemarks
- * Both answers are `servedBy`'s. The id is decision 52's.
+ * Both answers are `servedBy`'s. The id is the one our record names a document by.
  */
 export function create(model: RecipeModel): Recipe {
 
@@ -2589,9 +2437,6 @@ export function open(json: unknown): Recipe {
  * `setDevice` moves it. Refused over the limit where every press of every device key holds a device.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * R10; R39; decision 11; decision 58.
  */
 export function addDevice(document: Recipe, device: NewDevice): Change {
   changeable(document);
@@ -2670,9 +2515,6 @@ function freeDeviceKey(document: Recipe, asked: Asked): RecipeDeviceKey | undefi
  * now. A person's inputs and the commands they took away stay, as every other choice does: a command taken away that
  * the new definition has stays taken away, and one it lacks is reported `missing`, as is every activity switched to an
  * input the device's inputs no longer have.
- *
- * @privateRemarks
- * decision 43; decision 11.
  */
 export function refreshDevice(document: Recipe, device: DeviceId, carried: CarriedDevice): Change {
   changeable(document);
@@ -2739,9 +2581,6 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
  *
  * Not built yet: a device key, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`.
- *
- * @privateRemarks
- * R12; R14; R15; R16 and R17; R18; R39; R95; decision 55.
  */
 export function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): Change {
   changeable(document);
@@ -2763,7 +2602,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
   }
   if (changes.deviceKey !== undefined && changes.deviceKey !== 'none') {
     const asked = changes.deviceKey;
-    // A key per device is a Harmony 300's and 350's, R39; a model whose capabilities say it has none has no place for one.
+    // A key per device is a Harmony 300's and 350's; a model whose capabilities say it has none has no place for one.
     if (lacks(document.model, 'deviceKeys', 'recipe.setDevice')) {
       throw new ChangeRefused('not-on-this-model', place, `a ${document.model.name} has no device keys`);
     }
@@ -2850,9 +2689,6 @@ export type SavedDelayKind = 'power on' | 'inter device';
  * nothing. `takeSavedDelays` takes the value into the document.
  *
  * A switch over `fate` keeps a branch for a value it does not know: `left` was added after the first two.
- *
- * @privateRemarks
- * R44, R16; decision 60.
  */
 export interface SavedDelayFound {
   readonly key: number;
@@ -2928,9 +2764,6 @@ export function takeSavedDelays(document: Recipe, found: readonly SavedDelayFoun
  * has; `'original'` of a command the document added, which has no original; and `'removed'` of a command the device
  * neither defines nor is given, which includes every command of a device carrying no definition but those the document
  * added.
- *
- * @privateRemarks
- * R19 and R89.
  */
 export function setDeviceCommand(
   document: Recipe,
@@ -3350,9 +3183,6 @@ function commandTakenAway(
  * choice is made.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * R21.
  */
 export function addActivity(document: Recipe, activity: NewActivity): Change {
   changeable(document);
@@ -3369,7 +3199,7 @@ export function addActivity(document: Recipe, activity: NewActivity): Change {
   }
   if (!Array.isArray(activity.devices)) throw new ChangeRefused('invalid', whole, `activity ${name}'s devices are not a list`);
   // A new activity is switched on, so it counts against the remote's limit as every activity taking part does, once it
-  // uses a device: one with none takes no part, decision 44, and is added whatever the limit, as a start a person
+  // uses a device: one with none takes no part, and is added whatever the limit, as a start a person
   // fills in.
   if (maxActivities !== undefined && activity.devices.length > 0 && takingPartCount(document) >= maxActivities) {
     throw new ChangeRefused('over-limit', whole, activityLimitMessage(document.model.name, maxActivities, 'holds that many'));
@@ -3381,7 +3211,7 @@ export function addActivity(document: Recipe, activity: NewActivity): Change {
 }
 
 /**
- * **The activities a remote is given**: those that take part, switched on and using a device, decision 44,
+ * **The activities a remote is given**: those that take part, switched on and using a device,
  * `leftOutBecause`. The limit on activities is the remote's, so it counts these and not the ones a build leaves out,
  * and `check`, `addActivity` and `setActivity` count alike.
  */
@@ -3397,7 +3227,7 @@ const noDeviceMessage = (name: string): string =>
   `activity ${name} uses no device now, so a build and a sync leave it out until a device is added`;
 
 /**
- * **Why a model takes no activity opening on `screen`**, R91, or undefined where it takes it, the one judgement
+ * **Why a model takes no activity opening on `screen`**, or undefined where it takes it, the one judgement
  * `setActivity` refuses by and `check` lists by: a model without a screen opens an activity on none, as its
  * capabilities say; a family that names its screens, `FamilyMaps.openingScreens`, takes those words and no other. A
  * family naming none has not been read for it, which `openingScreen` answers as not built.
@@ -3452,10 +3282,6 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * Not built yet: its activity key, on a model whose family puts no activity on a key a document states; the screen
  * it opens on, for a model whose family does not name its screens yet; and, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`, a screen to open on and a change that makes the activity take part again.
- *
- * @privateRemarks
- * Its devices are R22 to R24 and R28.
- * R25; R45; R30; R91; R90; decision 44; R92; decision 44; decision 46; R29.
  */
 export function setActivity(document: Recipe, activity: ActivityId, changes: ActivityChanges, sources?: QuestionSources): Change {
   changeable(document);
@@ -3512,7 +3338,7 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   };
   // The activity showing the favourite channels whose devices or roles change so that no device of it changes channels
   // any more: the favourites belong to the device that tunes them, so it shows none, and the change settles it as a
-  // removal of that device does, decision 46, the mark and an opening on the favourites screen going, each said; unless
+  // removal of that device does, the mark and an opening on the favourites screen going, each said; unless
   // the change states either itself.
   const shower = favouritesShower(document)?.id === activity;
   const tuner = now.devices.find((one) => one.roles.includes('ChannelChanging'))?.device;
@@ -3551,7 +3377,7 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
     ...stated('end', steps('end')),
     ...stated('enabled', enabled),
   };
-  // Whether it takes part before and after, decision 44: switched on and using a device. One that comes to take part,
+  // Whether it takes part before and after: switched on and using a device. One that comes to take part,
   // switched on or given a device, is refused past the remote's limit, which counts those that take part, as
   // `addActivity` is.
   const wasIn = leftOutBecause(now) === undefined;
@@ -3579,10 +3405,10 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   const effects: Effect[] = changes.devices === undefined ? [] : rolesLeft(now.devices, used).map(({ role, device }): Effect => ({
     place: { kind: 'role', activity, role }, effect: 'changed', message: roleLeftMessage(`activity ${name}'s role ${role}`, device),
   }));
-  // Every press of the activity the change of its devices or roles made otherwise is told as an effect at the key,
-  // decision 44: no mark, since the person making the change is looking at the activity.
+  // Every press of the activity the change of its devices or roles made otherwise is told as an effect at the key:
+  // no mark, since the person making the change is looking at the activity.
   if (changes.devices !== undefined) effects.push(...pressEffects(document, next, changed, sources));
-  // Its last device dropped while it took part: kept, and left out of every build and sync from now on, decision 44,
+  // Its last device dropped while it took part: kept, and left out of every build and sync from now on,
   // which a person is told, since the remote will no longer show it.
   if (wasIn && out === 'no-device') effects.push({ place, effect: 'changed', message: noDeviceMessage(name) });
   if (holds === true) {
@@ -3619,7 +3445,7 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
     });
   }
   // Taken out of the build while it shows the favourite channels, switched off or left with no device and its mark
-  // kept: nothing moves them to another activity, decision 46, and a person is told that none shows them while it is out.
+  // kept: nothing moves them to another activity, and a person is told that none shows them while it is out.
   if (wasIn && out !== undefined && shower && !dropsMark) {
     const whileOut = out === 'switched-off' ? 'while it is switched off' : 'while it uses no device';
     effects.push({
@@ -3639,9 +3465,6 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
  * activity on a key a document states, `buildsActivityKeys`: the keys by their printed names in the family's order, the
  * order a document counts them in, and the family's choice by type with the document's own choices over it, as the
  * build reads them. Undefined on every other model.
- *
- * @privateRemarks
- * R29.
  */
 function activityKeysOfModel(document: Recipe): { keys: readonly string[]; byType: Readonly<Record<string, string | undefined>> } | undefined {
 
@@ -3654,7 +3477,7 @@ function activityKeysOfModel(document: Recipe): { keys: readonly string[]; byTyp
   }
   if (!buildsActivityKeys(family) || family.kind !== 'compiled') return undefined;
 
-  // A type a document's choices give no key is written `null` there, plan 014, and takes none.
+  // A type a document's choices give no key is written `null` there, and takes none.
   const own = (document.choices?.activityKeys ?? {}) as Readonly<Record<string, string | null>>;
   const byType = {
     ...family.choices.activityKeys,
@@ -3670,9 +3493,6 @@ function activityKeysOfModel(document: Recipe): { keys: readonly string[]; byTyp
  * no activity key to choose, as its capabilities say, the Harmony One, 300, 350 and 885 and the Harmony
  * Touch; **not built** where its family's build puts no activity on a key a document states; a place that is no whole
  * number from 0 **invalid**, and one past the model's keys **not on this model**, naming the keys there are.
- *
- * @privateRemarks
- * R29.
  */
 function activityKeyGiven(document: Recipe, given: unknown, place: Place): number | 'none' | 'default' {
 
@@ -3742,9 +3562,6 @@ function withKeyTaken(before: Recipe, next: Recipe, activity: ActivityId, onKey:
  * **What a change did to the activity keys of every activity but `activity`**, one effect at each activity whose key
  * differs between `before` and `after`, as the build reads them, `activityKeyHolders`: none on a model whose build puts
  * no activity on a key.
- *
- * @privateRemarks
- * R29.
  */
 function activityKeyEffects(before: Recipe, after: Recipe, activity: ActivityId): Effect[] {
 
@@ -3794,9 +3611,6 @@ function activityKeyEffects(before: Recipe, after: Recipe, activity: ActivityId)
  * person's note, a device it knows to be faulty. The reason is added to whatever the activity's mark already holds, as
  * `marked` with the sentence given, without the space around it, and no device or key, and the activity is still built
  * and synced as it is. Refused as `invalid` for a sentence with nothing in it.
- *
- * @privateRemarks
- * R93; decision 44.
  */
 export function markAttention(document: Recipe, activity: ActivityId, message: string): Change {
   changeable(document);
@@ -3817,9 +3631,6 @@ export function markAttention(document: Recipe, activity: ActivityId, message: s
  * application makes once a person has seen why. When it does so is the application's business; nothing here clears a
  * mark of its own accord, since only a person can say the activity is now as they want it. An activity with no mark is
  * left as it is.
- *
- * @privateRemarks
- * R93; decision 44.
  */
 export function clearAttention(document: Recipe, activity: ActivityId): Change {
   changeable(document);
@@ -3832,9 +3643,6 @@ export function clearAttention(document: Recipe, activity: ActivityId): Change {
  * within the activity, and its steps, each a command of one of the activity's devices or a pause in tenths of a
  * second, at least one sending a command. It sends nothing until a key, a screen entry or an extra step of the same
  * activity runs it, by its id.
- *
- * @privateRemarks
- * R37.
  */
 export function addSequence(document: Recipe, activity: ActivityId, sequence: NewSequence): Change {
   changeable(document);
@@ -3854,9 +3662,6 @@ export function addSequence(document: Recipe, activity: ActivityId, sequence: Ne
 /**
  * Change a sequence's name or its steps. A new name follows it everywhere its activity runs it, a key, a screen
  * entry and an extra step; the steps are given whole, as `addSequence` takes them.
- *
- * @privateRemarks
- * R37.
  */
 export function setSequence(document: Recipe, sequence: SequenceId, changes: Partial<NewSequence>): Change {
   changeable(document);
@@ -3898,9 +3703,6 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
  *
  * Giving a press back is judged by none of these, so a document that holds a choice can always be put right. **This
  * writes the document**: whether the model's build takes a held press or a sequence on a key is what `check` lists.
- *
- * @privateRemarks
- * R31; R32; R38; R40; decision 43.
  */
 export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'default'): Change {
   changeable(document);
@@ -3997,9 +3799,6 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
  *
  * Not built yet: a label of a sequence's own, which the document has no field for, on every model; and every screen but
  * the default, for a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * R34 and R35; R36.
  */
 export function setScreen(document: Recipe, owner: Owner, items: readonly ScreenItem[] | 'default'): Change {
   changeable(document);
@@ -4091,9 +3890,6 @@ function subscreenNamed(target: RecipeDevice | RecipeActivity, owner: Owner, nam
 /**
  * A subscreen as `addSubscreen` takes it: its name, which the entry opening it draws, and its entries in order, as
  * `setScreen` takes a screen's; none given is a subscreen with no entries yet.
- *
- * @privateRemarks
- * R36.
  */
 export interface NewSubscreen {
   readonly name: string;
@@ -4105,9 +3901,6 @@ export interface NewSubscreen {
 /**
  * Where an entry of an owner's screen or of one of its subscreens is: the subscreen by its name, left out for the
  * owner's own screen, and the entry's position on it, counted from 0.
- *
- * @privateRemarks
- * R36.
  */
 export interface EntryPlace {
   readonly subscreen?: string;
@@ -4128,9 +3921,6 @@ export interface EntryPlace {
  *
  * Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
  * `setScreen`.
- *
- * @privateRemarks
- * R36.
  */
 export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubscreen, from?: string): Change {
   changeable(document);
@@ -4171,9 +3961,6 @@ export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubsc
  *
  * Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
  * `setScreen`.
- *
- * @privateRemarks
- * R36.
  */
 export function setSubscreen(
   document: Recipe,
@@ -4216,9 +4003,6 @@ export function setSubscreen(
  * **Take a subscreen away**, with its entries, the entry that opened it, an effect, and every subscreen opened from it
  * alone, which nothing would reach any more, each an effect of its own. The owner's screen stays as stated, short of the
  * entry that opened it.
- *
- * @privateRemarks
- * R36.
  */
 export function removeSubscreen(document: Recipe, owner: Owner, subscreen: string): Change {
   changeable(document);
@@ -4269,9 +4053,6 @@ export function removeSubscreen(document: Recipe, owner: Owner, subscreen: strin
  *
  * Refused: a place the owner has no entry at, or no list to put one on; and a move after which a subscreen would have
  * no way back, an entry opening a subscreen moved onto that subscreen or one it opens, in the words `check` says it in.
- *
- * @privateRemarks
- * R36.
  */
 export function moveEntry(document: Recipe, owner: Owner, from: EntryPlace, to: EntryPlace): Change {
   changeable(document);
@@ -4310,8 +4091,8 @@ export function moveEntry(document: Recipe, owner: Owner, from: EntryPlace, to: 
 }
 
 /**
- * What a command's screen item shows other than its text and what stands behind it, as the document states them,
- * decision 53: an icon by its name, nothing, and a circle. Refused as invalid: an item showing two of a text, an icon
+ * What a command's screen item shows other than its text and what stands behind it, as the document states them:
+ * an icon by its name, nothing, and a circle. Refused as invalid: an item showing two of a text, an icon
  * and nothing, `screenEntryLookRefusal`; `blank` other than true; and a circle that is no colour key's name, no
  * `#rrggbb` and not false. Whether an icon is one of the set is the check's to say, as for an activity's icon.
  */
@@ -4355,9 +4136,6 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
  * Not built yet, `NotBuiltError`: every model whose build writes no favourite channel, every model but the Harmony
  * 300 and 350 and the Harmony Touch, `buildsFavourites`; a model no family builds for; and an icon on a model with a
  * screen, which the document has no field for yet.
- *
- * @privateRemarks
- * R45; an icon, R46.
  */
 export function setFavourites(document: Recipe, device: DeviceId, favourites: readonly Favourite[]): Change {
 
@@ -4419,9 +4197,6 @@ export function setFavourites(document: Recipe, device: DeviceId, favourites: re
 /**
  * **Not built yet**: the look of the screens, the choices of the model's family over its defaults, only the ones given
  * changed, and `'default'` dropping every choice. It throws `NotBuiltError` when called.
- *
- * @privateRemarks
- * R42.
  */
 export function setLook(document: Recipe, choices: Readonly<Record<string, unknown>> | 'default'): Change {
   void document; void choices;
@@ -4441,9 +4216,6 @@ function languagesOf(model: RecipeModel, asked: Asked): readonly string[] {
  * neither, so a document holding a language its model does not take can always be put right.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 export function setLanguage(document: Recipe, language: string | 'default'): Change {
   changeable(document);
@@ -4463,7 +4235,7 @@ const languageRefusal = (model: string, language: string, taken: readonly string
   : `a ${model} does not take the language ${language}: the languages a document states are ${taken.join(', ')}`);
 
 /**
- * The settings a document of the model may state, R47, as its family states them, `settingsOfModel`: undefined where
+ * The settings a document of the model may state, as its family states them, `settingsOfModel`: undefined where
  * the family's build reads none from a document, the Harmony 300 and 350's and the Harmony 880 and 885's; not built, as
  * every call answers, for a model no family serves yet.
  */
@@ -4492,9 +4264,6 @@ function remoteSettingsOf(model: RecipeModel, asked: Asked): FamilySettings | un
  * value of a setting the build does not write yet, such as a Harmony One's Remote Assistant at start or a Harmony 650's
  * Full help switched on; and every setting but the default, for a model no family builds for, which `capabilitiesOf`
  * shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * R47; the Assistant switched on, R50.
  */
 export function setSetting(document: Recipe, setting: string, value: number | boolean | string | 'default'): Change {
   changeable(document);
@@ -4546,9 +4315,6 @@ export function setSetting(document: Recipe, setting: string, value: number | bo
  *   hold on the favourite channels, where it held them: they are then held by no activity, reported at the document.
  * * **A sequence** goes from its activity, and every key that ran it goes back to its default, every screen entry and
  *   extra step that ran it goes.
- *
- * @privateRemarks
- * R13; R26; R37; R93, decision 44; decision 44.
  */
 export function remove(document: Recipe, what: Removable, sources?: QuestionSources): Change {
   changeable(document);
@@ -4576,7 +4342,7 @@ export function remove(document: Recipe, what: Removable, sources?: QuestionSour
 /**
  * **A device removed**, the one reading `remove` and `uses` both take: the document without it, everything that named it
  * settled, and every effect, the mentions' in the walk's order and then every activity that used it marked as needing
- * attention, decision 44, `withAttention`. Not yet checked or given its
+ * attention, `withAttention`. Not yet checked or given its
  * highest ids back; `remove` does both.
  */
 function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSources | undefined): { readonly document: Recipe; readonly effects: Effect[] } {
@@ -4610,7 +4376,7 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
     ...overEntries(one, (item) => (!isSubscreenEntry(item) && item.device === name ? undefined : item)),
   }));
   // The activity that showed the device's favourites shows none, and opens on its default screen where it opened on
-  // them, decision 46, as `favouritesShownMentions` says.
+  // them, as `favouritesShownMentions` says.
   const shownGone = favouritesShownMentions(document, gone);
   const settles = (activity: RecipeActivity, kind: Mention['kind']): boolean =>
     shownGone.some((one) => one.kind === kind && one.place.kind === 'activity' && one.place.activity === activity.id);
@@ -4631,11 +4397,11 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
     ...stated('protocols', protocols),
   };
   // Last, every activity that used the device, marked as needing attention: kept,
-  // built and synced, and the keys said, decision 44.
+  // built and synced, and the keys said.
   const users = document.activities.filter((one) => one.devices.some((used) => used.device === name)).map((one) => one.id!);
   const marked = withAttention(document, next, name, users, sources);
-  // Every activity that took part and is left with no device, kept and left out of every build and sync from now on,
-  // decision 44: one that was switched off already is not, since the removal changes nothing a build gives.
+  // Every activity that took part and is left with no device, kept and left out of every build and sync from now on:
+  // one that was switched off already is not, since the removal changes nothing a build gives.
   const emptied = document.activities.filter((one) => users.includes(one.id!) && leftOutBecause(one) === undefined)
     .filter((one) => leftOutBecause(marked.document.activities.find((after) => after.id === one.id)!) === 'no-device')
     .map((one): Effect => ({ place: { kind: 'activity', activity: one.id! }, effect: 'changed', message: noDeviceMessage(one.name) }));
@@ -4692,9 +4458,6 @@ function settledActivity(
 
 /**
  * Put a device, an activity or an activity's device at another position, counted from 0.
- *
- * @privateRemarks
- * R28.
  */
 export function move(document: Recipe, what: Movable, to: number): Change {
   changeable(document);
@@ -4748,7 +4511,7 @@ export function devices(document: Recipe): DeviceSummary[] {
       // A device whose definition is learned, `learnedDevice`, or one with a command learned off its original remote,
       // `learnedOffARemote`.
       learned: learnedWhole || Object.values(one.commands ?? {}).some((command) => learnedOffARemote(command.code)),
-      // As the document records it, and absent where it does not: a source is never guessed, decision 11.
+      // As the document records it, and absent where it does not: a source is never guessed.
       ...stated('source', one.definition?.source),
     };
   });
@@ -4758,9 +4521,6 @@ export function devices(document: Recipe): DeviceSummary[] {
  * The activities, in the order of the activity menu, each with whether it is switched on, why a build and a sync
  * leave it out where they do, switched off or using no device, and why it needs attention, where it
  * does: an activity left out is listed, since it is still the document's.
- *
- * @privateRemarks
- * R92; decision 44; R93.
  */
 export function activities(document: Recipe): ActivitySummary[] {
   opened(document);
@@ -4783,9 +4543,6 @@ export function activities(document: Recipe): ActivitySummary[] {
 /**
  * The sequences, each with the activity it belongs to, in the document's order: the activities' in the menu's
  * order and each activity's in its own. A step names its device by id.
- *
- * @privateRemarks
- * R37.
  */
 export function sequences(document: Recipe): SequenceSummary[] {
   opened(document);
@@ -4837,9 +4594,6 @@ export function commands(document: Recipe, device: DeviceId): CommandSummary[] {
  * the document states one**, `RecipeDevice.inputs`, and the definition's otherwise; none for a device whose inputs state
  * no list, which is one that can only step through its inputs. Refused as `commands` is for a device that carries no
  * definition, unless the document states its list of inputs, which is then the whole answer.
- *
- * @privateRemarks
- * R15.
  */
 export function inputs(document: Recipe, device: DeviceId): string[] {
   opened(document);
@@ -4868,10 +4622,6 @@ export function inputs(document: Recipe, device: DeviceId): string[] {
  * A word here is the name the model's drawing carries for the key, `data-name`, so an application colours and finds
  * the key on the drawing by it. `setKey` takes a choice on exactly the places listed here as built, for the presses
  * listed and the kind of owner whose map binds it.
- *
- * @privateRemarks
- * Not built names R77.
- * R77.
  */
 export function keyNames(document: Recipe): KeyPlaceSummary[] {
   return keysToAnswer(document, 'recipe.keyNames').places.map((place): KeyPlaceSummary => ({
@@ -4896,10 +4646,6 @@ export function keyNames(document: Recipe): KeyPlaceSummary[] {
  *
  * Not built yet, `NotBuiltError`: a model whose family has no key maps yet and states no places; and a model no family
  * builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * Not built names R77.
- * R77.
  */
 export function key(document: Recipe, place: KeyPlace, sources?: QuestionSources): KeyAnswer {
   given(place, 'a key', { kind: 'document' });
@@ -4925,9 +4671,6 @@ export function key(document: Recipe, place: KeyPlace, sources?: QuestionSources
  * same choice as `unknown-device`. Only that owner stops: `key` still answers the owner's other keys one at a time, and
  * its screen and every other owner answer. A screen entry naming such a device never reaches a question, since the
  * reader refuses the document.
- *
- * @privateRemarks
- * R77.
  */
 export function keys(document: Recipe, owner: Owner, sources?: QuestionSources): KeyAnswer[] {
   ownerGiven(owner);
@@ -4944,9 +4687,6 @@ export function keys(document: Recipe, owner: Owner, sources?: QuestionSources):
  * **On a model with no screen**, the Harmony 300 and 350, it answers not on this model, `ChangeRefused` with
  * `not-on-this-model` at the owner, as a change of the screen does: a remote without a screen has none to show, which
  * is not the same as a question nobody has built yet, and an application offers no screen on such a model.
- *
- * @privateRemarks
- * R77.
  */
 export function screen(document: Recipe, owner: Owner, sources?: QuestionSources): ScreenAnswer {
   ownerGiven(owner);
@@ -4996,9 +4736,6 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  * a document is not built; and a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`.
  * Every answer is the caller's own, so changing one changes no other and not the document.
- *
- * @privateRemarks
- * R47; R47; the least contrast, decision 51.
  */
 export function settings(document: Recipe): RemoteSettingAnswer[] {
   const family = remoteSettingsOf(document.model, 'recipe.settings');
@@ -5059,9 +4796,6 @@ function shownOf(shown: SettingShown): SettingShown {
  * **A device's favourite channels, in order**, as the document states them, `Recipe.favourites`: each channel's number
  * as text and its name where it has one. Empty where the document states none for the device. What the document holds,
  * on every model, whether or not its build writes them, which `check` lists.
- *
- * @privateRemarks
- * R77; R45.
  */
 export function favourites(document: Recipe, device: DeviceId): Favourite[] {
   opened(document);
@@ -5085,9 +4819,6 @@ export function favourites(document: Recipe, device: DeviceId): Favourite[] {
  * For an activity, the document where it shows the favourite channels, which its removal leaves shown by none, and
  * nothing otherwise, since nothing names an activity. For a device, also the mark and the opening screen of the
  * activity that shows its favourites, which go with it.
- *
- * @privateRemarks
- * decision 44; decision 46.
  */
 export function uses(document: Recipe, what: Removable, sources?: QuestionSources): Place[] {
   opened(document);
@@ -5103,9 +4834,6 @@ export function uses(document: Recipe, what: Removable, sources?: QuestionSource
 
 /**
  * What is not yet filled in: the places of the problems `check` codes `unfinished`.
- *
- * @privateRemarks
- * R77.
  */
 export function unfilled(document: Recipe): Place[] {
   return check(document).filter((one) => one.code === 'unfinished').map((one) => one.place);
@@ -5174,7 +4902,7 @@ function placeOfSequence(
 }
 
 /**
- * What the build would refuse about our record for `document`, decisions 48 and 52, or undefined: nothing where the
+ * What the build would refuse about our record for `document`, or undefined: nothing where the
  * record is left out or the family is a document family, which carries none; on a compiled family, a model none of whose
  * firmware builds is read for a record, `Family.recordReadOn`, and a document whose devices and activities would make a
  * record past `OUR_RECORD_MAX_BYTES`. The size is the encoder's own answer, the record made of the document as the build
@@ -5218,9 +4946,6 @@ function recordProblem(
  * step the definition alone states and that sets the definition's own state is the catalogue's and is not judged here.
  * A state no state of the device names is said only where the definition is known, since otherwise it may be the
  * definition's. None where the device states neither inputs nor states.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): string[] {
 
@@ -5321,9 +5046,6 @@ function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): str
  * `Place` of the kind `command`: a value of how it is sent, its code, its being taken away.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
- *
- * @privateRemarks
- * decision 43; decisions 48 and 52; decision 55; R78.
  */
 export function check(document: Recipe, sources?: CheckSources): Problem[] {
   opened(document);
@@ -5418,9 +5140,9 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     }
   }
 
-  // A screen entry shows one of a text, an icon or nothing, decision 53: one stating two is invalid, in the words the
+  // A screen entry shows one of a text, an icon or nothing: one stating two is invalid, in the words the
   // change refuses it with, `screenEntryLookRefusal`.
-  // Every command entry, on an owner's screen and on its subscreens alike, R36.
+  // Every command entry, on an owner's screen and on its subscreens alike.
   const commandEntries = (owner: Owner, of: RecipeDevice | RecipeActivity, whose: string) => screenAndSubscreenEntries<RecipeScreenItem>(of)
     .flatMap((one) => ('device' in one.item ? [{
       item: one.item,
@@ -5432,7 +5154,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     ...document.activities.flatMap((activity) => commandEntries({ activity: activity.id! }, activity, `activity ${activity.name}'s`)),
   ];
 
-  // A subscreen the remote could not reach or come back from, R36, in the words the build refuses it
+  // A subscreen the remote could not reach or come back from, in the words the build refuses it
   // with, `subscreenRefusals`: one no entry opens, one opened twice, and one opened only from within itself.
   const subscreenOwners: { readonly owner: Owner; readonly of: RecipeDevice | RecipeActivity; readonly whose: string }[] = [
     ...document.devices.map((device) => ({ owner: { device: device.id! } as Owner, of: device, whose: `device ${device.name}'s` })),
@@ -5473,7 +5195,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   }
 
   // A model with no place for an activity's own icon builds as if none were stated, so a document stays valid across
-  // models, decision 49: said once, as a note, at the first activity stating one.
+  // models: said once, as a note, at the first activity stating one.
   const iconStated = withIcon[0];
   if (iconStated !== undefined && showsNoActivityIcon(document.model)) {
     say('note', 'not-on-this-model', { kind: 'activity', activity: iconStated.id! }, `a ${document.model.name} shows no activity icon, so its build leaves out the icon${withIcon.length === 1 ? '' : 's'} the document states`);
@@ -5527,7 +5249,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
 
   // The keys the model's builder takes a choice for, where its family states no maps.
   const names = keyNamesOf(document.model, asked);
-  // The model's places, the ones `keyNames` and `keys` answer by and the build binds by, decision 43; none where the
+  // The model's places, the ones `keyNames` and `keys` answer by and the build binds by; none where the
   // model's family has no maps yet, where the builder's words above are all there is to hold a choice to.
   const modelMaps = mapsOf(document.model, asked);
   const places = modelMaps?.maps.places(modelMaps.skin);
@@ -5650,7 +5372,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     const place: Place = { kind: 'activity', activity: activity.id! };
     if (activityNames.has(activity.name)) say('error', 'name-taken', place, `two activities are named ${activity.name}`);
     activityNames.add(activity.name);
-    // An activity with no device is a start, not a fault, decision 44: noted, and left out of a build and a sync, which
+    // An activity with no device is a start, not a fault: noted, and left out of a build and a sync, which
     // the note says where the activity would otherwise take part.
     if (activity.devices.length === 0) {
       say('note', 'unfinished', place, leftOutBecause(activity) === 'no-device'
@@ -5763,7 +5485,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     else say('error', verdict.reason, place, verdict.message);
   }
 
-  // The fields of version 2 the build of the document's model does not read yet, decision 43, `unbuiltFields` over the
+  // The fields of version 2 the build of the document's model does not read yet, `unbuiltFields` over the
   // one table that says per part which kinds of family read it: each is an error, since the build refuses on it, said
   // where it is. A double press is said by the keys above already, so it is not said twice.
   const activityByName = new Map(document.activities.map((one) => [one.name, one]));

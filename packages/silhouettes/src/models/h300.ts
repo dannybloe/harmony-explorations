@@ -126,10 +126,8 @@ export const H300: Model = {
   id: 'h300',
   label: 'Harmony 300',
   // Skin 78, the Harmony 300, Logitech's name for the US model. Skin 79, the Harmony 300 EMEA, prints
-  // differently and has its own drawing, `h300eu.ts`. This drawing served both from 9 October 2026, after it
-  // had listed 78 alone and a drawing looked up by the skin a European remote states, 79, found nothing,
-  // until a person holding a skin 79 unit said its colour keys and favourite block differ from this
-  // printing.
+  // differently and has its own drawing, `h300eu.ts`: a person holding a skin 79 unit said its colour keys
+  // and favourite block differ from this printing.
   skins: [78],
   keys: reprintKeys(REPRINT),
   nameplate: { ...H350.nameplate!, text: 'Logitech' },

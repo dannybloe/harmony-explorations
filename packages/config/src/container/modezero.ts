@@ -2,7 +2,7 @@
  * The order a key list is stored in, which is a rule and not ours; mode 0's list on the Harmony 600, 650
  * and 700 is the first it was found on, hence the module's name.
  *
- * **The order is a rule, section 315, and it is not ours.** The firmware does not care about it,
+ * **The order is a rule, and it is not ours.** The firmware does not care about it,
  * since no tag repeats and the first match wins, but a container built from nothing should be byte
  * equal to Logitech's. Every list after the end marker in the corpus is stored in the iteration order
  * of a hash table keyed by the tag: bucket `hash(tag) & (capacity - 1)`, ascending, with
@@ -20,7 +20,7 @@
  * `keyListOrder` refuses a tie rather than guessing, and `keyListOrderInserted` settles one from an
  * insertion order given.
  *
- * **Scope, decision 16**: the order rule is measured on arch 8, 10, 12, 14 and 16, and serves both
+ * **Scope**: the order rule is measured on arch 8, 10, 12, 14 and 16, and serves both
  * families: the four slot one's mode 0 list and firmware screens (Harmony 600, 650 and 700), the One
  * family's firmware and fixed screens (Harmony One), and the state tables' value maps.
  *
@@ -86,7 +86,7 @@ export function keyListOrder(tags: readonly number[]): number[] {
  * `inventory.ts` found the corpus fits, without the chain reversal Java 6 and 7 perform on a resize. The
  * stored order is what is measured; an insertion order given here is inferred to reproduce it, as on the
  * Harmony One's firmware screens, whose three screens over every key code share three buckets between a key
- * and a handler, findings section 409. Where no insertion order is given, `keyListOrder` refuses.
+ * and a handler. Where no insertion order is given, `keyListOrder` refuses.
  */
 export function keyListOrderInserted(inserted: readonly number[]): number[] {
   const count = inserted.length;

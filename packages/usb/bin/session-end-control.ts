@@ -5,22 +5,23 @@
  *   node packages/usb/bin/session-end-control.ts --from-charger
  *
  * `--from-charger` is the same round with one thing added in front of it, and that thing is the only
- * remaining suspect for a remote that strands, section 100. Both stranding events on 9 August 2026
- * involved a charger to USB transition; the four runs that had none, three of these rounds and one
- * deliberate hang, all ended cleanly. So the round is run again with the transition put back.
+ * remaining suspect for a remote that strands, since a hang ends in a real device reset. Both
+ * stranding events involved a charger to USB transition; the four runs that had none, three of these
+ * rounds and one deliberate hang, all ended cleanly. So the round is run again with the transition
+ * put back.
  *
  * **The first wait is itself the experiment in that mode.** The first stranding's signature was that
  * the remote, moved off the charger and plugged into USB, did not enumerate at all: sixteen seconds
  * of polling and nothing. So a remote that never appears is not a setup failure here, it is the
  * result, and this script says so rather than timing out with a shrug.
  *
- * `docs/findings.md` sections 95 and 99. The first round was run by hand on 10 August 2026 and the
- * remote left USB mode; this script exists so the repeats are cheap and, more to the point, so their
- * result is **recorded by the tooling rather than only seen**.
+ * A remote stays in USB mode when its cable goes unless the command state is zero. The first round
+ * was run by hand and the remote left USB mode; this script exists so the repeats are cheap and,
+ * more to the point, so their result is **recorded by the tooling rather than only seen**.
  *
  * The observation that matters is what the remote's screen does, and no script can see that. But
  * there is a machine readable proxy beside it: a remote stuck in USB mode does not enumerate when
- * the cable goes back in, sixteen seconds of polling and nothing, section 95. A remote that returned
+ * the cable goes back in, sixteen seconds of polling and nothing. A remote that returned
  * to its normal display does enumerate. So plugging back in separates the two outcomes, and this
  * script does that leg itself and says which it saw.
  *
@@ -45,8 +46,8 @@ const PRODUCT_ONE = 0xc121;
 /**
  * How long to wait for the remote to come back after a replug.
  *
- * **This was 25 seconds and that was too short, which cost a false negative on 10 August 2026.**
- * Section 95's stuck remote was polled for sixteen seconds, so 25 looked like margin. It is not:
+ * **25 seconds is too short, and gave a false negative.** A stuck remote was polled for sixteen
+ * seconds, so 25 looked like margin. It is not:
  * the margin has to cover an operator walking to the desk and finding the socket, and round two of
  * the control took 17 seconds to re-enumerate for exactly that reason. A window that an unhurried
  * human can miss turns "the remote is stuck" and "the cable was not in yet" into the same output,
@@ -144,8 +145,8 @@ try {
   window = await remote.readFlash(CONFIG_BASE, WINDOW);
   process.stdout.write(`config     ${hex(window)}\n`);
 } finally {
-  // The handle closes here, which is exactly what a read only session does and what section 95
-  // thought was enough to strand a remote.
+  // The handle closes here, which is exactly what a read only session does and what was once
+  // thought enough to strand a remote.
   await remote.close();
 }
 

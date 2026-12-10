@@ -1,6 +1,6 @@
 /**
  * **The spare Harmony One's application installed over the copy it keeps, and repaired from safe mode through its
- * adoption record**, R70 and R71 on the Harmony One, decision 62, and what it reported of its firmware in both, R69.
+ * adoption record**, and what it reported of its firmware in both.
  *
  * **What was run.** First `install-firmware.ts --unit one_spare --file harmony-one-3.4-812350ea.zip --commit`, from the
  * application on 3.4: the stored copy at external `0x3D0000` read twice and kept, erased, Logitech's 3.4 written over
@@ -22,7 +22,7 @@
  *    host, and the outcome `repaired` with the configuration kept. The document named is the model's empty one, which
  *    a repair that keeps the configuration never writes.
  *
- * 4. **A reset ran whole after both**, R97: the 3.4 written over the stored copy, installed and read back byte for byte,
+ * 4. **A reset ran whole after both**: the 3.4 written over the stored copy, installed and read back byte for byte,
  *    then the model's empty document, kept beside the journal and read here, written through the record. The One keeps
  *    nothing a person sets outside its configuration, so the reset has no store to clear.
  *
@@ -34,7 +34,7 @@
  * writes the document after the install and is held against pretend remotes alone. **Which architectures**: 12, the
  * spare Harmony One alone, one unit and one run of each.
  *
- * **Sources checked first**: the unit's test notes, `reference/architectures/harmony-one/firmware.md`, and the headers
+ * **Sources checked first**: `reference/architectures/harmony-one/firmware.md`, and the headers
  * of `installFirmware` and `repairRemote`.
  */
 import { test } from 'node:test';
@@ -165,7 +165,7 @@ test('a reset ran whole on the spare Harmony One: its 3.4 installed and read bac
 test('what the spare Harmony One reported in safe mode and in its application, put through firmwareState: safe mode with no comparison, and 3.4 the newest',
   lab.skipUnless(INSTALL, REPAIR), () => {
 
-    // The version block each run read off the remote before anything else, as its journal recorded it, R69.
+    // The version block each run read off the remote before anything else, as its journal recorded it.
     const safe = linesOf(REPAIR).find((line) => line.startsWith('firmware: remote: firmware '));
     const application = linesOf(INSTALL).find((line) => line.startsWith('remote: firmware '));
 

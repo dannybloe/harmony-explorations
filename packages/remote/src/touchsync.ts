@@ -1,6 +1,6 @@
 /**
  * The answerer: a program of ours that drives a Harmony Touch's sync down end to end in place of Logitech's
- * client and service, under decision 29.
+ * client and service.
  *
  * **What a sync is, in one paragraph.** A Touch does not take a compiled file. It asks for its own documents
  * one at a time through one file on the cable, `/sys/hlapi`, and whoever is on the other end answers: a
@@ -63,8 +63,7 @@
  *   it sent no tag for is refused**: a request without a tag means either that the remote holds no file for
  *   it, when a 304 copies nothing and the document is missing from the new set, or that a change made on the
  *   remote's own screens erased the tag of a file it keeps, and this answerer cannot tell the two apart, "The
- *   entity tag an answerer sends". This header said a 304 there always copied a file the remote does not
- *   hold<!--superseded--> until the preflight of the first sync on the bench unit read the screens' put. **A picture it sent
+ *   entity tag an answerer sends". **A picture it sent
  *   no tag for is answered 404**, which the remote logs and never aborts on, and the screens copy every stored
  *   picture into the gathered set before asking, so a picture it holds stays
  * * **a favourites document, in either mode, with 304 whether or not the remote sent a tag**, unless a set
@@ -75,8 +74,6 @@
  *   exactly what it holds, and **writes no document**; one it does not hold stays missing, which costs no more
  *   than a 404 would. The answer still has to carry a tag, since an answer to a favourites request without
  *   one aborts the sync, so it echoes the remote's or carries `keptCopyTag`, which the remote does not store.
- *   **This answerer refused an untagged favourites document**<!--superseded-->, and answered the user's
- *   favourites a set lacked 404 with no tag, which would have aborted the sync, until that reading.
  *
  * **A write of answers is announced with the whole line's length**, which is the session's default,
  * `TouchAnnouncement` in `touchsession.ts`: the remote's listener counts the line from the request's name on,
@@ -131,8 +128,7 @@
  *
  * **`unchanged` drove three of the first four syncs on the bench unit**, and a set the other, the
  * remote's own six documents delivered with 200 under tags of ours and committed,
- * `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. This
- * said nothing in the file had been run against a remote<!--superseded--> until a preflight read the runs.
+ * `packages/remote/test/touch/touch-answer-rule-runs.test.ts`.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
@@ -170,7 +166,7 @@ export const WRITE_ANSWERS = TOUCH_SYNC_REQUESTS[3] as string;
 /**
  * Said at the end of a refusal for a remote changed since its adoption record. Such a run committed what the remote
  * held under a tag of ours, so the record no longer matches it and every later sync through the same record would
- * stop the same way: decision 47 as amended on 4 December 2026 leaves the choice to the application, a new backup,
+ * stop the same way: the choice is the application's, a new backup,
  * which for a Touch is a new adoption, or the same sync asked to write it all the same.
  */
 const ADOPT_AGAIN = 'the record no longer describes this remote: a backup first, by adopting it again, or the same sync '
@@ -286,8 +282,7 @@ export function keyOf(uri: string): string {
  * version 8 identifier, RFC 9562's form for an identifier made by a rule of one's own, so it has the shape
  * of Logitech's tags and still says whose it is. Theirs are five groups of hex digits of 33 to 36 characters,
  * the groups' leading zeros dropped, and none of the 25 in the two recorded syncs down is a version 4
- * identifier, `touch-own-set.test.ts`; this said theirs were random identifiers, version 4<!--superseded-->,
- * until a preflight counted them. A Touch has stored and sent back tags of all
+ * identifier, `touch-own-set.test.ts`. A Touch has stored and sent back tags of all
  * three lengths, so it holds a tag as text of any of them.
  */
 export function ourTag(answer: Pick<SetAnswer, 'body-type' | 'resource'>): string {
@@ -752,9 +747,6 @@ export interface TouchSyncOptions {
    * asked for so far, the two endings not counted, and `done` those whose answers were written, told as a list's
    * answers begin to be written and again once the remote took them. The hand over reports none, since what the
    * remote hands up is its own and nothing states how much.
-   *
-   * @privateRemarks
-   * R66.
    */
   readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
   /** How long to wait after an empty request list before reading again, in milliseconds; 1000 when absent. */
@@ -1333,7 +1325,7 @@ export function assertTouchSyncAllowed(): void {
  * not on it: it is synced through its adoption record instead, `adoptTouch` and `answerAdoptedTouchSync`.
  *
  * @privateRemarks
- * Decision 29: the one bench unit. The script's label is this one.
+ * The one bench unit. The script's label is this one.
  */
 export const TOUCH_SYNC_UNITS = ['touch'] as const;
 
@@ -1384,11 +1376,11 @@ export async function answerTouchSync(run: TouchSyncRun): Promise<TouchSyncOutco
 }
 
 /**
- * **A sync to a user's own Touch, through its adoption record**, decision 47: `answerTouchSync` with the record in
+ * **A sync to a user's own Touch, through its adoption record**: `answerTouchSync` with the record in
  * place of a label of `TOUCH_SYNC_UNITS`. The flags are asked first, as there; the unit the session compares with is
  * the record's, by the serial, `permittedUnit`; and `holding` says what the record says the remote holds, which the
  * run compares, `TouchSyncOptions.holding`, absent where the caller was asked to write a remote that differs all the
- * same, decision 47 as amended on 4 December 2026. Not on any entry: `syncDocument` calls it with a judged record.
+ * same. Not on any entry: `syncDocument` calls it with a judged record.
  */
 export async function answerAdoptedTouchSync(run: Omit<TouchSyncRun, 'label'>): Promise<TouchSyncOutcome> {
   assertTouchSyncAllowed();

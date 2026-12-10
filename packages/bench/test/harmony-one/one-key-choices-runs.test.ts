@@ -88,7 +88,7 @@
  * rebuild equalling the remote's bytes is then also the evidence that a key named by word builds what the same key
  * named by scan built.
  *
- * **It writes its one sequence out on the screen entry that runs it, which no document does since decision 51.**
+ * **It writes its one sequence out on the screen entry that runs it, which no document does.**
  * Plasma kijken's Radio is on file as steps on its screen entry, each a key of the KPN by its scan; a document states a
  * sequence as one of the activity's own, each step a device's command, and the entry names it. A step by scan was built
  * as the list the device's own map runs on that key, so this file turns each scan into the family's word and asks the
@@ -96,7 +96,7 @@
  * The rebuild equalling the remote's bytes is then also the evidence that the sequence by its commands builds what the
  * sequence by its keys built.
  *
- * **It also states its colour keys' look as one choice, which no family makes since decision 53.** The file says
+ * **It also states its colour keys' look as one choice, which no family makes.** The file says
  * `colourButtonLabels` false, every colour key's screen entry drawn as its circle alone with no word; a document says
  * that per entry today, a colour key's entry showing nothing with its circle left to its default, where the default
  * puts the word on the circle. So the rebuild states each screen that holds a colour key whole, its sixteen colour key
@@ -161,7 +161,7 @@ const documentByWord = (): Recipe => {
 
   // The record predates the settings field, so its screen light, Assistant at start and tour stand among the choices;
   // stated where a document states them today, in `settings` of version 2, with the values on file. It also predates
-  // the screen entry's look, decision 53, so it states the look of every colour key at once, `colourButtonLabels`,
+  // the screen entry's look, so it states the look of every colour key at once, `colourButtonLabels`,
   // which no family makes now; `documentAsSynced` states the same per entry.
   const { screenLightSeconds, startupAssistant, welcomeTour, colourButtonLabels, ...look } = json.choices as Json;
   assert.equal(colourButtonLabels, false, 'the colour keys drawn as their circles alone, with no word');
@@ -174,7 +174,7 @@ const documentByWord = (): Recipe => {
   };
 
   // The record also writes a sequence out on the activity screen entry that runs it, each step a device's key by its
-  // scan, a form no document has since decision 51: a sequence is one of the activity's own, its steps a device's
+  // scan, a form no document has: a sequence is one of the activity's own, its steps a device's
   // command, and the entry names it. A step by scan was built as the list that device's own map runs on that key, so
   // each scan is turned into the family's word and the word into the command the device's own map answers for it,
   // asked of the document with the written sequences set aside, and the entry keeps the sequence's name alone.

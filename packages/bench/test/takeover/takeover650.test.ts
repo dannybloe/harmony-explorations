@@ -24,7 +24,7 @@
  * every verdict; Logitech's fail at exactly the two All Off steps and hold everywhere else.
  *
  * **What it does not show**: what the remote does. That is the run's, and one part of it is read here: Kodi kijken, the
- * activity holding the Switch as a pass through device, R24, judged from the run file against the document and the build.
+ * activity holding the Switch as a pass through device, judged from the run file against the document and the build.
  *
  * **Which architectures**: architecture 14, the Harmony 650 alone. The same takeover of a compile for the 600, 665 or
  * 700 is not walked.

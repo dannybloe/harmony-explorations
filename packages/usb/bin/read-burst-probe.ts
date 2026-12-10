@@ -1,5 +1,5 @@
 /**
- * The positive control for the dropped chunks of sections 222 and 223: stall on purpose, lose reports.
+ * The positive control for dropped chunks on a long read: stall on purpose, lose reports.
  *
  *   node packages/usb/bin/read-burst-probe.ts --count 16384
  *   node packages/usb/bin/read-burst-probe.ts --count 16384 --stall-after 50 --stall-ms 200
@@ -20,7 +20,7 @@
  *
  * **It deliberately drives the transport rather than `readFlash`**, since `readFlash` now drains the
  * rest of a failed answer and this has to leave the pipe as the failure left it. So a run that fails
- * poisons the next one, which is itself the thing section 223 fixed everywhere else, and two failing
+ * poisons the next one, which is itself the thing every other reader drains, and two failing
  * runs back to back will show it: the second throws on its `GET_VERSION`.
  */
 import { HarmonyRemote, listHarmony, openHarmony } from '../src/index.ts';

@@ -1,6 +1,6 @@
 /**
  * **What the Harmony 600, 650, 665 and 700 reported of their firmware during the install, repair and reset runs, put
- * through `firmwareState`**, R69 on each.
+ * through `firmwareState`**.
  *
  * **What was run.** Each unit's firmware runs, `installFirmware`, `repairRemote` and `resetRemote` from
  * `install-firmware.ts` and `reset-remote.ts`, read the remote's version block before anything else and printed it in

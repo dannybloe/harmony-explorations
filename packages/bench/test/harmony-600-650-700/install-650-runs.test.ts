@@ -1,12 +1,12 @@
 /**
  * **The bench Harmony 650 taken from 0.2 to Logitech's 0.4** by `installFirmware`, from safe mode, and its
- * configuration written through its adoption record on 0.4, R70.
+ * configuration written through its adoption record on 0.4.
  *
  * **What was run.** The unit, on 0.2, was put in safe mode by hand, Play held while the batteries went in, since an
  * install from 0.2's application is not admitted. `install-firmware.ts --unit h650 --file harmony-650-0.4-591df4b1.zip
  * --commit` then kept the staging region, staged the 0.4 and had safe mode install it; the remote came back in its
  * application. The configuration it held went back through its record, `write-config.ts --adopted h650 --fast
- * --commit`, as decision 18 asks after an install.
+ * --commit`, since an install is never left without the configuration written after it.
  *
  * **Why the install wrote the application alone.** Logitech's package writes two regions, the application and the
  * embedded configuration at external `0x020000`, the screens safe mode shows. The unit's own embedded configuration,
@@ -27,21 +27,21 @@
  *
  * 5. **The 0.4 dumped off the unit is Logitech's**: `read-firmware.ts`, read only, its bytes the lab's 0.4 image byte
  *    for byte.
- * 6. **A repair put the staged 0.4 back**, R71: the unit in safe mode by hand again, `install-firmware.ts --unit h650
+ * 6. **A repair put the staged 0.4 back**: the unit in safe mode by hand again, `install-firmware.ts --unit h650
  *    --commit` with no file, which asks safe mode to install what it keeps staged; the staged copy read as 0.4 and
  *    verifying before, nothing staged by the host, and the read back out of the processor 0.4 byte for byte after.
  *    The configuration came through it as its record says, by a dry run of a sync after.
- * 7. **A reset ran whole from safe mode**, R97: the unit in safe mode by hand, `reset-remote.ts --unit h650 --firmware
+ * 7. **A reset ran whole from safe mode**: the unit in safe mode by hand, `reset-remote.ts --unit h650 --firmware
  *    harmony-650-0.4-591df4b1.zip --commit`, since the install rail does not admit 0.4 from its application. Before anything changed the
  *    remote it was held to its record and the empty document built, the configuration write not being asked in safe
  *    mode; then the 0.4 installed and read back out of the processor byte for byte, the empty document written through
  *    the record on 0.4, six erases each measured to stay inside their block, and the store read, holding no delay. A run
  *    before it stopped with nothing sent, since the reset asked the configuration write about a remote in safe mode,
  *    and is the reason `resetRemote` checks such a remote by its record and a build instead. **The document it wrote
- *    is the model's empty one**, R61, kept beside the journal: a Harmony 650's, with no device and no activity, and the
+ *    is the model's empty one**, kept beside the journal: a Harmony 650's, with no device and no activity, and the
  *    unit's screen showed the empty configuration afterwards, seen at the bench.
  *
- * 8. **On 0.4 the unit learned a code and held no saved delay**, R54: three sessions, the first frame of press 1 33 flashes
+ * 8. **On 0.4 the unit learned a code and held no saved delay**: three sessions, the first frame of press 1 33 flashes
  *    and pauses long and those of presses 2 and 3 35, counted here from the sessions filed beside the run, so the
  *    verdict that the last two agreed is checked against the captures rather than taken from the journal; the code
  *    kept is press 2's; and the store read before it holding no delay.
@@ -52,7 +52,7 @@
  * **What this does not show**: the 0.4 build's behaviour past starting and running its configuration, which the screen
  * showed at the bench; a saved delay cleared by a reset, since the store held none. **Which architectures**: 14, the Harmony 650 alone, one unit and one run.
  *
- * **Sources checked first**: the unit's test notes, `reference/architectures/harmony-600-650-700/firmware.md` "How
+ * **Sources checked first**: `reference/architectures/harmony-600-650-700/firmware.md` "How
  * Logitech's client installs a package", and `installFirmware`'s header.
  */
 import { test } from 'node:test';

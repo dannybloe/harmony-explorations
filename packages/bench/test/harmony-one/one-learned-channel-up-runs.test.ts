@@ -1,5 +1,5 @@
 /**
- * A code the spare Harmony One learned, built into a device and sent by the unit, R55: the KPN box's Channel Up, learned
+ * A code the spare Harmony One learned, built into a device and sent by the unit: the KPN box's Channel Up, learned
  * off the box's own remote, given to the KPN's ChannelUp of the spare's removals setup through the toolkit, written to
  * the unit through its adoption record and run on the infrared monitor with the remote pointed at the receiver. The
  * Harmony 600, 665 and 700, run in the same bench test, are
@@ -26,7 +26,7 @@
  * **What this does not show**: a learned code on a screen button or as an input's step, which this run did not send.
  * **Which architectures**: the Harmony One on application 3.4, the spare, one run.
  *
- * **Sources checked first**: the unit's test notes, "A learned code sent by the spare"; the Harmony 650's run of the
+ * **Sources checked first**: the Harmony 650's run of the
  * same key, `harmony-600-650-700/learned-channel-up-runs.test.ts`. Logitech's client was not consulted: the question
  * is what a configuration of ours does on a remote.
  *

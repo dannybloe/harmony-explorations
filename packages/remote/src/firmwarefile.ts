@@ -21,7 +21,7 @@
  * run is worse than no file.
  *
  * @privateRemarks
- * R69 and R70. A plain ZIP rather than a format of our own, so any tool opens it; the JSON free of any application,
+ * A plain ZIP rather than a format of our own, so any tool opens it; the JSON free of any application,
  * so a file put in a public archive needs nobody's software to be understood; the bin the one thing a reader trusts. The ZIP is the codec's own, `support/zip.ts`, which writes
  * every member with a fixed time, so the same image and description always give the same archive.
  */
@@ -141,10 +141,10 @@ export interface SupportedFirmware {
  * 650's 0.2 do and differ, so a file is the supported firmware only when its image's SHA-256 is the one here.
  *
  * @privateRemarks
- * Decision 18 as widened, and R70. Each fingerprint is held to the lab's firmware file of that image by
- * `test/read/firmwarefile.test.ts`. The 650's is 0.4, Logitech's newest for it, while the bench 650 still runs 0.2:
- * moving it is part of testing 0.4 on a unit. The other version held for each of the 650 and the 700, 0.2 and 2.5,
- * is left out on purpose.
+ * Only Logitech's own unmodified firmware goes on a remote. Each fingerprint is held to the lab's firmware file of
+ * that image by `test/read/firmwarefile.test.ts`. The 650's is 0.4, Logitech's newest for it, while the bench 650
+ * still runs 0.2: moving it is part of testing 0.4 on a unit. The other version held for each of the 650 and the
+ * 700, 0.2 and 2.5, is left out on purpose.
  */
 export const SUPPORTED_FIRMWARE: readonly SupportedFirmware[] = [
   {

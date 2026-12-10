@@ -43,7 +43,7 @@
  * same player and was heard in a later session, `tuned-commands-300-runs.test.ts`; how long the person held each key,
  * which nothing records.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-350.md`; the 650's tuned run,
+ * **Sources checked first**: the 650's tuned run,
  * `tuned-commands-runs.test.ts`, whose reading of the log this follows; `reference/infrared/sending.md`, how a held key
  * repeats; `reference/architectures/harmony-300-350/firmware.md`, the player; the codec's test of the build,
  * `packages/config/test/families/commandsending.test.ts`. Logitech's client was not consulted: the question is what a

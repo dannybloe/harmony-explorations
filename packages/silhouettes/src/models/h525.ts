@@ -5,21 +5,20 @@
  * documentation and lives in the lab; `bin/extract.ts` moves it into this package's coordinates. Only
  * the **shapes and the contours** come from it. The symbols and the words are ours, drawn from
  * `src/icons.ts` and typeset here, and they are read off the **photograph** rather than off the
- * document, which is the decision of 21 August 2026: the document printed text on the two central
- * bars that the product does not have.
+ * document, since a traced document can be wrong about its own product: the document printed text on
+ * the two central bars that the product does not have.
  *
  * Two consequences of reading the photograph, worth stating because they are silent losses otherwise.
  * The document prints `Off` under the power key and the product prints nothing, so there is no label
  * here. And the four teletext keys carry a coloured **dot** on this model where a Harmony 600 carries a
  * bar, which is why `icons.ts` grew a `dot`.
  *
- * **No scan code appears anywhere in here, and that is not an omission**: section 133's
- * calibration configs were compiled for a Harmony One and a Harmony 600, so nothing names a key of this
- * architecture against its code. A
- * test refuses a `data-scan` in this file.
+ * **No scan code appears anywhere in here, and that is not an omission**: the calibration configs
+ * Logitech compiled to a known setup were for a Harmony One and a Harmony 600, so nothing names a key
+ * of this architecture against its code. A test refuses a `data-scan` in this file.
  *
- * **The four soft keys do carry candidates, from a different source.** `docs/findings.md` section 89
- * derives the matrix from the firmware as 8 by 8 with `scan = group * 8 + column`, and it pins those
+ * **The four soft keys do carry candidates, from a different source.** The firmware's keypad scan
+ * gives the matrix as 8 by 8 with `scan = group * 8 + column`, and it pins those
  * four to the set 30, 31, 38 and 39 without saying which is which, because nothing establishes which of
  * columns 6 and 7 is the left one. So all four carry the same four candidates, which is what says the
  * block is known and the assignment inside it is not. Picking one would pass every test here while

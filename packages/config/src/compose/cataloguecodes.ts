@@ -1,6 +1,6 @@
 /**
  * A catalogue command's code as the blocks a press sends: the archive's definition of the code's family, how many
- * times a press repeats the code where the family does not say and the device does, section 348, and the blocks
+ * times a press repeats the code where the family does not say and the device does, and the blocks
  * and the toggled code that follow. Part of composing catalogue devices, `composecatalogue.ts`, which re-exports it
  * whole.
  */
@@ -45,9 +45,8 @@ const FOLDED_OF = new WeakMap<ReadonlyMap<string, ArchiveProtocol>, Map<string, 
  *
  * **Why the code's spelling is not always a definition's name.** Five spellings in the catalogue's codes
  * name no definition, 222 commands: `Ada 40 Bit` (82), `AudioAnalogue 14 bit` (108), `DAM 12 Bit` (29),
- * `toshiba 32 Bit` (2) and `Intellibus 17 Bit ` with a trailing space (1). Until section 361
- * they found no definition, the first four no rhythm row either, and those four were refused as having no
- * rhythm, section 361.
+ * `toshiba 32 Bit` (2) and `Intellibus 17 Bit ` with a trailing space (1). Read
+ * as spelled they find no definition, and the first four no rhythm row either.
  *
  * **Why folding is Logitech's answer and not a guess.** Every command of Logitech's service carries a
  * `ProtocolId` beside its keycode, the field MyHarmony's client knows as `Command.ProtocolId`, and the
@@ -87,7 +86,7 @@ export type PressRepeats = { readonly repeats: number } | { readonly refusal: st
  *
  * **What the count is.** A press is the start group once, the repeat group this many times, and the
  * release group, which is the archive README's reading of the hub's infrared engine and the one
- * `blockOfDefinition` builds. Section 348 scored it against every Logitech compile in the lab whose
+ * `blockOfDefinition` builds. It was scored against every Logitech compile in the lab whose
  * devices are known: on 45 of the 47 catalogue devices of the compiles our own accounts produced, the
  * records of every family whose definition states no count repeat exactly the device's number, 1 or 3,
  * the `Kreatel IP 22 Bit` set top box at 1 on four compiles; the two others are the second refusal below.
@@ -99,8 +98,8 @@ export type PressRepeats = { readonly repeats: number } | { readonly refusal: st
  *
  * * **A count of 0**, 124 devices of the archive, 120 of them with a codeset. The hub plays it as the
  *   start group alone, per the archive README, and no compile here holds a catalogue device stating it,
- *   so what Logitech's compiler for these remotes writes is not seen. (Section 258's games console is
- *   at 0 in its account and was written at 1, but its family states 1, so it says nothing about 0.)
+ *   so what Logitech's compiler for these remotes writes is not seen. (A games console at 0 in its
+ *   account was written at 1, but its family states 1, so it says nothing about 0.)
  *
  * **A count of 2 is composed, and that is unconfirmed**: 1518 devices of the archive with a codeset state
  * it, no compile here shows it either, and it is built as the rule says, between the 1 and the 3 that are
@@ -138,12 +137,12 @@ export function cataloguePressRepeats(
 
 /**
  * How many times the rhythm table's whole block repeats the code, for each family whose definition states
- * no count and which the table holds a whole block for, section 350.
+ * no count and which the table holds a whole block for.
  *
  * **Why this exists.** Each row was measured off records Logitech compiled, so its block carries the count
  * those records repeat and gives it to every device: `Memorex 32 Bit` was measured on a Toshiba
  * television's records, written at 1, and the Dell 2300MP, which states 3 and was written at 3, got 1 on
- * all 34 of its ordinary records. The count is the device's, section 348, so where the device states
+ * all 34 of its ordinary records. The count is the device's, so where the device states
  * another number the command is built from the definition at the device's count instead,
  * `catalogueCommandBlocks`.
  *
@@ -198,7 +197,7 @@ function trimmedTrain(pulses: readonly Pulse[]): Pulse[] {
  * with dropped, and the last interval allowed to differ by the one microsecond a stored block ends in.
  *
  * **Why the microsecond is forgiven, and only there.** Logitech's compiler adds it to every block it
- * stores, section 230, and the definition route adds it too; the table's long toggle shape does not, so
+ * stores, and the definition route adds it too; the table's long toggle shape does not, so
  * `Philips Hurd 16 Bit LongToggle`'s table block is the definition's at 3 short of exactly that microsecond
  * on 1675 of its 1700 codes. Compared exactly it would read at no count. Over all 37520 distinct codes of
  * these families, that family's 1675 are the only ones this forgiveness changes.
@@ -212,12 +211,12 @@ export function sameTrain(a: readonly Pulse[], b: readonly Pulse[]): boolean {
 /**
  * Where the rhythm table composes a code whose family states no count, the blocks at the device's count:
  * `undefined` where the table's own block is at it, the definition's blocks at the device's count where
- * it is not, and a refusal where the two disagree about how many frames a press sends. Section 350.
+ * it is not, and a refusal where the two disagree about how many frames a press sends.
  *
- * * **A family stating a count** is the table's: its row carries that count, sections 228 and 348.
+ * * **A family stating a count** is the table's: its row carries that count.
  * * **A device whose count is not known**, `cataloguePressRepeats`'s two refusals, keeps the table's
  *   block, which is what it was composed with before this: what the compiler writes on such a device is
- *   not known, since no compile in the lab holds a device stating a count of 0 or another family's count, R10,
+ *   not known, since no compile in the lab holds a device stating a count of 0 or another family's count,
  *   and refusing here would take away records the compiles
  *   show right, the Sony KE-50MR1E's 35 `Sony 15 Bit` ones at 3 among them.
  * * **Both blocks come from the definition**, the held one too, so a record is one source's and not two.
@@ -232,7 +231,7 @@ export function sameTrain(a: readonly Pulse[], b: readonly Pulse[]): boolean {
  *   built from the definition; 15 more it cannot build at all and they are refused. 3634 are
  *   `MemorexO1 32 Bit`'s, where the definition pads every copy to a
  *   constant 107600 microseconds and the row states a literal gap measured on three records that all carry
- *   twenty set bits, which only 22 of the family's codes in the archive do, section 228 corrected; that the
+ *   twenty set bits, which only 22 of the family's codes in the archive do; that the
  *   definition's gap is what Logitech's compiler writes for the others is a reading of their definition
  *   and no compile here shows it. 347 are `Samsung 38 Bit`'s, a closing silence and on 133 a space
  *   between its two sections, not settled either way, and 8 `MemorexV2 32 Bit Dual`'s, a gap after a frame.
@@ -281,8 +280,8 @@ function blocksAtDeviceCount(
   return {
     once: built.once,
     ...(built.held.length === 0 ? {} : { held: built.held }),
-    // The release behind the record's third pointer, section 365; the command was refused before that was
-    // read. Logitech's compiles put it there, `StatedBlocks.release` carries the measurement.
+    // The release behind the record's third pointer: Logitech's compiles put it there, and
+    // `StatedBlocks.release` carries the measurement.
     ...(built.release === undefined || built.release.length === 0 ? {} : { release: built.release }),
   };
 }
@@ -297,7 +296,7 @@ export function namesReleaseGroup(keycode: string): boolean {
  * Whether the definition, at the count the rhythm table's row carries, sends the row's own first block for
  * a code the row composes: the family's stated count, or `TABLE_PRESS_REPEATS`'s for a family stating none.
  * The gate on moving a code naming a release group, or of a whole record row, from the row to the
- * definition, section 365: only the blocks the row lacks may change, so a code whose first
+ * definition: only the blocks the row lacks may change, so a code whose first
  * block the two disagree about stays the row's. Judged on the code as stated, so its toggled group takes
  * the same route.
  */
@@ -311,23 +310,23 @@ function definitionKeepsTheRow(protocol: ArchiveProtocol, keycode: string, read:
 
 /**
  * The press's blocks for one command at the device's count: for a family the rhythm table holds no whole
- * block for, section 348, and for one it holds a block for at another device's count, section 350.
+ * block for, and for one it holds a block for at another device's count.
  * `undefined` where the table's block is the one to send; a refusal where neither is known.
  *
  * Read through `waveformOfArchiveCommand`, the one composition of a definition's readings, so the frames
  * are the ones `make prontocheck` holds against two million of the archive's renderings, sent as the code
  * states them rather than with the toggle cleared. **A command naming a release group gets the release as
- * its own block**, `StatedBlocks.release`, the record's third pointer, section 365; it was
- * refused before, on the ground that no compile here held one, and two families' compiles do.
+ * its own block**, `StatedBlocks.release`, the record's third pointer, as
+ * two families' compiles hold it.
  *
  * `toggleFlipped` gives the same command's blocks with its toggle bit flipped, by the same route: what a
  * record's second pointer group holds, `catalogueToggledCode`.
  *
- * **`copies` is a person's count for this one command**, `RecipeSending.copies`, R89: how many times one press sends
+ * **`copies` is a person's count for this one command**, `RecipeSending.copies`: how many times one press sends
  * the code, which is the count this function already takes, the device's, and the family's where its definition
  * states one. Given, it stands over both, on every route below: a code the row's block is at that count keeps the
- * row's block, and any other is built from the definition at the person's count, both blocks, as a device's count is,
- * section 348. So the person's count enters exactly where the catalogue's does, and where the catalogue's count would
+ * row's block, and any other is built from the definition at the person's count, both blocks, as a device's count is.
+ * So the person's count enters exactly where the catalogue's does, and where the catalogue's count would
  * not have been the device's, a family stating its own, the person's still is. `reference/infrared/sending.md`, "How
  * many times a press sends a code". Where it cannot be built the answer is a refusal, which a caller holding a
  * person's count refuses with rather than leaving the command out.
@@ -340,15 +339,15 @@ export function catalogueCommandBlocks(
   const { copies } = options;
   const read = catalogueCode(keycode, protocols);
   if (read === undefined) return { refusal: 'our keycode reader declines the code' };
-  // **The table's whole block is for a code its family's name reads as well**, section 359. Every row was
+  // **The table's whole block is for a code its family's name reads as well**. Every row was
   // measured or derived over such codes, `bin/protocols.ts` reading them by the name, so a code only the
   // definition's widths read is a shape no row was checked against: on 78 of them a row's block takes
   // the code and sends fewer frames than it states, or none. Those go to the definition at the device's
-  // count below, the route of a family with no whole block, section 348.
+  // count below, the route of a family with no whole block.
   //
   //
   // **And so is a code naming a release group, or of a family whose row is a whole record shape, where the
-  // definition sends the row's own first block**, section 365. No row holds a
+  // definition sends the row's own first block**. No row holds a
   // release, and the `quad`, `longToggle` and `sections` rows build no held block, where Logitech's compiles
   // hold both: the release behind the record's third pointer on a `Logitech 24 Bit` code of the Sony
   // PlayStation 3, and a held block on every record but the power steps and copies of the Yamaha DVD-S501,
@@ -357,7 +356,7 @@ export function catalogueCommandBlocks(
   //
   // **Only where the two agree about the first block**, `definitionKeepsTheRow`: the definition at the row's
   // count sends the row's train, so what moves is the block the row lacks and nothing it measured. Where
-  // they disagree, `Samsung 38 Bit`'s durations section 350 left unsettled among them and `Magnavox 13 Bit`
+  // they disagree, `Samsung 38 Bit`'s unsettled durations among them and `Magnavox 13 Bit`
   // codes whose release group names another value, no compile here shows which a press sends, so those
   // keep the row's block as before, without a held block or a release.
   const named = statedCode(keycode) !== undefined;
@@ -372,7 +371,7 @@ export function catalogueCommandBlocks(
   if (entry === undefined) return { refusal: `no rhythm for ${read.family}` };
   // **A rerouted code keeps the count the row's block carried** where the device's would not be used for
   // it, as `tableBlocksAtDeviceCount` does: a family stating its own count is built at that count whatever
-  // the device states, its row carrying it, sections 228 and 348; and on a device whose count is not known
+  // the device states, its row carrying it; and on a device whose count is not known
   // a family stating none is built at `TABLE_PRESS_REPEATS`'s. Without this a code the table composed would
   // be refused on such a device. A code the table did not compose takes the device's count as before, so what
   // that route refuses stays refused.
@@ -380,8 +379,8 @@ export function catalogueCommandBlocks(
     const count = copies ?? own!.pressMinimumRepeats ?? ('refusal' in press ? TABLE_PRESS_REPEATS.get(read.family) : press.repeats);
     if (count !== undefined) return blocksAtDeviceCount(own!, keycode, count, toggleFlipped);
   }
-  // **A code the name reads and the family's whole block does not take goes to the definition too**,
-  // section 361, which until then refused it: 87 commands of four families, a `Pioneer 32 Bit Dual` code
+  // **A code the name reads and the family's whole block does not take goes to the definition too**:
+  // 87 commands of four families, a `Pioneer 32 Bit Dual` code
   // stating one value where the row's block names two, `Philips Hurd 16 Bit LongToggle` and `Galaxis 16
   // Bit Quad Toggle` codes stating three frames where the row's shape takes one, and `Entone 56 Bit` codes
   // stating their value in the start group where the row's block sends the repeat group's. The ground is
@@ -406,14 +405,14 @@ export function catalogueCommandBlocks(
 
 /**
  * A catalogue code with its toggle bit flipped, as the composer takes it for a record's **second pointer
- * group**, section 365: the flipped reading, and its blocks by the route the code's own took,
+ * group**: the flipped reading, and its blocks by the route the code's own took,
  * `catalogueCommandBlocks` with `toggleFlipped`, so the table's block where the code's own is the table's.
  * `undefined` for a code whose family's definition states no toggle bit or states one outside its frames.
  *
  * **What Logitech's compiler writes.** On every record of a toggle family in every compile in the lab, the
  * record holds two groups and the second is the first with the toggle bit flipped, in its first and held
  * blocks; none in the lab has a tail. The first is the code as the catalogue states it, which a code stating its toggle bit set shows,
- * `withToggleFlipped` in `archive.ts`. The firmware alternates the two per device, section 365.
+ * `withToggleFlipped` in `archive.ts`. The firmware alternates the two per device.
  *
  * `copies` is a person's count for the command, as `catalogueCommandBlocks` takes it, so both groups of a record are
  * built at the one count.
@@ -440,17 +439,15 @@ export function catalogueToggledCode(
  * states, `statedCodeOfDefinition`, and at the name's only for a family the archive defines none of.
  * **The definition is found by `catalogueProtocol`**, so a code spelling its family in another letter case
  * or with a trailing space is read by its definition and carries the definition's name as its `family`,
- * which is what the rhythm table is looked up by; 221 commands of four such spellings were refused as having no
- * rhythm until section 361, and a fifth spelling's one command is refused for its device's count of 0. Section 359.
+ * which is what the rhythm table is looked up by; 221 commands of four such spellings are read that way, and a
+ * fifth spelling's one command is refused for its device's count of 0.
  *
- * **Why the definition and not the name.** The composer read every code at the widths the family's name
- * spells until section 359, and so refused 53304 commands of 156 families as unreadable: a name such as
- * `Russound 9 Bit Quad` gives the digit count, `Motorola 16 Bit Hex`, whose values are 32 bits, neither
- * count, and `Philips RC5Ex` no number at all, sections 231 and 233. On the codes both read, the table's block is the same under either reading on 101454
- * of 101678 and differs on 224, all of `Motorola 16 Bit Quad Toggle`, `Kathrein 16 Bit Quad Toggle` and
- * `Pace 18 Bit Quad Toggle`, whose toggle field the name made sixteen bits wide where the definition makes
- * it one: the name's block is the definition's at no count, the definition's at the count the family
- * states, 1.
+ * **Why the definition and not the name.** Read at the widths the family's name spells, 53304 commands of 156 families
+ * are unreadable: a name such as `Russound 9 Bit Quad` gives the digit count, `Motorola 16 Bit Hex`, whose values are
+ * 32 bits, neither count, and `Philips RC5Ex` no number at all. On the codes both read, the table's block is the same
+ * under either reading on 101454 of 101678 and differs on 224, all of `Motorola 16 Bit Quad Toggle`, `Kathrein 16 Bit
+ * Quad Toggle` and `Pace 18 Bit Quad Toggle`, whose toggle field the name made sixteen bits wide where the definition
+ * makes it one: the name's block is the definition's at no count, the definition's at the count the family states, 1.
  */
 export function catalogueCode(
   keycode: string, protocols: ReadonlyMap<string, ArchiveProtocol>,

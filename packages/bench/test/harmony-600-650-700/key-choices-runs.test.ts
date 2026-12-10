@@ -43,8 +43,7 @@
  * **What this does not show**: a key given a sequence, in an activity or in device mode; a key in device mode given
  * nothing; a held press; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`, "Keys chosen, steps of their own, a
- * repeat count and an activity switched off"; `reference/how-a-harmony-works.md` for the two maps; the codec's tests of
+ * **Sources checked first**: `reference/how-a-harmony-works.md` for the two maps; the codec's tests of
  * the build of a key choice, `packages/config/test/families/harmony-600-650-700/recipekeys.test.ts`, and of an activity
  * switched off, `toolkitattention.test.ts`; `packages/bench/test/harmony-one/one-key-choices-runs.test.ts`, the same
  * claims on the Harmony One. Logitech's client was not consulted: the question is what a configuration of ours does on a

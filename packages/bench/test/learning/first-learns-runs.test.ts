@@ -1,26 +1,24 @@
 /**
- * The first learn on each of six more models, R54: the Harmony 600, the Harmony 700, the Harmony 665, the spare Harmony
- * One, the Harmony 300 and the Harmony 350 each learned the KPN box's Channel Up off the box's own remote through its own
- * receiver, from two presses that agree, and each kept code agrees with the one the Harmony 650 learned of the same key.
- * Each learn is filed in the lab's `reads/` as a run, a file per session and a journal, read here and judged again from
- * the remote's own words.
+ * The first learn on each of six more models, a command learned from its original remote: the Harmony 600, the Harmony
+ * 700, the Harmony 665, the spare Harmony One, the Harmony 300 and the Harmony 350 each learned the KPN box's Channel Up
+ * off the box's own remote through its own receiver, from two presses that agree, and each kept code agrees with the one
+ * the Harmony 650 learned of the same key. Each learn is filed in the lab's `reads/` as a run, a file per session and a
+ * journal, read here and judged again from the remote's own words.
  *
  * **What was run.** One bench test per model, a single learn step: the person is asked for a press, the bench opens one
  * learn session on the remote, start learn, the session's reads and stop learn, and takes what the remote's receiver
  * heard; a press heard as a code is compared with every press before it, and the learn ends once two agree, keeping the
  * shorter of the two, the earlier where both are as long. The KPN box's own remote was held close to the learning
  * sensor each time. The first four ran over the command protocol, the 300 and the 350 over the file protocol, where the
- * session is the open of the capture file, a read of it, a device control and the close. The six runs, each in its
- * model's test notes:
+ * session is the open of the capture file, a read of it, a device control and the close. The six runs:
  *
- * * the bench Harmony 600 on 0.2, `docs/test-notes/harmony-600.md`, "The first learn, the KPN's Channel Up";
- * * the bench Harmony 700 on 2.8, `docs/test-notes/harmony-700.md`, the same heading;
- * * the bench Harmony 665 on 0.5, `docs/test-notes/harmony-665.md`, the same heading, whose manual says nothing of
- *   learning, so this run is also what shows it has a learning receiver;
- * * the spare Harmony One on 3.4, `docs/test-notes/harmony-one.md`, "The first learn on the spare, the KPN's Channel Up";
- * * the bench Harmony 300 on 1.4.0, `docs/test-notes/harmony-300.md`, "The first learn, the KPN's Channel Up", and the
- *   bench Harmony 350 on 1.4.0, `docs/test-notes/harmony-350.md`, the same heading; nothing written before these runs
- *   said whether either carries a learning receiver, so they are also what shows each has one.
+ * * the bench Harmony 600 on 0.2;
+ * * the bench Harmony 700 on 2.8;
+ * * the bench Harmony 665 on 0.5, whose manual says nothing of learning, so this run is also what shows it has a
+ *   learning receiver;
+ * * the spare Harmony One on 3.4;
+ * * the bench Harmony 300 on 1.4.0 and the bench Harmony 350 on 1.4.0; nothing else says whether either carries a
+ *   learning receiver, so they are also what shows each has one.
  *
  * **What it measured, each against something independent of it.**
  *
@@ -66,7 +64,7 @@
  * a firmware or skin in the run that is not the journal's; two kept presses that do not agree, or a kept press that
  * `keptOf` does not choose; a kept capture that does not agree with the 650's of the same key.
  *
- * **What this does not show**: that a code learned on these six is sent by them and obeyed, which is R55 and was run on
+ * **What this does not show**: that a code learned on these six is sent by them and obeyed, which was run on
  * the 650 alone; why the 600's second press brought back one frame, or how long any key was held, which no file records.
  * Before each of the 300's and the 350's runs a first attempt ended with no reply to its first request and left a
  * journal of one line; nothing here reads those, and why the first request went unanswered is not known.
@@ -74,7 +72,7 @@
  * the spare Harmony One of arch 12 on 3.4, and the Harmony 300 and 350 of arch 16 on 1.4.0; no other unit or build ran
  * a learn.
  *
- * **Sources checked first**: the six models' test notes above and the 650's test of its own learns,
+ * **Sources checked first**: the 650's test of its own learns,
  * `harmony-600-650-700/learn-runs.test.ts`, whose reading of a run this shares through `learnruns.ts`; the decoder's and
  * the judgement's own tests, `packages/usb/test/write/learn.test.ts` and `learncapture.test.ts`, and the file
  * protocol's session, `packages/usb/test/write/filelearn.test.ts`; `reference/architectures/harmony-600-650-700/usb.md`
@@ -112,7 +110,7 @@ import {
 
 /** What each run is expected to show, every value stated, in the order the runs were made. */
 interface Expected {
-  /** The model, as its test notes name it. */
+  /** The model. */
   readonly model: string;
   /** The protocol the learn ran over, which says where each session's learn reports start counting. */
   readonly protocol: LearnProtocol;

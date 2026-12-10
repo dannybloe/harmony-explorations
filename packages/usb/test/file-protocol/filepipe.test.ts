@@ -1,9 +1,9 @@
 /**
- * The file protocol, section 198. Read paths only, and the negatives carry the weight.
+ * The file protocol. Read paths only, and the negatives carry the weight.
  *
  * Two kinds of test here and they answer different questions. The encoder and parser tests say the
  * bytes are what the specification says. The guard tests say a caller cannot send anything else,
- * which is the half section 188 was about: a rail on a convenient method is no rail while the
+ * which is the half that matters: a rail on a convenient method is no rail while the
  * barrel exports the encoder.
  *
  * The last test is the one worth having: the file names this module carries are asserted against the
@@ -221,7 +221,7 @@ describe('the guard is the rail, and it refuses every command that writes', () =
   it('refuses a path that is not evidently inert, because a path can be an action', async () => {
     // The rail exists because on a Harmony Touch some names act on an open for reading, the vibration
     // test names /tde/haptic/diagnostic and /tde/haptic/calibrate. /sys/factoryreset and /sys/reboot,
-    // opened here on the bench, turned out to act on a write instead. Section 200.
+    // opened here on the bench, turned out to act on a write instead.
     const inner = fakeTransport([]);
     const guarded = guardFileProtocol(inner);
     for (const path of ['/sys/factoryreset', '/sys/reboot', '/fw/otaupdate', '/tde/enable']) {
@@ -308,7 +308,7 @@ describe('reading a file', () => {
     assert.equal(Buffer.from(bytes).toString('ascii'), 'arch');
     // Four commands went out, in order, and the last is the close, so no handle is left open. The
     // ping leads because a Harmony Touch refuses an open without one, which was measured and not
-    // assumed: see section 198.
+    // assumed.
     assert.deepEqual(
       transport.sent.map((r) => r[1]),
       [FILE_PING, FILE_OPEN, FILE_READ, FILE_CLOSE],
@@ -316,7 +316,7 @@ describe('reading a file', () => {
   });
 
   it('cuts a padded final packet to the size the open reply stated', async () => {
-    // Section 201, measured on a Harmony Touch: the last data packet does not declare itself short.
+    // Measured on a Harmony Touch: the last data packet does not declare itself short.
     // It declares a full payload and pads with NUL, so the file's own stated size is the only place
     // its end is stated. Here the file is five bytes and the packet claims twelve.
     const payload = new Uint8Array(12);
@@ -361,12 +361,11 @@ describe('reading a file', () => {
     assert.equal(bytes.length, 2);
   });
 
-  it('the padding parsed as a field, which is what the count in section 200 was', () => {
+  it('the padding parsed as a field, which is how fourteen fields would be counted as fifteen', () => {
     // The consequence the truncation prevents, pinned without hardware. `trim()` strips whitespace
     // and NUL is not whitespace, so a run of padding becomes a line, and a line with no space
-    // becomes a field with an empty value. That is the whole difference between the
-    // `fifteen fields` <!--superseded--> section 200 first reported and the fourteen a Harmony Touch
-    // actually states.
+    // becomes a field with an empty value. That is the whole difference between fifteen fields and
+    // the fourteen a Harmony Touch actually states.
     const stated = 'arch 0x11\nskin 0x63\n';
     const padded = stated + '\u0000\u0000\u0000\u0000';
     assert.equal(parseSysInfo(stated).size, 2);
@@ -429,7 +428,7 @@ describe('reading a file', () => {
  * reply; the task then hands the buffer back and sets the flag, and the second report is answered. The same three
  * pieces sit in the Harmony One's 3.4 and in the 600's, 650's, 665's and 700's builds, at their own addresses.
  *
- * **What the bench met**, `docs/test-notes/harmony-300.md` and `harmony-350.md`: the first request after a Harmony 300
+ * **What the bench met**: the first request after a Harmony 300
  * or 350 was put on the cable, or straight after its reboot, went unanswered again and again, "no reply to command 0x0
  * within 5000 ms", and a second run answered. On this family that first request is the ping `readFile` opens with.
  *
@@ -555,7 +554,7 @@ describe('the identity file is text, and the firmware states its field names', (
       const text = Buffer.from(image).toString('latin1');
       // Every path this module lists is a NUL terminated string in the image, and so is every
       // identity field name. That is what makes this table firmware derived rather than client
-      // sourced, which is the distinction decision 2 turns on.
+      // sourced, the firmware being the spec.
       const NUL = '\u0000';
       for (const path of [...ARCH16_FILES, ...ARCH16_DIRECTORIES]) {
         // With the terminator, so a name that is only a prefix of another cannot pass for it:
@@ -654,7 +653,7 @@ describe('how far a read of a file is', () => {
   });
 
   it('never tells more than the stated size, where the last packet is padded past it', async () => {
-    // The padded packet of a Harmony Touch, section 201: five bytes stated, twelve claimed by the packet.
+    // The padded packet of a Harmony Touch: five bytes stated, twelve claimed by the packet.
     const header = reply(FILE_READ);
     const packet = new Uint8Array(FILE_REPORT_BYTES);
     packet[1] = 12;

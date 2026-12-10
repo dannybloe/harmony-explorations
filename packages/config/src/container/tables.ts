@@ -1,19 +1,16 @@
 /**
  * Three more sections, each a count prefixed pointer array over fixed size records, ported from
- * `src/harmony/gspm.py` for milestone M2: the timer table (base slot 12), the parameter block (15)
+ * `src/harmony/gspm.py`: the timer table (base slot 12), the parameter block (15)
  * and the touch screen hit map (17).
  *
  * They are grouped because they share the property that makes them safe to claim: a record's size
  * is stated by the format, not inferred from the distance to the next one. That is what base slot
  * 5's records lack, which is why the accounting claims these and not those.
  *
- * Base slot 16, the number sender, **is** here since 23 August 2026, and this docstring said it was
- * deliberately absent because every config in the corpus carries a count of zero for it, so a port
- * would be exercised by nothing. That was true of every config that had been **found**. A config was
- * then **made**: three favourite channels on a Harmony One, compiled by Logitech's own service, and it
- * carries one record. Section 154. The reason to note the old wording rather than replace it is that
- * the same sentence could be written today about the three unused infrared encoding classes, and it
- * would be just as true and just as temporary.
+ * Base slot 16, the number sender, **is** here although every config **found** carries a count of
+ * zero for it: a config **made** with three favourite channels on a Harmony One, compiled by
+ * Logitech's own service, carries one record. Absent from every config found is not absent from every
+ * config, which holds for the three unused infrared encoding classes as well.
  */
 import { Container, POINTER_SIZE, rawSlotOf } from './gspm.ts';
 import type { Instruction } from './gspm.ts';
@@ -40,7 +37,7 @@ export const NUMBER_SENDER_SLOT = 16;
 /**
  * First digit, middle digits, last digit, at fixed byte offsets in the record. The first sits right after the
  * fourteen bytes the consumer reads in sequence before it indexes anything, `1 + 3 + 1 + 3 + 3 + 3`, which is the
- * closure for the layout: the record is one structure rather than two that happen to be adjacent. Section 39.
+ * closure for the layout: the record is one structure rather than two that happen to be adjacent.
  */
 export const NUMBER_SENDER_DIGIT_TABLES = [14, 17, 20] as const;
 export const NUMBER_SENDER_DIGITS = 10;
@@ -88,8 +85,8 @@ export function timers(c: Container): Table<Timer> | undefined {
 }
 
 /**
- * The operand of the `0x1F` instruction every arch 14 screen light list opens with. Section 73 reads
- * `0xE9` as "split the low byte into three fields and act on them"; the Harmony 700's 2.8 and the
+ * The operand of the `0x1F` instruction every arch 14 screen light list opens with. `0xE9` reads as
+ * "split the low byte into three fields and act on them"; the Harmony 700's 2.8 and the
  * Harmony 600's 0.2 builds read further say `0x10` is the second light, the keypad's backlight (seen on a
  * Harmony 700 on 2.8), set to off, `reference/config-format/actions.md`. What is measured is which timer's list opens with
  * it, and what changing that timer does.
@@ -101,7 +98,7 @@ export const SCREEN_LIGHT_STEP_ARCHITECTURES: ReadonlySet<number> = new Set([14]
 /**
  * Which base slot 12 timer holds how long an arch 14 remote's screen stays lit, as an index.
  *
- * **Measured on the Harmony 650, section 292**: its timer 1 held 8 seconds, and writing 20 and then 10
+ * **Measured on the Harmony 650**: its timer 1 held 8 seconds, and writing 20 and then 10
  * made the screen stay lit for about 20 and then about 10. Logitech's MyHarmony calls the setting
  * `GlowTime` for a Harmony 600, and `calibration_h600` was compiled in the session that saved its
  * settings saying 20, which is also the default, with this timer at 20 where every other arch 14
@@ -121,7 +118,7 @@ export const SCREEN_LIGHT_STEP_ARCHITECTURES: ReadonlySet<number> = new Set([14]
  * carry the same pair on every user configuration, unmeasured, the Harmony 525 has one such timer
  * and the Harmony One none of this shape. Firmware embedded containers have no timers, so it answers nothing
  * there. **The Harmony One has a pair of another shape**, two timers queueing two lists of the same content,
- * and its ten second one is the screen light, measured on the spare One, section 400: `oneScreenLightTimer` in the One family.
+ * and its ten second one is the screen light, measured on the spare One: `oneScreenLightTimer` in the One family.
  */
 export function screenLightTimer(c: Container): number | undefined {
   if (c.architecture === undefined || !SCREEN_LIGHT_STEP_ARCHITECTURES.has(c.architecture)) return undefined;
@@ -154,8 +151,7 @@ export interface DigitTable {
  *
  * **That a record is a method is the thing the first sample settled.** Three favourite channels
  * produce **one** record, and the three numbers live in three action lists that each load a constant
- * and hand it to this record. Had a record been a channel, the count would have been three and section
- * 39's central claim would have been wrong. Section 154.
+ * and hand it to this record. Had a record been a channel, the count would have been three.
  */
 export interface NumberSender {
   address: number;
@@ -239,7 +235,7 @@ export function numberSenders(c: Container): Table<NumberSender> | undefined {
  */
 export function numberSenderTable(records: readonly ContainerPiece[]): ContainerPiece {
   // The count is one byte, so 255 methods is the most a table can name. A method is one per device that
-  // takes a number and not one per channel, section 154, so no configuration comes near it.
+  // takes a number and not one per channel, so no configuration comes near it.
   if (records.length > 0xff) throw new RangeError(`${records.length} number senders do not fit a one byte count`);
   const bytes = new Uint8Array(1 + POINTER_SIZE * records.length);
   bytes[0] = records.length;
@@ -260,13 +256,11 @@ export interface ParameterGroup {
  * The firmware demands the section's count and every group's length, and silently substitutes
  * compiled in defaults for a group whose length differs, so neither is cosmetic.
  *
- * **The body shape is per architecture and arch 10 is off the list, section 185.** Section 44 says as
- * much and this reader ignored it, because the four architectures it was written against share the
- * shape. On arch 10 (Harmony 890 and 895) they do not: all **fourteen** bodies read as exactly two
- * entries and five bytes on both containers, where arch 8's nine vary between one and fourteen
- * entries, and two of the fourteen then claim the same bytes. A count that is the same on every group
- * of every container is a **constant** being read as a count, and the overlap is the proof rather than
- * the suspicion.
+ * **The body shape is per architecture and arch 10 is off the list.** The four architectures this reader was written
+ * against share the shape. On arch 10 (Harmony 890 and 895) they do not: all **fourteen** bodies read as exactly two
+ * entries and five bytes on both containers, where arch 8's nine vary between one and fourteen entries, and two of the
+ * fourteen then claim the same bytes. A count that is the same on every group of every container is a **constant**
+ * being read as a count, and the overlap is the proof rather than the suspicion.
  *
  * So the arch 10 bodies are refused and the shape is open. What is not open is that raw slot 18 is
  * base slot 15: its array reads, 14 groups against a Harmony 880's 9, and the alternative was tested
@@ -307,18 +301,15 @@ export function parameterGroups(c: Container): ParameterGroup[] | undefined {
  * been read, and arch 10 (Harmony 890 and 895) because no image of it exists. Arch 8's row was added
  * by `tests/harmony_880_885/test_harmony_885_parameters.py`, which decodes it out of the 885's image and the 720's.
  *
- * **Ported from `src/harmony/gspm.py` on 29 August 2026, and the gap it closes is the point.** The
- * table and its check lived only in Python, while TypeScript owns the codec and the whole write
- * path, so the one rail whose failure is **silent** was checked exclusively in the language that
- * never writes. `CLAUDE.md` claimed the port was complete at the time. This is the same table and
- * not a second derivation: `TheTwoParameterGroupTablesAgree` compares them entry for entry, so the
- * two copies cannot drift the way the opcode tables once did.
+ * **Here as well as in `src/harmony/gspm.py`**, since TypeScript owns the codec and the whole write
+ * path, and this is the one rail whose failure is **silent**. It is the same table and not a second
+ * derivation: `TheTwoParameterGroupTablesAgree` compares them entry for entry, so the two copies
+ * cannot drift.
  */
 export const PARAMETER_GROUP_COUNTS: ReadonlyMap<number, ReadonlyMap<number, number>> = new Map([
   [14, new Map([[0, 1], [1, 4], [2, 1], [3, 4], [5, 14], [6, 14], [7, 1]])],
-  // Group 6 was missing on the Python side until section 105: the site that reads groups 5 and 6 is
-  // one routine with two arms, and the scan had taken the arm that falls through rather than the one
-  // behind a `BRA`. Both demand sixteen.
+  // The site that reads groups 5 and 6 is one routine with two arms, the one that falls through and
+  // the one behind a `BRA`, so a scan of one arm misses group 6. Both demand sixteen.
   [12, new Map([[0, 1], [1, 6], [4, 6], [5, 16], [6, 16], [7, 1], [9, 6], [10, 8]])],
   // Arch 8 (Harmony 880 and 885): nine call sites, groups 5 and 6 again one site with two arms, and no
   // call site for group 3, which every configuration carries anyway.
@@ -368,31 +359,23 @@ export interface LightBandExtras {
  * The group's header declares six entries and two sites read further: `0x249A0` adds `4 * band` to
  * the cursor, so band 3 reads bytes 12 to 15 of a twelve byte body, and `0x2492E` reads a single
  * byte at `0x10 + 4 * flag + (selector >> 2)` and extracts the two bit field `selector & 3`.
- * Twelve bytes, both readers, nothing left over. Section 103.
+ * Twelve bytes, both readers, nothing left over.
  *
- * **This exists because the byte accounting used to attribute those twelve by position.** A
- * `slot-15-spare` owner filled every unclaimed byte between the lowest group and the pointer array,
- * with no cap and no content test, so zeroing any group's entry count made the catch-all swallow the
- * bytes the group stopped claiming and the accounting still reported 100.00%: 32 bytes absorbed on a
- * Harmony One, 28 on a Harmony 600 and a Harmony 880, 8 on a Harmony 525. Section 84 claimed them by
- * position when nothing had read them and section 103 read them; the offsets here are the firmware's
- * own, so what used to be inferred from what was left over is now stated and can be wrong.
+ * **This exists so the byte accounting does not attribute those twelve by position.** A catch-all
+ * owner filling every unclaimed byte between the lowest group and the pointer array, with no cap and
+ * no content test, would swallow the bytes a group with a zeroed entry count stops claiming, and the
+ * accounting would still report 100.00%. The offsets here are the firmware's own, so what would be
+ * inferred from what was left over is stated and can be wrong.
  *
- * **Gated on the architecture since section 185, and it used to be gated on the group existing.** The
- * old wording was that group 9 is absent on every architecture but arch 12 (Harmony One),<!--superseded--> arch 8
- * (Harmony 880) and arch 14 (Harmony 600 and 700) carrying nine groups and arch 9 (Harmony 525) five,
- * so the absence did the gating on its own. That was true of every architecture readable when it was
- * written and arch 10 (Harmony 890 and 895) breaks it: base slot 15 there declares **fourteen** groups,
- * so group 9 exists and this fired on a remote whose firmware nobody has read.
+ * **Gated on the architecture, not on the group existing.** Arch 8 (Harmony 880) and arch 14
+ * (Harmony 600 and 700) carry nine groups and arch 9 (Harmony 525) five, but arch 10 (Harmony 890 and
+ * 895) declares **fourteen** in base slot 15, so group 9 exists on a remote whose firmware nobody has
+ * read, and both offsets below are Harmony One addresses: a per architecture table answers only for
+ * the architecture it was measured on.
  *
- * That is the section 139 mistake in a new place, a per architecture table answering for an
- * architecture it was never measured on, and both offsets below are Harmony One addresses. It did not
- * pass unnoticed for one commit: the twelve bytes collided with a real group and the accounting's
- * overlap detector reported it, which is what the paragraph below says the detector is for.
- *
- * It does **not** check the twelve bytes are unclaimed, deliberately: a collision with another group is
- * what that detector is for, and a reader that consults what is already taken is the shape this
- * replaces.
+ * It does **not** check the twelve bytes are unclaimed, deliberately: a collision with another group
+ * is what the accounting's overlap detector is for, and a reader that consults what is already taken
+ * would hide one.
  */
 export const LIGHT_BAND_ARCHITECTURES: ReadonlySet<number> = new Set([12]);
 
@@ -450,20 +433,15 @@ export interface TouchPage {
  * Arch 12 only, and the firmware answers a touch with the **first** rectangle the point falls in,
  * so a page's order is data rather than presentation.
  *
- * **The architecture gate is enforced here now and was documentation before.** Elsewhere base slot
- * 17 names the picture bank, and this read it anyway, returning `{ records: [], length: 1 }` on 17
- * containers of arch 8, 9 and 14: "no touch pages" where the truth is "not a touch map". Two
- * callers then re derived `records.length === 0` as the picture bank discriminator, which is two
- * copies of one rule with `c.architecture` in hand, and a nonzero leading byte in front of a
- * picture bank would have made both mis-account and fabricated areas out of pixels.
+ * **The architecture gate is enforced here.** Elsewhere base slot 17 names the picture bank, and
+ * reading it anyway answers "no touch pages" where the truth is "not a touch map"; a nonzero leading
+ * byte in front of a picture bank would then fabricate areas out of pixels.
  */
 /**
  * Where base slot 17 begins, whatever it holds there.
  *
- * Exists because `touchPages` is gated on arch 12 now, and the two callers that account for that
- * slot still need its offset on the architectures where it names the picture bank instead. They
- * used to get it from `touchPages` answering with an empty table, which is the fabrication the
- * gate removes.
+ * Exists because `touchPages` is gated on arch 12, and the two callers that account for that slot
+ * still need its offset on the architectures where it names the picture bank instead.
  */
 export function touchMapStart(c: Container): number | undefined {
   const slot = rawSlotOf(c, TOUCH_MAP_SLOT);

@@ -27,7 +27,7 @@
  *    first press; the Plasma's Aspect as Watch a Movie's last press and its Mute as All Off's first.
  * 3. **The pauses were kept.** From the KPN's 1 to its 2, start to start by the host's clock, 3345 ms and 3247 ms where
  *    the sequence pauses 2.0 s: the bench unit holds a delay between devices of 1.0 s for the KPN that it saved itself
- *    and a sync does not erase, `docs/test-notes/harmony-650.md`, "A sync timed on the full and the fast path", and on
+ *    and a sync does not erase, and on
  *    these remotes that delay is waited in front of every code of a start, so the interval is the pause and that wait
  *    and the time a code takes. The opening pause of 5.0 s: from the KPN's power code to its 1, 2794 ms without it and
  *    7873 ms with it, 5079 ms more, held within a tenth of a second, the unit a configuration states a pause in, of the
@@ -35,7 +35,7 @@
  *    3.0 s before it.
  * 4. **The rest of each step is what the takeover walk of the build sends**, as a set: every code it sends heard once and
  *    nothing else, and in the order the walk is sure of but in two places. Where a start's sequence goes out among the
- *    inputs is not read, `docs/test-notes/harmony-650.md`: the KPN's 1 went out between the inputs in the first run and
+ *    inputs is not read: the KPN's 1 went out between the inputs in the first run and
  *    after both in the second, where the walk puts it after them in the first and before the LG TV's in the second; so
  *    the start's own codes are held in their own order and the rest in the walk's. And in All Off after an end step the
  *    walk holds the LG TV's power off before the Denon's, both free half a second after the end's code by the
@@ -53,12 +53,11 @@
  * switched from another rather than started from Off, and a start or end on any model but the 650. What the remote's own
  * saved delay adds is read off the intervals, not separated from the time a code takes.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`, the sections "An activity's start
- * and end running a sequence" and "Keys chosen, steps of their own, a repeat count and an activity switched off";
- * `reference/architectures/harmony-600-650-700/compiler.md` for where the build puts a start's steps; the codec's reading
- * of them, `TakeoverActivityStep`; `always-send-input-runs.test.ts`, whose shape this follows. Logitech's client was not
- * consulted: the question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on
- * application 0.2, one unit, one run of each document; the 600, 665 and 700 build the same and have not run it.
+ * **Sources checked first**: `reference/architectures/harmony-600-650-700/compiler.md` for where the build puts a start's
+ * steps; the codec's reading of them, `TakeoverActivityStep`; `always-send-input-runs.test.ts`, whose shape this follows.
+ * Logitech's client was not consulted: the question is what a configuration of ours does on a remote. **Which
+ * architectures**: the Harmony 650 on application 0.2, one unit, one run of each document; the 600, 665 and 700 build the
+ * same and have not run it.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and lengths.
  */

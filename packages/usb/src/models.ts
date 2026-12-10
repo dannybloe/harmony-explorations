@@ -1,5 +1,5 @@
 /**
- * The model table, moved to `packages/base/src/models.ts`, plan 013 decision 4.
+ * The model table, in `packages/base/src/models.ts`.
  *
  * Kept as a subpath for compatibility: FreeHarmony imports `@freeharmony-sdk/usb/models` in its window, and its
  * `test/boundary.test.ts` checks that this subpath resolves to this file. Off this package's main entry; the

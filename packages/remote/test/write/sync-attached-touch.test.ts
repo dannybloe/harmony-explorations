@@ -1,5 +1,5 @@
 /**
- * A sync of a document to an attached Harmony Touch, requirement R79, against the pretend Touch of the request
+ * A sync of a document to an attached Harmony Touch, against the pretend Touch of the request
  * channel's tests: no remote is touched by any of this.
  *
  * **What is claimed.**

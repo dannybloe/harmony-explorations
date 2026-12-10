@@ -45,12 +45,11 @@
  * this run states; a delay put back to its default heard after one stated, the run before holding the definition's
  * without one ever stated; a removal on any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`, "A device and an activity removed,
- * and two delays stated"; `reference/remotes/harmony-650/features.md`, "Delays", for where the delay between devices is
- * waited; the codec's tests of a removal's build, `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, and of the
- * marks, `toolkitattention.test.ts`. Logitech's client was not consulted: the question is what a configuration of ours
- * does on a remote. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and 700
- * build the same and have not run it.
+ * **Sources checked first**: `reference/remotes/harmony-650/features.md`, "Delays", for where the delay between devices
+ * is waited; the codec's tests of a removal's build, `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, and of
+ * the marks, `toolkitattention.test.ts`. Logitech's client was not consulted: the question is what a configuration of
+ * ours does on a remote. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and
+ * 700 build the same and have not run it.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and lengths.
  */

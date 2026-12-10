@@ -3,14 +3,14 @@
  * per architecture: which button is which corner, the order a page stores them in, where a label goes and which
  * corner a drawn line belongs to.
  *
- * **A reader's table**, plan 007's one exception: reading a compiled screen is per architecture by nature, so the
- * architecture is looked up here, once, and never tested inline. Only arch 14 (Harmony 600, 650 and 700) has an
- * entry, every figure measured on its four user configurations, section 285; the Harmony One's screen is a touch
- * screen whose rows are found another way, and every other architecture has none. The Harmony 880 and 885's keys
- * beside the screen are read through a smaller table beside this one, `SIDE_KEY_GRIDS`, which holds only what a
- * reader pairs labels by. The four slot family's builders
- * take the same entry through `families/harmony-600-650-700/geometry.ts`, so that a page they compose is one the compiler
- * could have written, and so that the layout has one home rather than a reader's copy and a builder's.
+ * **A reader's table**, the one exception to testing no architecture outside a family: reading a compiled screen is per
+ * architecture by nature, so the architecture is looked up here, once, and never tested inline. Only arch 14 (Harmony
+ * 600, 650 and 700) has an entry, every figure measured on its four user configurations; the Harmony One's screen is a
+ * touch screen whose rows are found another way, and every other architecture has none. The Harmony 880 and 885's keys
+ * beside the screen are read through a smaller table beside this one, `SIDE_KEY_GRIDS`, which holds only what a reader
+ * pairs labels by. The four slot family's builders take the same entry through
+ * `families/harmony-600-650-700/geometry.ts`, so that a page they compose is one the compiler could have written, and
+ * so that the layout has one home rather than a reader's copy and a builder's.
  *
  * Out of `inventory.ts`, where its names said which family it was.
  */
@@ -69,7 +69,7 @@ function layout(spec: Omit<CornerLayout, 'rows'>): CornerLayout {
   return { ...spec, rows: [0, 1].map((row) => spec.items.filter((item) => item.row === row).map((item) => item.scan)) };
 }
 
-/** The corner layouts, by architecture. Section 285. */
+/** The corner layouts, by architecture. */
 export const CORNER_LAYOUTS: PerArchitecture<CornerLayout> = {
   14: layout({
     items: [
@@ -173,7 +173,7 @@ export const SIDE_KEY_GRIDS: PerArchitecture<LabelGrid> = {
 /**
  * The grid a reader pairs a key page's labels by, for an architecture whose screen keys sit in cells: its side key
  * grid where it has one, else its corner layout, else undefined, the Harmony One's touch rows among them, which
- * pair by rank instead. A lookup in two tables rather than a test of the architecture, plan 007.
+ * pair by rank instead. A lookup in two tables rather than a test of the architecture.
  */
 export function labelGridOf(architecture: number | undefined): LabelGrid | undefined {
   if (architecture === undefined) return undefined;

@@ -1,6 +1,6 @@
 /**
- * Taking modes out of a configuration, and pages out of a mode: base slot 6's other direction from `appendMode`,
- * findings section 421. Generic: it reads and rewrites the container's own structures,
+ * Taking modes out of a configuration, and pages out of a mode: base slot 6's other direction from `appendMode`.
+ * Generic: it reads and rewrites the container's own structures,
  * the mode table, the entries, the tagged lists, their second copies, the screen programs and the pictures they
  * draw, and names no remote.
  *
@@ -11,7 +11,7 @@
  * wrong screen with every check passing.
  *
  * **What goes with a mode**: its table entry, its entry (`6 + 3 * pages` bytes), its own tagged list, each page's
- * record, list and second copy (section 69, the k-th copy in the pools being the k-th page's, so a copy left
+ * record, list and second copy (the k-th copy in the pools being the k-th page's, so a copy left
  * behind pairs every later page with the wrong copy), and every screen program its pages reach that nothing kept
  * reaches. A picture those programs alone drew goes too. Lists are not dropped here: a list the mode alone ran
  * is left in base slot 10, reached by nothing, for the caller to drop with `dropLists`, since that renumbering
@@ -22,7 +22,7 @@
  * which is the key table; a reference from a kept piece into anything taken out, a text drawn by reference into a
  * dropped program among them; and a cut that would split an address field.
  *
- * **Scope, decision 16**: measured on the Harmony One alone, on the sixteen English compiles of skin 54, whose
+ * **Scope**: measured on the Harmony One alone, on the sixteen English compiles of skin 54, whose
  * welcome tour and Remote Assistant the One family's `withouttour.ts` takes out with it; nothing here is a fact of
  * that remote, and on the Harmony 600, 650 and 700 it has not been run. A caller draws its texts away from what goes
  * first, since a kept text drawn by reference into a dropped program is refused here.

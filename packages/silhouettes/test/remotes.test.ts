@@ -41,9 +41,8 @@ test('a marker nothing generates and a block a file lacks are both reported', ()
 });
 
 test('a model folder and its drawings serve the same skins, and every drawing is a folder\'s', () => {
-  // Two lists of one population, and nothing compared them until 9 October 2026: the Harmony 300's
-  // folder named 78 and 79 while its drawing served 78 alone, so a drawing looked up by the skin a
-  // bench unit states about itself, 79, section 264, found nothing. A folder whose drawing is a
+  // Two lists of one population: a folder naming 78 and 79 while its drawing serves 78 alone means a
+  // drawing looked up by the skin a Harmony 300 states about itself, 79, finds nothing. A folder whose drawing is a
   // sibling's, the 650's taking the 600's shapes, still has a drawing of its own with its own skins.
   // A model with two printings, the Harmony 300's, has a drawing per printing, and the folder's skins are
   // theirs together, each skin served by exactly one of them.
@@ -77,16 +76,13 @@ test('a model folder and its drawings serve the same skins, and every drawing is
 });
 
 test('only the model folders named here are without a drawing, so a drawn model cannot lose its drawing', () => {
-  // Plan 009 step 3.5 made `drawing` optional so that the two models known only from contributed
-  // configurations could have their full folders before anybody draws them. An optional field is also a
+  // `drawing` is optional so that a model can have its full folder before anybody draws it. An
+  // optional field is also a
   // way for every other row to drop its drawing without a failure anywhere, since the keys and display
   // blocks would simply say none exists. So the folders allowed to lack one are named here, exactly: a
   // drawing added for either shrinks this list, and any other row losing its drawing fails.
   const undrawn = REMOTES.filter((r) => r.drawing === undefined).map((r) => r.folder).sort();
-  // The Harmony 885 left this list when its drawing landed, and the Harmony 890 when the 890 Pro's did. This
-  // test said only the Harmony 890 folder was without one until then. The Harmony 785 joined it with its folder,
-  // read off two remotes before anybody drew its face, and left it when `h785.ts` landed. The Harmony Elite joined it
-  // with its folder, its face not yet read, and so did the Harmony Hub, which has no face: its firmware drives no keys
+  // The Harmony Elite, its face not yet read, and the Harmony Hub, which has no face: its firmware drives no keys
   // and no screen, its row says so in `noFace`, and its blocks say there is nothing to draw.
   assert.deepEqual(undrawn, ['harmony-elite', 'harmony-hub']);
   for (const r of REMOTES) {
@@ -95,9 +91,8 @@ test('only the model folders named here are without a drawing, so a drawn model 
 });
 
 test('every model and architecture folder holds exactly the files its row declares', () => {
-  // Plan 009 section 5. This held the model folders to one list of ten and looked at no architecture
-  // folder at all, so a folder gaining `compiler.md` or a thin folder of three files had nowhere to say
-  // so. Each row states its files now, a model row only where it differs from the ten, and both
+  // Each row states its files, a model row only where it differs from the ten, so a folder gaining
+  // `compiler.md` or a thin folder of three files says so in its row, and both
   // directions fail: a file the row does not name, and a file the row names that is not there.
   const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
   const sorted = (names: readonly string[]): string[] => [...names].sort();

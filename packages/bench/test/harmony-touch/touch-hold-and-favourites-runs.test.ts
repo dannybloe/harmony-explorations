@@ -66,7 +66,7 @@
  * favourites are, which the set holds and this file does not name. **Which architectures**: the Harmony Touch on
  * firmware 4.15.330, one unit; its firmware reports 17 and Logitech's templates file it under 18.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-touch.md`; `touch-features-runs.test.ts`
+ * **Sources checked first**: `touch-features-runs.test.ts`
  * and `touch-always-send-runs.test.ts`, whose ways of reading a set and naming a press this follows; the codec's model of
  * the engine, `families/harmony-touch/engine.ts`. Logitech's client was not consulted: the remote runs its own engine and
  * the documents are ours.

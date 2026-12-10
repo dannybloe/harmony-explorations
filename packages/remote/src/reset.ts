@@ -15,7 +15,7 @@
  *    the remote saved for itself overrides the configuration's at every start, so a reset that leaves one behind does
  *    not start over.
  *
- * **Why the order, and what this adds to the three.** Decision 18 permits firmware only with a configuration written
+ * **Why the order, and what this adds to the three.** Firmware is permitted only with a configuration written
  * after it, since the configuration the remote holds may not suit the new firmware. So before anything that changes
  * the remote is sent, the configuration step is run as a dry run, which checks and builds the document and compares
  * the remote with what its record says: a document that does not build, or a remote that is not what its record says,
@@ -48,16 +48,15 @@
  * **A stop and the steps for a screen**, as the configuration write offers them. `onStep` is told where the reset is,
  * the firmware step's own steps and the configuration step's own events passed through as they come, and nothing it
  * throws reaches the reset. `stop` is honoured only where nothing has changed the remote yet or between whole steps,
- * and never between the firmware and the configuration after it, which is decision 18's order; `RemoteReset.stop` says
+ * and never between the firmware and the configuration after it, since firmware is never left without the
+ * configuration written after it; `RemoteReset.stop` says
  * exactly where.
  *
  * **Which remotes**: all three steps on the Harmony 600, 650, 665 and 700, the firmware and the configuration on the
  * Harmony One, which saves nothing outside its configuration, each run on a bench unit; a person's own remote through
- * its adoption record, decision 62. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
+ * its adoption record. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
  * reset is the configuration step alone, which `syncDocument` writes to them through their record.
  *
- * @privateRemarks
- * R70 and R71, decision 18.
  */
 import {
   FirmwareInstallStopped,
@@ -133,7 +132,7 @@ export interface RemoteReset {
    * does the rest of the firmware step itself. Nor inside the saved delays step, which takes none.
    *
    * @privateRemarks
-   * Decision 18 is the rule that firmware goes on only with a configuration written after it.
+   * Firmware goes on only with a configuration written after it.
    */
   readonly stop?: AbortSignal;
 }
@@ -488,7 +487,7 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   // The configuration step takes the reset's stop and no other, and only where the reset gives it one: a stop of its
   // own, which the type leaves out and a caller could still hand in, is taken off here, since a configuration step
-  // stopped after the firmware went on would leave the firmware without the configuration decision 18 asks for.
+  // stopped after the firmware went on would leave the firmware without the configuration written after it.
   const given: RemoteReset['sync'] & { readonly stop?: AbortSignal } = request.sync;
   const { stop: _itsOwnStop, ...configurationStep } = given;
   let sync: RemoteReset['sync'] = configurationStep;
@@ -671,7 +670,7 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   }
 
-  // The configuration step takes the stop only where no firmware went on before it, decision 18; its events go to its
+  // The configuration step takes the stop only where no firmware went on before it; its events go to its
   // own `onEvent` as always and to the reset's `onStep` beside it, one event each, never a second account of them.
   const written = await syncDocument({
     ...sync,

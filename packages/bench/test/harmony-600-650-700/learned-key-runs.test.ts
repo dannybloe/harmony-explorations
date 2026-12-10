@@ -1,5 +1,5 @@
 /**
- * **A learned command with a standard name lands on its usual key by its device's role, on a unit**, R22 for the
+ * **A learned command with a standard name lands on its usual key by its device's role, on a unit**, on the
  * Harmony 650: the KPN box's Channel Up, learned off the box's own remote, kept as the KPN's ChannelUp and as a
  * SkipForward the KPN's definition lacks, sent by the bench unit from Channel Up and Skip in TV kijken and from Skip in
  * the KPN's device mode, with nobody mapping either key by hand.
@@ -66,7 +66,7 @@
  * the same rule and were not built here; any model but the 650. **Which architectures**: the Harmony 650 on
  * application 0.2, one unit, one run.
  *
- * **Sources checked first**: the unit's test notes, "A learned command on its usual keys by its device's role"; the
+ * **Sources checked first**: the
  * codec's test of the same build on the reference, `packages/config/test/families/harmony-600-650-700/learnedkey.test.ts`,
  * whose reading by the takeover this repeats on the build the sync wrote; the learned Channel Up's runs test before it;
  * `reference/architectures/harmony-600-650-700/compiler.md` for the role rule. Logitech's client was not consulted: the

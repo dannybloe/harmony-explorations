@@ -3,18 +3,18 @@
  *
  * **Geometry from Logitech's own drawing, read by a person.** The source is the line drawing on the
  * "Buttons" page of the Harmony 350 setup guide, printed page 4, which is page 5 of the edition that was
- * in the lab at `Docs/350 manual.pdf` until 30 October 2026 and is kept in the lab's own history. The
- * edition there now prints the four device keys differently, below, and was not extracted again. Unlike the other three models there was no hand trace to start from and none
- * was needed: that page is vector, so `pdftocairo -svg` turns it into an SVG of real strokes and
- * `bin/extract.ts` reads it as it stands. Every path in here is that drawing's own, moved into this
- * package's coordinates and nothing else. The page SVG stays in the lab, like every other trace.
+ * kept in the lab's own history. The edition at `Docs/350 manual.pdf` prints the four device keys
+ * differently, below, and was not extracted. Unlike the other three models there was no hand trace to start from and
+ * none was needed: that page is vector, so `pdftocairo -svg` turns it into an SVG of real strokes and `bin/extract.ts`
+ * reads it as it stands. Every path in here is that drawing's own, moved into this package's coordinates and nothing
+ * else. The page SVG stays in the lab, like every other trace.
  *
  * **What the extraction carries that is not the remote**, and is left out by index rather than by
  * filter: the page's header rule, the five numbered leader lines and the three square brackets of the
  * manual's callouts, two of which cross the case's left edge. None of them is a key and none of them
  * appears below.
  *
- * **The symbols and the words are ours**, per the decision of 21 August 2026, drawn from
+ * **The symbols and the words are ours**, so every model's face reads alike, drawn from
  * `src/icons.ts` and typeset here. They are read off the **photograph** on the guide's cover where it
  * reaches, which is down to the DVR and Live row, and off the drawing below that, since the cover
  * photograph is cropped there and no other photograph of this model is in the lab. Where both exist they
@@ -23,12 +23,12 @@
  *
  * **The scan codes are the bench's**, `HEARD`, `HEARD_ON_THE_SETUP` and `CANDIDATES` below. `openHarmony` refuses this
  * architecture, and the one path that reads it, `openFileBasedRemote`, reads its configuration as a
- * file and sees no key press, section 262, and no calibration configuration was compiled for it, section
- * 133. So a code was tied to a key by pressing it with an infrared receiver listening, after the firmware's keypad
+ * file and sees no key press, and no calibration configuration was compiled for it. So a code was tied
+ * to a key by pressing it with an infrared receiver listening, after the firmware's keypad
  * scan was read and five configurations had narrowed every key to a code or a set,
  * `tests/harmony_300_350/test_harmony_350_keys.py`, and the keys that run could not reach on a configuration that
- * binds them, Logitech's compile of the test setup, `packages/bench/test/harmony-300-350/setup350.test.ts`. This said no scan code appeared anywhere in here and that
- * nobody had read this generation's keypad scanner until those two. Every key is still `printed`: the codes
+ * binds them, Logitech's compile of the test setup, `packages/bench/test/harmony-300-350/setup350.test.ts`.
+ * Every key is still `printed`: the codes
  * were named by pressing, not through Logitech's button maps.
  *
  * **Names follow the marking**, or Logitech's vocabulary where the marking is a symbol, the same rule
@@ -36,10 +36,10 @@
  * print, `TV/Media`, `Cable/PC`, `AVR/Game` and `DVD/Music`, which is the honest reading and is **not**
  * a name shared across models, nor across printings of this one: the guide this drawing was extracted
  * from printed `TV / AVR`, `Cable/DVD`, `BD / Media` and `Game/MP3` on the same four keys, and a Harmony
- * 350 in hand, with the edition of the guide that replaced it in the lab, prints the four above. The
- * drawing carried the earlier printing until 30 October 2026. So the printing varies between production
- * runs and the key's place is what identifies it. The Harmony 300 prints `TV`, `Cable/Sat`, `DVD` and `VCR/Aux` on the same four keys, and section 265
- * found that the key's position is what picks the infrared group. The key printed `Clear` under a dot and
+ * 350 in hand, with the edition of the guide that replaced it in the lab, prints the four above. So the
+ * printing varies between production runs and the key's place is what identifies it. The Harmony 300
+ * prints `TV`, `Cable/Sat`, `DVD` and `VCR/Aux` on the same four keys, and the key's position is what
+ * picks the infrared group. The key printed `Clear` under a dot and
  * a plus is named `Clear`, although a Harmony One's `+` over `clear` measured as `NumberPlus`, because
  * that is the One's code and not this remote's. And the five favourite keys are `Favorite1` to
  * `Favorite5`, from the word printed between them.

@@ -1,5 +1,5 @@
 /**
- * **The configuration write reaches no firmware build our record is not read for**, decision 48. A build of ours
+ * **The configuration write reaches no firmware build our record is not read for**. A build of ours
  * carries our record in base slot 0 for a skin whose family lists the firmware builds read and found never to reach
  * that slot, `Family.recordReadOn` in the codec; but a build cannot know which firmware build the remote it is written
  * to runs, since that is known only on the cable. The write knows it: it reads the remote's build and refuses any build

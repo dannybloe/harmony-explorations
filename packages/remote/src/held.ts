@@ -24,9 +24,6 @@
  * **Which models**: the Harmony One, 600, 650 and 700 by a profile of `PROFILES`, and with them the Harmony 525, 880
  * and 885, whose configuration reads the same way; the Harmony 300 and 350; the Harmony Touch from its record. Every
  * other model is refused in the words of the read that would have served it.
- *
- * @privateRemarks
- * R2, R83.
  */
 import type { OurRecord, OurRecordOfAnotherVersion } from '@freeharmony-sdk/config/internal';
 import {
@@ -117,9 +114,6 @@ export interface HeldConfiguration {
  * **And beside them, in a field of their own, the favourites documents** the adoption read back, `favourites`, so the
  * takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back; listed in a field
  * of their own, `pictures`, by address and tag, so an application can show what is not kept.
- *
- * @privateRemarks
- * R1; R58; R83; decision 51.
  */
 export interface HeldDocuments {
   readonly kind: 'documents';
@@ -319,9 +313,6 @@ async function heldAsFile(
  * checks fail, and a Touch that is not the record's unit; `DocumentsNotReadError`, a `ReadError`, for a Harmony Touch
  * given no record, or one that holds no body of each document; and `AdoptionError` with `model-not-built` for a
  * remote of the file based family that is neither a Harmony 300 nor a 350.
- *
- * @privateRemarks
- * R1; R83.
  */
 export async function readHeld(
   remote: ReadableRemote,

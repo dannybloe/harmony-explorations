@@ -10,8 +10,7 @@
  * last sync through that record had delivered; and for the activity list, whose first run stopped after its put, two
  * more runs with `--resume`. Every exchange is kept in the lab's `reads/`, one folder per run, numbered as the run
  * made it, and a finished run kept the document as handed over and as decoded beside them. A `getconfighash` read
- * through the request rail sits between the stopped run and its resumption. `docs/test-notes/harmony-touch.md` "The
- * six stored documents read back" is the bench's account.
+ * through the request rail sits between the stopped run and its resumption.
  *
  * **What this holds, each against something independent of it.**
  *

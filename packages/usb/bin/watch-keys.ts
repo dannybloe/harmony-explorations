@@ -104,7 +104,7 @@ async function main(): Promise<void> {
     // A remote that has been idle loses the first command sent to it, and here that command would be
     // the read that seeds the resting value: a lost read seeds a phantom, and every later comparison
     // is against it. So the version exchange goes first and absorbs the loss, retried because it is
-    // itself a first command. Same reasoning as `read-window.ts`, `docs/findings.md` section 88.
+    // itself a first command. Same reasoning as `read-window.ts`.
     let awake = false;
     for (let attempt = 1; attempt <= 4 && !awake; attempt += 1) {
       try {

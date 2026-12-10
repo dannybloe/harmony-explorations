@@ -2,12 +2,12 @@
  * **A device's or an activity's name too wide for its place on a screen, cut short with `..`**, and the build's
  * report of every name it cut.
  *
- * **Why a cut and not a refusal.** A screen family's build used to refuse a name it could not draw whole, on two lines
- * or a size down, so a document taken over from a remote Logitech had drawn it on, or a name a person typed, stopped
- * the build. A device's own page already cut a label too wide for its corner with `..`, and Logitech's compiles cut
- * the same way, so every place a name is drawn now does: the longest start of the name that fits, with `..` after it.
- * A name that fits whole, on two lines or a size down is drawn exactly as before, since a place tries all of that
- * first and cuts only where it all failed.
+ * **Why a cut and not a refusal.** Refusing a name it cannot draw whole, on two lines or a size down, would let a
+ * document taken over from a remote Logitech had drawn it on, or a name a person typed, stop the build. A device's own
+ * page cuts a label too wide for its corner with `..`, and Logitech's compiles cut the same way, so every place a name
+ * is drawn does: the longest start of the name that fits, with `..` after it.
+ * A name that fits whole, on two lines or a size down is drawn whole, since a place tries all of that first and cuts
+ * only where it all fails.
  *
  * **Two dots and not the ellipsis character**: in every face of ours `..` is narrower than the ellipsis, so it leaves
  * more of the name; it is ASCII, so it takes none of the codes beyond ASCII a configuration may spell; and Logitech's
@@ -21,9 +21,6 @@
  *
  * The same on every screen family, the Harmony One's and the Harmony 600, 650 and 700's, which is why it is here and
  * not in a family: which places a family draws a name in, and how far each one tries before it cuts, is the family's.
- *
- * @privateRemarks
- * Decision 54.
  */
 import { ComposeError } from './core.ts';
 
@@ -99,9 +96,6 @@ export type CutNamePlace =
  * places is two of these. **A subscreen's title** is the subscreen's own name: `name` and `id` are still its owner's,
  * the device or the activity it belongs to, and `subscreen` is the subscreen's whole name, the one cut. **A subscreen's
  * way back** names the screen above it: `subscreen` is the subscreen it is drawn on, and `drawn` the way back as cut.
- *
- * @privateRemarks
- * Decision 54; R36.
  */
 export interface CutName {
   readonly owner: 'device' | 'activity';

@@ -23,7 +23,7 @@ const BLOCK = 0x10000;
 const AT = 0x040000;
 
 test('a transfer is fifty packets, which is what both working implementations send', () => {
-  // Logitech's own client sends fifty whole packets per announce, section 213, and concordance caps
+  // Logitech's own client sends fifty whole packets per announce, and concordance caps
   // a chunk at 3150 for this protocol, `max_chunk_len` in its own `CRemote::WriteFlash`. Two
   // implementations sharing no code and written years apart agree on the byte. Asserted as the
   // product rather than as the literal, so the reason survives in the failure message.

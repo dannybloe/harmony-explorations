@@ -75,7 +75,7 @@ if (candidates.length === 0) fail('no matching Harmony remote attached');
 if (candidates.length > 1) {
   // Two Harmony Ones enumerate identically, so `--product` cannot separate them. The path can,
   // and it says which port rather than which unit: identify the unit from what it holds, never
-  // from the path or the label. `docs/findings.md` section 88.
+  // from the path or the label.
   const seen = candidates.map((d) => `0x${d.productId.toString(16)} at ${d.path}`).join(', ');
   fail(`${candidates.length} remotes match (${seen}); pass --path to say which`);
 }
@@ -114,7 +114,7 @@ try {
 
   // The remote has just stated its own architecture and its own software type. Use them, rather
   // than letting the region validator fall back to arch 12 with the answer sitting right here:
-  // that refused a legitimate 525 read while printing a reply that said 9. Section 118.
+  // that refused a legitimate 525 read while printing a reply that said 9.
   const stated = architectureFromVersion(version);
   const software = softwareTypeFromVersion(version);
   if (software === SOFTWARE_TYPE_SAFE_MODE) {

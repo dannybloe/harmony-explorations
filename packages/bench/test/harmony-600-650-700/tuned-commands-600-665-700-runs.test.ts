@@ -73,7 +73,7 @@
  * ms after the first on the 600, the 665 and the 700, where the receiver's sum is 596.9, 595.9 and 596.9: the host
  * stamps a frame when it reads it, and the 700's figure is not explained here beyond that.
  *
- * **Sources checked first**: the units' test notes; the 650's runs of the same commands and of the setting,
+ * **Sources checked first**: the 650's runs of the same commands and of the setting,
  * `tuned-commands-runs.test.ts` and `always-send-input-runs.test.ts`, whose readings this follows;
  * `reference/infrared/sending.md`; `reference/config-format/infrared-records.md`, "Once, held and tail";
  * `reference/config-format/state.md`. Logitech's client was not consulted: the question is what a configuration of ours

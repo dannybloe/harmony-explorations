@@ -17,7 +17,7 @@
  *    anything, so the host keeps reading and asks for nothing.
  * 2. `0x80` closes it. The remote answers `0xF0 0x70` once and goes back to idle.
  *
- * **Around it, the restart command's start learn and stop learn**, as Logitech's client sends them, decision 61:
+ * **Around it, the restart command's start learn and stop learn**, as Logitech's client sends them:
  * `A3 0A 07 00` before `0x70`, which brings up the "Ready to learn" screen and is answered `0xF0 0xA0`, and
  * `A3 0A 08 00` after the stop's answer has been read, which shows "Command Received" and returns the remote to "USB
  * Connected" three seconds later, answered the same way. They change the screen and touch nothing of the session, as

@@ -16,7 +16,7 @@
  * entry's label, and whether a device's own page judges a label beyond its letters. And for the chain,
  * `ScreenBuildParts`: its sends, its activity start, the sending and timing it builds, and the refusals of its own that
  * no other screen family makes, asked last. **Nothing here names a family**: a difference between the two is one of
- * those members, plan 007.
+ * those members.
  *
  * **The order is one list of steps per family**, `screenRefusalSteps`, which the build walks to its first refusal,
  * `refuseBeforeComposing`, and `Family.buildRefusals` walks whole for the check, `listedRefusals`, so the first a build
@@ -123,7 +123,7 @@ export interface ScreenJudge {
    * `undrawnCharactersRefusal`, which needs no configuration, and then the family's builders' own judgement on the
    * configuration the build composes onto, `ScreenJudgeParts.nameJudge`. None judged there for a document refused for
    * its letters, which has no configuration to judge a name on. **A width is never what is refused**: a name too wide
-   * for a place is cut short there with `..` and the build reports it, decision 54.
+   * for a place is cut short there with `..` and the build reports it.
    */
   readonly nameRefusal: (
     recipe: Recipe,
@@ -136,13 +136,10 @@ export interface ScreenJudge {
    * **The labels a device's own page or an activity's screen cannot draw**, one refusal per label, in the words the
    * build refuses it with. A device's page's labels by `devicePageLabelRefusals`, for their letters and, where the
    * family's page refuses rather than cuts, as its page lays them out. An activity's: every entry of its screen and of
-   * each subscreen, owned by the subscreen it sits on and named by it, R36; an entry's label is the one the build draws,
+   * each subscreen, owned by the subscreen it sits on and named by it; an entry's label is the one the build draws,
    * `activityEntryLabel`, a sequence's row is drawn by the sequence's name and an entry opening a subscreen by the
    * subscreen's. Each is judged for a character our faces do not draw, also where the document is refused for its
    * letters, and then as the family's activity screen lays it out, `ScreenJudgeParts.entryJudge`.
-   *
-   * @privateRemarks
-   * R34; R36; R37; R78.
    */
   readonly screenLabelRefusals: (
     recipe: Recipe,
@@ -467,18 +464,17 @@ export function screenRefusalSteps(family: ScreenBuildParts): readonly RefusalSt
     // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the
     // action queue, by the model the queue's rail runs.
     { refused: (recipe) => sequenceRefusals(recipe, sends) },
-    // The same rails for an activity's extra steps, R30: a pause too long, and steps too many for the action queue
+    // The same rails for an activity's extra steps: a pause too long, and steps too many for the action queue
     // once the start or the leave list runs them.
     { refused: (recipe) => activityStepRefusals(recipe, { sends, activityStart }) },
-    // A tuning of how a command is sent the composer cannot build, or a lead in a sequence's copy would not carry, R89.
+    // A tuning of how a command is sent the composer cannot build, or a lead in a sequence's copy would not carry.
     { refused: (recipe, _skin, catalogue) => commandSendingRefusals(recipe, catalogue, family) },
-    // A device's delay or repeat count stated past what the family takes, R16 and R17: before its power, whose
+    // A device's delay or repeat count stated past what the family takes: before its power, whose
     // judgement reads the same delays.
     { refused: (recipe, _skin, catalogue) => deviceTimingRefusals(recipe, catalogue, family) },
     // A device's power the composer does not take, a device switched neither on nor off among them.
     { refused: (recipe, _skin, catalogue) => devicePowerRefusals(recipe, catalogue) },
     // An input sent every time that cannot be, one reached by stepping or by holding a key, or a device's only input,
-    // R95.
     { refused: (recipe, _skin, catalogue) => alwaysSentInputRefusals(recipe, catalogue) },
     // The family's own, last.
     ...(family.ownRefusals ?? []).map((own): RefusalStep => ({ refused: (recipe) => own(recipe) })),

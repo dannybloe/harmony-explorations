@@ -14,8 +14,7 @@
  * The format is read out of the desktop client's own analyser, five modules that turn a capture into
  * this string, so how the client builds it is **client sourced**. The string itself is not any more:
  * the service has accepted strings built here and answered with a family and a value, at some bit
- * counts and not at others, sections 159 and 160. This header said nothing here had seen the service
- * accept one until plan 009's step 4.3, written before those sections. What the answers are worth as
+ * counts and not at others. What the answers are worth as
  * evidence about a rhythm is little, and `reference/logitech/service.md` says why.
  */
 import { IR_PULSE_MARK, IR_PULSE_MAX } from './ir.ts';
@@ -43,7 +42,7 @@ export function untilSilence(train: readonly Pulse[], us = 20_000): Pulse[] {
   const at = merged.findIndex((one) => !one.mark && one.us > us);
   if (at < 0) return merged;
   // **The closing silence is kept, and cutting before it was a bug worth recording.** A pulse width
-  // protocol carries its last bit in a mark whose space is the trailing gap, section 133, so a train
+  // protocol carries its last bit in a mark whose space is the trailing gap, so a train
   // that stops at the gap has a mark with no partner and the decoder drops the last bit: a Sony frame
   // read as twelve bits over the whole block read as eleven over the cut one.
   //

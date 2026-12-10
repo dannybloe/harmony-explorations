@@ -8,7 +8,7 @@
  * `packages/config/src/families/harmony-touch/language.ts`, `touch-language.test.ts`. The firmware words its own screens
  * from the file named by the part before the hyphen and reads it again at the end of every sync,
  * `reference/remotes/harmony-touch/display.md`. Does a sync of ours that changes the Context's language alone turn the
- * screens' words to that language, R94?
+ * screens' words to that language?
  *
  * **The instrument.** `packages/remote/bin/touch-sync.ts --document <the lab's document> --adopted touch`, first
  * without `--commit` and then with it, both flags of the request rail set for the commit. Through the record the build
@@ -28,7 +28,7 @@
  * 1. **The document and the build.** The document is a document of version 2 for the Harmony Touch whose language is
  *    `nl`. **Built again here** by `buildFromRecipe`, the build `syncDocument` calls, with the account read out of the
  *    record the sync went through by the codec's `touchAccountOf` and the lab's fixed sample of the infrared archive
- *    (decision 42: no test reads the checkout), and made into a set by `touchSetOf` at the record's addresses, it gives
+ *    (no test reads the checkout), and made into a set by `touchSetOf` at the record's addresses, it gives
  *    the kept set answer for answer and tag for tag. The tags are digests of each answer's content, `ourTag`, so equal
  *    tags are equal documents.
  * 2. **The Context.** The kept set's Context states `nl-NL`, where the Context the record says the remote held states
@@ -66,7 +66,7 @@
  * the other five answered 200; a run that did not reach the finish or was not acted on; a `setup.setlanguage` among
  * the lines written; the screens in English afterwards.
  *
- * **Sources checked first**: `docs/test-notes/harmony-touch.md`, `reference/remotes/harmony-touch/display.md`,
+ * **Sources checked first**: `reference/remotes/harmony-touch/display.md`,
  * `reference/architectures/harmony-touch/favourites-and-settings.md` "What `Language` holds" and `api/setup.md` for
  * `setup.setlanguage`; `syncAttachedTouch` and `accountOfRecord` in `packages/remote/src/sync.ts` for how a sync
  * through a record builds; `touch-document-sync-runs.test.ts`, whose shape this follows. Logitech's client was read
@@ -197,7 +197,7 @@ function recordBefore(): { six: readonly AdoptedDocument[]; favourites: readonly
  * The set a sync through the record builds of `json`, as `syncAttachedTouch` builds it: the account the record's
  * documents state, read by the codec's `touchAccountOf` over the six and the favourites documents by the address the
  * remote asks them at, the build `syncDocument` calls, and `touchSetOf` at the record's addresses. The lab's sample of
- * the infrared archive stands in for the checkout the script read, decision 42.
+ * the infrared archive stands in for the checkout the script read.
  */
 function builtSet(json: unknown): TouchSet {
 

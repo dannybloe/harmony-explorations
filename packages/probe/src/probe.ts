@@ -35,10 +35,8 @@ export const CANDIDATE_BASES: readonly CandidateBase[] = [
   // **Arch 9 (Harmony 525) is the one architecture whose read base and container base differ**, by a
   // megabyte: `READ_FLASH` will not answer below `0x800000`, while the container's own pointers are
   // `0x02xxxx`, so `end_addr` is stated in the second and the read happens at the first.
-  // `packages/remote/src/read.ts` has known this since a Harmony 525 was connected on 8 August 2026
-  // and the probe did not, so the base was missing from this list and, had it been added, the length
-  // would have come out **negative** and been rejected. The instrument built for models nobody here
-  // owns silently could not report the one unusual remote that is on the bench. Section 139.
+  // Without the container base the length would come out **negative** and be rejected, so this entry
+  // carries both.
   { address: 0x820000, note: 'arch 9 user config', containerBase: 0x020000 },
   { address: 0x020000, note: 'safe mode config on arch 12 and arch 14' },
   { address: 0x818000, note: 'arch 9 safe mode config', containerBase: 0x018000 },
@@ -88,7 +86,7 @@ export async function probeBase(
   const markerBytes = family?.endMarker.length ?? 4;
   // The length is a difference of two numbers in the **container's** address space, which is the
   // read base everywhere except arch 9 (Harmony 525). Subtracting the read base there gives a
-  // negative length, so even adding `0x820000` to the candidate list would not have found it.
+  // negative length, so `0x820000` in the candidate list alone would not find it.
   const length = endAddr - (containerBase ?? base) + markerBytes;
   if (length <= HEADER_PROBE || length > MAX_PLAUSIBLE_LENGTH) return undefined;
   return { base, note, length };

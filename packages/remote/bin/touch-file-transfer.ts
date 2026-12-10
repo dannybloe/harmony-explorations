@@ -32,9 +32,6 @@
  *
  * How the bytes of a file come back is not read, so nothing here says whether a picture survives: the try measures
  * it.
- *
- * @privateRemarks
- * Decision 57.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

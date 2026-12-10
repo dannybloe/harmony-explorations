@@ -15,7 +15,7 @@
  * **What it is for.** Test files and composers ask the same container the same question many times:
  * `oneDrawsName` asks for the character map once per screen item and name it compares, and a test of
  * the Harmony One's activity keys spent half its three minutes resolving the same alphabet again.
- * Measured on 23 October 2026. The value is the same object each time, so a reader whose result
+ * The value is the same object each time, so a reader whose result
  * callers could mutate must not be cached through this, or must hand back a copy.
  *
  * The table is the caller's, one per reader, so that two readers never share an entry by accident.

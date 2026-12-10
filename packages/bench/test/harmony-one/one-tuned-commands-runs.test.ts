@@ -55,7 +55,7 @@
  * a One; how long a person held each key, which nothing records. The host's clock puts the held Volume Up's repeats
  * 204 ms apart where the receiver's sum is 199.1: the host stamps a frame when it reads it.
  *
- * **Sources checked first**: the spare's test notes; the 650's runs of the same commands and of the setting,
+ * **Sources checked first**: the 650's runs of the same commands and of the setting,
  * `../harmony-600-650-700/tuned-commands-runs.test.ts` and `always-send-input-runs.test.ts`;
  * `reference/infrared/sending.md`; `reference/config-format/infrared-records.md`, "Once, held and tail";
  * `reference/config-format/state.md`. Logitech's client was not consulted: the question is what a configuration of ours

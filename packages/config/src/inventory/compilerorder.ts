@@ -18,7 +18,7 @@ export function compilerHash(key: number): number {
 
 /**
  * The order Logitech's compiler stores a base slot 14 record's cases in, generated rather than copied
- * off a record, section 319.
+ * off a record.
  *
  * **Ascending by `k ^ (k >>> 4) ^ (k >>> 7)`**, which is the supplemental hash Java's `HashMap`
  * applied in Java 6 and 7 (its `>>> 20` and `>>> 12` terms are zero below 4096), so the generator
@@ -63,7 +63,7 @@ export function compilerCaseOrder(keys: readonly number[]): number[] {
 const MEASURED_TAG_TIES: ReadonlyMap<string, readonly [number, number]> = new Map([['45,164', [0x2d, 0xa4]]]);
 
 /**
- * The order Logitech's compiler stores the tags of a mode's own tagged list in, section 330: the same
+ * The order Logitech's compiler stores the tags of a mode's own tagged list in: the same
  * hash map order as `compilerCaseOrder`, **masked to the table**, which matters here and not there
  * because a tag runs to `0xFF` where the case keys stay below their table's size.
  *
@@ -73,7 +73,7 @@ const MEASURED_TAG_TIES: ReadonlyMap<string, readonly [number, number]> = new Ma
  * holds on every mode record and page list of two tags or more on the thirteen Logitech compiles for the
  * Harmony 600, 650 and 700, 6921 of 6921 at five table sizes, and with 16 slots it gives
  * `FOUR_SLOT_STORED_ORDER`, the 9, 8, 34, 2 that every corner page stores, which was a literal measured
- * separately, section 285. On the key sets both accept, 0 to 15 and the run of 21, it gives
+ * separately. On the key sets both accept, 0 to 15 and the run of 21, it gives
  * `compilerCaseOrder`'s order, since every key there is below its table's size; the run of 451 is not a
  * tag set.
  *
@@ -90,7 +90,7 @@ export function compilerTagOrder(tags: readonly number[]): number[] {
 
 /**
  * `compilerTagOrder`'s slot order with the ties the caller has measured, for a tagged list whose shared
- * slots are not a device mode's. Split out for `wiring.ts`, section 347: base slot 9's fixed entries
+ * slots are not a device mode's. Split out for `wiring.ts`: base slot 9's fixed entries
  * share slots a mode's lists never do, and one pair, `0x81` and `0xA3`, is stored one way round on the
  * Harmony 600 and 650 and the other way on the Harmony 700, so a tie there is a per model constant and
  * not something this module's one table can hold. One hash and one slot rule, so the two cannot drift.

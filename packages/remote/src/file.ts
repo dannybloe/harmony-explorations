@@ -131,7 +131,7 @@ export interface RegionRead {
 /**
  * File a region read into the lab, bytes plus a sidecar.
  *
- * **This is a heavier artefact than a configuration and the difference is not size**, section 215:
+ * **This is a heavier artefact than a configuration and the difference is not size**:
  * past the end of the current configuration on the spare Harmony One sit 408034 bytes of a previous
  * one, because flash is only erased where a write needs the room. So a region carries configurations
  * nobody meant to hand over, which is why it lands in the lab like everything else here and why the

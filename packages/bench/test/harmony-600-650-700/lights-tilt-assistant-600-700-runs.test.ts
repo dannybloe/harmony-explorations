@@ -1,6 +1,6 @@
 /**
  * The screen's lights, the tilt sensor and the Remote Assistant, on the bench Harmony 600 on application 0.2 and Harmony
- * 700 on 2.8: what the session's own files hold of the four configurations each unit was given, R49.
+ * 700 on 2.8: what the session's own files hold of the four configurations each unit was given.
  *
  * **What the settings are, for a person holding the remote.** MyHarmony offers these models three remote settings. The
  * glow time is how long the screen stays lit after the last key. The tilt sensor wakes a remote whose screen is dark
@@ -20,7 +20,7 @@
  * `600-tilt-on.json`, `700-tilt-off.json`, `700-assistant-variable.json`, `700-glow-40.json` and `700-tilt-on.json`
  * were run by hand: the firmware's tilt variable 7 and the Assistant's variable read over USB with `read-ram.ts`, a
  * read only, and the screen and the keypad watched. **The reads and what was seen are in no file**: they were reported
- * afterwards and are the units' test notes', so this file asserts none of them. The bench kept no run file per step.
+ * afterwards, so this file asserts none of them. The bench kept no run file per step.
  *
  * **What it measured, each against something independent of it.**
  *
@@ -34,7 +34,7 @@
  *    holding `3F F101` and nothing binding `0x17` with the tilt sensor off; three lists and one binding, in entry 2,
  *    with it on; and the screen light timer at the document's glow time, its partner at 10 seconds.
  *
- * Measured at the bench and recorded in the test notes, the facts this file's builds stand behind: with the tilt sensor
+ * Measured at the bench, the facts this file's builds stand behind: with the tilt sensor
  * off the remote never woke on a pick up and the tilt variable read 1 after the restart and 0 afterwards; with it on
  * every pick up lit the screen and the keypad and the variable read 1 afterwards, on both units; the 700 went dark
  * about 40 seconds after Exit off the cable and off its charger, and from dark Help lit the screen and not the keypad
@@ -50,7 +50,7 @@
  * whether laying the remote down fires the tilt switch as picking it up does. **Which architectures**: the Harmony 600
  * on application 0.2 and the Harmony 700 on 2.8, one unit and one run each.
  *
- * **Sources checked first**: the units' test notes; the lab folder's `README.md`, which holds the firmware readings the
+ * **Sources checked first**: the lab folder's `README.md`, which holds the firmware readings the
  * runs tested and every prediction read out of the built files; `reference/config-format/actions.md` for the `0x1F`
  * band `0xE9` and the `0x3F` band `0xF0`; `wiring.test.ts` for how the tilt sensor's lists are built. Logitech's client
  * was not consulted: the question is what a configuration of ours does on a remote.

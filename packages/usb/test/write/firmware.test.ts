@@ -1,6 +1,5 @@
 /**
  * The firmware image check, and the rail that refuses a reinstall unless the staged image passes it.
- * Section 295.
  *
  * The image half is the TypeScript port of `src/harmony/firmware.py`, and one test below runs that
  * reader in a subprocess over the same lab images and compares, since two copies of a derivation are
@@ -284,12 +283,12 @@ test('with both flags, each condition refuses by itself, and the whole of it pas
     ['the whole of it', /^the whole of it: allowed$/],
     ['another unit', /^another unit: refused: the remote on the cable is not the unit/],
     ['arch 9', /^arch 9: refused: architecture 9 has no reinstall target/],
-    // The Harmony One's install from its stored copy, decision 62: its status byte handler read on 3.4 and in safe mode.
+    // The Harmony One's install from its stored copy: its status byte handler read on 3.4 and in safe mode.
     ['arch 12 in safe mode', /^arch 12 in safe mode: allowed$/],
     ['arch 12 running 3.4', /^arch 12 running 3.4: allowed$/],
     ['arch 12 running 2.8', /^arch 12 running 2.8: refused: .*application builds 3\.4 only/],
     ['running its application', /^running its application: refused: the remote reports software type 0/],
-    // The application's own status byte handler is read on 2.5 and 2.8, sections 297 and 298, and on the Harmony 665's
+    // The application's own status byte handler is read on 2.5 and 2.8, and on the Harmony 665's
     // 0.5, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`.
     ['running 2.5', /^running 2.5: allowed$/],
     ['running 2.8', /^running 2.8: allowed$/],
@@ -304,7 +303,7 @@ test('with both flags, each condition refuses by itself, and the whole of it pas
   });
 });
 
-/** The staging rail's cases, section 297, in a subprocess like the reinstall's. */
+/** The staging rail's cases, in a subprocess like the reinstall's. */
 const STAGE_CASES = `
   const unit = new Uint8Array(64).fill(0xee, 0, 16);
   for (let i = 16; i < 48; i += 1) unit[i] = (i * 7 + 1) & 0xff;
@@ -422,7 +421,7 @@ test('after staging and installing 2.8, the application is the 2.8 image and not
  * the image padded with `0xFF`. `wide` makes the simulated erase clear 128 KiB, which is the control:
  * the embedded configuration above the region changes and the method has to say so.
  *
- * **`STAGE_ARCH=12` makes it a Harmony One running 3.4**, decision 62: the region is the stored copy at `0x3D0000`,
+ * **`STAGE_ARCH=12` makes it a Harmony One running 3.4**: the region is the stored copy at `0x3D0000`,
  * the configuration region's top block below it and the part's top sector above it are both watched, and the
  * transfers are the configuration writer's 3150 bytes. `STAGE_WIDE_ERASE=down` clears the block below as well, the
  * control for the lower neighbour.
@@ -610,8 +609,8 @@ test('with writing disabled, stageFirmware erases and writes nothing', () => {
 });
 
 test('the unchecked erase and write are not reachable through a cast', () => {
-  // Section 297's reviewer: TypeScript's `private` is a compile time label, so a cast reached the
-  // erase with every door shut. `#` names are not on the prototype.
+  // TypeScript's `private` is a compile time label, so a cast would reach the erase with every door
+  // shut. `#` names are not on the prototype.
   const names = Object.getOwnPropertyNames(HarmonyRemote.prototype);
   for (const name of ['eraseFlashUnchecked', 'writeFlashUnchecked', 'setUpdateStatus']) {
     assert.ok(!names.includes(name), name);

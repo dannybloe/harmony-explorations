@@ -19,7 +19,7 @@
  *    codes its generator handed out.
  *
  * The closure is that the decoded text reproduces strings the container also carries as **ASCII**
- * in base slot 0, a section this module never reads. `docs/findings.md` section 112.
+ * in base slot 0, a section this module never reads.
  *
  * Two honest limits, both reported rather than hidden:
  *
@@ -92,8 +92,8 @@ function base36(value: number): string {
  * same order and so the same key, without a string per row and per glyph.
  */
 export function shapeKey(height: number, glyph: Glyph): string {
-  // Each pixel is hashed with its two bytes swapped, as `glyphAt` read it before section 367 found glyphs
-  // are stored high byte first. A key is an identity and not a colour, and every key in `alphabets.ts` was
+  // Each pixel is hashed with its two bytes swapped, low byte first, although glyphs are stored high byte
+  // first. A key is an identity and not a colour, and every key in `alphabets.ts` was
   // made that way, so the key keeps its form rather than the table being regenerated. Arch 9's packed
   // glyphs hold grey levels, not RGB565, and were never swapped.
   const packed = glyph.packed === true;
@@ -177,7 +177,7 @@ export function glyphRunAt(c: Container, address: number): Uint8Array | undefine
   // The loop leaves `end` either on the terminator or past the blob, and the guard was `end >
   // c.blob.length`, so a run that walked to the last byte **without** a terminator came back as a
   // string rather than as a refusal. Silently truncated text is the worst answer available here.
-  // Unreachable in the corpus, since every container ends in a six byte trailer. Section 139.
+  // Unreachable in the corpus, since every container ends in a six byte trailer.
   if (end >= c.blob.length) return undefined;
   return c.blob.subarray(start, end);
 }
@@ -245,7 +245,7 @@ function resolveWith(alphabet: LetteredAlphabet, context: ResolveContext): Resol
   // **A container gives one code to one character**, so a character some other code has settled is
   // not available to an ambiguous one. That is the generator's own rule, not an assumption about
   // typography: a code is the position of a character in the string list the generator walks, and no
-  // character is in it twice. Section 112. Measured over the corpus: no container assigns two codes
+  // character is in it twice. Measured over the corpus: no container assigns two codes
   // to one character once this has run, and three that did were hand reading errors in the seeds.
   //
   // It settles `I` against `l`, which is the one pair no shape here distinguishes, and it does it
@@ -314,18 +314,13 @@ interface ResolvedLetters {
 /**
  * Everything `resolveWith` needs that does not vary with the alphabet, computed once.
  *
- * **The review that prompted this named the wrong two inputs, and measuring is what said so.** It
- * called out `usesAscii` re-reading every font set inside the ambiguity loop and `drawnCodes`
- * re-walking every reachable program, seven times each. Both are real repetitions and both are
- * free: `characterMap` on `one_config` was 31.2 ms before the hoist and 33.4 ms after, because
- * `drawnCodes` costs 1.13 ms and `usesAscii` 0.01 ms.
+ * `usesAscii` re-reading every font set inside the ambiguity loop and `drawnCodes` re-walking every
+ * reachable program, seven times each, are real repetitions and both are free: `drawnCodes` costs
+ * 1.13 ms and `usesAscii` 0.01 ms on `one_config`.
  *
  * What costs is `shapeKey`, which hashes every glyph's pixels and was doing it once per glyph **per
  * alphabet**, so seven times for a table that cannot change with the alphabet. Hoisting that is what
- * moves the number. The hoists the review asked for are kept because they are correct and now cost
- * nothing to keep, but the entry in `docs/findings.md` records the measurement rather than the
- * proposal, since a fix adopted on a premise nobody checked is the shape this project keeps
- * catching. Section 139.
+ * moves the number; the other two are hoisted as well, since they are correct and cost nothing.
  */
 interface ResolveContext {
   /**
@@ -418,12 +413,11 @@ function resolveContext(c: Container, letters: DecodedLetters): ResolveContext {
   const shapes: ResolveContext['shapes'] = [];
   for (const [place, { set, glyphs }] of letters.entries()) {
     for (const { index, glyph } of glyphs) {
-      // A glyph that does not decode, or whose height contradicts its set's header. It used to be
-      // decoded here with `glyphAt(c, address)` and **no bound**, so the one route that turns pixels
-      // into a character was the one route nothing constrained. Section 139.
+      // A glyph that does not decode, or whose height contradicts its set's header: the route that
+      // turns pixels into a character is bounded like every other.
       if (glyph === undefined) continue;
       // The key's height prefix is the set's declared height, which `decodedSet` has just refused to
-      // return a glyph disagreeing with, so it is now the decoded height as well.
+      // return a glyph disagreeing with, so it is the decoded height as well.
       const facts = shapeFacts(c, set.height, glyph);
       shapes.push({ code: set.first + index, blank: facts.blank, key: facts.key, height: set.height, glyph, facts, set: place });
     }
@@ -800,7 +794,7 @@ export interface ScreenString {
    * when it carried them inline.
    *
    * The distinction is what a writer needs: the bytes behind a referenced string belong to another
-   * program, so editing them in place changes every draw that names them. Section 121.
+   * program, so editing them in place changes every draw that names them.
    */
   referencedFrom?: number;
   /** The base slot 7 entry the last `SCREEN_SELECT_FONT` chose, or -1 before any. */
@@ -819,7 +813,7 @@ export interface ScreenString {
  * the opcode sets a variable the text opcode uses. It does not carry between programs here,
  * because the walk order is not the run order.
  *
- * **Both text opcodes**, since section 121. One draw is one entry, so a string referenced twenty
+ * **Both text opcodes.** One draw is one entry, so a string referenced twenty
  * times appears twenty times with twenty positions, which is what a reader asking "what does this
  * page say" wants. `referencedFrom` tells the two apart, and the shared bytes appear once as the
  * inline draw and once per reference on purpose.
@@ -867,10 +861,9 @@ function readScreenStrings(c: Container, map: CharacterMap): ScreenString[] {
 /**
  * How much of a container's drawn text has a character behind it.
  *
- * **Counted per draw and over both text opcodes**, since section 121, so `referenced` is included in
- * `strings` and its glyphs in `glyphs`. The figures grew by roughly a factor of four when the
- * referenced draws were added, and the growth is a correction of an undercount: opcode 4 is the
- * commoner of the two and nothing had followed its pointer.
+ * **Counted per draw and over both text opcodes**, so `referenced` is included in `strings` and its
+ * glyphs in `glyphs`: opcode 4 is the commoner of the two, so leaving its draws out undercounts by
+ * roughly a factor of four.
  */
 export function textCoverage(c: Container): {
   glyphs: number;

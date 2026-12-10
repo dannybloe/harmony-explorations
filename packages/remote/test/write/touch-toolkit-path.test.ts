@@ -20,12 +20,12 @@
  * Touch, `sync-contract.test.ts`, and the journal line by line with the counts of what was answered. And on the second
  * round, that no id is given again: the device added after the removal is `d3`, its documents' id 900000103, and
  * 900000102 is in no built document; and that the pretend remote holds that round's document, which it would not had
- * the first been synced again. That the removal marks the activity as needing attention, decision 44, with the seven
+ * the first been synced again. That the removal marks the activity as needing attention, with the seven
  * presses whose answer the removal changed, six that send nothing now and the Info key that goes back to the
  * television's, and that one call clears it. And on the third round, that the activity switched off is in no built
  * document, the build's result, the journal and the sync's outcome name it, and switched on again the document is the
  * one before and the activity is built under the id it had, 900000202; the control is the second round's journal and
- * outcome, which name nothing left out. And on a fourth, the same activity with every device dropped, decision 44: kept,
+ * outcome, which name nothing left out. And on a fourth, the same activity with every device dropped: kept,
  * noted by the check with no error, in no built document, and named by the build, the journal and the outcome with the
  * reason `no-device`, where the third round named `switched-off`.
  *
@@ -34,7 +34,8 @@
  * its id in the device list and a command by name, and the reader finds the command on that device as the engine
  * does. Each chosen press is then compared with the device list's own command of that name, read off the same
  * documents by a route that does not pass through any map: the television's volume up key in its own map sends the
- * code the receiver's own map sends on its volume up key, R32's example; the activity's Info key sends the code the
+ * code the receiver's own map sends on its volume up key, a device's key given another device's command; the
+ * activity's Info key sends the code the
  * receiver's device record holds for Mute; the held Guide and the double Tap send the television's Options and Stop.
  * The receiver's delay is read off its device record and the setting off the Settings document. **Every press the
  * questions answered is also compared with the built maps** (79 presses of the activity, 64 of each device), which
@@ -50,19 +51,17 @@
  * television's delay, which nobody set, is the catalogue's. The document states no setting until the timeout is set,
  * and builds as it is; the brightness and the lock screen, which nobody set, read back as the family's defaults.
  *
- * **Over what.** The lab's sample of the infrared archive, decision 42: the Sony KDL-32W705B found by what a person
+ * **Over what.** The lab's sample of the infrared archive: the Sony KDL-32W705B found by what a person
  * types, the Denon AVR-1912 by a result an application kept, as the One's path test does, and the Sony BDP-S6500 found
  * by what a person types in the second round. **Scope**: built and synced to a pretend Harmony Touch, on no real
  * remote; whether the remote does what the documents say is the bench's, and nothing built here has been sent to one.
  *
- * **No proof is recorded here.** The requirements this path exercises are of two kinds and neither can be met by it:
- * the toolkit's, the check's and the sync's, R76 to R79, are requirements of the FHSDK as a whole with one status for
- * every model, which stay open while other models answer not built; and a key's choice, a held press and a gesture's
- * commands on the Touch, R31, R32, R38 and R40, show on a remote and need a run on the bench unit, which no document
- * built on this path has had. Two written statuses of the Touch rest on what is built and read back here: R32, a
- * device's key given another device's command, waits on a run on the unit alone; R22, an activity's keys mapped from
- * its devices' roles, waits on the FHSDK's shared work, since a learned command lands on its key only once a build reads
- * a command's own code, R19, and a status that waits on shared work names that and not the run.
+ * **No proof is recorded here.** What this path exercises is of two kinds and neither can be shown by it: the
+ * toolkit, the check and the sync hold for the FHSDK as a whole and not per model, and stay open while other models
+ * answer not built; and a key's choice, a held press and a gesture's commands on the Touch show on a remote and need a
+ * run on the bench unit, which no document built on this path has had. A device's key given another device's command
+ * waits on a run on the unit alone; an activity's keys mapped from its devices' roles wait on the FHSDK's shared
+ * work, since a learned command lands on its key only once a build reads a command given another code.
  *
  * **What did not fit** is listed beside the assertions that met it, each comment starting "Did not fit".
  */
@@ -87,7 +86,7 @@ const ACCOUNT = { ...JOHN_DOE, context: { ...JOHN_DOE.context, HouseholdUserProf
 const SOURCES: BuildSources = { builtAt: '2026-11-15T09:00:00', account: ACCOUNT };
 
 /**
- * The mark the receiver's removal sets on the activity, decision 44: every press of the activity whose answer the
+ * The mark the receiver's removal sets on the activity: every press of the activity whose answer the
  * removal changed, what it did and what it does, as the maps before and after resolve them, and the sentence a person
  * is shown.
  */
@@ -215,7 +214,7 @@ function journalOf(built: Built): string[] {
   const documents = Object.keys(built.documents).length;
   const pictures = built.pictures.length;
   const answers = documents + pictures;
-  // The activities the build left out, said once right after it, one line per reason, switched off first, decision 44;
+  // The activities the build left out, said once right after it, one line per reason, switched off first;
   // no line for a reason no activity was left out for.
   const left = ([['switched-off', 'switched off'], ['no-device', 'with no device']] as const).flatMap(([reason, words]) => {
     const these = built.leftOut.filter((one) => one.reason === reason);
@@ -379,7 +378,8 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
       .map(([device, command]) => deviceCode(device === 'Receiver' ? builtReceiver : builtTelevision, command!));
     assert.ok(compared.every((code) => typeof code === 'string' && code.length > 0), JSON.stringify(compared));
     assert.equal(new Set(compared).size, compared.length);
-    // R32's example: the television's volume up key in its own map sends what the receiver's own map sends on its own.
+    // A device's key given another device's command: the television's volume up key in its own map sends what the
+    // receiver's own map sends on its own.
     const receiverVolumeUp = button(builtReceiver.map, 'VolumeUp')?.press;
     assert.equal(said(receiverVolumeUp), 'Receiver: VolumeUp');
     assert.equal(said(button(builtTelevision.map, 'VolumeUp')?.press), 'Receiver: VolumeUp');
@@ -440,7 +440,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     const removal = recipe.remove(document, receiver);
     // The two choices that sent a receiver command go back to their defaults, the activity no longer uses it, and the
     // role it had there, the volume, which the activity's volume keys followed, is said to be left with no device. Last,
-    // the activity is marked as needing attention, decision 44, with the keys that sent the receiver's commands. The
+    // the activity is marked as needing attention, with the keys that sent the receiver's commands. The
     // check after it lists nothing: an activity is never invalid, and the mark is not a problem.
     assert.deepEqual(removal.effects.map((one) => one.message), [
       'Television\'s own map\'s VolumeUp key sent a command of Receiver and goes back to its default',
@@ -505,7 +505,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     // sent, so the set is shown only through the document it was built from.
     assert.deepEqual(second.lines, first.lines);
 
-    // 10. A third round: the film activity switched off, decision 44. The build leaves it out and says so, the sync's
+    // 10. A third round: the film activity switched off. The build leaves it out and says so, the sync's
     // journal and outcome name it, and switched on again it is built under the id it had.
     const withFilm = document;
     document = recipe.setActivity(document, 'a2', { enabled: false }).document;
@@ -529,7 +529,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(on.leftOut, []);
     assert.deepEqual(harmonyTouch.readConfiguration(on.documents).activities.map((one) => [one.id, one.name]), [['900000201', 'Watch TV'], ['900000202', 'Watch a Film']]);
 
-    // 11. A fourth round: the film activity's devices all dropped, decision 44, no device, no activity. The activity is
+    // 11. A fourth round: the film activity's devices all dropped, no device, no activity. The activity is
     // kept, the change says it is now left out, the check notes it and lists no error, and the build and the sync leave
     // it out as a switched off one, naming the reason, in the journal and on the outcome.
     const emptied = recipe.setActivity(document, 'a2', { devices: [] });

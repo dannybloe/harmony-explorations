@@ -33,9 +33,7 @@
  * only its last flash faded: a flash heard at 144 against a stored 325 is inside the tolerance, so such
  * a frame is named whole, as 3 of the box's own remote's 169 frames in the learn steps were. No frame
  * whose flashes are still whole departs in the run of short pauses in its middle, and each broken frame
- * arrives as one line of the receiver's, so the split plays no part. The counts per remote, and what is
- * not settled about the first shape, are in `docs/test-notes/harmony-650.md`, "The KPN's 56 kHz frames
- * the Flirc hears broken".
+ * arrives as one line of the receiver's, so the split plays no part.
  *
  * **Only `listen` is ever run.** The same tool has `sendir`, which transmits, and nothing here can
  * reach it: the argument list is a constant and no route takes arguments for it.
@@ -331,11 +329,11 @@ export const HEAD_TOLERANCE_US = 250;
  * heard durations make up that run together start, or undefined where the frame is not the stored one so.
  *
  * **The shape it names.** The KPN box's 56 kHz frames arrive with their opening flashes and pauses heard as
- * fewer, longer ones while every duration after that start is the record's: in section 303's frames of this shape
- * the first flash was heard 0.6 to 5.3 ms long, where the record has 0.33 or 0.65. In both runs of the Harmony 600's
- * bench test of the box's power on delay, section 303 of `docs/findings.md`, one of the two frames measured came that
- * way, the box's next command in the first and its power code in the second, and the page named neither, so the
- * section identified them by their place in the run.
+ * fewer, longer ones while every duration after that start is the record's: in the frames of this shape measured on
+ * the Harmony 600's bench test of the box's power on delay the first flash was heard 0.6 to 5.3 ms long, where the
+ * record has 0.33 or 0.65. In both runs of that test one of the two frames measured came that way, the box's next
+ * command in the first and its power code in the second, and the page named neither, so they were identified by
+ * their place in the run.
  * Such a frame holds as many durations as the record or fewer, and no tolerance can name it whole.
  *
  * **The rule.** The tail is the heard frame's durations, counted back from its end, that are each the record's at
@@ -346,7 +344,7 @@ export const HEAD_TOLERANCE_US = 250;
  * running together is: light heard where the record has a pause. The head is never grown into durations that match,
  * since their small biases, each inside the tolerance, would add up and could pull a start that lasts otherwise
  * within the limit: over twelve durations of the KPN box's frames, heard with the family's median bias and
- * corrected, they come to 180. In section 303's five frames of this shape the head came within 6 to 97
+ * corrected, they come to 180. In that test's five frames of this shape the head came within 6 to 97
  * microseconds of the record's over 0.85 to 5.5 ms, since the durations the receiver ran together still took the time
  * the remote sent them in.
  *

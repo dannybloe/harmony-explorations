@@ -1,5 +1,5 @@
 /**
- * A recipe's devices and activities put onto a donor by the composers, plan 007's shared part: the steps every
+ * A recipe's devices and activities put onto a donor by the composers: the steps every
  * family takes, whatever builds the rest. `assembleSetup` runs them on a Harmony 600, 650 or 700 before its
  * generators, and `composeSetup` runs them on a family no assembly builds whole yet, the Harmony One, followed
  * by the builders that family has for parts the donor carried, `Family.composedBuilders`. Cut out of
@@ -77,7 +77,7 @@ export interface AssembleOptions {
   /** False keeps the donor's placement of parked pieces and pictures instead of `placePieces`'. */
   readonly place?: boolean;
   /**
-   * The device catalogue's archive, decision 15, which composing a device needs, and naming a donor device's
+   * The device catalogue's archive, which composing a device needs, and naming a donor device's
    * input does, since an input's value is its place in the catalogue's list: `archiveAt` of a checkout on Node.
    */
   readonly archive?: CatalogueSource;
@@ -150,8 +150,8 @@ export function composeSetupParts(
   activityValues: readonly number[];
 } {
   let c = donor;
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   setup = recipeToBuild(setup, 'composeSetupParts', 'compiled');
   // 0. Favourite channels no composer here writes, refused for every family alike rather than built without them,
   //    `unwrittenFavourites`, the rule the toolkit's check lists them by.
@@ -194,7 +194,7 @@ export function composeSetupParts(
     devices(c).find((one) => setupDeviceOf(one.name)?.name === name)?.name
       ?? (composedDevices.has(name) ? nameOfLabel(name) : undefined);
 
-  // 1a. The keys the recipe chooses otherwise, R31 and R32, checked before anything is composed: a family that builds
+  // 1a. The keys the recipe chooses otherwise, checked before anything is composed: a family that builds
   //     none refuses them, as does every choice no builder makes yet, rather than building a file whose key does
   //     something else than the recipe says. What each command's list is can only be said once its device is composed.
   const chosen = statedKeys(setup);
@@ -209,7 +209,7 @@ export function composeSetupParts(
     );
   }
 
-  // 1a'. An activity's extra steps, R30, checked before anything is composed: built where the family's start places
+  // 1a'. An activity's extra steps, checked before anything is composed: built where the family's start places
   //      them, `buildsActivitySteps`, each step a command, a pause or one of the activity's sequences where the family
   //      builds sequences too, and only on an activity composed here, since the donor's is not composed and so takes
   //      no step.
@@ -232,7 +232,7 @@ export function composeSetupParts(
       + 'activity, which is not composed here');
   }
 
-  // 1b'. How a command is sent, R89, is built on a device composed here, where every record of its commands is built
+  // 1b'. How a command is sent, is built on a device composed here, where every record of its commands is built
   //      with it; a donor's device keeps the donor's records, or is given the catalogue's matched to the donor's
   //      by their codes, so a tuning of one of its commands is not built rather than left out.
   for (const wanted of setup.devices) {
@@ -245,12 +245,12 @@ export function composeSetupParts(
     if (held !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`);
     }
-    // And a device's own screen, R35, which is laid out as the device is composed: a donor's keeps the donor's pages.
+    // And a device's own screen, which is laid out as the device is composed: a donor's keeps the donor's pages.
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`);
     }
-    // And a person's power, inputs and states, R14 and R15, and delays and repeat count, R16 and R17, which are composed
-    // with the device: a donor's keeps the donor's. So does its input sent every time, R95, which is its states composed
+    // And a person's power, inputs and states, and delays and repeat count, which are composed
+    // with the device: a donor's keeps the donor's. So does its input sent every time, which is its states composed
     // otherwise.
     if (labelOf(wanted.name) !== undefined && (wanted.power !== undefined || wanted.inputs !== undefined || wanted.states !== undefined)) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`);
@@ -289,7 +289,7 @@ export function composeSetupParts(
     if (donorInfrared.length > 0) note('donor infrared composed', donorInfrared.map((one) => one.name).join(', '));
   }
 
-  // 2. The setup's devices the donor lacks, from the catalogue, in the setup's order, section 331.
+  // 2. The setup's devices the donor lacks, from the catalogue, in the setup's order.
   const composed = { devices: [] as string[], activities: [] as string[] };
   const missingDevices = setup.devices.filter((one) => labelOf(one.name) === undefined);
   if (missingDevices.length > 0) {
@@ -303,15 +303,15 @@ export function composeSetupParts(
     const requests = missingDevices.map((one) => {
       const [manufacturer, model] = one.device.split('/');
       if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
-      // A person's tuning of its commands, R89, which the composer puts on every record built from each.
+      // A person's tuning of its commands, which the composer puts on every record built from each.
       const sending = commandSendingOf(one);
       // Its codes held as pulses, each the record of its command wherever it is sent.
       const learned = learnedCodesOf(one);
-      // Its own screen as the person stated it, R35, each entry a command of its own: one of another device's is
+      // Its own screen as the person stated it, each entry a command of its own: one of another device's is
       // refused before anything is built, `VERSION_TWO`.
-      // An entry opening a subscreen, R36, carries the subscreen's entries, laid out alike.
+      // An entry opening a subscreen, carries the subscreen's entries, laid out alike.
       const screen = one.screen === undefined ? undefined : catalogueScreenOf(one, one.screen);
-      // How the person states it is switched and moved between its inputs and states, R14 and R15, over the catalogue's.
+      // How the person states it is switched and moved between its inputs and states, over the catalogue's.
       const stated = statedDrivingOf(one);
       return {
         manufacturer,
@@ -368,7 +368,7 @@ export function composeSetupParts(
   }
   if (donorInputs.size > 0) note('donor inputs composed', [...donorInputs.keys()].join(', '));
 
-  // 3. Keep on between activities, section 340, on the activities already there. A device with no
+  // 3. Keep on between activities, on the activities already there. A device with no
   //    power variable is always on. The activities composed below leave a kept on device on themselves.
   const keptOn: string[] = [];
   const present = [...donorActivities.keys()];
@@ -430,7 +430,7 @@ export function composeSetupParts(
   };
 
   // 4. The setup's activities the donor lacks, in the setup's order: the start and the keypad from the
-  //    roles, section 323, the inputs by their names, the working screen from the recipe, its
+  //    roles, the inputs by their names, the working screen from the recipe, its
   //    sequences first, the menu row and the activity's own device list, `compose-activity.ts`'s route.
   //    Each activity's value is kept in the setup's order, the donor's as read off the donor and a composed one's as
   //    its composer chose it, so a later step finds the activity without reading its name back.
@@ -472,8 +472,8 @@ export function composeSetupParts(
     note('activity composed', activity.name);
   }
 
-  // 5. Device mode's keys the recipe chooses otherwise, R32, after every activity: an activity's keypad map is built
-  //    from its devices' own maps, section 323, and a device's map and an activity's are two maps authored apart, so a
+  // 5. Device mode's keys the recipe chooses otherwise, after every activity: an activity's keypad map is built
+  //    from its devices' own maps, and a device's map and an activity's are two maps authored apart, so a
   //    device's choice is no activity's; and after every device, since a device mode may send another device's command,
   //    the receiver's volume in the television's. The family rebinds the composed map, `RecipeKeyBuilder`.
   const deviceKeys = chosen.filter((one) => one.owner === 'device');
@@ -516,9 +516,6 @@ export function composeSetupParts(
  * them, and does not ask this. A device stated as having none, an empty list, is refused nothing. Only the person can
  * settle it, by taking the channels out or choosing a remote that takes them, so it is a refusal and no change makes it
  * for them.
- *
- * @privateRemarks
- * R45; R78.
  */
 export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
   // A device stated as having none asks for nothing, so a document that keeps it builds here as one without it.
@@ -566,7 +563,7 @@ function sameSends(c: Container, one: number, other: number): boolean {
  * the favourite channels it writes none of, `unwrittenFavourites`, and more letters beyond ASCII in the texts its screens
  * draw than a configuration spells, `lettersRefusal`, which `drawing` says how to find. The Harmony One's and the 600,
  * 650 and 700's, whose builds both run `composeSetupParts`. Their builds and `Family.buildRefusals` ask the two as steps
- * of one list, `screenRefusalSteps`, and no longer through this; it stays for what `./build` offers. **An activity's
+ * of one list, `screenRefusalSteps`, not through this; it stays for what `./build` offers. **An activity's
  * screen command its device's own screen does not show is no refusal**: the build runs the command's own list for it,
  * as Logitech's compiles hold such entries.
  */
@@ -597,9 +594,6 @@ export function screenFamilyRefusals(recipe: Recipe, drawing: DrawnTextSources):
  * A step that names what the recipe does not hold is the reader's and the check's to say, and is counted as a command
  * like any other. Only the person can settle either refusal, by splitting the pause in two, or taking steps out or
  * putting the sequence on an activity with fewer devices, so each is listed and no change makes it for them.
- *
- * @privateRemarks
- * R37; R78; section 238.
  */
 export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal[] {
 
@@ -685,9 +679,6 @@ const STAND_IN_SCREEN = {
  * counted from 0, `RecipeActivity.activityKey`. Asked by the build of a family that puts an activity on a given key and by
  * the toolkit's check through `Family.buildRefusals`, in the same words. Two activities stating one key never get here,
  * since the reader refuses them.
- *
- * @privateRemarks
- * R29; R78.
  */
 export function activityKeyRefusals(recipe: Recipe, editor: Pick<ActivityKeyEditor, 'keys'>): BuildRefusal[] {
 
@@ -711,9 +702,6 @@ export function activityKeyRefusals(recipe: Recipe, editor: Pick<ActivityKeyEdit
  * **The activity key the build puts `activity` on**, by the name printed on it, or undefined for none: the one reading of
  * the document every build and the toolkit share, `activityKeyHolders`, over the family's keys and its choice by type.
  * Undefined on a family with no activity keys, whatever the choices say.
- *
- * @privateRemarks
- * R29.
  */
 function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: SetupParts): string | undefined {
 
@@ -736,7 +724,7 @@ function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: S
 
 /**
  * **What a build from a document refuses about an activity's extra steps**, one refusal per start or end, in the words
- * the build refuses it with before anything is composed and `check` lists it with, R30: a pause longer than one pause
+ * the build refuses it with before anything is composed and `check` lists it with: a pause longer than one pause
  * waits, `PAUSE_TENTHS_MAX`, the limit a sequence's pause has, since a step's pause is composed as one, at the step;
  * and steps too many for the remote's action queue, `ACTION_QUEUE_INSTRUCTIONS`, by `sequenceQueuePeak` over the lists
  * the composer makes, inside what the family's start puts around them, `ActivitySteps`: the start's steps with what the
@@ -753,9 +741,6 @@ function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: S
  *
  * Only the person can settle either, by splitting the pause in two or taking steps out, so each is listed and no change
  * makes it for them.
- *
- * @privateRemarks
- * R30; R78; section 238.
  */
 export function activityStepRefusals(
   recipe: Recipe,
@@ -896,9 +881,6 @@ function microsecondsOf(ms: number): number | undefined {
  * and `buildsStatedInputs`, the states with the inputs, since the one input plan composes both, each member of the
  * timing where `timingBuilt`, and the input sent every time where `buildsAlwaysSentInput`; every other build refuses a
  * document stating them first, `VERSION_TWO`.
- *
- * @privateRemarks
- * R14; R15; R16; R17; R95; decision 55.
  */
 export function statedDrivingOf(device: RecipeDevice): StatedDriving | undefined {
 
@@ -954,9 +936,6 @@ const MS_PER_TENTH = 100;
  * The last three are judged on `catalogue`'s definitions, and said nothing of where it is not given or does not hold the
  * device, since the build refuses on the missing source first. Only the person can settle any of them, by another value
  * or none.
- *
- * @privateRemarks
- * R16; R17; R78.
  */
 export function deviceTimingRefusals(
   recipe: Recipe,
@@ -1117,9 +1096,6 @@ function spanOf(range: TimingRange, unit: string, scale = 1): string {
  * model's family does not build never gets here, since every build's guard refuses a document stating it first,
  * `VERSION_TWO`; a time no word can hold is refused here in the words the check lists it with,
  * `commandSendingRefusals`, which a build asks before this.
- *
- * @privateRemarks
- * R89.
  */
 export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, CommandSending>> | undefined {
 
@@ -1148,7 +1124,7 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
 
 /**
  * **What a build from a document refuses about how a command is sent**, one refusal per command, in the words the build
- * refuses it with before anything is composed and `check` lists it with, R89, for the values `family` builds,
+ * refuses it with before anything is composed and `check` lists it with, for the values `family` builds,
  * `Family.buildsSending`; a value it does not build is the guard's to refuse, `VERSION_TWO`:
  *
  * - a lead in, a held key's wait or its pace that no word can hold, a part of a microsecond, `timeRefusal`;
@@ -1159,7 +1135,7 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
  *   device does not have or cannot send;
  * - a lead in on a command a sequence or an activity's own steps send, where the family's sequences send a command as
  *   its one block copy, `SendShape.sequenceRecords`, the Harmony 600, 650 and 700's: a copy is the record's first block
- *   less its opening silence, section 349, so the lead in would not reach that send. Only that command is refused, a
+ *   less its opening silence, so the lead in would not reach that send. Only that command is refused, a
  *   step naming its command; the same command sent by a key or a screen entry would carry it, but a value holds
  *   wherever the command is sent or the document is not built as stated.
  *
@@ -1167,9 +1143,6 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
  * build refuses on the missing source first. Only the person can settle any of them, by another value or none.
  * `family` is what the family states, the values it builds and its sends, handed over by its own `fromRecipe` and its
  * `buildRefusals` alike, so the two ask one statement.
- *
- * @privateRemarks
- * R89; R78.
  */
 export function commandSendingRefusals(
   recipe: Recipe,
@@ -1249,9 +1222,6 @@ export function commandSendingRefusals(
  * Says nothing of a device it cannot read, one `catalogue` does not hold or one with no catalogue at all, since the
  * build refuses on the missing source first. A person settles it by stating the device's power, or by choosing another
  * device.
- *
- * @privateRemarks
- * R14; R78.
  */
 export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
@@ -1293,9 +1263,6 @@ export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource |
  * missing source first. The Harmony One's, the 600, 650 and 700's and the 300 and 350's, whose builds read the setting,
  * `buildsAlwaysSentInput`; each asks it before anything is composed, so a document refused here is one their build
  * refuses, and `check` lists it first.
- *
- * @privateRemarks
- * R95; R78.
  */
 export function alwaysSentInputRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
@@ -1406,7 +1373,7 @@ function checkStatedKeys(
 ): void {
   const builder = family.recipeKeys;
   if (builder === undefined) {
-    // Not built rather than refused: the family builds no key choice yet, R31 for an activity's key and R32 for a device's.
+    // Not built rather than refused: the family builds no key choice yet, for an activity's key or a device's.
     const first = chosen[0] as StatedKey;
     notBuilt(`composeSetupParts for ${first.where} on ${family.name}`);
   }
@@ -1478,15 +1445,14 @@ function sequenceNamed(activity: RecipeActivity, name: string): readonly RecipeC
 }
 
 /**
- * One activity of the setup composed onto `c`, the route `compose-activity.ts` takes: the start's writes
- * and the keypad from the roles, `activityFromRoles`, with each input written by its place in the
- * catalogue's list of the device's inputs, which is how the composer numbers a composed device's and how
- * Logitech's compiler numbers its own, section 321; the devices the setup keeps on between activities get
- * no write of 0, section 340; the working screen from the recipe, a sequence composed first as
- * `composeSequence` composes one; a sequence each of its keys runs composed after the screen's; then the menu row,
- * the activity's own device list, and its activity key, the one the document states or its type's, section 314. Returns the configuration with the
- * activity in it, and the activity's value, the number the remote keeps for the running activity, which identifies it
- * everywhere else in the configuration.
+ * One activity of the setup composed onto `c`, the route `compose-activity.ts` takes: the start's writes and the keypad
+ * from the roles, `activityFromRoles`, with each input written by its place in the catalogue's list of the device's
+ * inputs, which is how the composer numbers a composed device's and how Logitech's compiler numbers its own; the
+ * devices the setup keeps on between activities get no write of 0; the working screen from the recipe, a sequence
+ * composed first as `composeSequence` composes one; a sequence each of its keys runs composed after the screen's; then
+ * the menu row, the activity's own device list, and its activity key, the one the document states or its type's.
+ * Returns the configuration with the activity in it, and the activity's value, the number the remote keeps for the
+ * running activity, which identifies it everywhere else in the configuration.
  */
 function composeSetupActivity(
   c: Container, setup: Recipe, activity: RecipeActivity, options: AssembleOptions, parts: SetupParts,
@@ -1517,7 +1483,7 @@ function composeSetupActivity(
     }
     const variable = deviceVariables(c).find((each) => each.device === label && each.property === 'Input')?.index;
     // A device with one input that does not step has no input variable, and Logitech's compiler writes
-    // none for it, section 321: the input named is the only one there is.
+    // none for it: the input named is the only one there is.
     if (names === undefined && variable === undefined) return { group, roles: one.roles };
     // Logitech's compile of the two device donor gives neither device an input variable, where the
     // catalogue lists ten inputs for its television, so that is said apart from an input name the
@@ -1558,7 +1524,7 @@ function composeSetupActivity(
   /**
    * A sequence of the activity's composed onto `c`, the list a binding runs returned: one key copy, without the click,
    * since the activity screen's pad clicks itself on the Harmony One and the two copies are the same body on the 600
-   * family, section 404; one list per binding, as Logitech's compiles bind one. **A step resolves to the list its
+   * family; one list per binding, as Logitech's compiles bind one. **A step resolves to the list its
    * device's own map runs for its command**, `commandList`, the derivation a key chosen to send the command takes, and
    * is sent as that list sends: the code that list sends at that list's quantity. On the Harmony 600, 650 and 700 a
    * command's own list carries 1 whatever delay between commands the device states, so a sequence's steps are spaced
@@ -1638,8 +1604,8 @@ function composeSetupActivity(
   let sequenced = false;
   /** One entry of the activity's screen or of one of its subscreens as the row it is laid out as. */
   const rowOf = (item: RecipeScreenItem, opened: ReadonlySet<string>): ComposeScreenRow => {
-    // An entry opening a subscreen of the activity, R36: the subscreen's entries laid out alike, under the subscreen's name. A
-    // subscreen reached again from within itself is refused before anything is composed, `subscreenRefusals`.
+    // An entry opening a subscreen of the activity: the subscreen's entries laid out alike, under the subscreen's name.
+    // A subscreen reached again from within itself is refused before anything is composed, `subscreenRefusals`.
     if ('subscreen' in item) {
       const subscreen = activity.subscreens?.find((one) => one.name === item.subscreen);
       if (subscreen === undefined || opened.has(item.subscreen)) {
@@ -1654,7 +1620,7 @@ function composeSetupActivity(
     }
     if ('device' in item) {
       const group = groupOfDevice(c, labelOf(item.device), item.device, composedDevices);
-      // The item of the device's own screen drawn as the command is under the label its screen states for it, R35,
+      // The item of the device's own screen drawn as the command is under the label its screen states for it,
       // and under the command's name where none is stated: its list, under the device page's click.
       const drawn = deviceEntryLabel(setup, item.device, item.command);
       const where = `activity ${activity.name}'s screen`;
@@ -1673,7 +1639,7 @@ function composeSetupActivity(
       // Drawn under the label the activity states for the entry, and otherwise as its device's screen draws it.
       return { label: activityEntryLabel(setup, item), list: list! };
     }
-    // One of the activity's own by its name, R37, drawn by its name.
+    // One of the activity's own by its name, drawn by its name.
     const steps = sequenceNamed(activity, item.sequence);
     if (steps === undefined) throw new AssemblyError(`activity ${activity.name}'s screen names the sequence ${item.sequence}, which is not one of the activity's`);
     sequenced = true;
@@ -1681,7 +1647,7 @@ function composeSetupActivity(
   };
   const rows = (activity.screen ?? []).map((item) => rowOf(item, new Set()));
 
-  // The sequences the activity's keys run, R31 and R37, each its own copy, after the screen's, so a screen's lists are
+  // The sequences the activity's keys run, each its own copy, after the screen's, so a screen's lists are
   // numbered as they are without a key's. A key's list is found by its place in the recipe's keys.
   const keySequences = new Map<string, number>();
   for (const one of statedKeys(setup).filter((each) => each.owner === 'activity' && each.name === activity.name)) {
@@ -1693,7 +1659,7 @@ function composeSetupActivity(
     sequenced = true;
   }
 
-  // The extra steps at its start and its end, R30, made of the pieces a sequence is made of: each command resolved as a
+  // The extra steps at its start and its end, made of the pieces a sequence is made of: each command resolved as a
   // sequence's step is, its send the same one block copy at the same send list, `composeSequenceSends`, and each pause
   // one wait per device of the activity. The start's go into a list of their own, composed as a sequence's key copy,
   // since the start and picking the activity again both call it; the end's are written into the leave list. Where each
@@ -1737,9 +1703,9 @@ function composeSetupActivity(
   const stepped = stepsOf.start !== undefined || stepsOf.end !== undefined;
   if ([...ownSteps('start'), ...ownSteps('end')].some((step) => 'pause' in step || 'sequence' in step)) sequenced = true;
 
-  // The activity's own icon where the document states one, over its type's, decision 49.
+  // The activity's own icon where the document states one, over its type's.
   const ownIcon = activity.icon === undefined ? {} : { icon: activity.icon };
-  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  // A row opening a subscreen reaches only a family whose screens build one.
   const subscreens = subscreenRowsRefusal(parts.family.buildsSubscreens === true, rows, parts.family.name);
   if (subscreens !== undefined) throw new AssemblyError(subscreens);
   const screen = parts.family.composeActivityScreen(
@@ -1753,12 +1719,12 @@ function composeSetupActivity(
       ...ownIcon,
     },
   );
-  // The key the document puts it on, its own or its type's where it states none, R29.
+  // The key the document puts it on, its own or its type's where it states none.
   const key = activityKeyOfActivity(setup, activity, parts);
   // The keys the screens need bound, which take the place of a role's on the same key.
   const screenKeys = screen.keys ?? [];
   const derived = [...keys.filter((one) => !screenKeys.some((other) => other.scan === one.scan)), ...screenKeys];
-  // The keys the recipe chooses otherwise, R31, over the derived ones: a key bound already keeps its place in the map
+  // The keys the recipe chooses otherwise, over the derived ones: a key bound already keeps its place in the map
   // and runs the chosen list or, chosen to do nothing, is swallowed there, and one the roles left out is added after
   // the rest.
   // Resolved on the configuration the activity is composed onto, where every device is composed already.
@@ -1788,7 +1754,7 @@ function composeSetupActivity(
     ...(stepped ? { steps: stepsOf } : {}),
   });
   // The row draws the name as the activity's screens draw it, which is a start of it cut short where the name does not
-  // fit them, decision 54.
+  // fit them.
   const rowOptions = {
     type: activity.type,
     ...ownIcon,
@@ -1856,7 +1822,7 @@ function catalogueTypes(setup: Recipe, archive: CatalogueSource | undefined): (n
 }
 
 /**
- * **The screen entries a setup states, for the family's look**, `ScreenEntriesStated`, decision 53: each device's own
+ * **The screen entries a setup states, for the family's look**, `ScreenEntriesStated`: each device's own
  * screen where the setup states one, and each activity's working screen, a sequence's entry left undefined, by name and
  * in order, as the composers lay their pads. Read by the look and by nothing that composes, so it is generic.
  */
@@ -1886,9 +1852,6 @@ function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
  * **An owner's subscreens' entries in the order `screensOfRows` lays the subscreens out**: depth first from the owner's
  * screen, each subscreen where the entry opening it stands and then the subscreens it opens, each entry passed through
  * `commandOf`. A subscreen opened twice is taken once, as the check refuses it anyway.
- *
- * @privateRemarks
- * R36.
  */
 function subscreenEntriesOf<Item extends object>(
   screen: readonly Item[],
@@ -1944,8 +1907,8 @@ export interface ComposedSetup {
  * are the family's own; a recipe stating choices is refused, since what a choice changes is the generators' work.
  */
 export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedSetup {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   setup = recipeToBuild(setup, 'composeSetup', 'compiled');
   const target = recipeTarget(setup);
   // The skins composing alone has been run on are the family's, `Family.composedSkins`; a family the assembly's
@@ -1953,7 +1916,7 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   if (target.family.composedSkins?.has(target.skin) !== true) {
     throw new AssemblyError(`composing a setup alone is measured on the Harmony One, skin 54, and the recipe is for the ${setup.model.name}, skin ${target.skin}`);
   }
-  // The recipe's choices over the family's, with the members its settings set, checked by the family, plan 014: every
+  // The recipe's choices over the family's, with the members its settings set, checked by the family: every
   // step below composes with these.
   let choices = target.family.choices;
   if (setup.choices !== undefined || setup.settings !== undefined) {
@@ -2028,7 +1991,7 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   // Placement: what is parked in front of a table and the picture bank put where the placer puts them rather than
   // where the donor, a composer or the look left them, as the assembly places its result, after the look so that
   // the sets its blending adds and the pictures it draws are placed by the same rule. The placer is the same for
-  // every family, section 426. A composer's parked pieces of a kind the placer has no rule
+  // every family. A composer's parked pieces of a kind the placer has no rule
   // for, a composed device's infrared records and an activity's key map, go into the body first. The order of the
   // font sets is the font table's, so a blended set's index, which `blended` names, is unchanged.
   if (options.place !== false) {

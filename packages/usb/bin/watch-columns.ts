@@ -15,7 +15,6 @@
  *
  * The port and the bit numbering come from the firmware's own column reader, which returns 1 for
  * `PORTB` bit 4 through 4 for bit 7, testing with `BTFSS` so a low bit is the active one.
- * `docs/findings.md` section 13.
  */
 import { HarmonyRemote, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';

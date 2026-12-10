@@ -1,5 +1,5 @@
 /**
- * **The device archive read over the network, a device at a time**, R81: the source an application hands a search
+ * **The device archive read over the network, a device at a time**: the source an application hands a search
  * when it holds no checkout of the archive. It asks for the archive's own small files by their paths, the indexes for
  * a search and one device's record, its codeset and the protocol definitions its codes name for a fetch, and keeps
  * every file it was given in the application's cache, so a file is fetched once.
@@ -13,20 +13,20 @@
  * the record of each device it is about to give as a result, for its kind. **Which a fetch costs**: the device's
  * record, its codeset, the index of protocol definitions, once, and each definition a code names, a handful.
  *
- * **A search naming no manufacturer needs every manufacturer's model index**, 7908 files and 14 MB at the release of
- * 10 November 2026, since neither a release nor the publisher offers an index of models across manufacturers. That is
- * never fetched behind a search: it is a download the person asks for and sees, `fetchModelIndex`, which brings the
- * model indexes of the source's release into the cache, a few at a time, reports how far it is, stops when asked and
- * takes up where it stopped; `modelIndex` answers whether it is here and how large it would be. With it here, a
- * search by the model alone answers as the archive read from a folder does; without it, the search says what is
- * missing and what the download is, `byModelAlone`.
+ * **A search naming no manufacturer needs every manufacturer's model index**, 7908 files and 14 MB at the release
+ * measured, since neither a release nor the publisher offers an index of models across manufacturers. That is never
+ * fetched behind a search: it is a download the person asks for and sees, `fetchModelIndex`, which brings the model
+ * indexes of the source's release into the cache, a few at a time, reports how far it is, stops when asked and takes up
+ * where it stopped; `modelIndex` answers whether it is here and how large it would be. With it here, a search by the
+ * model alone answers as the archive read from a folder does; without it, the search says what is missing and what the
+ * download is, `byModelAlone`.
  *
  * **One release, stated.** Every URL names a release of the archive by its tag, so what was fetched and cached is one
  * state of the archive and never a mix of two; the cache's keys carry the tag for the same reason. **The release read
- * where none is given is the newest the publisher lists**, `archiveReleases`, asked once per source, decision 50; an
+ * where none is given is the newest the publisher lists**, `archiveReleases`, asked once per source; an
  * application shows that list and hands an earlier release in where the newest gives trouble. The list is kept in the
  * cache, so with no network a source reads the newest release the last list named. `ARCHIVE_RELEASE` is the release
- * the libraries' own measurements over the whole archive stand at, decision 42, and nothing reads it by default.
+ * the libraries' own measurements over the whole archive stand at, and nothing reads it by default.
  *
  * **The same search and the same definition as the archive on disk gives**: which manufacturers and models fit, in
  * which order, is `fittingManufacturers` and `fittingModels`, and what a device's definition is, `carriedOf`, each
@@ -97,9 +97,6 @@ function releasesOf(bytes: Uint8Array): string[] {
  * person who wants another release than the newest, and what a source reads the newest from. Fetched through the
  * application's own fetch and kept in its cache; where the fetch fails, the list the cache last kept is given, and
  * where it keeps none, the fetch's own refusal is thrown. A list naming no release is refused.
- *
- * @privateRemarks
- * R81; decision 50.
  */
 export async function archiveReleases(options: Pick<NetworkArchiveOptions, 'fetch' | 'cache'>): Promise<string[]> {
 
@@ -124,9 +121,6 @@ export async function archiveReleases(options: Pick<NetworkArchiveOptions, 'fetc
 /**
  * Whether the model indexes of a release are in the cache, and how large they are: what an application shows a person
  * before and while they fetch them, `NetworkArchiveSource.fetchModelIndex`.
- *
- * @privateRemarks
- * R9; decision 50.
  */
 export interface ModelIndexStatus {
   /** The release they are of. */
@@ -164,9 +158,6 @@ export interface NetworkArchiveSource extends DeviceSource {
    * **Whether every manufacturer's model index of the release is in the cache, and how large they are.** Reads the
    * manifest and the top index, fetched once as any search fetches them, and asks the cache for each model index; it
    * fetches no model index.
-   *
-   * @privateRemarks
-   * R9.
    */
   readonly modelIndex: () => Promise<ModelIndexStatus>;
   /**
@@ -175,9 +166,6 @@ export interface NetworkArchiveSource extends DeviceSource {
    * fetch that was stopped or failed takes up where it was; `options.parallel` are asked for at once, through the
    * application's own fetch, each kept as it comes. Resolves with where it ended, complete or stopped; a model index
    * that does not come stops the fetch once those asked for have come, and its refusal is thrown, the others kept.
-   *
-   * @privateRemarks
-   * R9; decision 50.
    */
   readonly fetchModelIndex: (options?: ModelIndexOptions) => Promise<ModelIndexStatus>;
 }
@@ -190,7 +178,7 @@ export const MODEL_INDEX_PARALLEL = 4;
 
 /**
  * About how many bytes a model index takes per device it lists, what `ModelIndexStatus.bytes` counts one not held at:
- * 14290401 bytes over 278220 devices, the release of 10 November 2026, rounded up.
+ * 14290401 bytes over 278220 devices, the release measured, rounded up.
  */
 export const MODEL_INDEX_BYTES_PER_DEVICE = 52;
 
@@ -213,12 +201,9 @@ export function archiveUrl(release: string, path: string): string {
  * here**: what is missing and what the download is. The archive is laid out by manufacturer, and neither a release nor
  * the publisher offers an index of models across manufacturers: the release's files are the top index and one model
  * index per manufacturer, and what the publisher attaches to a release is the raw capture of the service, 13.6 MB
- * compressed for its release of 10 November 2026, with every field of every device. So the search needs every
+ * compressed for the release measured, with every field of every device. So the search needs every
  * manufacturer's model index, which is fetched only when the person asks, `fetchModelIndex`; until then the archive
  * read from a folder answers it, `archiveSourceAt`, and so does the person's own library.
- *
- * @privateRemarks
- * R9.
  */
 export function byModelAlone(status: ModelIndexStatus): string {
 
@@ -243,9 +228,6 @@ interface ProtocolRow {
 /**
  * The archive over the network as a source: `find` and `fetch` as the archive on disk answers them, from files
  * fetched through `options.fetch` and kept in `options.cache`.
- *
- * @privateRemarks
- * R81.
  */
 export function networkArchiveSource(options: NetworkArchiveOptions): NetworkArchiveSource {
 

@@ -33,8 +33,7 @@
  * confirmed every one in a second pass. Each is the code the bench 885 raised for the key in the same place, the
  * six printed otherwise among them, so the 885's codes are not carried over here: the table below is the 880
  * Pro's own reading, and the test holds it against the 885's. **Glow carries none**, since the page never asks
- * for it. This said no key carries a code<!--superseded-->, while one configuration was all that was known of
- * the model and it named Mute on 20, which the unit confirms.
+ * for it. The one configuration known of the model names Mute on 20, which the unit confirms.
  *
  * **How the photograph's readings reach this frame.** Its first and last case rows, 3 and 887, go onto the
  * 885's 3 and 805, and its case centre line, fitted through every row, 129.84 + 0.00633 y, onto the 885's face

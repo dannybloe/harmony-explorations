@@ -2,31 +2,17 @@
  * The write rehearsal: put one erase block of a remote's own configuration back, unchanged, or with
  * named bytes changed.
  *
- * **Two units, since 6 September 2026**, and which one is decided by the architecture read off the
- * remote rather than by an argument: the spare Harmony One and the Harmony 525, per Danny's decision
- * of 5 September. **Both may be written to**, the 525 since Danny authorised its demonstration on 6
- * September. This said "only the first may be written to" and that `--commit` on a 525 "is refused by
- * `writeBlock` because `ARCHITECTURES_WITH_A_WRITE_TARGET` is `[12]`"<!--superseded--> for the few
- * hours in between, which was the state the rehearsal was built for: the read and compare had to
- * happen first anyway, and it did.
- *
- * **Three since 27 September 2026**, section 281: the Harmony 650, arch 14, by Danny's decision, and
- * performed the same day. The Harmony 600 is arch 14 too and reports the same product id, so what
- * keeps it out is the unit check against the `h650` record and not the architecture.
- *
- * **Five since 29 September 2026**, by Danny's decision that day: the Harmony 600 and the Harmony 700,
- * both arch 14, beside the 650. Three units of one architecture enumerate alike, so the architecture
- * no longer picks the unit: the **dump** names which one is expected, and the identity block read off
- * the remote has to match that unit's record. Both have a dump and a record, and each has had one
- * block written back by this script, the 700 in section 300 and the 600 in section 302. This said the
- * 600 had "neither a dump nor a record in the lab yet"<!--superseded--> until 9 October 2026. The
- * everyday Harmony One stays excluded.
+ * **Which unit is decided by what is read off the remote** rather than by an argument: the spare Harmony
+ * One on arch 12, the Harmony 525 on arch 9, the Harmony 600, 650, 665 and 700 on arch 14 and the two
+ * bench Harmony 885s on arch 8, each listed below. Units of one architecture enumerate alike, so the
+ * architecture does not pick the unit: the **dump** names which one is expected, and the identity block
+ * read off the remote has to match that unit's record. The everyday Harmony One stays excluded.
  *
  * **What arch 9 does not get with it** is a reset at the end: nothing has read the Harmony 525's
- * escape dispatcher. Arch 14 may be restarted since section 282. This script sends none either way: `writeBlock` erases, writes and verifies, and
- * the eight step sequence with its cache drop and its restart lives in `packages/remote`. Nothing
- * here depends on the remote rebooting, and on arch 9 nothing has to: it has no re-check flag to
- * clear, section 253.
+ * escape dispatcher. This script sends none on any architecture: `writeBlock` erases, writes and
+ * verifies, and the eight step sequence with its cache drop and its restart lives in
+ * `packages/remote`. Nothing here depends on the remote rebooting, and on arch 9 nothing has to: it
+ * has no re-check flag to clear.
  *
  *   node packages/usb/bin/rehearse-block.ts --dump one_spare_myharmony --block 0x040000
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/usb/bin/rehearse-block.ts \
@@ -60,8 +46,7 @@
  * half that can be checked before anybody decides to write, and it is also the half that verifies
  * the thing the rails can only take a caller's word for.
  *
- * `docs/adding-a-device.md` phase 8 is the checklist this belongs to and `docs/findings.md` section
- * 175 is the protocol it sends.
+ * `docs/adding-a-device.md` phase 8 is the checklist this belongs to.
  *
  * ## Why one block, and why the remote's own bytes
  *
@@ -80,8 +65,8 @@
  * with the dump byte for byte, and a single difference is a refusal. So the claim is not "a dump of
  * this unit exists somewhere" but "the bytes I am about to write are the bytes that are there".
  *
- * The version question is **stated rather than skipped**, since section 225 turned it from a boolean
- * into a comparison the rail performs. It has nothing to compare here, and that is a property of the
+ * The version question is **stated rather than skipped**, since it is a comparison the rail performs
+ * and not a boolean. It has nothing to compare here, and that is a property of the
  * input: a container read off a remote carries no XML wrapper, so it states none of the six fields
  * and an absent field matches anything. The script prints how many were compared, so a dry run says
  * zero out loud instead of reading as a pass. What stands in for it is stronger anyway: the bytes
@@ -149,12 +134,10 @@ const cli = commandLine({
  * The allow-list narrows which dumps may be named, and that is worth having: naming a programmed
  * unit's dump is a refusal rather than a match, so the obvious operator slip above is caught.
  *
- * **It does not identify the unit, and this docstring said it did until 29 August 2026.** The
- * review of 27 August recorded the correct reading and the script was never swept: the allow list
- * proves **content**, not identity, so another Harmony One whose selected block happened to match
- * the spare's dump would pass as the spare. That no two present lab dumps share a block is a
- * control for today and not a proof, and it is the kind of control that stops holding the moment
- * another unit is dumped. `docs/findings.md` section 188.
+ * **It does not identify the unit**: the allow list proves **content**, not identity, so another Harmony
+ * One whose selected block happened to match the spare's dump would pass as the spare. That no two present
+ * lab dumps share a block is a control for today and not a proof, and it is the kind of control that stops
+ * holding the moment another unit is dumped.
  *
  * So `targetIsTheSpareRemote` remains a caller assertion the library cannot check, which is what
  * the review says and what this script must not contradict: the operator is the one identifying
@@ -169,18 +152,18 @@ const SPARE_DUMPS = new Set([
   'one_spare_myharmony',
   'one_spare_before_sync',
   'one_spare_after_sync',
-  // Added 30 August 2026, and **its provenance is weaker than the other three's**, which is worth
+  // **Its provenance is weaker than the other three's**, which is worth
   // writing beside it rather than in a commit message nobody re-reads. Those were read in sessions
   // whose subject was the spare, either side of a sync. This one was read because the rehearsal
   // refused: the unit on the cable held a configuration no lab dump matched, so the dry run could
-  // not proceed, and the fresh read is of **whatever was attached**. Danny stated it was the spare.
+  // not proceed, and the fresh read is of **whatever was attached**, stated to be the spare.
   // What was checked mechanically is narrower and is the honest half: it is not the programmed
   // unit's saved configuration, having six devices and 475 codes where that one has five and 328,
   // with a different equipment list. That rules out the slip this list exists for and it is not an
   // identification.
   'one_spare_20260830',
-  // Added 1 September 2026, and it is the first entry here that is **not** the unit's untouched
-  // content: it is the read taken after the first write that changed something, section 236, so it
+  // The first entry here that is **not** the unit's untouched
+  // content: it is the read taken after the first write that changed something, so it
   // is `one_spare_20260830` plus two power on delay operands. It has to be named because the byte
   // compare below is against the dump, and the device no longer matches the row above: without a
   // dump of what the unit actually holds there is no way to write to it again, including no way to
@@ -204,8 +187,7 @@ const SPARE_DUMPS = new Set([
  *    timestamped, so it cannot be written here in advance, which is why this was empty rather than
  *    holding a guess.
  *
- * **Both were done on 6 September 2026** and the set holds five entries, the whole region; this said
- * one until 9 October 2026, the four others having been added the same day. What made the region read
+ * **Both are done** and the set holds five entries, the whole region. What made the region read
  * worth trusting is that its first 51195 bytes are byte for byte identical to the configuration read
  * off the same unit a month earlier, by a different code path, so two independent reads agree; and
  * the 14341 bytes past the configuration are all `0xFF`, erased, which is worth knowing because on
@@ -215,21 +197,20 @@ const SPARE_DUMPS = new Set([
  * relying on.** Its argument on arch 12 (Harmony One) is that two of them enumerate identically, so
  * naming the programmed unit's dump had to be a refusal. There is one Harmony 525 on the bench, so
  * that specific slip is not available. It stays because the identity check is what identifies the
- * unit, section 226, and this catches the different slip of naming some other 525 era image.
+ * unit, and this catches the different slip of naming some other 525 era image.
  */
 const H525_DUMPS = new Set<string>([
-  // The whole configuration region, one entry per erase block, read on 6 September 2026. The first
-  // was read for the rehearsal that became this project's first arch 9 write, section 269, and the
-  // other four the same day so that every block of the region can be named rather than only the one
+  // The whole configuration region, one entry per erase block. The first
+  // was read for the rehearsal that became this project's first arch 9 write, and the
+  // other four so that every block of the region can be named rather than only the one
   // a write had already needed. Each covers exactly one block, which is what `--block` takes.
   'h525_region_820000',
   'h525_region_830000',
   'h525_region_840000',
   'h525_region_850000',
   'h525_region_860000',
-  // **Two of these blocks are not spare space and one pair is not worth rehearsing**, section 270,
-  // and both facts belong here rather than in a document, because this is the list an operator
-  // picks a block from.
+  // **Two of these blocks are not spare space and one pair is not worth rehearsing**, and both facts belong
+  // here rather than in a document, because this is the list an operator picks a block from.
   //
   // `0x830000` and `0x840000` hold the tail of a longer configuration that was on this remote
   // before the current one, 7630 bytes and 1780 bytes at the start of each. Rehearsing them is
@@ -246,44 +227,44 @@ const H525_DUMPS = new Set<string>([
 /**
  * The lab images that are the **Harmony 650's** own configuration region, arch 14.
  *
- * One block, `0x030000`, read on 27 September 2026 and equal to the whole external flash read of the
- * same morning over that range, two reads. **The Harmony 600 shares the product id and the
+ * One block, `0x030000`, equal to the whole external flash read of the same unit over that range,
+ * two reads. **The Harmony 600 shares the product id and the
  * architecture**, so this list is not what keeps the 600 out: the identity check is, since the
  * target below names the 650's unit record and the 600 carries a different identity block, which
- * was compared off both units' internal page reads before this was added. Section 281.
+ * was compared off both units' internal page reads before this was added.
  */
 const H650_DUMPS = new Set<string>([
   'h650_region_030000',
 ]);
 
 /**
- * The Harmony 600's and the Harmony 700's region reads. Danny's decision of 29 September 2026 made
- * both writable, and an empty list is what keeps a unit from being compared, and so from being
- * written, before the lab holds its bytes. The 700's is its configuration region as read after 2.8
- * was installed, section 297; the 600's is its region from 0x030000 to the ceiling, read beside a
- * full backup of both internal pages and the whole external flash before anything was written.
+ * The Harmony 600's and the Harmony 700's region reads, both units permitted to be written. An empty
+ * list is what keeps a unit from being compared, and so from being written, before the lab holds its
+ * bytes. The 700's is its configuration region as read after 2.8 was installed; the 600's is its region
+ * from 0x030000 to the ceiling, read beside a full backup of both internal pages and the whole external
+ * flash before anything was written.
  */
 const H600_DUMPS = new Set<string>([
   'h600_config_region',
 ]);
 const H700_DUMPS = new Set<string>([
-  // The configuration region read on 2.8 after section 297 installed it, from 0x030000 for 1.1 MB.
+  // The configuration region read on 2.8 once installed, from 0x030000 for 1.1 MB.
   'h700_28_config_region',
 ]);
 
 /**
- * The Harmony 665's, decision 56: its configuration region from `0x030000`, since a block's offset in a dump is its
+ * The Harmony 665's: its configuration region from `0x030000`, since a block's offset in a dump is its
  * distance from the region's base; the whole flash reads start at `0x000000`, so they are not one.
  */
 const H665_DUMPS = new Set<string>(['h665_config_region']);
 
 /**
- * The Harmony 885 unit A's configuration region, arch 8: `0x020000` to `0x1D0000`, read twice on 5
- * November 2026 and identical, `docs/test-notes/harmony-885.md`. Both reads start at the region's base,
+ * The Harmony 885 unit A's configuration region, arch 8: `0x020000` to `0x1D0000`, read twice and
+ * identical. Both reads start at the region's base,
  * so a block's offset in them is its distance from `0x020000`, which is what the compare below takes.
  *
- * **Unit A went first**, decision 30: `0x0C0000` written back unchanged on 7
- * November 2026, `tests/harmony_880_885/test_harmony_885_flash_backup.py`. Unit B joined after it, `H885_B_DUMPS` below.
+ * **Unit A went first**: `0x0C0000` written back unchanged,
+ * `tests/harmony_880_885/test_harmony_885_flash_backup.py`. Unit B joined after it, `H885_B_DUMPS` below.
  *
  * **Which block, on this platform, is not the 525's choice**, and the reason is the platform's: the
  * firmware runs from the same flash part as the configuration, so while a block of the live
@@ -302,8 +283,8 @@ const H885_A_DUMPS = new Set<string>([
 ]);
 
 /**
- * The Harmony 885 unit B's configuration region, arch 8, `0x020000` to `0x1D0000`, read twice on 5 November
- * 2026 after a hand restart and identical, `docs/test-notes/harmony-885.md`.
+ * The Harmony 885 unit B's configuration region, arch 8, `0x020000` to `0x1D0000`, read twice after a hand
+ * restart and identical.
  *
  * **B joined after A's first write**, under the same decision, because its keys work better and the hands
  * on tests run on it. **Its block is `0x0D0000`, not A's `0x0C0000`**, because the two units' flash differs
@@ -334,12 +315,8 @@ interface Target {
 /**
  * The units this may run against, keyed by the architecture read **off the remote**.
  *
- * **This was one hardcoded unit until 6 September 2026** and the constants were called
- * `SPARE_DUMPS` and `PERMITTED_UNIT_LABEL`, singular, with a docstring saying "one label, because
- * there is one write target". Danny's decision of 5 September made it two, the spare Harmony One and
- * the Harmony 525, and section 267 supplied the three constants arch 9 needs, so the script could read
- * one before it could write it; section 269 wrote one, and this said it "still cannot write it" until
- * 9 October 2026. Arch 14 adds three units, the Harmony 650, 600 and 700.
+ * One entry per architecture, each listing its units: the two bench Harmony 885s, the Harmony 525, the
+ * spare Harmony One, and the Harmony 650, 600, 700 and 665.
  *
  * **Keyed by architecture rather than taken as an argument**, because the architecture comes off the
  * device and an argument comes off a keyboard. An operator who names the wrong unit gets a refusal
@@ -349,13 +326,13 @@ interface Target {
  * **Being in this table is still not permission to write**, and that is worth keeping now that both
  * rows happen to have it. This table decides which remotes may be **read** and compared;
  * `ARCHITECTURES_WITH_A_WRITE_TARGET` decides whether anything may be written, and `--commit` goes
- * through `writeBlock` and the rails either way. The two lists coincided on 6 September 2026 and
- * still do, every architecture here being a write target; a remote arriving here before its first
+ * through `writeBlock` and the rails either way. The two lists coincide, every architecture here
+ * being a write target; a remote arriving here before its first
  * write would put them out of step, which is the ordinary case rather than the exception: reading and
  * comparing is the step that has to happen before a write is authorised at all.
  */
 const TARGETS: Readonly<Record<number, readonly Target[]>> = {
-  // The two bench 885s, decision 30, A first and B after it. Every arch 8 model
+  // The two bench 885s, A first and B after it. Every arch 8 model
   // reports one product id, so the dump says which unit is expected and the unit record is what says the
   // remote on the cable is that 885 and not the other, an 880 or a 720.
   8: [
@@ -364,7 +341,7 @@ const TARGETS: Readonly<Record<number, readonly Target[]>> = {
   ],
   9: [{ model: 'the Harmony 525', unitLabel: 'h525', dumps: H525_DUMPS }],
   12: [{ model: 'the spare Harmony One', unitLabel: 'one_spare', dumps: SPARE_DUMPS }],
-  // Four units on arch 14, the 600 and 700 by the decision of 29 September 2026 and the 665 by decision 56, and all four
+  // Four units on arch 14, and all four
   // report one product id, so the dump says which unit is expected and the unit record is what says the one on the
   // cable is it.
   14: [
@@ -386,10 +363,9 @@ const EVERY_DUMP = new Set<string>(
  *
  * `../lab/units/<label>.txt` holds the identity as hex, which is what `unitIdentityText` produces off
  * a live remote, and the lab is where it lives because a unit identity is that remote's hardware
- * identity and this repository is public. Section 226.
+ * identity and this repository is public.
  *
- * **This said "one label, because there is one write target" until 6 September 2026.** There are two
- * permitted units now and the label comes from `TARGETS`, so a missing record refuses for the unit
+ * The label comes from `TARGETS`, so a missing record refuses for the unit
  * actually on the cable rather than for whichever one was hardcoded.
  */
 function permittedUnit(target: Target): Uint8Array {
@@ -552,11 +528,10 @@ async function main(): Promise<void> {
     const blockSize = ERASE_BLOCK_SIZE[architecture];
     const ceiling = WRITABLE_CEILING[architecture];
     if (base === undefined || blockSize === undefined || ceiling === undefined) {
-      // **This said "has no write target" until 6 September 2026** and the condition never meant
-      // that: it is the three constants, and arch 9 (Harmony 525) gained all three in section 267
-      // while remaining outside `ARCHITECTURES_WITH_A_WRITE_TARGET`. Conflating the two is what the
-      // rails call permission against capability, and a message that names the wrong one sends an
-      // operator to change the wrong thing.
+      // **This condition is the three constants, not whether there is a write target**: an
+      // architecture can have all three while remaining outside `ARCHITECTURES_WITH_A_WRITE_TARGET`.
+      // Conflating the two is what the rails call permission against capability, and a message that names
+      // the wrong one sends an operator to change the wrong thing.
       throw new Refusal(
         `architecture ${architecture} has no config region, erase block size or ceiling recorded, `
           + 'so there is nothing to read back and compare',
@@ -581,7 +556,7 @@ async function main(): Promise<void> {
      * wrapper is `packages/config`'s job and this package deliberately does not depend on it, so the
      * gate's first real use is the write that installs a config **we** produced, which composes both
      * packages in `packages/remote`. Printed either way, so a dry run shows what the gate did rather
-     * than leaving the operator to assume it did something. Section 225.
+     * than leaving the operator to assume it did something.
      */
     const statedVersion: StatedVersion = {};
     const comparison = compareIntendedVersion(statedVersion, identity);
@@ -682,7 +657,7 @@ async function main(): Promise<void> {
       configLength: dump.length,
       // Measured above, for exactly this range, rather than asserted.
       originalDumpVerified: dumpMatchesTheDevice,
-      // **The compatibility gate's inputs, section 225, and here it has nothing to compare.** A
+      // **The compatibility gate's inputs, and here it has nothing to compare.** A
       // container read off a remote carries no XML wrapper, so it states none of the six fields, and
       // the format's own rule is that an absent field matches anything. That is the truth about this
       // input rather than a pass, which is why the line above this printed how many fields were
@@ -691,11 +666,9 @@ async function main(): Promise<void> {
       // will carry a wrapper and this is where the gate starts doing work.
       intendedVersion: statedVersion,
       versionBlock: versionBytes,
-      // **Read off the unit rather than asserted, section 226.** This was `targetIsTheSpareRemote:
-      // true` with a paragraph arguing that the dump allow list plus a byte compare together say
-      // which unit is on the cable. They do not: they prove content, which the review of 27 August
-      // recorded and this script then restated for three days. The unit's own identity block says
-      // it, and the lab holds what the permitted one is.
+      // **Read off the unit rather than asserted.** The dump allow list plus a byte compare do not
+      // say which unit is on the cable: they prove content. The unit's own identity block says it,
+      // and the lab holds what the permitted one is.
       identityBlock,
       permittedUnit: permitted,
     };

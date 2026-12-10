@@ -21,7 +21,7 @@
  *    subscreen inside a subscreen, the stereo mode on Sound, and the movie mode on TV kijken's Extra.
  * 3. **Opening a subscreen, paging through it and going back send nothing**: every such step is silent. Which screen
  *    showed at each step, the page counter on Inputs, and the sending mark flashing on a subscreen's command, were
- *    checked by eye at the bench, test notes.
+ *    checked by eye at the bench.
  *
  * **The control**: the commands the document states on the other subscreens, held to the same presses, fail at every
  * step a subscreen's command was pressed.
@@ -32,7 +32,7 @@
  * **What this does not show**: how a subscreen looks, which is the codec's drawing and the person's eye; a subscreen
  * more than one level inside another; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the codec's test of the build,
+ * **Sources checked first**: the codec's test of the build,
  * `packages/config/test/families/harmony-600-650-700/subscreens.test.ts`; `reference/architectures/harmony-600-650-700/compiler.md`,
  * "A page that opens another: the favourites page", the construct a subscreen is built as. Logitech's client was not
  * consulted: the question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on

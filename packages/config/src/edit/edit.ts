@@ -1,20 +1,18 @@
 /**
- * Editing a config as a minimal diff, milestone M3's groundwork.
+ * Editing a config as a minimal diff.
  *
- * **Why a diff and not a rebuild.** Three arch 8 configs generated ten minutes apart differ in 73
- * to 84 percent of their bytes, so reproducing what Logitech's generator would have emitted is not
- * achievable and is not the goal. An editor changes what the user changed and carries everything
- * else through byte for byte. This also said that carrying was the only way to keep a glyph or an
- * encoded picture, which could not be re-encoded from its pixels; section 363 found Logitech's compiler
- * writes one greedy stream for both, and `encodeBitmap` and `encodeGlyph` give every picture and glyph of
- * the 37 containers measured on arch 8, 10, 12 and 14 back byte for byte; arch 9 (Harmony 525) is not
- * measured. Carrying them through is still what an editor does with an image it
- * did not change.
+ * **Why a diff and not a rebuild.** Three arch 8 configs generated ten minutes apart differ in 73 to 84 percent of
+ * their bytes, so reproducing what Logitech's generator would have emitted is not achievable and is not the goal. An
+ * editor changes what the user changed and carries everything else through byte for byte. A glyph or an encoded picture
+ * does not need carrying to survive: Logitech's compiler writes one greedy stream for both, and `encodeBitmap` and
+ * `encodeGlyph` give every picture and glyph of the 37 containers measured on arch 8, 10, 12 and 14 back byte for byte;
+ * arch 9 (Harmony 525) is not measured. Carrying them through is still what an editor does with an image it did not
+ * change.
  *
  * **So this API cannot move a byte.** Every edit replaces a run with a run of the same length, and
  * there is deliberately no way to insert, delete or resize anything. That is not a limitation to be
- * lifted later without argument: a picture's position is implied by everything before it, section
- * 55, and base slot 15's group lengths are demanded by the firmware, section 44, so a resize is a
+ * lifted later without argument: a picture's position is implied by everything before it, and
+ * base slot 15's group lengths are demanded by the firmware, so a resize is a
  * relocation of everything above it and belongs to a different and much larger piece of work.
  *
  * **The rails are refusals, not documentation.** An edit outside every claim the byte accounting
@@ -26,13 +24,13 @@
  * below. Carrying every byte you did not edit is exactly right for a round trip and wrong for a
  * save, because two fields are not descriptions of the config: the trailer checksum, which stops
  * being true the moment anything changes, and base slot 3's timestamp, which an arch 12 remote sets
- * its clock from at every boot, section 111. Reproduce that and the remote's clock is wrong by
+ * its clock from at every boot. Reproduce that and the remote's clock is wrong by
  * however stale the input was. So `applyEdits` is the faithful path and `saveEdits` is the other
  * one, and neither is the default: a caller has to say which it means.
  *
  * The rules are a table rather than prose because the interesting entries are the **negatives**.
- * Base slot 1's version word looks computable and is not, section 81. Base slot 2's log area looks
- * like something a writer should fill in and is copied by every config in the corpus, section 47.
+ * Base slot 1's version word looks computable and is not. Base slot 2's log area looks
+ * like something a writer should fill in and is copied by every config in the corpus.
  * Getting either of those wrong produces a file the remote accepts and mishandles, which is the
  * failure mode this whole layer exists to make impossible.
  *
@@ -105,12 +103,11 @@ export interface FieldRule {
  * this field go across, or does it get recomputed? `test/edit/edit.test.ts` fails if a rule is added
  * without a test covering it, so the table cannot drift away from the code the way a comment would.
  *
- * **What it deliberately does not cover is sharing, and a caller has to know that.** This used to
- * say "every field in this format", which reads as a complete list of the write rails and is not
- * one: the rails a config's structure imposes are **relations** rather than fields, so none of them
- * can be a row here. An infrared duration block is named by several records, section 61; a glyph
- * string is drawn from several programs, section 121; a mode page's tagged list has a second copy,
- * section 69; and a picture's position is implied by everything before it, section 55. Editing one
+ * **What it deliberately does not cover is sharing, and a caller has to know that.** It is not a
+ * complete list of the write rails: the rails a config's structure imposes are **relations** rather
+ * than fields, so none of them can be a row here. An infrared duration block is named by several
+ * records; a glyph string is drawn from several programs; a mode page's tagged list has a second
+ * copy; and a picture's position is implied by everything before it. Editing one
  * end of any of those changes the other end and no field says so. They are enforced where they can
  * be seen, in the individual editors, and the whole reason `edit.ts` refuses to change a length is
  * that a length change moves everything downstream and no table can catch that either. The full
@@ -238,12 +235,12 @@ export const FRAME_OWNERS: ReadonlySet<string> = new Set([
  * this writes nothing of its own.
  *
  * @privateRemarks
- * **The first of those is new and it is section 122's hazard.** This stamps a fresh checksum, so a
+ * **The first of those is there because this stamps a fresh checksum**, so a
  * container that arrived damaged went in inconsistent and came out passing the only check the remote
  * makes: measured by flipping one pixel byte of a Harmony One configuration, whose stored `0xC9CE` then disagreed
  * with its own `0x36CE`, editing an unrelated field, and reading `0x36E1` back out of the result.
  * `packages/remote/src/read.ts` performs this check after every read, because an arch 10 (Harmony 890)
- * read inserts duplicate chunks; nothing performed it before an edit, which is the end where the
+ * read inserts duplicate chunks, and an edit performs it too, since an edit is the end where the
  * damage becomes permanent.
  */
 export function applyEdits(c: Container, edits: Edit[]): EditReport {
@@ -345,14 +342,9 @@ function onlyStamps(c: Container, before: Uint8Array, after: Uint8Array): boolea
  * same day, so that stamp was within two minutes of UTC and could not have been the local time of
  * the computer that synced it, two hours later. Other Logitech stamps sit an hour or more from UTC either way, so no
  * single zone explains all of them. This stays local until the remote's own display says otherwise.
- *
- * @privateRemarks
- * section 322.
  */
 export function localTimestamp(when: Date): string {
-  // Through `timestampOf`, beside `clockRecord`, because this used to spell the same padded format
-  // out again with its own helper. Both were right, which is the state that precedes two that are
-  // not, and nothing could have seen it while they agreed.
+  // Through `timestampOf`, beside `clockRecord`, so the padded format is spelled in one place.
   return timestampOf(when.getFullYear(), when.getMonth() + 1, when.getDate(),
     when.getHours(), when.getMinutes(), when.getSeconds());
 }
@@ -366,9 +358,6 @@ export function localTimestamp(when: Date): string {
  *
  * Exported on its own as well as through `saveEdits`, so a caller who wants to see it in the edit
  * list before applying it can, and so it goes through exactly the same rails as any other edit.
- *
- * @privateRemarks
- * section 21.
  */
 export function timestampEdit(c: Container, builtAt: string): Edit[] {
   // One encoder, in `gspm.ts` beside the decoder it inverts. The day of week is computed there and
@@ -389,8 +378,6 @@ export function timestampEdit(c: Container, builtAt: string): Edit[] {
   if (clockRecord(c.blob, off) === undefined) {
     // A save that silently stamped nothing is the failure this whole distinction is about, so an
     // unreadable record is refused rather than overwritten: whatever is there is not what we think.
-    // A stamp made on the 1st of a month, a stored day of 0, had an exception here while the reader
-    // refused it; section 322 made it an ordinary date, so there is no exception any more.
     throw new EditError('base slot 3 does not hold a clock record, so it is not ours to overwrite');
   }
   if (bytes.length !== CLOCK_FIELD_COUNT) throw new EditError('the record is seven fields');
@@ -429,7 +416,6 @@ export function timestampEdit(c: Container, builtAt: string): Edit[] {
  * year past it, which is the weaker of the two kinds of rail and is marked as such. The Harmony 300 and
  * 350: the five configurations read.
  * `tests/harmony_300_350/test_harmony_350_clock.py`.
- * Section 130.
  */
 export function clockStateEdits(c: Container, builtAt: string): Edit[] {
   const fields = clockRecordFields(builtAt);
@@ -455,19 +441,17 @@ export function clockStateEdits(c: Container, builtAt: string): Edit[] {
     const most = CLOCK_STATE_MAXIMA[index];
     const value = fields[index] as number;
     // The maximum this record should declare once the field is stamped. Only the year's moves: it is
-    // that year plus one. Section 130 and the note on `CLOCK_STATE_MAXIMA`.
+    // that year plus one, as the note on `CLOCK_STATE_MAXIMA` says.
     //
-    // **The day's used to move too, and that was this project's own mistake.** Read as counted from
-    // 1, a save on a 31st wrote a day of 31 into a variable whose maximum is 30, so this raised the
-    // maximum to 31. The day is counted from 0, section 322, so the 31st is stored as 30 and the 30
+    // **The day's stays put.** The day is counted from 0, so the 31st is stored as 30, and the 30
     // that every container declares is exactly the last day of a long month, which is also the
-    // firmware's own limit. A save never writes a day above 30 now, so the maximum stays put.
+    // firmware's own limit.
     const stamped = most === undefined ? value + 1 : most;
     // Whatever declares a different range is not the clock, so it is refused rather than stamped:
     // the same reasoning as refusing a base slot 3 that does not hold a readable clock record. The
     // year is deliberately not checked, because its maximum is what this repairs. The day still
-    // accepts a maximum of 31, which only a save of ours on a 31st under the old reading can have
-    // written, so that such a config can be saved again and gets its maximum put back to 30.
+    // accepts a maximum of 31, which a save reading the day as counted from 1 on a 31st writes, so
+    // that such a config can be saved again and gets its maximum put back to 30.
     if (most !== undefined && record.second !== most
         && !(index === CLOCK_DAY_INDEX && record.second === most + 1)) {
       throw new EditError(
@@ -494,9 +478,8 @@ export function clockStateEdits(c: Container, builtAt: string): Edit[] {
  *
  * @privateRemarks
  * The difference from `applyEdits` is eight values in two structures and it is not cosmetic. See
- * `FIELD_RULES`, and see `docs/findings.md` section 111 for the measurement that started it, a power
- * cycled Harmony One reading its config's build timestamp as the time of day, and section 130 for the
- * seven state records that hold the same moment a second time.
+ * `FIELD_RULES`: a power cycled Harmony One reads its config's build timestamp as the time of day, and
+ * seven state records hold the same moment a second time.
  *
  * An empty edit list is meaningful here where it is the identity in `applyEdits`: it means "write
  * this config back unchanged", and the clock still moves, because the file is being saved now.
@@ -509,7 +492,7 @@ export function saveEdits(c: Container, edits: Edit[], builtAt: string): EditRep
  * A timer's duration, in seconds.
  *
  * @privateRemarks
- * Refuses above sixteen bits, which is the rail section 43 found: the firmware clamps there with no
+ * Refuses above sixteen bits, which is the rail the firmware sets: it clamps there with no
  * error, so a longer duration is silently a different timer. The field itself is a `u24`, and the
  * extra byte is written as the record already has it rather than zeroed.
  */
@@ -573,8 +556,7 @@ export function setTimerDuration(c: Container, index: number, seconds: number): 
  *
  * @privateRemarks
  * The smallest change is why it is the first thing this project ever changed on a remote.
- * `packages/config/test/families/harmony-300-350/filefamilydelays.test.ts`. This once changed the device's transition only, and on a Harmony 300 that was the copy no key reached. This said "an unread list" of the 170 until that list was read.
- * section 327; section 70; section 236.
+ * `packages/config/test/families/harmony-300-350/filefamilydelays.test.ts`.
  */
 export function setPowerOnDelay(c: Container, group: number, tenths: number): Edit[] {
   const found = powerOnInstructions(c).get(group);
@@ -618,11 +600,11 @@ export function setPowerOnDelay(c: Container, group: number, tenths: number): Ed
  * a second: the Harmony 600, 650 and 700.
  *
  * On those remotes a delay is a base slot 13 state variable, `PowerOnDelay_<device id>`, and the value
- * is the record's `first`, which the firmware seeds the running variable from, section 234. So the edit
+ * is the record's `first`, which the firmware seeds the running variable from. So the edit
  * is two bytes of a record and not the `0x7C` operand `setPowerOnDelay` edits on the other architectures,
  * where the same delay is written into the device's power on list.
  *
- * **Its calibration is the Harmony 650's own write**, section 283: the Denon's delay raised from 60 to
+ * **Its calibration is the Harmony 650's own write**: the Denon's delay raised from 60 to
  * 90 by a script that was not kept, and read back off the remote. This reproduces that region read byte
  * for byte from the read before it, which is the test.
  *
@@ -631,11 +613,9 @@ export function setPowerOnDelay(c: Container, group: number, tenths: number): Ed
  *
  * **The ceiling is 450 and it is not the record's.** The variable states 65277 as its highest value,
  * which bounds nothing anybody chose. What bounds a delay is how it is spent: the device's on transition
- * maps the variable through a table of `POWER_ON_DELAY_CASES` entries, 0 to 45 seconds, section 288,
+ * maps the variable through a table of `POWER_ON_DELAY_CASES` entries, 0 to 45 seconds,
  * and the remote draws exactly that many strings for its slider. A value past the table has no case,
  * so it is refused here rather than written and left to whatever the firmware does with a miss.
- * The first version of this said "the record's own stated maximum, 450", which nobody had read; the
- * refusal test found 65277.
  */
 export function setPowerOnDelayVariable(c: Container, group: number, tenths: number): Edit[] {
   const id = deviceIdOfGroup(c).get(group);
@@ -672,9 +652,6 @@ export function setPowerOnDelayVariable(c: Container, group: number, tenths: num
  * silently replaced by compiled in defaults, and a group index does not port between architectures.
  * Neither is at risk here, since nothing can change a length, but both are why the index is checked
  * against the group's own count rather than against the section.
- *
- * @privateRemarks
- * section 44.
  */
 export function setParameter(c: Container, group: number, index: number, value: number): Edit[] {
   const groups = parameterGroups(c);
@@ -706,9 +683,6 @@ export function setParameter(c: Container, group: number, index: number, value: 
  * Opcode `0x7F` is refused in either copy. It is the one field the two are allowed to disagree on,
  * because they name different base slot 10 entries holding identical action lists, so writing one
  * value into both would break exactly the thing this function exists to preserve.
- *
- * @privateRemarks
- * section 69.
  */
 export function setPageListEntry(
   c: Container,
@@ -722,8 +696,7 @@ export function setPageListEntry(
   // The copy is paired by position, and that pairing is checked rather than assumed. It holds on
   // every full config, 426 pages of `h700_config` down to 135 of `h525_config`, and it does not hold
   // at all on `h525_safemode_ahcm`, which has 44 pages and 2 copies because 43 of them share one list
-  // address. So the message below used to state a falsehood, "every page in the corpus has one", and
-  // the page that did get a copy there was paired with a list holding a different number of entries.
+  // address. So a page may have no copy of its own, and the message below says so.
   const copies = pageListCopies(c);
   const copy = copies[page];
   if (copy === undefined) {
@@ -732,12 +705,12 @@ export function setPageListEntry(
         `${copies.length} copies, so pages share lists and an edit cannot say which copy is whose`,
     );
   }
-  // **The range checks come before the 0x7F test, and their absence made that test bypassable.**
-  // The bytes are assembled with `Uint8Array.from`, which truncates to eight bits, so `opcode: 0x17F`
-  // passed the comparison below and wrote `0x7F` into the page's list **and** its copy, giving both
-  // the same base slot 10 index: exactly the invariant this function exists to protect, in a file that
-  // then recomputes the trailer checksum, so the product passes every check the remote makes. Measured
-  // on `h600_config` on 13 August 2026, with plain `0x7F` correctly refused beside it.
+  // **The range checks come before the 0x7F test, or that test is bypassable.** The bytes are
+  // assembled with `Uint8Array.from`, which truncates to eight bits, so `opcode: 0x17F` would pass the
+  // comparison below and write `0x7F` into the page's list **and** its copy, giving both the same base
+  // slot 10 index: exactly the invariant this function exists to protect, in a file that then
+  // recomputes the trailer checksum, so the product passes every check the remote makes. Measured on
+  // `h600_config`, with plain `0x7F` correctly refused beside it.
   //
   // The same truncation turned `tag: 511` into 255, `operand: 0x1FFFF` into 0xFFFF and `tag: 1.7`
   // into 1, where `setParameter` and `setTimerDuration` both refuse such inputs. So this is one rule
@@ -765,9 +738,9 @@ export function setPageListEntry(
     if (existing.opcode === ACTION_LIST_INDEX_OPCODE) {
       throw new EditError(`page ${page} entry ${index} is a 0x7F, which the copies disagree on`);
     }
-    // **And the copy has to be this page's copy.** Nothing compared the two, so a mispaired copy took
-    // a write into an unrelated list and the trailer checksum was recomputed over it. The two agree
-    // except in a 0x7F's operand, section 69, and a 0x7F is refused above, so tag, flags and opcode
+    // **And the copy has to be this page's copy**, or a mispaired copy takes a write into an
+    // unrelated list and the trailer checksum is recomputed over it. The two agree
+    // except in a 0x7F's operand, and a 0x7F is refused above, so tag, flags and opcode
     // must match entry for entry.
     if (where === 'copy') {
       const own = taggedList(c, (c.blobOffsetOf(target.list) as number) + c.flashBase);
@@ -870,9 +843,6 @@ export interface IntroductionTour {
  * Found structurally rather than by number: a two instruction list `[0x80 + v := 1, x]` whose
  * variable no other `0x80 + v` write in an action list sets, where `x` either enters a mode whose screens reach exactly
  * one list between them, or calls a list that exactly one set of screens reaches in that way.
- *
- * @privateRemarks
- * section 286.
  */
 export function introductionTour(c: Container): IntroductionTour {
   const lists = c.actionLists() ?? [];

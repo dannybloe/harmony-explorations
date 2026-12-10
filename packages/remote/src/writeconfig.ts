@@ -46,7 +46,7 @@
  *
  * **Every line the run prints goes to `say` before the next command is sent**, the script's journal: a line
  * reaches the caller before the next one is composed, so a run that is killed has already handed over its
- * account of what reached the flash, section 243. The lines are the script's, word for word, and some name its
+ * account of what reached the flash. The lines are the script's, word for word, and some name its
  * flags (`--commit`, `--no-invalidate`, `--drop-only`); an option here carries the flag's meaning under the
  * flag's name, so the account reads the same whichever caller ran it, and `stoppedAfterErase` in `stamp.ts`
  * reads a journal by two of these lines.
@@ -172,19 +172,18 @@ export interface ConfigWriteModel {
    * both report 0.2 and differ.
    *
    * @privateRemarks
-   * In whose own image the cache drop and the restart this sends were read before either was sent: the 650's were read on its build 0.2 and sent once each
-   * before a write depended on them, section 282. The Harmony 700's 2.8 was read against that build, section
-   * 299; the script's table said it had been sent neither, which stopped being true with the 700's first
-   * configuration write, section 301, and was corrected when 7.3.10 moved the table here. Empty for a model
-   * whose build nobody has read yet. **The version string is not a build**: the 600 and the 650 both report 0.2 and differ in 1395 bytes,
-   * and 0.2 is listed for both only because section 282 found every routine involved identical.
+   * In whose own image the cache drop and the restart this sends were read before either was sent: the 650's were
+   * read on its build 0.2 and sent once each before a write depended on them, and the Harmony 700's 2.8 was read
+   * against that build. Empty for a model whose build nobody has read yet. **The version string is not a build**:
+   * the 600 and the 650 both report 0.2 and differ in 1395 bytes, and 0.2 is listed for both only because every
+   * routine involved is identical in the two.
    */
   readonly sequenceReadOn: readonly string[];
   /**
    * Why `invalidate: false` is refused on this model, or undefined where the control is offered.
    *
    * @privateRemarks
-   * **The control is the Harmony One's**, section 250: there the drop clears a verdict and nothing the write
+   * **The control is the Harmony One's**: there the drop clears a verdict and nothing the write
    * needs. **On the Harmony 880 and 885 the drop is what keeps the remote off the region**: it moves every
    * lookup to the built in configuration until the next start, and the firmware runs from the same flash part,
    * so without it the remote can look up a block between its erase and its write and read it blank,
@@ -277,8 +276,7 @@ export const CONFIG_WRITE_MODELS = {
       limit: 0x1fe000,
     },
   },
-  // Every write to the spare Harmony One on 3.4, its blocks each measured, `docs/test-notes/harmony-one.md`; its
-  // journals report flash id `1F:C8`.
+  // Every write to the spare Harmony One on 3.4, its blocks each measured; its journals report flash id `1F:C8`.
   'Harmony One': {
     architecture: 12,
     sequenceReadOn: ['3.4'],
@@ -286,9 +284,8 @@ export const CONFIG_WRITE_MODELS = {
   },
   // 0.2, the bench unit's as it came, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's
   // and 0.5's with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`.
-  // Shown on 0.2 and on 0.4, the bench unit's writes, `docs/test-notes/harmony-650.md`, whose journals report flash id
-  // `15:1C`: on 0.4 nine erases in two writes, each measured on both sides to stay inside its block,
-  // `install-650-runs.test.ts`.
+  // Shown on 0.2 and on 0.4, the bench unit's writes, whose journals report flash id `15:1C`: on 0.4 nine erases in two
+  // writes, each measured on both sides to stay inside its block, `install-650-runs.test.ts`.
   'Harmony 650': {
     architecture: 14,
     sequenceReadOn: ['0.2', '0.4'],
@@ -297,18 +294,18 @@ export const CONFIG_WRITE_MODELS = {
       { firmware: '0.4', flash: '15:1C' },
     ],
   },
-  // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, `docs/test-notes/harmony-600.md`,
-  // whose journals report flash id `15:1C`.
+  // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, whose journals report
+  // flash id `15:1C`.
   'Harmony 600': {
     architecture: 14,
     sequenceReadOn: ['0.2'],
     eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
   },
-  // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
-  // a power on delay raised and put back, is section 301. 2.5, the build a 700 ran before Logitech's last update:
+  // 2.8, the build the drop and the restart were read in; its first configuration change was a power on delay raised
+  // and put back. 2.5, the build a 700 ran before Logitech's last update:
   // its drop is the 0.2 builds' at its own addresses, `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and
   // its restart is read beside 2.8's, `test_harmony_700_status_byte.py`; no 700 on 2.5 has been written.
-  // Shown on 2.8 alone, the bench unit's writes, `docs/test-notes/harmony-700.md`, whose journals report flash id `15:1C`;
+  // Shown on 2.8 alone, the bench unit's writes, whose journals report flash id `15:1C`;
   // the 2.8 package also names a part `14:1C`, on which no 700 has been written.
   'Harmony 700': {
     architecture: 14,
@@ -318,8 +315,7 @@ export const CONFIG_WRITE_MODELS = {
   // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
   // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
   // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`.
-  // Shown on it, the bench unit's block written back and its syncs, `docs/test-notes/harmony-665.md`, whose journals
-  // report flash id `15:1C`.
+  // Shown on it, the bench unit's block written back and its syncs, whose journals report flash id `15:1C`.
   'Harmony 665': {
     architecture: 14,
     sequenceReadOn: ['0.5'],
@@ -338,7 +334,7 @@ export type ConfigWriteModelName = keyof typeof CONFIG_WRITE_MODELS;
  * into flash, so it is not here: every model a sync writes through a record is `ADOPTED_WRITE_MODELS`.
  *
  * @privateRemarks
- * Decision 47. **The Harmony 885 is in `CONFIG_WRITE_MODELS` and not here**: its write was demonstrated, but no document
+ * **The Harmony 885 is in `CONFIG_WRITE_MODELS` and not here**: its write was demonstrated, but no document
  * builds for it yet, so a user's 885 has nothing to be written with; the decision names it as waiting for that build.
  * A model added here is a line beside the demonstration that earns it, as a unit is a line in `CONFIG_WRITE_UNITS`.
  */
@@ -367,16 +363,16 @@ export type AdoptedConfigWriteModelName = (typeof ADOPTED_CONFIG_WRITE_MODELS)[n
  * is a line in `rails.ts`. The order is the script's old table's, which a refusal lists units in.
  */
 export const CONFIG_WRITE_UNITS = {
-  // The two bench Harmony 885s, decision 30.
+  // The two bench Harmony 885s, both permitted to be written, unit A first.
   h885_a: { name: 'the Harmony 885 unit A', model: 'Harmony 885' },
   h885_b: { name: 'the Harmony 885 unit B', model: 'Harmony 885' },
-  // The spare Harmony One, the first write target, section 222. Never the everyday One, which has no label here.
+  // The spare Harmony One, the first write target. Never the everyday One, which has no label here.
   one_spare: { name: 'the spare Harmony One', model: 'Harmony One' },
-  // The second hand Harmony 650, section 281; the Harmony 600 and 700, permitted 29 September 2026.
+  // The second hand Harmony 650, and the Harmony 600 and 700.
   h650: { name: 'the Harmony 650', model: 'Harmony 650' },
   h600: { name: 'the Harmony 600', model: 'Harmony 600' },
   h700: { name: 'the Harmony 700', model: 'Harmony 700' },
-  // The bench Harmony 665, decision 56.
+  // The bench Harmony 665, permitted to be written.
   h665: { name: 'the Harmony 665', model: 'Harmony 665' },
 } as const satisfies Readonly<Record<string, { readonly name: string; readonly model: ConfigWriteModelName }>>;
 
@@ -433,8 +429,7 @@ export interface ConfigWrite {
    * model whose drop is required.
    *
    * @privateRemarks
-   * False is section 247's control, `--no-restart`.
-   * False is section 250's control, the script's `--no-invalidate`.
+   * False is the control that isolates what the drop is for, the script's `--no-invalidate`.
    */
   readonly invalidate: boolean;
   /** Send the restart at the end, as an ordinary write does; false leaves it out. */
@@ -444,7 +439,8 @@ export interface ConfigWrite {
    * restart.
    *
    * @privateRemarks
-   * The drop is section 250's isolating control, `--drop-only`; the restart section 282, `--restart-only`.
+   * The drop alone isolates what it does, `--drop-only`; the restart alone, `--restart-only`, shows it is the
+   * Harmony 700's restart.
    */
   readonly only?: 'drop' | 'restart';
   /** Open the one remote to write, after every check that needs no remote has passed. */
@@ -460,7 +456,7 @@ export interface ConfigWrite {
    * offers. Keep the lines somewhere that outlives the process, a file beside the configuration for instance.
    *
    * @privateRemarks
-   * The journal of section 243. The script appends every line to the file beside the configuration.
+   * The script appends every line to the file beside the configuration.
    */
   readonly say: (line: string) => void;
   /** True the instant before the first erase goes out, false once its block is verified, as `writeBlock` sets it. */
@@ -488,7 +484,7 @@ export interface ConfigWrite {
    * goes on; a remote with no store is not asked and nothing is handed over. A read is all this sends.
    *
    * @privateRemarks
-   * R44, R16; decision 60. Sections 303 and 304.
+   * A delay the remote saved overrides the configuration's, so it is read back for the application to offer.
    */
   readonly onSavedDelays?: (read: SavedDelaysRead) => void;
   /**
@@ -499,7 +495,7 @@ export interface ConfigWrite {
    * caller, and a read that fails is said in the account and handed over as nothing, so the write goes on.
    *
    * @privateRemarks
-   * R65. Why a reading refuses nothing is `battery.ts`'s header.
+   * Why a reading refuses nothing is `battery.ts`'s header.
    */
   readonly onBattery?: (read: BatteryRead) => void;
 }
@@ -525,7 +521,7 @@ export type SavedDelaysRead =
  * record's backup or what the last write through the record left, which every block is compared with.
  *
  * @privateRemarks
- * Decision 47. Plain values rather than the record itself, so this module stays below the record's reader, `adopt.ts`,
+ * Plain values rather than the record itself, so this module stays below the record's reader, `adopt.ts`,
  * and a caller other than `syncDocument` has to state each of the three to reach the door.
  */
 export interface AdoptedUnit {
@@ -560,9 +556,6 @@ export interface AdoptedUnit {
  * compared: the remote runs nothing from them, and the moment a write erases one it is compared like any other. The
  * controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are refused.
  * That compare is the full sequence's, `checks: 'full'`; the fast one establishes the same from a few bytes, below.
- *
- * @privateRemarks
- * Decision 47.
  */
 export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
   readonly adopted: AdoptedUnit;
@@ -587,14 +580,13 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    * erase is read; on any other the neighbours are read as on the full path.
    *
    * @privateRemarks
-   * `full` is what the bench's script runs unless told otherwise. A write takes no backup of its own, decision 47 as
-   * amended on 4 December 2026: the backup is the adoption's, a call of its own, and whether a remote that differs is
-   * written is the application's choice.
+   * `full` is what the bench's script runs unless told otherwise. A write takes no backup of its own: the backup is the
+   * adoption's, a call of its own, and whether a remote that differs is written is the application's choice.
    *
    * What the fast path does not see, said plainly: a change inside the configuration that leaves its length, its
    * pointers, its stamp, its stored checksum and our record as they were. No writer known does that: Logitech's
    * client compiles a new stamp into every configuration, ours stamps every write, and nothing but a host erases the
-   * configuration region, section 243. A byte changed with the checksum left as it was is a configuration the remote
+   * configuration region. A byte changed with the checksum left as it was is a configuration the remote
    * already refuses at its start, and the write leaves that refusal as it found it where it does not erase the byte.
    */
   readonly checks?: 'full' | 'fast';
@@ -612,7 +604,7 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    * The full sequence is not changed by it: a remote that differs there is refused, as it always was.
    *
    * @privateRemarks
-   * Decision 47 as amended on 4 December 2026: the sync never takes a backup of its own, and a remote that differs is
+   * The sync never takes a backup of its own, and a remote that differs is
    * written only when the application asks.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
@@ -698,9 +690,6 @@ class BackupNotCurrent extends ConfigWriteRefusal {}
  * `AdoptedConfigWrite.whenTheRemoteDiffers` of `stop`: nothing was written and the remote is as it was. A refusal, so
  * a caller that handles every refusal handles this one; a class of its own, so a caller that offers a backup and the
  * choice to write anyway can tell it apart.
- *
- * @privateRemarks
- * Decision 47 as amended on 4 December 2026.
  */
 export class RemoteDiffers extends ConfigWriteRefusal {}
 
@@ -1117,7 +1106,7 @@ function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
 
   // **A check the remote does not make, which is exactly why it is here.** An action list is
   // spooled into a ring of forty instructions and every push into a full ring is discarded without
-  // a word, so a config that asks for more runs and quietly does less than it says. Section 238.
+  // a word, so a config that asks for more runs and quietly does less than it says.
   try {
     assertQueueFits(container);
   } catch (error) {
@@ -1128,7 +1117,7 @@ function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
   // **The second silent one, and ours produced it.** The firmware sizes the state variable storage
   // from base slot 13's `narrow` and `wide` and paints `0xFE` over everything above it at each boot,
   // while the seeding loop runs over `count`. So a config whose header does not add up carries
-  // variables that are seeded and then erased, with no error anywhere. Section 276.
+  // variables that are seeded and then erased, with no error anywhere.
   try {
     assertStateTableConsistent(container);
   } catch (error) {
@@ -1182,7 +1171,7 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
   const invalidate = request.invalidate;
 
   // A previous session that died mid read leaves the remote streaming, and the first question
-  // asked here would be answered with its leftovers. Section 242, the second device write.
+  // asked here would be answered with its leftovers.
   await remote.drainLeftovers();
   const versionBytes = await remote.getVersion();
   const architecture = architectureFromVersion(versionBytes);
@@ -1370,9 +1359,6 @@ function writeTargetOf(architecture: number): {
  * the truth about the input rather than a pass, and it is printed so nobody assumes otherwise.
  * A config that arrived as a file from Logitech's service does carry them, and then this is the
  * check that refuses a config built for a different remote.
- *
- * @privateRemarks
- * section 225.
  */
 function compatibilityAccount(run: WriteRun): StatedVersion {
 
@@ -1399,9 +1385,8 @@ function compatibilityAccount(run: WriteRun): StatedVersion {
  * anything about it.
  *
  * @privateRemarks
- * **Through `readConfig` rather than a loop of `readFlash`, and that was learned here.** The
- * first version read the range itself and the run failed at 24304 bytes with a chunk out of
- * sequence, which is section 223's transient: HIDAPI's macOS backend holds about 31 input
+ * **Through `readConfig` rather than a loop of `readFlash`.** A read of the range by hand failed at
+ * 24304 bytes with a chunk out of sequence, a transient of the host: HIDAPI's macOS backend holds about 31 input
  * reports and discards the oldest, so a consumer that stalls loses a run. Both blocks had
  * already been written and verified, so the write was fine and the verification was not, which
  * is the worst way round to fail. `readConfig` retries a window, because a read is idempotent.
@@ -1486,7 +1471,7 @@ async function installStatusIsClear(
  * **Each transfer is asked for again on a failure, through the shared `readFlashWindow`**, since
  * the first commit of an 885 configuration with a composed device stopped here: a `flash chunk out of sequence` during the
  * compare before the first erase ended the run with nothing written, as such breaks had ended region
- * reads on both bench 885s (`docs/test-notes/harmony-885.md`). Every read this helper makes is a read,
+ * reads on both bench 885s. Every read this helper makes is a read,
  * whether it is the compare before an erase, a neighbour check or the read back after a write, so asking
  * again is safe; the bound and the reasoning are `readwindow.ts`'s. Each retry is reported, because a
  * write whose read back needed a second go is one to know about.
@@ -2024,8 +2009,8 @@ async function dropOnly(
   await containerMatchesTheFile(run);
   say('--drop-only: sending the cache drop and nothing else. No erase, no write, no restart');
   await remote.invalidateCachedRegions(permission);
-  // Section 250's clock experiment is a Harmony One's; on arch 14 the next erase consumes the drop's
-  // flag instead, section 282, and on arch 8 the remote runs on its built in configuration until it
+  // The clock experiment is a Harmony One's; on arch 14 the next erase consumes the drop's
+  // flag instead, and on arch 8 the remote runs on its built in configuration until it
   // next starts, `tests/harmony_880_885/test_harmony_885_write_end.py`, so the advice differs per architecture.
   say(architecture === 12
     ? 'the drop is sent. The remote keeps running; its verdict byte is now clear. Read its '
@@ -2065,7 +2050,7 @@ async function restartOnly(
  * **The cache drop before the first erase**, or its control that leaves it out, with the moment before the first
  * command that changes the remote told to the caller.
  *
- * **Step 2 of a working write, and ours did not have it**, sections 245 and 246. concordance
+ * **Step 2 of a working write of eight.** concordance
  * drops the remote's cached region descriptors before it erases anything, "so that nothing will
  * attempt to reference it while we're working" in its own words, and arch 12 executes its
  * configuration in place out of the flash the next line is about to erase. It writes no flash and
@@ -2087,7 +2072,7 @@ async function dropTheCache(
   const { architecture } = run.identified;
   const blocks = plans.map((plan) => plan.block);
 
-  // **On arch 14 the drop also arms the first erase after it**, section 282: that erase clears the
+  // **On arch 14 the drop also arms the first erase after it**: that erase clears the
   // flag wherever it is, and only an erase at exactly `0x030000` then updates a setting in the
   // remote's settings store. This writes only the blocks that differ, in ascending order, so a run
   // that leaves the first block alone spends the flag on another block and never touches the store.
@@ -2211,10 +2196,9 @@ async function restartTheRemote(run: WriteRun, permission: WritePermission): Pro
 
   // **Step 7, and it is the last thing this does on purpose.** concordance ends a config
   // write with a device reset and waits for the remote to come back, which is the battery pull
-  // this bench has performed by hand after every write, section 245. Nothing acknowledges a
+  // a battery pull does by hand. Nothing acknowledges a
   // command that ends in a reset, so there is nothing to wait for here.
-  // **Measured on the first run that sent it, section 247: the close then succeeded.** This said
-  // the handle was finished and the close was expected to complain, and it is not: on macOS the
+  // **Measured: the close then succeeds.** On macOS the
   // handle survives the escape long enough to close cleanly, and the remote leaves the bus
   // afterwards. The arm in the `finally` still catches the other case rather than assuming this one.
   if (restart) {
@@ -2254,7 +2238,7 @@ async function closeTheRemote(
     await remote.close();
   } catch (error: unknown) {
     // A close that complains after a reset is the device having already left the bus, which is a
-    // platform's business rather than a fault. Section 247 measured the opposite on macOS, so this
+    // platform's business rather than a fault. On macOS the close succeeds, so this
     // is the arm for a platform where the handle dies immediately: it says what happened without
     // calling it a failure, because reporting it as one would teach an operator to ignore the line
     // when it is real.

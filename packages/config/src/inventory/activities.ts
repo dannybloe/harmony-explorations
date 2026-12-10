@@ -23,14 +23,10 @@ import { EDGE_CODES, PANEL_LEFT, touchOwner, touchPageOf } from './touch.ts';
  * The instruction that writes a state variable, `STATE_WRITE_BASE + index`, taken from `actions.ts`
  * rather than declared again here.
  *
- * **It said `0x80 | index`, "one instruction with a five bit field"<!--superseded-->, and the code
- * adds.** For every
- * index below 128 the two spellings produce the same byte, so nothing could go wrong; the five is
- * what is wrong, and it under-claims what this reader depends on. The corpus reaches index **93**,
- * seven bits, and `calibration_h600`'s own activity variable is 34, whose chain is measured working
- * in section 121. So a reader "correcting" the code to match the comment's arithmetic would be
- * harmless and one narrowing the field to five bits would break the Harmony 600 calibration sample.
- * Section 139.
+ * **The index is seven bits, not five.** For every index below 128 `0x80 | index` and the addition
+ * produce the same byte. The corpus reaches index **93**, and `calibration_h600`'s own activity
+ * variable is 34, whose chain is measured working, so narrowing the field to five bits would break the
+ * Harmony 600 calibration sample.
  */
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 
@@ -50,9 +46,9 @@ function activityVariable(c: Container): StateVariable | undefined {
  * How many activities the config defines, or undefined when it has no name tree to say so.
  *
  * @privateRemarks
- * The count is the variable's highest value rather than its number of values, and section 121 is why:
- * the values are `0` upward with one of them, `idleActivityValue`, meaning no activity, so `highest`
- * of `highest + 1` values are activities. The calibration is the pair of section 58: a config compiled
+ * The count is the variable's highest value rather than its number of values: the values are `0`
+ * upward with one of them, `idleActivityValue`, meaning no activity, so `highest` of `highest + 1`
+ * values are activities. The calibration is a pair: a config compiled
  * by Logitech's own service for exactly one activity, read off the remote afterwards, reports one. A
  * safe mode container reports zero, and it is the one container whose lists write the idle value.
  */
@@ -66,21 +62,16 @@ export interface ActivityBinding {
    * The value written into `CurrentActivityState`.
    *
    * @privateRemarks
-   * **Zero is an activity like any other**, which corrects the reading section 86 gave: it said value<!--superseded-->
-   * 0 is "no activity running" and the rest are the activities. The idle value is the record's own
-   * `first`, and section 273 replaced the description that used to sit here with a rule: the variable
-   * takes `0` to `second`, those values are exactly the activities plus the idle one, and `second` is
-   * the activity count, on 15 of 15 user configs. **Where the idle one sits is what varies**, the
-   * maximum on 12 and inside the run on 3. `idleActivityValue` is that number and no binding writes it.
+   * **Zero is an activity like any other**, not "no activity running". The idle value is the record's own `first`, and
+   * the rule is: the variable takes `0` to `second`, those values are exactly the activities plus the idle one, and
+   * `second` is the activity count, on 15 of 15 user configs. **Where the idle one sits is what varies**, the maximum
+   * on 12 and inside the run on 3. `idleActivityValue` is that number and no binding writes it.
    */
   activity: number;
   /** Index into `modePages`, which is the screen the button belongs to. */
   page: number;
   /**
    * The tagged list's key code: an event type in `0xC0` and a scan code in `0x3F`.
-   *
-   * @privateRemarks
-   * Section 17.
    */
   tag: number;
   /** The scan code alone, which is what a silhouette would eventually name. */
@@ -108,9 +99,6 @@ export interface ActivityBinding {
  * The closure is a count. The number of base slot 10 lists that write the variable equals the
  * activity count exactly, in every container that has a name tree, across four architectures. So
  * there is one such list per activity and no spares.
- *
- * Section 120.
- * section 112. The touch hit map was proposed in `CLAUDE.md` as a third route and was wrong.
  */
 export function activityBindings(c: Container): ActivityBinding[] {
   const variable = activityVariable(c);
@@ -186,12 +174,10 @@ export function activityWriterCount(c: Container): number | undefined {
 /**
  * The value `CurrentActivityState` holds when no activity is running.
  *
- * Base slot 13's record states it, at +0x00, the field section 60 read as an initial value and marked
- * **unconfirmed** because nothing had been traced to it. This is the confirmation, and it comes from
- * the other side: it is exactly the value no activity binding writes, in all 15 user configs. The
+ * Base slot 13's record states it, at +0x00, the value it holds when the config is generated, and it
+ * is exactly the value no activity binding writes, in all 15 user configs. The
  * agreement is not arithmetic, because on 3 of the 15 the idle value sits **inside** the run and an
- * activity holds the maximum, so no rule of the form "the top value is idle" can fit. Section 273
- * states the whole numbering rule, of which this is one row.
+ * activity holds the maximum, so no rule of the form "the top value is idle" can fit.
  *
  * The arch 9 safe mode container is the single case where a list **does** write it, and that is why
  * it reports zero activities: its one list returns the remote to idle rather than starting anything.
@@ -211,7 +197,7 @@ export interface ActivityScreens {
 /**
  * What a base slot 14 case does when it is one instruction: its program is a single `0x11` queueing
  * an action list instruction, then the end, which is every case of the records keyed by the activity
- * on the Harmony One and on the Harmony 600, 650 and 700, sections 279 and 290. Undefined for any
+ * on the Harmony One and on the Harmony 600, 650 and 700. Undefined for any
  * other program, so a caller asking "does this case enter a mode" cannot be answered by a longer one.
  */
 export function caseQueued(c: Container, address: number): Instruction | undefined {
@@ -255,9 +241,6 @@ export function caseQueued(c: Container, address: number): Instruction | undefin
  * Cases for values no activity binds are ignored, and so is a binding with no case, which is exactly
  * what a composed activity is before its screen is composed. Undefined when the walk reaches no such
  * record or more than one, since two candidates would be a guess.
- *
- * @privateRemarks
- * section 279.
  */
 export function activityScreens(c: Container): ActivityScreens | undefined {
   const variable = activityVariable(c);
@@ -391,7 +374,6 @@ export interface ActivityName {
  * @privateRemarks
  * A wrapped label is a Harmony 525's and nothing else here. Three pages of one Harmony One configuration
  * bind activities on scans {50,51,52}, {50,48,49} and {48,49}.
- * section 112; section 121; section 124; section 125.
  */
 export function activityNames(c: Container): ActivityName[] {
   const bindings = activityBindings(c);
@@ -426,10 +408,10 @@ export function activityNames(c: Container): ActivityName[] {
     const mine = bindings.filter((b) => b.activity === activity);
     const binding = mine[0] as ActivityBinding;
     // **The page comes from the first binding and the scans from all of them**, which is only sound
-    // because all of an activity's keys are on one page, section 120. That closure was measured and
+    // because all of an activity's keys are on one page. That closure was measured and
     // then depended on with nothing stating it: were it ever to fail, the label would be looked up
     // on one page using scans from another and come back plausible. 0 counterexamples in the corpus,
-    // so this refuses a container rather than guarding against one that exists. Section 139.
+    // so this refuses a container rather than guarding against one that exists.
     if (mine.some((b) => b.page !== binding.page)) continue;
 
     // Hop one: every mode the chain enters. The bound list may enter one itself, and the base slot 9
@@ -476,7 +458,7 @@ export function activityNames(c: Container): ActivityName[] {
   //
   // The alternative was dropping a string every activity says, on the ground that it distinguishes none
   // of them. It fixes exactly the same eight names and costs a pass, because the chrome rule one hop
-  // later then has less to work with rather than more. Section 124.
+  // later then has less to work with rather than more.
   const candidatesFor = (spec: Spec, wrapped: boolean): Map<string, ScreenString> => {
     const { binding, spoken } = spec;
     const target = pages[binding.page];
@@ -593,12 +575,12 @@ export function activityNames(c: Container): ActivityName[] {
   };
 
   // **On a Harmony One the label is stated rather than matched**, so that route runs first and the
-  // string matching above only sees what it leaves. Section 125: the mode page's `lead` byte indexes
+  // string matching above only sees what it leaves: the mode page's `lead` byte indexes
   // base slot 17's hit map, so the key that starts an activity has a rectangle, and the label is the
   // text the firmware's own hit test puts inside it. No containment, no chrome rule and no propagation,
   // which is why the eight activities of `one_config` resolve where every string based rule failed:
   // its three activity pages draw their labels on the same rows and bind different scan codes to them,
-  // and that is the contradiction section 121 proved rather than a shortfall in the matching.
+  // and that is a contradiction rather than a shortfall in the matching.
   for (const spec of specs) {
     const page = pages[spec.binding.page];
     if (page === undefined) continue;
@@ -636,7 +618,7 @@ export function activityNames(c: Container): ActivityName[] {
   // configuration draws: a candidate drawn identically on a screen of neither the page's mode nor the
   // activity's own is chrome, the way the device lists' title "Devices" is. Only as a tie break, and only
   // where it leaves a candidate, so a label some device's page happens to draw too is never lost when it
-  // is the only one. Section 379.
+  // is the only one.
   const drawnByMode = new Map<string, Set<number>>();
   records.forEach((record, mode) => {
     for (const page of record.pages) {
@@ -689,7 +671,7 @@ export function activityNames(c: Container): ActivityName[] {
   // Hop five, and only for what is left: **a label the menu wraps onto a second row**, which is the
   // Harmony 525 and nothing else here. Its menu is two columns of two lines each, so an activity's own
   // label is drawn as two strings on consecutive rows, and matching one row at a time returns a
-  // fragment. `docs/findings.md` section 121 has the layout.
+  // fragment.
   //
   // A fallback rather than a rule, and deliberately: a wrapped candidate is only looked for once an
   // activity has failed to resolve on single rows, so this pass can add a name and cannot change one.
@@ -772,24 +754,6 @@ function continuations(one: ScreenString, rows: readonly ScreenString[]): string
  * list may name another, so an unbounded walk would visit most of base slot 10 for every activity.
  */
 const CHAIN_DEPTH_LIMIT = 3;
-/**
- * `resolveLabel` was here and is gone, which is a removal this file records rather than performs
- * quietly.
- *
- * It had **zero callers** and it implemented the rule section 124 refuted: it accepted a page string
- * that merely **contained** one of the activity's spoken strings, or was contained by it, where the
- * live route in `activities` requires an exact match first and falls back to containment only after.
- * That is not a style difference. An activity's chain enters the mode that lists the devices, so every
- * activity says every device's name, and reading containment as sufficient let one label be claimed by
- * all four activities of an arch 8 (Harmony 880) config and then dropped from all four as chrome. The
- * corpus wide figure sat at 23 of 35 for a day because of it, and three of those 23 were fragments of a
- * wrapped label belonging to a different activity than the one they were reported for.
- *
- * So the measurement that decides between the two copies already existed, in section 124, and the copy
- * that lost is the one that was removed. That order matters here: the rule is to reproduce the
- * disagreement and find an external answer **before** deleting either half, and the answer in this case
- * is the calibration pair, whose three devices and two activities were chosen before the bytes existed.
- */
 
 /** What a base slot 9 entry is for, which is one of three things and not one of two. */
 export type HandlerSetRole = 'unselected' | 'activity' | 'idle';
@@ -797,9 +761,8 @@ export type HandlerSetRole = 'unselected' | 'activity' | 'idle';
 /**
  * Every base slot 9 entry with what it is for, which settles what the table corresponds to.
  *
- * `reference/config-format/modes-and-keys.md` recorded this as not established and offered "devices and activities
- * together" as the reading the counts support. It is not: a device never has an entry, and the count
- * is a fixed per model prefix plus one entry per activity plus exactly one more. Section 272.
+ * Not devices and activities together, as the counts might suggest: a device never has an entry, and the count
+ * is a fixed per model prefix plus one entry per activity plus exactly one more.
  *
  * * **`unselected`**: an entry no `0x1F` in the configuration ever selects. These are a contiguous
  *   prefix in all fifteen user configurations, 7 entries long on arch 8 and arch 12 (Harmony One),
@@ -833,9 +796,6 @@ export function handlerSetRoles(c: Container): HandlerSetRole[] {
 export interface Activity extends ActivityName {
   /**
    * The base slot 9 set the chain selects: the activity's own key map while it runs.
-   *
-   * @privateRemarks
-   * Section 39.
    */
   set: number;
   /** The devices it addresses, by infrared group, ascending. */
@@ -878,9 +838,6 @@ export interface ActivityKey {
  *
  * The union is over the whole set rather than over the start sequence alone, deliberately: an activity
  * that sends the volume to a receiver is using that receiver whether or not it switched it on.
- *
- * @privateRemarks
- * section 120.
  */
 export function activities(c: Container): Activity[] {
   const codes = infraredCodesPerList(c);
@@ -918,18 +875,17 @@ export function activities(c: Container): Activity[] {
  * The handler set entry that runs an activity's start sequence.
  *
  * A base slot 9 set's tagged list carries key bindings, whose tags are key codes with an event type
- * in the top two bits (section 17), and a handful of entries below `0x80` that are not keys. Three
+ * in the top two bits, and a handful of entries below `0x80` that are not keys. Three
  * of those appear in this corpus, tags 1, 2 and 5, and **tag 1 is the start sequence**: over 21
  * containers it holds 735 of the 917 quantity instructions any low tag reaches and every power on
  * delay `powerOnInstructions` finds, and reading one out shows it switching each device on, setting
  * the inputs, switching off what the activity does not want and finally writing
  * `CurrentActivityState`.
  *
- * The other two are named by what fires them, section 313: the activity switch runs the activity
+ * The other two are named by what fires them: the activity switch runs the activity
  * being left with tag 2 and the one being entered with tag 1, and when the activity asked for is the
  * one already running it runs it with tag **5** instead. Tag 5 exists on the same 92 set entries and
- * re-sends **only** the input commands, with no power change. This docstring called that the shape of
- * a fix it chain<!--superseded--> while what fires it was unread. Tag 2 writes state variables and
+ * re-sends **only** the input commands, with no power change. Tag 2 writes state variables and
  * reaches 5 sends in the whole corpus. Neither is read further here, because neither carries a power
  * on delay.
  */
@@ -1091,7 +1047,7 @@ function walkSteps(
  * `set` is a base slot 9 handler set index, as `activityBindings` reports it. The walk follows
  * `0x7F` into nested lists and follows a state variable write into the base slot 13 transition it
  * triggers, which is where the sends actually live: the start list writes `TV_Power = 1` and the
- * code goes out because that variable's 0 to 1 transition runs a list, section 86.
+ * code goes out because that variable's 0 to 1 transition runs a list.
  *
  * **Depth and revisits are bounded and that is not a detail.** A transition can write a variable
  * whose transition writes the first one back, so the walk carries a visited set per branch and a

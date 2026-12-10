@@ -1,6 +1,5 @@
 /**
- * Drive a Harmony Touch's sync down end to end through the answerer, `src/touchsync.ts`,
- * under decision 29.
+ * Drive a Harmony Touch's sync down end to end through the answerer, `src/touchsync.ts`.
  *
  *   node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder>
  *   HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 \
@@ -29,7 +28,7 @@
  *   scripts build the changed ones.
  * * `--document <lab file> --account <lab file>`: **the sync an application calls, on the bench**, as
  *   `write-config.ts --document` is for the Harmony One. The document is a recipe as the toolkit keeps one, of
- *   version 2, decision 43; one of the earlier form, with a block of the Touch's own, is refused naming the converter,
+ *   version 2; one of the earlier form, with a block of the Touch's own, is refused naming the converter,
  *   `describeTouchDocument`, before anything is opened. It is checked, built, made into a set at the account's addresses and answered by `syncDocument` on
  *   `@freeharmony-sdk/remote/write`, which hands the set to the same `answerTouchSync` the other two modes call. The account is
  *   the lab file `touch-nothing-set.ts --describe-account` writes: Context's seven fields, the tuning device's
@@ -47,20 +46,20 @@
  *   **A remote not found** is refused with the check a person can make, `TOUCH_NOT_FOUND`: a cable that carries
  *   power and no data charges the remote while the computer never sees it.
  * * `--adopt`: **the bench's way to try the door an application adopts a user's own Touch through**, `adoptTouch`,
- *   decision 47. It is a write: the sync that changes nothing, every document the remote hands up given back under
- *   a tag of ours and the rest answered 304, and then each of the six the sync did not have in hand read back, a put
- *   naming it with the tag held, the request list handing it over and the put cleared, decision 51, so the record holds
+ *   through its adoption record. It is a write: the sync that changes nothing, every document the remote hands up given
+ *   back under a tag of ours and the rest answered 304, and then each of the six the sync did not have in hand read
+ *   back, a put naming it with the tag held, the request list handing it over and the put cleared, so the record holds
  *   a body of each; **then each favourites document the sync asked for**, the same way under a tag made for its read
  *   back, kept beside the six in the record's own field, an empty list where the remote asked for none; **and a list of
  *   the pictures the sync asked for**, by address and tag with no bytes, of which it prints the count alone. The record
- *   it returns goes to the lab's `adopted/touch.json`, never
- *   overwritten without `--force`, since a sync through it compares the remote against it. **A read back that stopped
- *   after its put** leaves the record saying which document is still queued, and `--adopt --take-up` takes it up: no
- *   sync, the queued document read back without a put of its own and every other the record holds no body of, the
- *   record replaced by the one completed and the one before kept beside it as `.before`. **The bench's own rail
- *   on top of the library's**: the library adopts any Touch, which is the point of the door, so before anything acts
- *   this reads the identity file through the read only route and refuses a unit that is not the lab's
- *   `units/touch.txt`. Without `--commit` it enumerates and prints the plan, and opens nothing.
+ *   it returns goes to the lab's `adopted/touch.json`, never overwritten without `--force`, since a sync through it
+ *   compares the remote against it. **A read back that stopped after its put** leaves the record saying which document
+ *   is still queued, and `--adopt --take-up` takes it up: no sync, the queued document read back without a put of its
+ *   own and every other the record holds no body of, the record replaced by the one completed and the one before kept
+ *   beside it as `.before`. **The bench's own rail on top of the library's**: the library adopts any Touch, which is
+ *   the point of the door, so before anything acts this reads the identity file through the read only route and refuses
+ *   a unit that is not the lab's `units/touch.txt`. Without `--commit` it enumerates and prints the plan, and opens
+ *   nothing.
  * * `--adopted touch` with `--document`: the same sync, through that record instead of the lab's unit record and
  *   account addresses: a keeper `adopted-document`, the remote compared with the record before anything is
  *   delivered, and after a written result the record it returns kept in place of the old one, which goes beside it
@@ -136,7 +135,6 @@
  *
  * **`--unchanged --commit` ran three of the first four syncs on the bench unit**, and `--set --commit` the
  * other, which the remote committed, `packages/remote/test/touch/touch-answer-rule-runs.test.ts`.
- * This said nothing in the script had been run against a remote<!--superseded--> until a preflight read the runs.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';

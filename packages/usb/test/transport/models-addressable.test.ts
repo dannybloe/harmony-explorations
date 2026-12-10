@@ -12,11 +12,11 @@ import { validateRegionByte, ADDRESSABLE_ARCHITECTURES } from '../../src/interna
 import { MODELS_BY_SKIN } from '@freeharmony-sdk/base/models';
 
 test('a model states an architecture this library may not be able to address', () => {
-  // The docstring said "only architectures `packages/usb` can address are here", and the table
-  // carries 2, 3, 7, 8 and 10, none of which has an entry in `FLASH_TOP_BYTE_BOUND` or a window
-  // table. The direction is safe, since `regionOf` then refuses every address, and the sentence is
-  // what a caller trusts when deciding whether the field is usable. Corrected to say enumerate
-  // rather than address, and pinned here. Section 139.
+  // The table carries 2, 3, 7 and 10, none of which has an entry in `FLASH_TOP_BYTE_BOUND` or a
+  // window table, so the docstring says the models are those `packages/usb` can enumerate rather
+  // than address. The direction is safe, since `regionOf` then refuses every address, and the
+  // sentence is what a caller trusts when deciding whether the field is usable, so it is pinned
+  // here.
   const stated = new Set(Object.values(MODELS_BY_SKIN).map((m) => m.architecture));
   const addressable = new Set(ADDRESSABLE_ARCHITECTURES);
   const unaddressable = [...stated].filter((a) => !addressable.has(a)).sort((a, b) => a - b);

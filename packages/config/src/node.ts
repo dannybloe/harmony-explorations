@@ -1,5 +1,5 @@
 /**
- * The codec's Node entry, `@freeharmony-sdk/config/node`: the main entry whole, and what reads the disk, plan 013 decision 5. A
+ * The codec's Node entry, `@freeharmony-sdk/config/node`: the main entry whole, and what reads the disk. A
  * Node caller, a script, a test, the bench or FreeHarmony's main process, imports from here; a
  * renderer imports `@freeharmony-sdk/config`, which reaches no Node module, `test/package/mainentry.test.ts`. A Node caller that also
  * needs `./build` or `./internal`, which load anywhere, imports this entry as well, since loading it is what

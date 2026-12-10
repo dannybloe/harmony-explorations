@@ -249,7 +249,7 @@ test('the Touch\'s own documents name every press the five runs heard but one, a
       }
     }
     assert.equal(named, 69);
-    // The one frame nothing reads, 12 s after the power off codes in 3.2's first step, which the test notes record.
+    // The one frame nothing reads, 12 s after the power off codes in 3.2's first step.
     assert.equal(unnamed, 1);
     assert.equal(bluray, 18);
   });

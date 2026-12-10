@@ -507,7 +507,7 @@ function viewOf(outcome: AgreedLearnOutcome): LearnOutcomeView {
  * hears it, so the press the remote heard can reach the monitor's list after the remote's first report of it.
  *
  * @privateRemarks
- * Measured on the bench Harmony 650 on 0.2, the three learns of two agreeing presses in `docs/test-notes/harmony-650.md`:
+ * Measured on the bench Harmony 650 on 0.2, in its three learns of two agreeing presses:
  * in the seven sessions whose remote heard a press after it said to press, its first report came from 115 ms before
  * the monitor's first frame of that press to 425 ms after it, inside the press's repeats. Those moments are the
  * session's "press now" less three seconds plus its reports' moments, which puts each report a little later than it

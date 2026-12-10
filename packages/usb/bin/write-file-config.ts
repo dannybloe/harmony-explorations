@@ -1,5 +1,5 @@
 /**
- * Put a configuration onto a Harmony 300 or Harmony 350, and read it back, under decision 26.
+ * Put a configuration onto a Harmony 300 or Harmony 350, and read it back.
  *
  *   node packages/usb/bin/write-file-config.ts --unit h350 --config <file> --backup <file>
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1 node packages/usb/bin/write-file-config.ts \
@@ -22,9 +22,9 @@
  * the chunks, the check, the flush on `m`, the close, a read back compared byte for byte, and the
  * reboot unless `--no-reboot`. Every line is also appended to a journal beside `--config`, one per run,
  * because the open destroys what was there and a killed run's account of itself is then the only
- * record of what it sent, section 243.
+ * record of what it sent.
  *
- * * `--unit` names the lab record, `h350` or `h300`, decision 26. Record one with
+ * * `--unit` names the lab record, `h350` or `h300`, the two permitted units. Record one with
  *   `read-file-identity.ts --product 0xc124 --record h350`. The record is compared with `/sys/guid` read
  *   off the remote, which is the only thing on the cable that tells the two models' units apart, since
  *   both enumerate as `0xC124`. The skin the identity file states is checked against the label too, as
@@ -58,7 +58,7 @@ const cli = commandLine({
 });
 
 /**
- * The units decision 26 permits, and the skin each one's identity file states: the library's own list, as an
+ * The permitted units, and the skin each one's identity file states: the library's own list, as an
  * independent review of moving the run into the library asked, so this script and an application cannot hold two that differ.
  */
 const UNITS = FILE_FAMILY_UNITS;

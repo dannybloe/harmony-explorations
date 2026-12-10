@@ -1,7 +1,6 @@
 /**
  * Which action lists a configuration names, and dropping the ones nothing names: the renumbering of base
- * slot 10 that the Harmony 600, 650 and 700's assembly runs as its step 12, `docs/findings.md` sections 362
- * and 364.
+ * slot 10 that the Harmony 600, 650 and 700's assembly runs as its step 12.
  *
  * `listCallSites` finds every instruction that names an action list, `namedLists` the lists something
  * reaches, `dropLists` takes lists out and renumbers every place that names one after them, and
@@ -9,9 +8,9 @@
  * structures, the action lists, the tagged lists, the timers, the state transitions, the screen programs,
  * the number senders and base slot 8's leading list, and name no remote.
  *
- * **Scope, decision 16**: the holders were enumerated and the renumbering measured on arch 14 (Harmony 600, 650 and 700) compiles,
- * `h650_test_config_clean` among them, sections 360 and 362, and the Harmony 600, 650 and 700's assembly was
- * the first caller. **On the Harmony One as well**, section 421: base slots 10 and 8 read
+ * **Scope**: the holders were enumerated and the renumbering measured on arch 14 (Harmony 600, 650 and 700) compiles,
+ * `h650_test_config_clean` among them, and the Harmony 600, 650 and 700's assembly was
+ * the first caller. **On the Harmony One as well**: base slots 10 and 8 read
  * through `archSlot`, the census finds 102324 sites over the nineteen One compiles and every list nothing reaches
  * drops out of each with every check passing, and the One family's `withoutTourAndAssistant` is the second
  * caller. On the test setup's donor the 27 three byte runs `lo hi 7F` the walk does not hold sit in no action list,
@@ -54,16 +53,15 @@ export interface ListCallSite {
 
 /**
  * Every instruction in the container that names an action list, which is opcode `0x7F` and nothing
- * else, section 34: the action lists' own calls, every tagged list (mode key maps, page lists, their
+ * else: the action lists' own calls, every tagged list (mode key maps, page lists, their
  * second copies, base slot 9's entries), the timers, the state transitions, every instruction a screen
- * program queues (where base slot 14's cases lead, section 279), the number senders and base slot 8's
+ * program queues (where base slot 14's cases lead), the number senders and base slot 8's
  * leading list.
  *
  * **The one enumeration a renumbering of base slot 10 can rest on**, the same role `stateVariableSite`
  * plays for variables, and the same hazard if it is short: a site it misses keeps naming the old index
- * and the configuration parses and runs the wrong list. The walk of section 360's `orphans.ts` read
- * the same holders but only the first instruction a value map case's program queues and not the number
- * senders, which did not matter there, since it counted only what a composition stopped naming. It matters for a renumbering: every list a screen
+ * and the configuration parses and runs the wrong list. So it reads every instruction a value map case's
+ * program queues and the number senders as well, not only the first instruction: every list a screen
  * program queues is named by that program and by nothing else, 5769 on `h650_test_config_clean`.
  * An instruction reached twice, a list two tables share, is one site.
  */
@@ -89,9 +87,9 @@ export interface InstructionSite {
  * reached twice is one site.
  *
  * **Measured on the Harmony One too**: for `0x7F` it finds 3067 sites on
- * `harvest_one_two_devices`, the figure section 413's blind reviewer counted by a walk of its own, where reading
+ * `harvest_one_two_devices`, the figure a separate walk also counted, where reading
  * raw slots 10 and 8 found 1553. The holders were enumerated on arch 14 (Harmony 600, 650 and 700) compiles,
- * sections 360 and 362, and on the nineteen arch 12 (Harmony One) compiles, section 421. **Which architectures the
+ * and on the nineteen arch 12 (Harmony One) compiles. **Which architectures the
  * `archSlot` reading changes**: none on arch 14 (Harmony 600, 650 and 700) and arch 9 (Harmony 525), whose base and
  * raw slots 8 and 10 coincide. Not checked on the others, where it changes what the walk reads: arch 8 (Harmony 880
  * and 885) maps base 8 and 10 to raw 9 and 11, arch 10 (Harmony 890 and 895) has no base slot 8 (the leading list is
@@ -113,8 +111,8 @@ export function instructionSites(c: Container, opcode: number): InstructionSite[
   const offsetOf = (address: number): number | undefined => c.blobOffsetOf(address);
 
   // The two sections read by slot, each through `archSlot`: base slot 10 and base slot 8 are raw slots 11 and 9 on
-  // the Harmony One, which inserts a NULL at raw slot 8, so reading raw slots 10 and 8 there walked base slot 9's
-  // handler sets as if they were action lists and the inserted NULL as the leading list, section 421.
+  // the Harmony One, which inserts a NULL at raw slot 8, so reading raw slots 10 and 8 there would walk base slot 9's
+  // handler sets as if they were action lists and the inserted NULL as the leading list.
   const tableSlot = rawSlotOf(c, ACTION_LIST_TABLE_SLOT);
   const leadSlot = rawSlotOf(c, BINDING_SLOT);
 
@@ -142,12 +140,12 @@ export function instructionSites(c: Container, opcode: number): InstructionSite[
   for (const at of pageListCopies(c)) tagged(at, 'page list copy');
   for (const address of handlerSets(c)?.addresses ?? []) tagged(offsetOf(address), 'base slot 9 entry');
 
-  // A timer's one instruction, `u8 kind; u24 duration; u16 operand; u8 opcode`, section 43.
+  // A timer's one instruction, `u8 kind; u24 duration; u16 operand; u8 opcode`.
   for (const timer of timers(c)?.records ?? []) {
     const at = offsetOf(timer.address);
     if (at !== undefined) add(at + 4, 'timer');
   }
-  // A transition, `u8 zero; i16 from; i16 to; u16 operand; u8 opcode`, section 86.
+  // A transition, `u8 zero; i16 from; i16 to; u16 operand; u8 opcode`.
   for (const record of stateRecords(c) ?? []) for (const value of record.values) add(value.start + 5, 'state transition');
   // An instruction a screen program queues, opcode 17's three operand bytes.
   for (const [, program] of reachablePrograms(c)) {
@@ -162,7 +160,7 @@ export function instructionSites(c: Container, opcode: number): InstructionSite[
       if (from !== undefined) for (let d = 0; d < digits.instructions.length; d += 1) add(from + INSTRUCTION_LENGTH * d, 'number sender');
     }
   }
-  // Base slot 8's leading list: a count, then one instruction per entry point, section 286.
+  // Base slot 8's leading list: a count, then one instruction per entry point.
   const lead = leadSlot === undefined ? undefined : c.sections[leadSlot];
   const leadAt = lead === undefined || lead.isNull ? undefined : offsetOf(lead.address);
   if (leadAt !== undefined) for (let k = 0; k < u8(blob, leadAt); k += 1) add(leadAt + 1 + INSTRUCTION_LENGTH * k, 'leading list');
@@ -173,8 +171,7 @@ export function instructionSites(c: Container, opcode: number): InstructionSite[
 /**
  * The action lists something reaches: named by a site outside every action list, or called by a list
  * that is reached. A list only lists that nothing reaches call, a dead chain, is not reached, which is
- * where this differs from section 360's walk, which dropped lists until nothing changed and so kept a
- * chain that calls itself round.
+ * so a chain that calls itself round is dropped as well.
  */
 export function namedLists(c: Container, sites: readonly ListCallSite[] = listCallSites(c)): Set<number> {
   const calls = new Map<number, number[]>();
@@ -217,7 +214,7 @@ export interface DroppedLists {
  *
  * Refuses, rather than leaving a wrong index behind: a dropped list that something reached still names
  * (outside the dropped lists themselves), a dropped list below `floor`, which is where the wiring's
- * front sits and where an index is the firmware's and not ours, section 347, a dropped list whose piece
+ * front sits and where an index is the firmware's and not ours, a dropped list whose piece
  * carries more than the list, and a piece anything but base slot 10's table names. The result is laid
  * out by `layOutContainer`, so every address moves with it.
  *

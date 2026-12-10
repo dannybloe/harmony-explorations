@@ -12,7 +12,7 @@
  *
  * The version block says which **model** this is and nothing about which **unit**: two Harmony Ones
  * report identical blocks, which is the whole reason the write rails could not tell them apart.
- * Section 226. `--record` adds one `READ_FLASH` of the 64 byte identity block in the remote's own
+ * `--record` adds one `READ_FLASH` of the 64 byte identity block in the remote's own
  * program memory and writes it to `../lab/units/<label>.txt`, which is what those rails compare a
  * connected remote against.
  *
@@ -37,10 +37,9 @@
  * one exchange away and unreachable without writing a script.
  *
  * The field worth the trip is **software type**: 0 in normal operation and 4 in safe mode, which are
- * Logitech's own values. Section 87 derived the safe mode column of its table from the images rather
- * than from a remote, so a live 4 is a first. Field 6, the platform, is `0x00` for a remote in safe
- * mode or a bootloader and `0x0C` on a Harmony One running normally, so the two fields corroborate
- * each other.
+ * Logitech's own values, read from the images; a live 4 is the remote's own word for it. Field 6,
+ * the platform, is `0x00` for a remote in safe mode or a bootloader and `0x0C` on a Harmony One
+ * running normally, so the two fields corroborate each other.
  *
  * Nothing is written and no rail is touched; see `packages/usb/src/rails.ts`.
  */
@@ -126,7 +125,7 @@ try {
 
   if (record !== undefined) {
     // One more read, of internal program memory rather than the config flash. The count is 64 and
-    // even, which is a rail: an internal read of an odd count never terminates, section 94.
+    // even, which is a rail: an internal read of an odd count never terminates.
     const block = await remote.readUnitIdentity();
     if (!identifiesAUnit(block)) {
       fail('\nthis remote\'s identity block carries no per unit value: its two GUID fields are '

@@ -1,6 +1,6 @@
 /**
  * The infrared half of composing a device, shared by every family that stores its codes as base slot 5
- * records, plan 007. Until that plan it opened `compose.ts`, and it reads as it did:
+ * records:
  *
  * Compose a device into a config: the insertions of `docs/adding-a-device.md` phase 6, built on the
  * relocation pass and on the stated code emitters, and nothing else new.
@@ -18,18 +18,16 @@
  *
  * **What a block stores is not what the emitter speaks.** `blockOfStatedCode` returns merged
  * intervals, one pulse per physical interval, because two adjacent words of one kind are one
- * interval and no receiver can see the join, section 164. A duration word holds fifteen bits, so a
+ * interval and no receiver can see the join. A duration word holds fifteen bits, so a
  * long silence is spelled as several words, and phase 7 measured the generator's spelling rather
- * than assuming one: `compiledBlockWords` below, section 174. Reading merges back to the same
+ * than assuming one: `compiledBlockWords` below. Reading merges back to the same
  * train whatever the split, which is what lets the spelling be a convention and not a meaning.
  *
  * Read only towards hardware, like `relocate.ts`: the result is bytes in memory.
  */
-// **The opcodes come from the one place each is named**, and until 6 September 2026 this file had
-// its own `SEND_INFRARED` and its own `RUN_ACTION_LIST` beside the copies in `inventory.ts` and
-// `sections.ts`. All correct, none able to see the others: the state `isa.py`'s docstring forbids.
-// Plan 007 removed the screen opcodes `compose.ts` still spelled and the seven private copies of
-// `0x7E` across the codec, which `inventory.ts` names as `ENTER_MODE` now.
+// **The opcodes come from the one place each is named**, `inventory.ts` and `sections.ts`, `0x7E` as
+// `ENTER_MODE` among them: private copies, all correct and none able to see the others, are the
+// state `isa.py`'s docstring forbids.
 import { joinedGaps } from '../catalogue/archive.ts';
 import { hexOf, u24 } from '../support/bytes.ts';
 import { Writer } from '../container/emit.ts';
@@ -60,10 +58,6 @@ export interface ComposeCommand {
    * the name cannot read is one the table's block and the held power step cannot be built for either. The
    * catalogue composer passes this for every command, so the record is built from one reading of the
    * string, the one `make prontocheck` holds against the archive's renderings.
-   *
-   * @privateRemarks
-   * Section 359.
-   * section 231.
    */
   readonly read?: StatedCode;
   /**
@@ -95,9 +89,6 @@ export interface ComposeCommand {
    * `leadInUs` given goes in front of the frames, which is how the Harmony 880 and 885 compiles open one,
    * with the device's delay between devices, `reference/infrared/sending.md`, "The delay between devices on the
    * Harmony 880 and 885".
-   *
-   * @privateRemarks
-   * sections 306 to 309; section 309. A person's hold is requirement R89.
    */
   readonly holdMs?: number;
   /**
@@ -105,9 +96,6 @@ export interface ComposeCommand {
    * played, so the block lasts the hold at least and less than one frame more, where a catalogue power step's hold is
    * counted as Logitech's compiler counts it, at the lengths the definition states, `longPressBlockOfStatedCode`.
    * Absent, the catalogue's count, so a command nobody tuned is built as before.
-   *
-   * @privateRemarks
-   * Requirement R89.
    */
   readonly holdAsPlayed?: true;
   /**
@@ -121,9 +109,6 @@ export interface ComposeCommand {
    *
    * A record with no held block does not repeat, so a wait is refused there rather than written into a block nothing
    * waits on: a command held for a time, `holdMs`, and a code whose family has no held block.
-   *
-   * @privateRemarks
-   * Requirement R89.
    */
   readonly heldDelayUs?: number;
   /**
@@ -131,9 +116,6 @@ export interface ComposeCommand {
    * after them, `RecipeSending.heldPaceMs`, since the firmware replays the held block whole for as long as the key is
    * down, `reference/config-format/infrared-records.md`, "Once, held and tail". Set as the wait is, by the silence after
    * the block's last frame. Absent, the protocol's frame length. Refused on a record with no held block, as the wait is.
-   *
-   * @privateRemarks
-   * Requirement R89.
    */
   readonly heldPaceUs?: number;
   /**
@@ -149,10 +131,6 @@ export interface ComposeCommand {
    * out and gets the table's block, or a refusal where it has none. **Given, they win over the table's
    * block**: a table block carries the count of the one device it
    * was measured on, so where the caller has derived another one the table's is the wrong one.
-   *
-   * @privateRemarks
-   * The table's block won over them until section 350.
-   * sections 348 and 350.
    */
   readonly blocks?: StatedBlocks;
   /**
@@ -174,9 +152,6 @@ export interface ComposeCommand {
    * stated, its carrier and each group's runs written as its blocks word for word, `learnedBlock`, and `stated` only
    * names it in a refusal. Nothing the catalogue says of a code is asked, and nothing of the composer's own per command
    * parameters is put on it: a hold, a lead in, a held wait and a pace are refused, since the runs are the record.
-   *
-   * @privateRemarks
-   * R19; decision 51.
    */
   readonly learned?: ComposeLearned;
 }
@@ -214,9 +189,6 @@ export interface StatedBlocks {
    * six second silence, on the Harmony One, 650 and 700, and `Microsoft 36 Bit`'s constant release on the
    * contributed Harmony 880 or 885 configurations, the two distinct tails measured. Absent for a code
    * naming no release group.
-   *
-   * @privateRemarks
-   * section 127; section 365.
    */
   readonly release?: readonly Pulse[];
 }
@@ -233,9 +205,6 @@ export interface ToggledCode {
  * the frames that time sends; a step that is not still gets a record of its own, the
  * ordinary press without its lead in silence, which is what every power step record Logitech compiled
  * for the Harmony 650 holds, measured on three devices word for word.
- *
- * @privateRemarks
- * section 309.
  */
 export interface ComposePowerStep {
   readonly stated: string;
@@ -254,9 +223,6 @@ export interface ComposePowerStep {
    * The silence in front of this step's record where a person stated one for the command it sends,
    * `RecipeSending.leadInMs`: it stands over the family's, `SendShape.powerStep`, for this step alone, as a
    * person's lead in stands over the 50 ms an ordinary command gets, `ComposeCommand.leadInUs`. Absent, the family's.
-   *
-   * @privateRemarks
-   * Requirement R89.
    */
   readonly leadInUs?: number;
 }
@@ -265,10 +231,10 @@ export interface ComposePowerStep {
 export const COMPILED_LEAD_IN_US = 50000;
 
 /**
- * A whole block's words the way Logitech's generator spells them, phase 7 and section 174: the
+ * A whole block's words the way Logitech's generator spells them, phase 7: the
  * lead-in silence first where one is given, every long silence split under the half word rule, and
  * the trailing gap ending in a **one microsecond** space carved out of it. All of it physically
- * nil, since two adjacent spaces are one interval, section 164; adopted so a composed block is the
+ * nil, since two adjacent spaces are one interval; adopted so a composed block is the
  * block their generator would have written, and checked by respelling every block of their own
  * compiles, both generator eras.
  *
@@ -278,20 +244,20 @@ export const COMPILED_LEAD_IN_US = 50000;
  * half first. 50000 is `32767, 17233`; 40222 is `20111, 20111`; 500000 is fourteen maximals then
  * `20631, 20631`.
  *
- * **The microsecond comes off the trailing gap before the gap is split, not after**, section 309.
- * This carved it off the last word of the split until 2 October 2026, which gives the same words
- * except where the split ends in a balanced pair whose total is odd: the Panasonic family's 74801 is
- * `32767, 21016, 21017, 1` in every compile and was `32767, 21017, 21016, 1` here. Over every block
+ * **The microsecond comes off the trailing gap before the gap is split, not after**.
+ * Carving it off the last word of the split gives the same words except where the split ends in a
+ * balanced pair whose total is odd: the Panasonic family's 74801 is `32767, 21016, 21017, 1` in every
+ * compile and `32767, 21017, 21016, 1` carved last. Over every block
  * of the corpus and the compiles, carving first is the only spelling that fits on thousands and
  * carving last is the only one on none.
  */
 export function compiledBlockWords(
   pulses: readonly Pulse[], leadInUs = 0,
-  // **A release block is spelt without the carved microsecond**, section 365: every record
+  // **A release block is spelt without the carved microsecond**: every record
   // tail of every configuration in the lab ends on its gap or a mark, never on the one microsecond word.
   options: { readonly carve?: boolean } = {},
 ): IrPulse[] {
-  // **A silence handed over in chunks is spelt whole**, section 359: Logitech's definition route states a
+  // **A silence handed over in chunks is spelt whole**: Logitech's definition route states a
   // gap longer than a word as chunks of one word each, `joinedGaps` in `archiveblock.ts`, and the rule below
   // can only be applied to a silence it sees whole. Spelt chunk by chunk, `Microsoft 30 Bit`'s 68643 was
   // 32767, 32767 and 3109 where Logitech writes 32767, 17938 and 17938.
@@ -379,9 +345,6 @@ function withLength(
  * Generic: the bound is the library's reading of a block and the same on every family whose records this composer
  * builds, the Harmony One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, each of which states it as
  * its own, `Family.sendingRanges`. What a remote's record player makes of a block near the bound is not read.
- *
- * @privateRemarks
- * R89.
  */
 const MOST_DURATIONS_IN_A_BLOCK = IR_BLOCK_LIMIT / 2 - 1;
 const LONGEST_BLOCK_MS = Math.floor((MOST_DURATIONS_IN_A_BLOCK * IR_PULSE_MAX) / 1000);
@@ -442,7 +405,7 @@ export interface ComposedGroup {
  * Maximal words first and the remainder last, and a zero remainder moved off by one microsecond so
  * no word terminates the block early. **This is a legal spelling, not the generator's**: phase 7
  * measured theirs and it is `compiledBlockWords`, whose gaps obey the half word rule and whose
- * trailing gap ends in a one microsecond word, section 174. This stays as the plain splitter the
+ * trailing gap ends in a one microsecond word. This stays as the plain splitter the
  * spelled form builds on, and reading merges either back to the same train.
  */
 export function blockWordsOf(pulses: readonly Pulse[]): IrPulse[] {
@@ -461,13 +424,10 @@ export function blockWordsOf(pulses: readonly Pulse[]): IrPulse[] {
   return out;
 }
 
-// **`FIRMWARE_STATE_VARIABLE_MAX` is imported rather than restated**, and this file declared its own
-// `FIRMWARE_STATE_VARIABLE_MAX = 12` beside it until 6 September 2026. The two were equal and the pairing was
-// worse than an ordinary duplicate: the rails below read this file's copy while `compose.test.ts`
-// imported the other one, so the check and the test that says the check is right were reading
-// different constants. Section 138 is the reading, that the firmware owns variables 0 to 12 on every
-// architecture, and section 284 the correction, that it owns 0 to 17 on arch 8, 12 and 14, so the
-// rails below ask `firmwareStateVariableMax` for the container's own architecture.
+// **`FIRMWARE_STATE_VARIABLE_MAX` is imported rather than restated**, so the rails below and the test
+// that says they are right read one constant. The firmware owns variables 0 to 12 on every
+// architecture and 0 to 17 on arch 8, 12 and 14, so the rails below ask `firmwareStateVariableMax`
+// for the container's own architecture.
 
 /**
  * Append entries to one of the counted pointer tables, which is the one growth every section
@@ -476,7 +436,7 @@ export function blockWordsOf(pulses: readonly Pulse[]): IrPulse[] {
 export function appendTableEntries(
   c: Container, slot: number, targets: readonly number[],
 ): Uint8Array {
-  // The caller names a table, so an empty one is one, section 376.
+  // The caller names a table, so an empty one is one.
   const table = c.pointerArrayAt(slot, true);
   if (table === undefined) throw new ComposeError(`slot ${slot} does not read as a pointer table`);
   const at = table.start + table.length;
@@ -525,12 +485,12 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
     if (command.holdMs !== undefined) {
       if (heldTimed) throw new ComposeError(`${noRepeat}: a command held for a time is sent once, for that long, and does not repeat`);
       // No held block: the record is played once, its frames counted for the hold. A lead in is the caller's,
-      // none by default, section 309, the device's delay between devices on the Harmony 880 and 885. The default
+      // none by default, the device's delay between devices on the Harmony 880 and 885. The default
       // path's bytes are held word for word against Logitech's Harmony 650 and 700 compiles, held steps included,
       // by "a device composed from the catalogue switches with the records and the wiring Logitech compiles for
       // it" in `test/compose/devicepower.test.ts`, which passes unchanged since the lead in became the caller's.
       if (command.held === true) throw new ComposeError('a held power step has no held block');
-      // A held step is cut from the press, section 309, and no compile here holds a held step of a code
+      // A held step is cut from the press, and no compile here holds a held step of a code
       // naming a release group, so where its release would go is not seen.
       if (given?.release !== undefined) {
         throw new ComposeError(`${command.stated} names a release group, and no compile shows a held power step of one`);
@@ -548,7 +508,7 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
       }
       return { once: irBuildBlock(compiledBlockWords(block, command.leadInUs ?? 0)) };
     }
-    // The caller's blocks, derived at the device's count, where it gives them, sections 348 and 350;
+    // The caller's blocks, derived at the device's count, where it gives them;
     // the table's block otherwise, whose count is the one device's it was measured on.
     const once = given === undefined ? blockOfStatedCode(read, undefined, 'once') : [...given.once];
     if (once === undefined || once.length === 0) {
@@ -560,11 +520,11 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
     if (command.held === true && held === undefined) {
       throw new ComposeError(`${read.family} has no measured held block and one was demanded`);
     }
-    // The release goes behind the third pointer, section 365, spelt as any trailing block is.
+    // The release goes behind the third pointer, spelt as any trailing block is.
     const release = given?.release === undefined || given.release.length === 0 ? undefined : [...given.release];
     if (heldTimed && held === undefined) throw new ComposeError(noRepeat);
 
-    // A person's wait and pace, R89: the first block made to last the wait from its first frame and the held block the
+    // A person's wait and pace: the first block made to last the wait from its first frame and the held block the
     // pace, each by the silence after its last frame, which is where the protocol's own frame length entered the block.
     // Untimed, the blocks are the code's as they were.
     const { heldDelayUs, heldPaceUs } = command;
@@ -595,7 +555,7 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
       built.push(learnedGroups(command, command.learned));
       continue;
     }
-    // The caller's reading where it gives one, which is the definition's, section 359.
+    // The caller's reading where it gives one, which is the definition's.
     const read = command.read ?? statedCode(command.stated);
     if (read === undefined) throw new ComposeError(`not a catalogue code: ${command.stated}`);
     const entry = statedProtocol(read.family);
@@ -613,7 +573,7 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
   }
 
   // Lay the hole out: blocks first, deduplicated by content the way the corpus shares them,
-  // section 61, then the records, then the group's own record array.
+  // then the records, then the group's own record array.
   const blockAt = new Map<string, number>();
   const blocks: Uint8Array[] = [];
   let cursor = 0;
@@ -651,7 +611,7 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
           periodNs: one.periodNs,
           start,
           encoding: IR_CLASS_STREAM,
-          // Once, held and tail per group, section 127; the tail is the release where the code names one.
+          // Once, held and tail per group; the tail is the release where the code names one.
           pointers: one.groups.flatMap((group) => [
             base + group.once,
             group.held === undefined ? 0 : base + group.held,
@@ -703,7 +663,7 @@ function learnedGroups(
 /**
  * **Why one command's record cannot be built**, in the composer's own words, or undefined where it can: the record
  * built as `composeIrGroup` builds every record, by the one derivation, and thrown away. Asked before anything is
- * composed by a check of a person's tuning of a command, `RecipeSending`, R89, so the words a document is refused with
+ * composed by a check of a person's tuning of a command, `RecipeSending`, so the words a document is refused with
  * beforehand are the ones the composer would refuse it with: a hold shorter than one press, a hold on a family with no
  * stated segment lengths, a held block demanded of a family that has none, a wait or a pace for a held key on a record
  * that does not repeat or not longer than the frames it is counted over, and a block too long for this library to read

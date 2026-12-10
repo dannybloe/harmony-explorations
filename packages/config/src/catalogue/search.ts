@@ -1,6 +1,6 @@
 /**
  * Finding a device, the contract: one question asked of every source at once, each result saying where it came from,
- * and the device fetched as a definition a document carries, decision 41.
+ * and the device fetched as a definition a document carries.
  *
  * **Why the libraries ask and not the application.** A device can come from the infrared archive on disk, from the
  * same archive over the network a device at a time, from Logitech's service and from a library of the user's own
@@ -86,9 +86,6 @@ export function matchOf(typed: string, candidate: string): number {
  * What a person typed to find a device: the manufacturer and the model number as text, typing errors allowed,
  * and the kind of device where they chose one. A field left out is not asked about, so a model typed alone is searched
  * for under every manufacturer, where a source can.
- *
- * @privateRemarks
- * R9.
  */
 export interface DeviceQuery {
   readonly manufacturer?: string;
@@ -113,17 +110,11 @@ export interface FoundDevice {
   readonly match: number;
   /**
    * The versions of its code set, where the source holds several; the first is the one fetched unless another is asked for.
-   *
-   * @privateRemarks
-   * R10.
    */
   readonly versions?: readonly string[];
   /**
    * The name a person gave the device, for a result of their own library, where two entries of one model are told
    * apart by it; absent for a result of a catalogue.
-   *
-   * @privateRemarks
-   * R96.
    */
   readonly name?: string;
 }
@@ -141,9 +132,6 @@ export interface CarriedDevice {
   /**
    * The release of the catalogue the definition was fetched at, where the source states one: the archive over the
    * network names its release by its tag. Kept with the definition, `RecipeDefinition.release`.
-   *
-   * @privateRemarks
-   * R96.
    */
   readonly release?: string;
   /**
@@ -151,9 +139,6 @@ export interface CarriedDevice {
    * or with no command a part of the device's definition. Absent where everything was carried, as from the archive.
    * Logitech's service serves a code with no definition of its family, so a command whose family our rhythm table does
    * not rebuild is not carried and named here, and never guessed.
-   *
-   * @privateRemarks
-   * R82.
    */
   readonly notCarried?: readonly { readonly command?: string; readonly reason: string }[];
 }
@@ -172,9 +157,6 @@ export interface DeviceSource {
 /**
  * Where a network source keeps what it fetched, so a device asked for twice is fetched once. The application's:
  * a folder, a browser's storage, or nothing at all in a test. Keys are the paths the source asked for.
- *
- * @privateRemarks
- * R81.
  */
 export interface DeviceCache {
   get(key: string): Promise<Uint8Array | undefined>;
@@ -193,9 +175,6 @@ export interface NetworkArchiveOptions {
 /**
  * One search over every source at once: the results of all of them in one list, best first, each naming
  * its source. A source that fails does not fail the search; what it said is in `failed`.
- *
- * @privateRemarks
- * R82 and R9.
  */
 export interface DeviceSearch {
   readonly found: readonly FoundDevice[];
@@ -207,9 +186,6 @@ export interface DeviceSearch {
  * manufacturer and model so that the order is the same on every run, cut to the query's limit. A source that throws
  * is named in `failed` with what it said and the others' results stand, since one source being away is the ordinary
  * case and not a reason to show nothing.
- *
- * @privateRemarks
- * R82.
  */
 export async function findDevices(sources: readonly DeviceSource[], query: DeviceQuery): Promise<DeviceSearch> {
   const settled = await Promise.allSettled(sources.map(async (source) => source.find(query)));
@@ -228,9 +204,6 @@ export async function findDevices(sources: readonly DeviceSource[], query: Devic
  * Fetch one result's definition from the source that found it; `version` chooses among `FoundDevice.versions`.
  * Refused, as an `ArchiveError`, where the result names a source that was not handed in: a result is only good with
  * the sources it came from.
- *
- * @privateRemarks
- * R10.
  */
 export async function fetchDevice(
   sources: readonly DeviceSource[], found: FoundDevice, options?: { readonly version?: string },

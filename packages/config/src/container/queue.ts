@@ -4,11 +4,10 @@
  * **A Harmony does not interpret an action list. It spools one into a ring and drains it.** The
  * ring holds 120 bytes, which is exactly 40 three byte instructions, and it is the only one: a
  * key press, a state change, a display band announcement and an action queued by the host, which
- * on arch 14 is command state `0x34` of a version request with a payload (section 326) and not the
+ * on arch 14 is command state `0x34` of a version request with a payload and not the
  * `WRITE_MISC` selector libconcord calls `MISC_QUEUE_ACTION`, all push into the same 40 slots that a
- * running activity or sequence is occupying. Section 34
- * found the ring on arch 14 (Harmony 600 and 700) and section 238 read the rest of the machine on
- * arch 12 (Harmony One), where the hazard was measured.
+ * running activity or sequence is occupying. The ring was found on arch 14 (Harmony 600 and 700) and
+ * the rest of the machine read on arch 12 (Harmony One), where the hazard was measured.
  *
  * The main loop is three calls: execute one instruction, then rotate whatever that instruction
  * pushed from the tail to the head, then service the rest of the system. So **opcode `0x7F` is a
@@ -19,8 +18,7 @@
  * **Every push is dropped in silence when the ring is full.** The three push routines each test
  * the count first and return, with no status a caller checks and no error anywhere. So a config
  * whose lists demand more than 40 instructions in flight does not fail: it runs, and some of what
- * it asked for never happens. That is the hazard class `docs/findings.md` section 238 records, and
- * it is why `assertQueueFits` refuses rather than warns.
+ * it asked for never happens. That is why `assertQueueFits` refuses rather than warns.
  *
  * What the model does **not** cover is what arrives from outside: a key press, a touch, a timer.
  * Those push into the same ring, so the peak here is a floor on what a config demands and the
@@ -113,7 +111,7 @@ export function runOver(
  * So a peak reported here is a **lower bound** on what the config demands, which is the right
  * direction for a refusal: over the ceiling proves loss, under it proves nothing.
  *
- * `0x7D` and `0x7C` reach the send queue instead and put nothing back here, which is section 236.
+ * `0x7D` and `0x7C` reach the send queue instead and put nothing back here.
  */
 function enqueuedBy(
   instruction: Instruction,

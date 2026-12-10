@@ -1,7 +1,7 @@
 /**
  * **The bench Harmony 665 and Harmony 600, each on the one version the libraries support for it, taken through every
  * firmware step**: the dump, an install of its own firmware file, a repair from safe mode through its adoption record
- * and a reset, R69 to R71 and R97.
+ * and a reset.
  *
  * **What was run.** On the 665, on 0.5: `read-firmware.ts`, read only; `install-firmware.ts --file
  * harmony-665-0.5-35c1687e.zip --commit` from the application, since 0.5's install request is read; then, in safe mode
@@ -33,10 +33,10 @@
  * still held a delay.
  *
  * **What this does not show**: the 650 and 700, whose runs are `install-650-runs.test.ts` and
- * `install-700-runs.test.ts`; the screen after each step, seen at the bench and in the test notes. **Which
+ * `install-700-runs.test.ts`; the screen after each step, seen at the bench. **Which
  * architectures**: 14, the Harmony 600 and 665, one unit each and one run of each step.
  *
- * **Sources checked first**: the units' test notes, `reference/architectures/harmony-600-650-700/firmware.md`, and the
+ * **Sources checked first**: `reference/architectures/harmony-600-650-700/firmware.md`, and the
  * headers of `installFirmware`, `repairRemote` and `resetRemote`.
  */
 import { test } from 'node:test';

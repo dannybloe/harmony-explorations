@@ -45,7 +45,7 @@ const TARBALLS = join(RELEASE, 'tarballs');
 /**
  * The packages a release carries, in dependency order, each with the folders it needs at run time beside its
  * compiled code. Not here on purpose: `lab`, which locates a private folder an application does not have, so no
- * released package may depend on it, decision 45, and `testkit`, `bench`, `probe` and `keyreader`, which an
+ * released package may depend on it, and `testkit`, `bench`, `probe` and `keyreader`, which an
  * application never builds on.
  */
 interface Shipped {

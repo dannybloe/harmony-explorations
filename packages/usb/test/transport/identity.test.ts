@@ -1,7 +1,7 @@
 /**
  * Which unit is on the cable, tested on synthetic blocks in the real block's shape.
  *
- * Section 226. No lab and no hardware: the values that identify a real remote live in the private
+ * No lab and no hardware: the values that identify a real remote live in the private
  * lab, so this file works on blocks built here, in the layout `reference/usb-protocol/commands.md` read off three
  * remotes. The one thing it must get right is the trap, and that is the first test.
  */
@@ -119,7 +119,7 @@ test('the block is read from the page and offset three remotes confirmed', () =>
   assert.equal(IDENTITY_OFFSET, 0xf400);
   assert.equal(IDENTITY_BYTES, 64);
   // And the count is even. An internal read of an odd count never terminates and hangs the remote,
-  // section 94, so this is a rail and not a preference.
+  // so this is a rail and not a preference.
   assert.equal(IDENTITY_BYTES % 2, 0);
 });
 

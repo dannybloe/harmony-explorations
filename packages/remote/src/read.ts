@@ -61,7 +61,7 @@ export interface RemoteProfile {
    * is silent below `0x800000`, while the container's `end_addr` and every section pointer inside
    * it are `0x02xxxx`. Reading the length as `end_addr - configBase` then gives a negative number,
    * which is how this was found rather than assumed. Defaults to `configBase`, which is what the
-   * two bench architectures do. `docs/findings.md` section 76.
+   * two bench architectures do.
    */
   readonly containerBase?: number;
   /**
@@ -78,8 +78,7 @@ export interface RemoteProfile {
  */
 export const PROFILES: readonly RemoteProfile[] = [
   { productId: 0xc121, model: 'Harmony One', architecture: 12, configBase: 0x040000, configEnd: 0x400000 },
-  // **`configEnd` was `0x400000` here until 29 August 2026 and the part is 2 MiB.** It came from
-  // concordance's 3904 KiB, which section 88 refuted: the arch 14 firmware refuses every flash
+  // **The part is 2 MiB, whatever concordance's 3904 KiB says**: the arch 14 firmware refuses every flash
   // address at or above `0x200000`, and four routes agree on the size, the validator's own bound,
   // the `FLASH` field's capacity byte, the part number, and the bench remote. The bound is the
   // architecture's rather than the bench unit's, so it covers a Harmony 700 as well.
@@ -99,7 +98,7 @@ export const PROFILES: readonly RemoteProfile[] = [
   // `0x010000`, `0x020000` and `0x030000` are silent, `0x820000` returns `AHCM`.
   //
   // The region is still 384 KiB, ending at `0x880000`, because the flash is a 512 KiB 25F040 and
-  // base slot 2 puts the log area above the config. `docs/findings.md` section 76.
+  // base slot 2 puts the log area above the config.
   { productId: 0xc111, model: 'Harmony 525', architecture: 9, configBase: 0x820000,
     configEnd: 0x880000, containerBase: 0x020000 },
   // **The Harmony 880 and 885 read their configuration at `0x020000`, one address space.** The
@@ -216,9 +215,6 @@ export interface ConfigRead {
    * window is verified by the sequence check and the whole file by the end marker and the trailer
    * checksum, but a link that needs them constantly is a fault somebody should see. Zero is the
    * normal value and the one worth noticing when it changes.
-   *
-   * @privateRemarks
-   * Section 223.
    */
   readonly retries: number;
   /**
@@ -231,9 +227,6 @@ export interface ConfigRead {
    *
    * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
    * remotes.
-   *
-   * @privateRemarks
-   * Decisions 47, 48 and 52; R3.
    */
   readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
   /**
@@ -279,12 +272,10 @@ export function isSilence(err: unknown): boolean {
  * command after the device was opened, each followed immediately by a run that worked from end to
  * end including a 1232237 byte config read. The Harmony 600 has not done it. So the honest
  * description is "the One sometimes drops the first command", not a general rule. A third
- * occurrence, `docs/findings.md` section 155, narrowed what the cases share to idleness: no
- * restart, nothing unplugged and no command sent before it. The firmware has since been read, and
- * idleness was the time and not the cause: the first report after the remote's USB layer starts is
- * dropped unanswered on every build read, `reference/usb-protocol/transport.md`, "The first report
- * after the USB layer starts". The occurrences are in `docs/test-notes/harmony-one.md`, "The first
- * command dropped after idling".
+ * occurrence narrowed what the cases share to idleness: no restart, nothing unplugged and no command
+ * sent before it. In the firmware idleness is the time and not the cause: the first report after the
+ * remote's USB layer starts is dropped unanswered on every build read,
+ * `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
  *
  * Everything after the first command stays strict. Retrying the bulk reads too would be a wider
  * workaround than the evidence supports, and it would turn a genuinely failing transfer into an
@@ -327,8 +318,8 @@ export async function readConfig(
   for (let at = head.length; at < header.length; at += chunk) {
     const count = Math.min(chunk, header.length - at);
     // **A window is retried, because a read is idempotent and the failure it has is transient.**
-    // Section 223, and the loop that does it is `readFlashWindow` in `@freeharmony-sdk/usb`, shared
-    // with the two region readers, which once had no retry and stopped on the first lost chunk. Its docstring carries the measurement and the bound. What stays here is the
+    // The loop that does it is `readFlashWindow` in `@freeharmony-sdk/usb`, shared with the two region
+    // readers. Its docstring carries the measurement and the bound. What stays here is the
     // decision it encodes: this layer knows a config read has no side effect, so this layer is the
     // one that asks again, and `readFlash` underneath goes on reporting rather than absorbing.
     const got = await readFlashWindow(reader, profile.configBase + at, count, options.onRetry);
@@ -355,9 +346,9 @@ export async function readConfig(
   // And the second closure, which is the boot validator's own test rather than ours. A transfer can
   // insert bytes without losing any: two reads of one Harmony 890 came back with whole 54 byte
   // chunks duplicated, 16 in one and 2 in the other, and both files parsed, resolved every pointer
-  // and were wrong. `docs/findings.md` section 122. The marker check above catches a net shift; this
+  // and were wrong. The marker check above catches a net shift; this
   // catches damage that leaves the length alone. Both are weak on their own and neither is free to
-  // skip: the checksum is blind to two transposed words, section 41.
+  // skip: the checksum is blind to two transposed words.
   const stored = byteUtil.u16(bytes, bytes.length - TRAILER_CHECKSUM_OFFSET);
   const computed = trailerChecksum(bytes);
   if (stored !== computed) {

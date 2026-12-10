@@ -1,5 +1,5 @@
 /**
- * Turning a stored pulse train back into the bit frame a device sees, `docs/findings.md` section 133.
+ * Turning a stored pulse train back into the bit frame a device sees.
  *
  * `ir.ts` reads a record as durations, which is what the firmware sends and therefore all the format
  * work needed. This module goes one level up and is deliberately **protocol agnostic**: consumer
@@ -7,17 +7,14 @@
  * needs to know which half carries the length and nothing else. It does not name the protocol, decode
  * an address or a command, or check a parity bit.
  *
- * Why that is worth having. A duration stream can be compared to another duration stream and to
- * nothing else, so two codes are either byte identical or unrelated. A **frame** can be compared to a
- * number written down somewhere else, which is what made section 133 possible: the frames a config
- * carries were matched against a catalogue of named commands, and a scan code got the name of the
- * button that sends it. It is also the first half of what learning a code needs, since what comes off
- * the remote during a capture is a duration stream too, section 98.
+ * Why that is worth having. A duration stream can be compared to another duration stream and to nothing else, so two
+ * codes are either byte identical or unrelated. A **frame** can be compared to a number written down somewhere else:
+ * the frames a config carries are matched against a catalogue of named commands, so a scan code gets the name of the
+ * button that sends it. It is also the first half of what learning a code needs, since what comes off the remote during
+ * a capture is a duration stream too.
  *
- * **It decodes and it encodes the frame, and only the frame.** This said "this is a decoder and not an
- * encoder" until 23 August 2026, on the reasoning that going the other way needs the protocol because
- * the timings, the header, the repeat and the trailing gap are protocol facts the bits do not carry.
- * Half of that is measured and wrong, section 152: a record states its own timings, so the frame comes
+ * **It decodes and it encodes the frame, and only the frame.** Going the other way needs no protocol
+ * for the timings: a record states its own timings, so the frame comes
  * back from five durations read off the record itself, exactly, on every one of the 3502 records in
  * the corpus that read as a frame. What the bits genuinely do not carry is everything **after** the
  * frame, the closing mark and the silence, and that stays undecided rather than being guessed at, so
@@ -51,10 +48,8 @@ export interface IrFrame {
  * A mark or a space, in microseconds.
  *
  * @privateRemarks
- * Exported since 22 August 2026, because FreeHarmony holds a command's durations in exactly this shape
- * and needed to frame them. It could not: every entry point here took a container and a record number,
- * so the only way to reuse the decoder was to copy it, and a second copy of a derivation is the one
- * thing this workspace refuses. `framesOfPulses` is the entry point that fixed that.
+ * Exported because FreeHarmony holds a command's durations in exactly this shape and frames them
+ * without a container: `framesOfPulses` is that entry point, so the decoder is never copied.
  */
 export interface Pulse {
   mark: boolean;
@@ -78,9 +73,8 @@ function pulses(words: readonly number[]): Pulse[] {
 /**
  * A duration above this is a gap rather than a bit, so it ends the frame.
  *
- * **Both thresholds are tuned, and this said they are not.** The claim was "every bit duration in the
- * corpus is under 1800 us and every terminator is 32767, so the threshold has three orders of
- * magnitude of room", and the terminator is not what either constant separates a bit from. Measured
+ * **Both thresholds are tuned.** The terminator, 32767, is not what either constant separates a bit
+ * from. Measured
  * over every record the reader frames: the largest duration actually consumed as a bit is **1850**, in
  * 20 records, and the smallest duration at or above 2000 anywhere in a framed record's block is
  * **2230**. So `TRAILING_GAP_US` sits 7.5% above the largest bit and 10% below the smallest gap, which
@@ -92,20 +86,18 @@ function pulses(words: readonly number[]): Pulse[] {
  * are asserted in `test/infrared/irframe.test.ts` so widening either constant has to be a decision rather than
  * a habit.
  *
- * **It was 4000 and a real protocol broke it**, section 161, and 8000 is measured rather than picked.
- * `JerroldO1 16 Bit` carries a set bit as a space of **4505**, so every record of it read as nothing at
- * all. Over every record that frames, in the nineteen containers and in the compiled sample, the longest
- * duration consumed as a bit is **3480** and the smallest that **ends** a frame is **15300**, so the
- * window between them holds nothing and 4505 sits inside it. This keeps a factor of 2.3 above the
- * longest bit and 1.9 below the smallest gap, where 4000 had 1.15 above and sat **below** a real bit.
+ * **8000 is measured rather than picked.** `JerroldO1 16 Bit` carries a set bit as a space of **4505**, so at 4000
+ * every record of it reads as nothing at all. Over every record that frames, in the nineteen containers and in the
+ * compiled sample, the longest duration consumed as a bit is **3480** and the smallest that **ends** a frame is
+ * **15300**, so the window between them holds nothing and 4505 sits inside it. This keeps a factor of 2.3 above the
+ * longest bit and 1.9 below the smallest gap.
  *
- * **Raising it alone would have been worse than leaving it**, which is why it took two goes: 45 records
- * of three arch 8 (Harmony 880) configs carry a mid frame gap of **4480**, twenty five microseconds
- * below Jerrold's set bit, and at 8000 they read as a plausible sixteen bit frame they are not. No
- * constant separates those two cases. `oneFlatLength` below is what does, and it has to be in place for
- * this value to be safe.
+ * **Raising it alone is not safe**: 45 records of three arch 8 (Harmony 880) configs carry a mid frame gap of **4480**,
+ * twenty five microseconds below Jerrold's set bit, and at 8000 they read as a plausible sixteen bit frame they are
+ * not. No constant separates those two cases. `oneFlatLength` below is what does, and it has to be in place for this
+ * value to be safe.
  *
- * What stops the headerless convention swallowing a lead in now that 4490 is under the threshold is
+ * What stops the headerless convention swallowing a lead in with 4490 under the threshold is
  * `TRAILING_GAP_US` on the other half: a header's mark is thousands of microseconds, so the pair is
  * consumed and the walk stops one bit in, which is under `MIN_BITS`.
  *
@@ -144,7 +136,7 @@ const SPLIT_RATIO = 1.4;
 /**
  * Whether the half of the pair that carries no bit is one length, as a frame's definition requires.
  *
- * **This is the structural test no duration threshold can do**, section 163. `GAP_US` had to rise to
+ * **This is the structural test no duration threshold can do**. `GAP_US` had to rise to
  * read a protocol whose set bit is a 4505 space, and 45 biphase records of three arch 8 (Harmony 880)
  * configs carry a mid frame gap of 4480, so a constant cannot tell the two apart. This can: a Jerrold
  * record's marks are 495 throughout while its spaces take two lengths, which is what a pulse distance
@@ -156,15 +148,15 @@ const SPLIT_RATIO = 1.4;
  * The opening one may differ, which is `firstMark` and is measured rather than tolerated: the Sharp
  * family opens at 270 against 260 for every later cell.
  *
- * **What it cost is written down in section 163**: the 148 records that used to read under **both**
- * conventions now read under none, so the biconditional that identified a two pointer group record by
- * that ambiguity, section 134, holds in one direction only. Those records are biphase and `biphaseFrames`
+ * **What it costs**: 148 records that read under **both** conventions without it read under none, so
+ * the biconditional that identified a two pointer group record by
+ * that ambiguity holds in one direction only. Those records are biphase and `biphaseFrames`
  * reads them, which is why the loss is acceptable and not free.
  *
- * **It demanded exact equality until 24 August 2026 and that was too strict**, section 165. Logitech's
- * own generator emits a flat half of 433 on one cell and 434 on the next, and it emits a Pioneer code
- * whose mark is 560 before a short space and 594 before a long one, so ten records of the compiled
- * sample read as nothing at all. The test is now that the flat half does not **split**, by the same
+ * **Exact equality is too strict**. Logitech's own generator emits a flat half of 433 on one cell and
+ * 434 on the next, and it emits a Pioneer code whose mark is 560 before a short space and 594 before a
+ * long one, so ten records of the compiled sample would read as nothing at all. The test is that the
+ * flat half does not **split**, by the same
  * `SPLIT_RATIO` the carried half has to split by, which makes the two halves' rules complementary
  * rather than one exact and one a ratio.
  *
@@ -225,13 +217,11 @@ function decode(d: readonly Pulse[], carries: FrameCarrier, headerPairs: number,
  * the parameter exists rather than the constant being wired in.
  *
  * @privateRemarks
- * **Whether one is right for every record here is open**, and the wording was "which is one in every
- * record here", which is a claim nothing checks. A structural test of it was tried on 13 August 2026
- * and was wrong in its own premise, taking a block's marks and spaces to alternate by position when
- * the flag is in the word: the first block of a Harmony One record can open with fourteen spaces of
- * 32767, which is a leading gap and neither a header nor a bit. So the question stands, and what would
- * settle it is a record whose frame is named outside this codec, which the calibration pair provides
- * for two configs and nothing provides for the rest.
+ * **Whether one is right for every record here is open.** A structural test must not take a block's marks and spaces to
+ * alternate by position, since the flag is in the word: the first block of a Harmony One record can open with fourteen
+ * spaces of 32767, which is a leading gap and neither a header nor a bit. So the question stands, and what would settle
+ * it is a record whose frame is named outside this codec, which the calibration pair provides for two configs and
+ * nothing provides for the rest.
  */
 export function irFrame(
   c: Container,
@@ -246,10 +236,10 @@ export function irFrame(
  * What one infrared record sends, in the two forms a comparison of two configurations holds it in: `frame`, its first
  * block decoded as `bits:value` in hex or `undecoded`, which is what a receiver hears; and `stored`, every block's words
  * joined, which is what the remote stores, so two records that send one frame a different number of times or with a
- * different hold still differ there, section 343.
+ * different hold still differ there.
  *
  * One derivation for both families' comparisons, the four slot family's `setupView` and the One family's
- * `oneView`, section 436: the second needed it per send where the first had it per list.
+ * `oneView`: the second needed it per send where the first had it per list.
  */
 export function recordSent(c: Container, record: number): { frame: string; stored: string } {
   const frame = irFrame(c, record);
@@ -263,12 +253,9 @@ export function recordSent(c: Container, record: number): { frame: string; store
  * Every convention under which a record's first block reads as a frame.
  *
  * @privateRemarks
- * **Usually one, sometimes both, often none**, and this said "which is one or none here" while the
- * test two files over asserts 3502 one, 0 both and 1128 none since section 163, which emptied the both
- * column. The list return type is kept for the shape rather than for a live population: a
- * list rather than a value: a record that decodes under both conventions is a warning, and `irFrame`
- * refuses it for exactly that reason. A summary of a closure that contradicts the test proving it, in
- * the direction of over-claiming, is the shape this repository keeps finding in its own prose.
+ * **Usually one, sometimes both, often none**: the test two files over asserts 3502 one, 0 both and
+ * 1128 none. The list return type is kept for the shape rather than for a live population: a record
+ * that decodes under both conventions is a warning, and `irFrame` refuses it for exactly that reason.
  */
 export function irFrames(c: Container, record: number, headerPairs = 1): IrFrame[] {
   const first = irHeaderPointers(c, record)[0];
@@ -299,8 +286,6 @@ export function irFrames(c: Container, record: number, headerPairs = 1): IrFrame
  * value, which forty five different commands cannot be. It costs those 45 and nothing else across the
  * corpus, since requiring a constant non carrying half already refuses everything else the merge
  * changes.
- *
- * section 164.
  */
 export function framesOfPulses(train: readonly Pulse[], headerPairs = 1, gapUs?: number): IrFrame[] {
   const d = fromFirstMark(mergedIntervals(train));
@@ -313,7 +298,7 @@ export function framesOfPulses(train: readonly Pulse[], headerPairs = 1, gapUs?:
 }
 
 /**
- * The gap bound a segment earns once the real gaps have been cut away, section 167.
+ * The gap bound a segment earns once the real gaps have been cut away.
  *
  * `GAP_US` cannot rise: a space of 8310 is a bit (`Short 11 Bit 2`) and a space of 8460 is a real frame
  * ending gap (`RCAV1 LF 24 Bit`'s inter frame silence), 1.8% apart, so no constant separates them. What
@@ -350,7 +335,7 @@ export function fromFirstMark(train: readonly Pulse[]): readonly Pulse[] {
  * words across one for one would hand the service a code with four short gaps in place of one long
  * one.
  *
- * **It lived in `irda.ts` and it belongs here**, section 164. It was written for Logitech's own
+ * **It lived in `irda.ts` and it belongs here**. It was written for Logitech's own
  * notation, where it is a fact about their recorder, and that read as though the merge were a
  * property of their format. It is a property of the emitter: an interval is a length of time the
  * carrier is on or off, and nothing about a stored word divides one interval from the next. So the
@@ -380,8 +365,7 @@ export function mergedIntervals(train: readonly Pulse[]): Pulse[] {
  * the three compiled samples, 2777 records, counting records whose every stated value is found: 4
  * explains 1848 and 6 explains exactly the same 1848, while 3 explains 1797 and 9 explains 1694.
  *
- * **The cut is not identical at 4 and 6, and saying so matters**, because the first version of this
- * paragraph claimed it was. They cut 72 of those 2777 records differently and still read the same
+ * **The cut is not identical at 4 and 6.** They cut 72 of those 2777 records differently and still read the same
  * numbers off them, which is a weaker and truer statement: the value is inside a range that does not
  * change the outcome rather than inside a gap where nothing happens. What 9 loses is
  * `Samsung 16 and 20 Bit`, whose separator is nine times its own clear bit exactly, and it cuts 293
@@ -399,35 +383,32 @@ const FRAME_BOUNDARY_FACTOR = 4;
  *
  * **Why this exists at all.** A stored command is often more than one frame: `Samsung 16 and 20 Bit`
  * sends a 16 bit frame, a 4495 microsecond separator and then a 20 bit frame, and their catalogue states
- * both values for one command. `decode` reads one frame from the start of a train, so before this the
- * whole thing was read as a single frame spanning both halves, which lands on a number nothing states.
- * Ten of the families in Logitech's catalogue were unanswered for that reason while their records sat in
- * the lab.
+ * both values for one command. `decode` reads one frame from the start of a train, so without this the
+ * whole thing reads as a single frame spanning both halves, which lands on a number nothing states:
+ * ten of the families in Logitech's catalogue.
  *
  * **`keepBoundary` is a real question and not a tidiness one, and both answers are needed.** The
  * separator terminates the frame before it, and whether it is *part* of that frame depends on which half
  * of the signal carries the bits:
  *
- * * on a **space carrying** protocol, keeping it makes it one more bit cell, and that refused every
+ * * on a **space carrying** protocol, keeping it makes it one more bit cell, which refuses every
  *   `Samsung` code;
  * * on a **mark carrying** protocol, the last cell is a mark, and a mark with no space after it is
- *   unterminated, so dropping it refused every `Sony` code.
+ *   unterminated, so dropping it refuses every `Sony` code.
  *
- * Each half of that was found by breaking the other. A caller that does not know the protocol tries
+ * A caller that does not know the protocol tries
  * both, which is what `framesOfSegments` does, exactly as it already tries both bit conventions.
  *
- * **The train must be merged first**, section 164, and this deliberately does not merge it itself: a
+ * **The train must be merged first**, and this deliberately does not merge it itself: a
  * separator spelled as three maximum length words is one separator, and a caller that skipped the merge
  * would see three boundaries. Passing an unmerged train is a caller error rather than something to
  * paper over, so the merge is the caller's and stays visible at the call site.
  *
  * `factor` exists so that a test can vary it, which is the only thing that makes the claim about
  * `FRAME_BOUNDARY_FACTOR` checkable. **The claim is that the value sits inside a gap, not that 4 and 6
- * agree**: they cut 72 of 2777 records differently, as the docstring forty lines above this one has
- * said since that reading was corrected, while 9 cuts far more and differently in kind. This paragraph
- * restated the refuted "4 and 6 cut every record identically" until 29 August 2026, so the file argued
- * for its own constant using the reading it had already thrown out. A constant nothing can move cannot
- * be asserted either way, which is why the parameter exists.
+ * agree**: they cut 72 of 2777 records differently, as the docstring above says, while 9 cuts far
+ * more and differently in kind. A constant nothing can move cannot be asserted either way, which is
+ * why the parameter exists.
  */
 export function frameSegments(train: readonly Pulse[], keepBoundary: boolean,
                               factor = FRAME_BOUNDARY_FACTOR): Pulse[][] {
@@ -440,8 +421,8 @@ export function frameSegments(train: readonly Pulse[], keepBoundary: boolean,
     // **A boundary cannot fall inside the first few cells, and that is what excludes the header.** A
     // lead in is a mark and a long space, and on several families here that space is more than four
     // times the median, so a rule with no floor cuts the header off as a segment of its own and then
-    // every frame reads a bit short: a Samsung code came out as `15:400` rather than `16:400` and a
-    // 48 bit Kaseikyo one disappeared from a corpus record that used to read. A frame is at least
+    // every frame reads a bit short: a Samsung code comes out as `15:400` rather than `16:400` and a
+    // 48 bit Kaseikyo one disappears from a corpus record. A frame is at least
     // `MIN_BITS` bits, so a long space before that many cells have gone by is part of the frame.
     if (!one.mark && one.us >= median * factor && current.length >= 2 * MIN_BITS) {
       if (keepBoundary) current.push(one);
@@ -459,7 +440,7 @@ export function frameSegments(train: readonly Pulse[], keepBoundary: boolean,
  * Every frame a train can be read as, across both boundary conventions and both bit conventions.
  *
  * Deliberately not a replacement for `framesOfPulses`: that one answers "what is the frame at the start
- * of this train", which is what the biphase detector of section 134 and the timing measurement need, and
+ * of this train", which is what the biphase detector and the timing measurement need, and
  * this one answers "which numbers does this record carry". Duplicates are removed by `frameKey`, so a
  * single frame train answers exactly what `framesOfPulses` answers for it.
  *
@@ -467,7 +448,7 @@ export function frameSegments(train: readonly Pulse[], keepBoundary: boolean,
  * length, so there is nothing here that distinguishes a separator from a cell, and `biphaseFrames` reads
  * a whole train on its own terms.
  *
- * **Each segment is read at its own scale**, section 167: the reader's gap ceiling cannot rise as a
+ * **Each segment is read at its own scale**: the reader's gap ceiling cannot rise as a
  * constant, because a space of 8310 is a bit in one family and 8460 a real gap in another, and what
  * separates them is that within a segment the real gaps are already cut away. That is what lets
  * `Short 11 Bit 2` and `Videocrypt 11 Bit Toggle`, whose bits are spaces of up to 8310, read here while
@@ -491,7 +472,7 @@ export function framesOfSegments(train: readonly Pulse[], headerPairs = 1): IrFr
 }
 
 /**
- * How many copies of the code a block holds, section 258.
+ * How many copies of the code a block holds.
  *
  * **A copy is a segment holding at least half the pulses of the block's longest one.** That floor is
  * what excludes the short trailing gap `frameSegments` cuts as a segment of its own, and it is
@@ -520,9 +501,6 @@ export function blockCopies(words: readonly number[]): number {
  * Undefined where the record names no second block, which is 1927 of the corpus's 3387 records, since the count is then
  * not stated by anything a reader can match; and where the first block does not end in a copy of the held one, which on
  * the configurations read is the Harmony 525's records alone, whose blocks are not durations.
- *
- * @privateRemarks
- * section 258; section 127; section 228; section 348.
  */
 export function irSendsPerPress(c: Container, record: number): number | undefined {
   const pointers = irHeaderPointers(c, record);
@@ -554,9 +532,6 @@ export function irSendsPerPress(c: Container, record: number): number | undefine
  * on every record but three kinds: a short repeat frame, which the copies do not count
  * since it holds fewer than half a frame's pulses, a start that is a frame of its own, which the copies count as a
  * repetition, and the Harmony 525's records, whose blocks are not durations.
- *
- * @privateRemarks
- * section 228; section 258; section 348.
  */
 export function pressRepetitions(once: readonly Pulse[], held: readonly Pulse[]): number | undefined {
 
@@ -595,8 +570,6 @@ export function pressRepetitions(once: readonly Pulse[], held: readonly Pulse[])
  * the problem FreeHarmony has with Logitech's catalogue: that service states a protocol family and a
  * frame value and no durations at all, so the timings have to come from a record of the same family
  * that some configuration already holds.
- *
- * section 152.
  */
 export interface FrameTimings {
   /**
@@ -640,8 +613,8 @@ export interface FrameTimings {
    * real remote's configuration, is in the (mark, space) spelling.
    *
    * @privateRemarks
-   * Two things break the equivalence and section 230 found both by comparing against Logitech's own
-   * renderings of two million commands:
+   * Two things break the equivalence, both found by comparing against Logitech's own renderings of
+   * two million commands:
    *
    * * the constant half is **not constant**, `oneMark` being set. Then the shift attaches each cell's
    *   mark to the **previous** bit, so a set bit's longer mark goes out one position early.
@@ -668,9 +641,6 @@ export interface FrameTimings {
    * kept 29 catalogue commands out of reach. It is accepted **only on perfect correlation**: a mark
    * that varies within one space cluster is still a wobbling flat and still a refusal. `flat` stays
    * the clear cell's mark, and this field is the set cell's.
-   *
-   * @privateRemarks
-   * section 170.
    */
   oneMark?: number;
   /**
@@ -697,9 +667,6 @@ export interface FrameTimings {
    * section's as `closing`, and both must be **set** bits: every stated value of the family is odd, in
    * both sections, so a frame whose section ends in a zero has never been seen and is refused rather
    * than invented.
-   *
-   * @privateRemarks
-   * section 166.
    */
   sections?: readonly number[];
   /** The space carrying a non final section's last set bit. Present exactly when `sections` is. */
@@ -735,7 +702,7 @@ export function timingsOfFrame(
   const opening = flat.size === 2 && flats.length > 1
     && flats.slice(1).every((one) => one === flats[1]) && flats[0] !== flats[1]
     ? flats[0] : undefined;
-  // **The mark may ride with the bit**, section 170: two flat lengths are admitted when every cell
+  // **The mark may ride with the bit**: two flat lengths are admitted when every cell
   // whose space is the long one carries one mark and every cell whose space is the short one carries
   // the other, with no exception across the frame. That is a protocol with two (mark, space) pairs
   // and not a wobbling flat, which stays a refusal: a mark that varies inside one space cluster
@@ -796,7 +763,7 @@ export function pulsesOfFrame(t: FrameTimings, bits: number, value: bigint): Pul
   // train that no receiver could see and that our own decoder would then read as a bit cell.
   // Each half only where it has a length. A zero length interval is not an interval: emitting one would
   // put a pair in the train no receiver could see and that our own decoder would read as a bit cell.
-  // **Per half rather than per header**, since section 230: a carried first family whose segment states a
+  // **Per half rather than per header**: a carried first family whose segment states a
   // lone mark has a header of a mark and no space, that mark being a genuine lead in rather than the
   // first constant half.
   const out: Pulse[] = [];
@@ -809,7 +776,7 @@ export function pulsesOfFrame(t: FrameTimings, bits: number, value: bigint): Pul
       out.push({ mark: false, us: i === 0 ? t.closing! : t.flat });
     } else {
       // The opening burst where the protocol has a longer one, and the cell's own mark everywhere
-      // else, which is `flat` unless the mark rides with the bit, section 170.
+      // else, which is `flat` unless the mark rides with the bit.
       const first = i === bits - 1 && t.firstMark !== undefined;
       const mark = ((value >> BigInt(i)) & 1n) && t.oneMark !== undefined ? t.oneMark : t.flat;
       if (t.carriedFirst === true) {
@@ -832,7 +799,7 @@ export function pulsesOfFrame(t: FrameTimings, bits: number, value: bigint): Pul
  *
  * The value is the concatenation of the section values, most significant section first, and the whole
  * train is emitted including the closing silence, because the final bit lives inside it: a comparison
- * that stopped before the closing would never check that bit at all. Section 166.
+ * that stopped before the closing would never check that bit at all.
  */
 function pulsesOfSections(t: FrameTimings, bits: number, value: bigint): Pulse[] {
   const sections = t.sections!;
@@ -865,7 +832,7 @@ function pulsesOfSections(t: FrameTimings, bits: number, value: bigint): Pulse[]
 /**
  * What follows a frame inside a record's first block, stated so an emitter can replay it.
  *
- * **Measured per family, section 171, off the tail shape census of 25 August 2026.** A block is the
+ * **Measured per family, off a census of tail shapes.** A block is the
  * frame in one or more copies, literal words between and after them, and pad spaces. The pads are the
  * finding: within one record every pad takes **one** value, plus a small per position extra (the
  * block's final space is stored one microsecond long across families), and that value is solved from a
@@ -877,7 +844,7 @@ export type BlockTailItem =
   /**
    * A frame of the code: with its lead in, or bare where later copies drop it. `at` names which of
    * the code's stated frames, defaulting to the first; a dual family's block carries the code's
-   * second frame after its first, section 171 stage two, and the index is what makes that
+   * second frame after its first, and the index is what makes that
    * replayable for any code of the family.
    */
   | {
@@ -886,7 +853,7 @@ export type BlockTailItem =
     /**
      * Which of the family's rhythms this copy goes out in, defaulting to the first.
      *
-     * **A family can send more than one rhythm inside one repetition**, section 232, which is what the
+     * **A family can send more than one rhythm inside one repetition**, which is what the
      * toggle families do: `Classe 16 Bit Toggle` sends four mode bits at a 442 microsecond half cell,
      * then **one** bit at 880, then sixteen data bits back at 442, and the three are three segments of
      * Logitech's own definition with three different cells. Index 0 is the shape itself and a later
@@ -896,7 +863,7 @@ export type BlockTailItem =
   }
   /** Literal words, signed microseconds: positive is a mark, negative a space. Value independent,
    * which the measurement establishes by demanding them identical across records of different
-   * values, and which is the safety rail: section 152's second-code tails must never be replayed
+   * values, and which is the safety rail: a tail holding a second code must never be replayed
    * for a value they do not belong to. */
   | {
     readonly words: readonly number[];
@@ -907,8 +874,8 @@ export type BlockTailItem =
      * lead in differs from the family's is emitted as literal words in front of a bare copy. Without
      * this the period would be solved from the copy alone and the pad would come out one lead in too
      * long: `Daewoo 40 Bit` repeats a segment whose lead in is 9000 and 2260 where the frame's is 9000
-     * and 4500, and its last gap was out by exactly those 11260 microseconds on all 27 of its commands,
-     * section 230. Absent on a lead in that belongs to a **separate** literal segment, which is not part
+     * and 4500, and its last gap would be out by exactly those 11260 microseconds on all 27 of its commands.
+     * Absent on a lead in that belongs to a **separate** literal segment, which is not part
      * of any copy's period.
      */
     readonly ofCopy?: boolean;
@@ -920,7 +887,7 @@ export type BlockTailItem =
      * This pad's **own** copy period, overriding the block's, which the block cannot state where its
      * copies are padded to different lengths.
      *
-     * **A period belongs to a pad and the block's is its default**, section 233, which is the same
+     * **A period belongs to a pad and the block's is its default**, which is the same
      * relationship `pad` already has with the block's solved pad value. 21 of Logitech's families state
      * a `TotalLength` per segment and send two of them in one repetition: `Adcom 12 Bit Dual` pads its
      * first copy to 53500 microseconds and its second to 107000, and one number cannot say that. 7353
@@ -943,7 +910,7 @@ export interface BlockTail {
    * own copy, from the copy's first word through the pad, to this period. Indistinguishable from
    * `total` while every copy carries the same value, which is why most families need only `total`;
    * the Sharp 15 families alternate two frames whose durations differ, and there the gaps differ
-   * within one record, section 171.
+   * within one record.
    */
   readonly copyPeriod?: number;
 }
@@ -968,8 +935,7 @@ export interface BlockTail {
  * `bits` is how many bits one cell carries, 2 or 4, and the cells are indexed by the symbol value.
  *
  * @privateRemarks
- * A first version of this said the names say so, `Quad` being base four and `Hex` base sixteen, and `Quad 5 Bit` refutes it.
- * Section 231.
+ * The names do not say so, `Quad` as base four and `Hex` as base sixteen: `Quad 5 Bit` refutes it.
  */
 export interface CellTimings {
   /** The lead in as it stands, signed microseconds: positive a mark, negative a space. May be empty. */
@@ -998,7 +964,7 @@ export function pulsesOfCellFrame(t: CellTimings, bits: number, value: bigint): 
     const symbol = Number((value >> BigInt(t.bits * at)) & mask);
     const cell = t.cells[symbol];
     if (cell === undefined) throw new Error(`the family states no cell for symbol ${symbol}`);
-    // **An empty cell is a symbol that cannot be sent**, section 233, and it is caught here rather than
+    // **An empty cell is a symbol that cannot be sent**, and it is caught here rather than
     // when the family is read: two of Logitech's families declare more symbols than they define, and
     // most of their codes never reach one, so this is a fact about the value and not about the family.
     if (cell.length === 0) throw new Error(`the family states no intervals for symbol ${symbol}`);
@@ -1027,9 +993,6 @@ export interface FrameShape {
    *
    * Deliberately a list on the shape rather than a list of shapes in the signature: every existing
    * caller has one rhythm, and a family with several is the exception rather than the general case.
-   *
-   * @privateRemarks
-   * Section 232.
    */
   readonly also?: readonly FrameShape[] | undefined;
 }
@@ -1049,7 +1012,7 @@ export function pulsesOfBlock(
   const copy = (kind: 'full' | 'bare', at: number, which = 0): Pulse[] => {
     const frame = frames[at];
     if (frame === undefined) throw new Error(`the code states no frame ${at}`);
-    // **Which of the family's rhythms this copy goes out in**, section 232. Index 0 is the shape passed
+    // **Which of the family's rhythms this copy goes out in**. Index 0 is the shape passed
     // in and a later index is one of its `also` entries, so a block that names none behaves exactly as
     // before. An index the shape does not hold throws rather than falling back on the first, because
     // falling back would send a segment in another segment's rhythm and look well formed.
@@ -1120,7 +1083,7 @@ export function pulsesOfBlock(
       continue;
     }
     const period = item.period ?? tail.copyPeriod;
-    // **A copy that already overruns its period gets no gap, rather than a negative one**, section 233.
+    // **A copy that already overruns its period gets no gap, rather than a negative one**.
     // A period is a minimum the copy is stretched to, so a frame longer than it has nothing to add:
     // `Samsung 38 Bit` states 30800 microseconds for a segment whose frame runs to 31699 when enough of
     // its bits are set, and the archive's renderer emits the frame and moves straight on to the next copy.
@@ -1145,7 +1108,7 @@ export function frameKey(f: IrFrame): string {
 /**
  * A biphase reading of a train: the half cell, where the payload starts, and the bits.
  *
- * **Separate from `IrFrame` because it is a different measurement**, section 162. A pulse distance frame
+ * **Separate from `IrFrame` because it is a different measurement**. A pulse distance frame
  * has a constant half and a carrying half and the two durations are the protocol's own; a biphase frame
  * has **one** duration, the half cell, and the bit is in which half of the cell the carrier is on. There
  * is nothing here to fill `short`, `long` or `carries` with that would not be a lie.
@@ -1181,7 +1144,7 @@ function halfCells(train: readonly Pulse[]): { base: number; cells: boolean[] } 
   for (const one of train) {
     // A zero closes the block and a one is the marker the emitter leaves; neither is a duration.
     if (one.us <= 1) break;
-    // **A leading gap is skipped and a later one closes the frame**, section 266. This broke on the
+    // **A leading gap is skipped and a later one closes the frame**. This broke on the
     // first interval too long to be a half cell, whichever end it was at, so a block that opens with
     // one collected nothing and the whole reader returned empty: 411 records of 3989 read by nothing
     // at all, every infrared record of a Harmony 350 among them. The three callers in
@@ -1217,7 +1180,7 @@ function halfCells(train: readonly Pulse[]): { base: number; cells: boolean[] } 
  * the first half of a cell is a set bit. Both readings are self consistent, so nothing in the durations
  * decides it, and this one is what makes 105 of 106 `Magnavox 13 Bit` records and 56 of 57
  * `Kreatel IP 22 Bit` records land on the numbers Logitech's own catalogue states for those very
- * commands, section 162. The other reading is the complement, and a family may well use it: that already
+ * commands. The other reading is the complement, and a family may well use it: that already
  * happened on the pulse distance side, where `Logitech 24 Bit` states the complement of what this file
  * reads and the rhythm table carries the polarity in its two durations.
  *
@@ -1231,7 +1194,7 @@ function halfCells(train: readonly Pulse[]): { base: number; cells: boolean[] } 
  * parity the shorter runs are the longest one with leading bits dropped, so two readings cover every
  * alignment and a caller matching against a catalogue trims to the width it is looking for. That is the
  * same shape as `irFrames` returning both carrier conventions: the reading that survives is chosen by
- * evidence from outside the file, and section 162 measured which one each family uses.
+ * evidence from outside the file, and which one each family uses is measured.
  */
 export function biphaseFrames(train: readonly Pulse[]): BiphaseFrame[] {
   const read = halfCells(train);
@@ -1251,7 +1214,7 @@ export function biphaseFrames(train: readonly Pulse[]): BiphaseFrame[] {
         bits += 1;
       }
       // **The reading has to reach the end of the frame region**, and this is what stops the reader
-      // answering for codes that are not biphase at all, section 163. A `Sony 12 Bit` frame's durations
+      // answering for codes that are not biphase at all. A `Sony 12 Bit` frame's durations
       // are 600, 1200 and 2400, all whole multiples of 600, so it passes the half cell test and its bit
       // pattern can yield a run of eight or more valid cells by luck: 50 records of the two calibration
       // configs did. A real biphase frame's cells run from its lead in to the gap with nothing left
@@ -1294,7 +1257,7 @@ export interface BiphaseTimings {
 }
 
 /**
- * A long toggle family's whole record shape, section 168: Logitech's `Philips Hurd 16 Bit LongToggle`.
+ * A long toggle family's whole record shape: Logitech's `Philips Hurd 16 Bit LongToggle`.
  *
  * A code of this family states **three** values, and the wire is one biphase like signal in three
  * regions plus a repeat: a leader pair; `head.bits` cells at `head.mark` and `head.space` per **kind**;
@@ -1350,10 +1313,10 @@ export function pulsesOfLongToggle(t: LongToggleTimings, values: readonly bigint
 }
 
 /**
- * A quaternary family's record shape, section 169: Logitech's `Galaxis 16 Bit Quad Toggle`.
+ * A quaternary family's record shape: Logitech's `Galaxis 16 Bit Quad Toggle`.
  *
  * The `Quad` of the name is the base of the digits twice over: the catalogue writes the code's values
- * in base 4, section 159, and the wire sends one digit per cell as one of **four** space lengths, two
+ * in base 4, and the wire sends one digit per cell as one of **four** space lengths, two
  * bits at a time. A cell is a space and then a constant mark, the record opens on its own longer mark,
  * a constant start digit of 0 precedes the values, and the stored gap words close it. One copy per
  * record. Every length is measured off 48 of 48 records of the compiled sample, each matching a stated
@@ -1405,8 +1368,7 @@ export function pulsesOfQuad(t: QuadTimings, values: readonly bigint[]): Pulse[]
  * The pulses a biphase frame makes, one word per half cell, which is how a record stores them.
  *
  * **Unmerged on purpose.** Two adjacent half cells of one kind are one interval physically, and a config
- * stores them as two words of the half cell length; merging them is what section 153 is about, and an
- * emitter that merged would not reproduce the file.
+ * stores them as two words of the half cell length; and an emitter that merged would not reproduce the file.
  */
 export function pulsesOfBiphaseFrame(t: BiphaseTimings, bits: number, value: bigint): Pulse[] {
   const out: Pulse[] = [...t.lead];
@@ -1427,7 +1389,7 @@ export function pulsesOfBiphaseFrame(t: BiphaseTimings, bits: number, value: big
  *
  * The inverse of `pulsesOfBiphaseFrame`, beside it because a field's encoder lives next to its decoder.
  * It takes the reading rather than finding one, since which alignment is the payload is decided outside
- * this file by what the catalogue states, section 162.
+ * this file by what the catalogue states.
  */
 export function timingsOfBiphase(
   train: readonly Pulse[], skipped: number, bits: number, setIsMark: boolean,

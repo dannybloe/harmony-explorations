@@ -1,6 +1,6 @@
 /**
  * Syncing a document to a remote, the contract: one function for every model, which reports what it does as events
- * a screen can show, R79, and a pretend remote to run it against with nothing attached, R80.
+ * a screen can show, and a pretend remote to run it against with nothing attached.
  *
  * **One function, because the three ways a remote is written are not an application's business.** A compiled
  * configuration is written into flash, a file is put on a remote that keeps files, and a remote that asks for
@@ -21,14 +21,14 @@
  * **The rails do not move.** This function will choose a write path and call it; every rail is still asserted
  * inside that path, on the same inputs, and which units may be written is still the library's list and never a
  * caller's, `packages/usb/src/rails.ts`. A user's own remote is written through a second door beside that list, its
- * adoption record, decision 47, which adds its own refusals to every rail and moves none: `AdoptedKeeper`, and for a
+ * adoption record, which adds its own refusals to every rail and moves none: `AdoptedKeeper`, and for a
  * Harmony Touch `AdoptedDocumentKeeper`.
  *
  * **Built**: a sync to an attached remote of a model whose configuration is written into flash, the Harmony One, 600,
  * 650 and 700, through `writeConfiguration` and nothing else; a sync to an attached Harmony 300 or 350, a remote that
  * keeps its configuration as a file, through `writeFileFamilyConfiguration` and nothing else; a sync to an attached
  * Harmony Touch, a remote that asks for its documents and is answered, through `answerTouchSync` and nothing else; and
- * the pretend remote, R80, which answers a sync of the same models and a read of a configuration, below. A sync of a
+ * the pretend remote, which answers a sync of the same models and a read of a configuration, below. A sync of a
  * document of any other model refuses by name, `NotBuiltError`, before anything is
  * opened, to a pretend remote as to an attached one.
  *
@@ -236,9 +236,6 @@ export interface SyncOutcome {
    * after the build, whatever it was, and absent where every activity takes part or the sync ended before the build.
    * Stated on the outcome, the one event a screen is sure to show, since what the remote holds afterwards cannot say it: an activity left out is simply not there. The build's own result says the same,
    * `Built.leftOut`, and the journal has a line of it.
-   *
-   * @privateRemarks
-   * Decision 44; switching an activity off is R92.
    */
   readonly leftOut?: readonly LeftOutActivity[];
   /**
@@ -248,9 +245,6 @@ export interface SyncOutcome {
    * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
    * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
    * has a line of each.
-   *
-   * @privateRemarks
-   * Decision 54.
    */
   readonly cutNames?: readonly CutName[];
   /**
@@ -260,7 +254,7 @@ export interface SyncOutcome {
    * application replaces the record it keeps with this one, whatever the result.
    *
    * @privateRemarks
-   * Decision 47: the remote has to hold the backup or what the last sync of the record wrote, so the record learns
+   * The remote has to hold the backup or what the last sync of the record wrote, so the record learns
    * what was written from the sync that wrote it, and from nothing else.
    */
   readonly record?: AdoptionRecord;
@@ -271,7 +265,7 @@ export interface SyncOutcome {
    * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
    *
    * @privateRemarks
-   * R44, R16; decision 60.
+   * A delay the remote saved overrides the configuration's, so it is read back for the application to offer.
    */
   readonly savedDelays?: SavedDelaysReport;
   /**
@@ -290,7 +284,7 @@ export interface SyncOutcome {
    * that warns before writing finds it.
    *
    * @privateRemarks
-   * R65. The thresholds and why they refuse nothing are `battery.ts`'s header.
+   * The thresholds and why they refuse nothing are `battery.ts`'s header.
    */
   readonly battery?: BatteryJudgement;
 }
@@ -317,7 +311,7 @@ export interface SyncOutcome {
  * configuration has one.
  *
  * @privateRemarks
- * R44, R16; decision 60. The settings write rail is `assertSettingsWriteAllowed`.
+ * The settings write rail is `assertSettingsWriteAllowed`.
  */
 export type SavedDelaysReport =
   | { readonly found: readonly recipe.SavedDelayFound[]; readonly message?: string }
@@ -742,7 +736,7 @@ export interface AttachedRemote {
  * `pretendRemote` made, and one put together by hand is refused with a `TypeError`.
  *
  * @privateRemarks
- * Decision 47; R80. **Why a remote of its own and not a pretend remote handed to the keeper's `open`.** That `open`
+ * **Why a remote of its own and not a pretend remote handed to the keeper's `open`.** That `open`
  * returns what the write paths send commands to, so a pretend remote behind it would reach `writeConfiguration` and
  * the rails under it, which a pretend sync never reaches and never needs a switch for; and widening its type would
  * widen what a sync of a remote on the cable is given. So the pretend remote takes the keeper here instead, and the
@@ -829,9 +823,6 @@ export interface SyncRequest {
    *
    * Read only through an adoption record: a sync to a unit on the libraries' own lists of writable units is written as
    * it always is. The unit on the cable is held to the record's identity whatever this says.
-   *
-   * @privateRemarks
-   * Decision 47 as amended on 4 December 2026.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
 }
@@ -848,9 +839,6 @@ export interface SyncRequest {
  * the documents that sync delivered, each under the tag it was answered with, which an adoption of it records and a
  * sync through that record compares, `AdoptedPretendRemote`. So `holdsWhatItsRecordSays` answers `differs` for a
  * pretend remote a sync wrote another document to since its record, as it does for one on the cable.
- *
- * @privateRemarks
- * R80.
  */
 export interface PretendRemote {
   readonly kind: 'pretend';
@@ -1016,10 +1004,9 @@ export interface PretendRead {
  * offers a sync only where that answer is true, rather than finding out from the error or the outcome.
  *
  * @privateRemarks
- * R79. The Harmony 885 is in `CONFIG_WRITE_MODELS`, so its document is let through to the build, whose `NotBuiltError`
+ * The Harmony 885 is in `CONFIG_WRITE_MODELS`, so its document is let through to the build, whose `NotBuiltError`
  * the build phase turns into a refusal. `syncIsBuilt` answers beforehand which models' sync is there, from the same
- * question this function's refusal asks, `writePathTakes`, and the build's own, `capabilitiesOf(...).builds`; the
- * requirement's status does not, since R79 is open on every model.
+ * question this function's refusal asks, `writePathTakes`, and the build's own, `capabilitiesOf(...).builds`.
  */
 export async function syncDocument(request: SyncRequest): Promise<SyncOutcome> {
   const remote = request.remote;

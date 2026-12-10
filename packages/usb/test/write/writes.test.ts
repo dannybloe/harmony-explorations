@@ -1,10 +1,10 @@
 /**
  * The write packets, built and checked with no device present.
  *
- * Section 175 derived what a flash write looks like on the wire. This file is that derivation in
- * executable form, which is the point of the house rule that a confirmed fact lands as code: the
- * finding says a transfer is an announce, a run of data packets nobody answers, and a done that is
- * acknowledged once, and here that sentence has to hold byte for byte.
+ * What a flash write looks like on the wire is derived from the firmware. This file is that
+ * derivation in executable form, which is the point of the house rule that a confirmed fact lands
+ * as code: the finding says a transfer is an announce, a run of data packets nobody answers, and a
+ * done that is acknowledged once, and here that sentence has to hold byte for byte.
  *
  * **Building a packet is not permission to send it.** These tests run with writes disabled, the
  * shipped state, and none of them touches a transport. `rails.test.ts` owns the refusals.
@@ -27,7 +27,7 @@ test('a transfer is an announce, its data packets, and one done', () => {
   assert.deepEqual([...requests[0]!.subarray(1, 6)], [0x04, 0x00, 0x00, 0x00, 0x82],
     'the address and the count, each most significant byte first');
   // Which is the order the firmware's own parser reads them in: on the Harmony One it stores the
-  // first byte in the address high byte and the fourth in the count high byte, section 175.
+  // first byte in the address high byte and the fourth in the count high byte.
 
   // The done names what it is done with, which is the command being finished.
   const done = requests[requests.length - 1]!;

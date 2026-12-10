@@ -170,7 +170,7 @@ test('a read with nowhere to file it refuses before opening the device', async (
 });
 
 test('the inventory view says what a config is for, and needs no remote', skipUnless('one_config'), () => {
-  // The composed view sections 120 to 127 add up to, and the reason it lives in the codec with only
+  // The composed view of the codec's inventory readers, and the reason it lives in the codec with only
   // a projection here: an interface that ordered those readers itself would be a second copy of the
   // order. **No name is asserted.** They are the config owner's own equipment, and this repository is
   // public, so the assertions are about shape: how many devices, that every one is named, that a key
@@ -183,9 +183,7 @@ test('the inventory view says what a config is for, and needs no remote', skipUn
   const view = bench.inventory('one_config');
   assert.equal(view.architecture, 12);
   // The skin a config states is not always the one its remote reports: this file says 59 where the
-  // unit reports 54. **It is nameable now**, section 131, because 59 is the European Harmony One, and
-  // until 13 August 2026 this assertion read `undefined` and cited section 81's numbering artefact.
-  // The bench could not name the model of our own config, which is what that cost.
+  // unit reports 54. **It is nameable**, because 59 is the European Harmony One.
   assert.equal(view.skin, 59);
   assert.equal(view.model, 'One EMEA');
   assert.equal(view.devices.length, 5);
@@ -210,7 +208,7 @@ test('the inventory view says what a config is for, and needs no remote', skipUn
   // present for some keys and absent for others, in the same table.
   assert.ok(view.keys.some((key) => key.repeatMs !== undefined), 'some keys repeat');
   assert.ok(view.keys.some((key) => key.repeatMs === undefined), 'and some do not');
-  // And the labels, section 128, which is what makes the table read as a remote rather than as a list
+  // And the labels, which is what makes the table read as a remote rather than as a list
   // of indices. On a Harmony One every one of them is stated by the hit map, so a `row` here would mean
   // the touch route had stopped answering.
   // Over the screen keys, since a hard key sits on the keypad and no screen names it.
@@ -256,7 +254,7 @@ test('the biggest config in the lab is inspected in well under a second',
 test('a screen key on a 525 is labelled by its row, and the page can say so',
   skipUnless('h525_config'), () => {
     // The other route, and the reason the view carries the source rather than only the text: on
-    // everything but a Harmony One the label comes from the measured screen rows, section 128, which is
+    // everything but a Harmony One the label comes from the measured screen rows, which is
     // a reading of where the keys are rather than something the config states. The page dims it for
     // exactly that reason, so a caller that dropped the field would silently present the two as equal.
     const bench = new Bench(deps({
@@ -290,7 +288,7 @@ test('a config whose skin the table knows names its model', skipUnless('h525_con
 });
 
 test('a screen is drawn on the way out, with no file anywhere', skipUnless('one_config'), () => {
-  // What the renderer buys the product, section 129: a config is bytes, and a picture of one of its
+  // What the renderer buys the product: a config is bytes, and a picture of one of its
   // screens is a function of those bytes. So this asserts the image is a PNG of the display's own size
   // and that the bench never writes one, which is what makes it usable on a config just read off a
   // remote.
@@ -313,7 +311,7 @@ test('a screen is drawn on the way out, with no file anywhere', skipUnless('one_
 
 test('a page that switches on the state of the remote offers every appearance it has',
   skipUnless('one_config'), () => {
-    // Section 129's variant walk through the bench, and what the interface must not do is show one of
+    // The renderer's variant walk through the bench, and what the interface must not do is show one of
     // several and stay quiet about it. A Harmony One page that branches has more than one entry, each
     // with its condition in words, and a page that does not has exactly one with no condition at all.
     const bench = new Bench(deps({
@@ -344,12 +342,10 @@ test('a config the lab does not have is refused rather than answered emptily', (
 });
 
 test('no field label states a value that a remote on this bench contradicts', () => {
-  // Field 6 read "constant 0x0C on every remote seen", and it had been false since 8 August 2026:
-  // the bench Harmony 525 reports 0x09, section 76. Field 6 names a **platform**, section 116, with
-  // arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) sharing one, so no single value is
-  // right for it. The Harmony 525 enumerates on this machine, so the page was printing 9 beside a
-  // label saying it is always 0x0C, and `make facts` cannot see prose living inside code.
-  // Section 139.
+  // Field 6 is not a constant: the bench Harmony 525 reports 0x09 where the Harmony One reports 0x0C.
+  // It names a **platform**, with arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) sharing one,
+  // so no single value is right for it, and a label quoting one would be wrong on the page beside a
+  // Harmony 525's 9, where `make facts` cannot see prose living inside code.
   assert.equal(VERSION_FIELDS[6], 'platform');
   // The general form, which is what stops the next one: a label is a name, not a measurement. No
   // label may quote a byte value, since a value that holds on the remotes seen so far is exactly

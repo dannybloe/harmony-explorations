@@ -1,5 +1,5 @@
 /**
- * The sync contract of decision 38 against the pretend remote, R80: one function that writes a document to a remote of
+ * The sync contract against the pretend remote: one function that writes a document to a remote of
  * any model and reports as events, and a pretend remote to run it and a read against with nothing attached, all on the
  * write subpath. What the pretend remote is held to beside a remote on the cable, event for event, is
  * `pretend-against-attached.test.ts`; this file holds what it does on its own.
@@ -398,9 +398,7 @@ test('a document of either printing syncs to a remote of either printing of its 
 
   // Each printing's document to a remote of each printing of its model: to its own, and to its regional twin, which
   // reports the other number. Every one is written, the build answering as `syncIsBuilt` does, and the configuration
-  // states the number the remote reports, decision 23, whichever printing the document is for. Until the sync compared
-  // models, a document of the other printing was refused at the identify phase, and the European One's and 700's own
-  // syncs were refused in the build, their layouts being skin 54's and 66's alone.
+  // states the number the remote reports, whichever printing the document is for.
   const ends: string[] = [];
   for (const asked of printings) {
     assert.equal(syncIsBuilt(asked), true, asked.name);

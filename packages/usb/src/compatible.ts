@@ -3,15 +3,13 @@
  *
  * A config that arrives as a **file** carries an XML wrapper, and in it an `<INTENDEDVERSION>` block
  * naming the remote it was built for. Logitech's own software compares that block against the
- * connected remote and refuses a mismatch, and `docs/findings.md` section 87 read the comparison out
- * of their file format classes: **six fields**, `PROTOCOL`, `SKIN`, `FLASH`, `BOARD`,
+ * connected remote and refuses a mismatch, and their file format classes hold the comparison:
+ * **six fields**, `PROTOCOL`, `SKIN`, `FLASH`, `BOARD`,
  * `SOFTWARETYPE` and `ARCHITECTURE`, with an absent or empty field matching anything.
  *
- * `docs/adding-a-device.md` phase 8 has asked for that comparison since 25 August 2026 and nothing
- * performed it: `WritePermission` took a boolean called `intendedVersionMatches` and every caller
- * passed `true`. So the rail with the most specific job of all of them, refusing a config built for
- * a different remote, was the caller's opinion. This module is that comparison, and section 225 is
- * the derivation of which remote-side value each field means.
+ * A boolean the caller passes would make the rail with the most specific job of all of them,
+ * refusing a config built for a different remote, the caller's opinion. This module is that
+ * comparison, and the mapping below is which remote-side value each field means.
  *
  * ## The mapping, and how each side states itself
  *

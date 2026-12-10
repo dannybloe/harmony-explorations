@@ -1,6 +1,6 @@
 /**
  * A session on a Harmony Touch's request channel, `/sys/hlapi`: one request line written, its answer
- * read, under decision 29.
+ * read.
  *
  * **Deliberately not in the barrel**, as `filewrite.ts` is not: a consumer of `@freeharmony-sdk/usb` gets the read
  * path, and a caller that means to write a request line reaches this by path, which is a decision visible
@@ -50,9 +50,8 @@
  * `TOUCH_READ_BACK` in `rails.ts`, and the three requests of the recovery tier, behind `HARMONY_TOUCH_RECOVERY`,
  * for the same reason.
  *
- * This said "Nothing in this file has been sent to a remote" until the provisioning read and `getconfighash`
- * went to the bench Touch; every request here has been sent since, through thirty five syncs and the recovery
- * tier's abort and restart, `docs/test-notes/harmony-touch.md`.
+ * Every request here has been sent to the bench Touch, through thirty five syncs and the recovery tier's abort
+ * and restart.
  */
 import { authoriseReport } from './authorise.ts';
 import {

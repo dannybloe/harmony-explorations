@@ -67,18 +67,15 @@ test('the nominal flash size is not the writable ceiling', () => {
 });
 
 test('only a unit the rehearsal may run against has a flash size recorded', () => {
-  // **The title said "with a write target" until 6 September 2026 and both halves went stale at
-  // once.** Arch 9 (Harmony 525) has a flash size now and has no write target, so the old title
-  // named a property this table does not have. What the table actually bounds is the neighbour
-  // reads, which happen in the **dry run**, before anything is written and on an architecture that
-  // may never be written to at all. A hole is still not a default.
-  // Arch 14 (Harmony 650) since section 281, arch 8 (Harmony 885 unit A) since decision 30.
+  // **This table is not about a write target.** What it bounds is the neighbour reads, which happen
+  // in the **dry run**, before anything is written and on an architecture that may never be written
+  // to at all. A hole is still not a default.
   assert.deepEqual(Object.keys(NOMINAL_FLASH_SIZE).sort(), ['12', '14', '8', '9']);
 });
 
 test('the arch 9 part is eight blocks and the config region is the top five of them', () => {
-  // Section 267, and concordance's own chip table says the same: `0x800000` to `0x880000`, eight
-  // 64 KiB blocks. The two below the configuration are the safe mode image and the application
+  // Read from the firmware, and concordance's own chip table says the same: `0x800000` to `0x880000`,
+  // eight 64 KiB blocks. The two below the configuration are the safe mode image and the application
   // firmware, which is why the rails floor is `0x820000` and not the bottom of the part.
   const size = NOMINAL_FLASH_SIZE[9] as number;
   assert.equal(size, 0x880000);
@@ -127,8 +124,8 @@ test('after the erase a failure says what to do next', () => {
 
 test('the first write put the block back unchanged, and the whole configuration with it',
   skipWithoutLab(), () => {
-  // **Section 222, and it is the only executable form this claim can take.** The write itself was a
-  // hardware event on 30 August 2026 and cannot be rerun by a test: what can be checked is its
+  // **The only executable form this claim can take.** The write itself was a hardware event and
+  // cannot be rerun by a test: what can be checked is its
   // evidence, two reads of the spare Harmony One taken either side of it. If they ever stop being
   // byte identical, either a dump was replaced or the claim was wrong, and both are worth failing on.
   //
@@ -192,7 +189,7 @@ test('a block is named once however many bytes in it differ', () => {
 });
 
 test('the two bytes a delay edit moves land in two blocks a megabyte apart', skipWithoutLab(), () => {
-  // **The measurement behind "a same length edit costs two erase blocks", section 187**, done on the
+  // **The measurement behind "a same length edit costs two erase blocks"**, done on the
   // images rather than on the arithmetic: the delay itself and the trailer checksum, which sits at
   // the far end of the container. Two erases to change one number is the shape a config writer has
   // to be built around, and it is why the dump it compares against has to be a **region**: the
@@ -231,12 +228,9 @@ function functionBody(code: string, signature: string): string {
 }
 
 test('the rehearsal names its units, the Harmony 665 among them, and keys them by the architecture off the remote', () => {
-  // Danny's decision of 5 September 2026 made the permitted units two, and section 267 gave arch 9
-  // (Harmony 525) the three constants a comparison needs. Before that the script had one hardcoded
-  // label and one hardcoded dump set. **Three since 27 September 2026**, section 281: the Harmony 650
-  // is arch 14's. **Five since Danny's decision of 29 September 2026**: the Harmony 600 and the
-  // Harmony 700 join it, each with its own unit record and its own dumps, the 700's registered for
-  // section 300 and the 600's for section 302. This said "the 600's not yet" until 9 October 2026.
+  // The permitted units, each with its own unit record and its own dumps: the spare Harmony One, the
+  // Harmony 525, whose three constants a comparison needs are read, and on arch 14 the Harmony 650,
+  // 600, 700 and 665.
   const text = rehearsalScript();
   assert.match(text, /const TARGETS: Readonly<Record<number, readonly Target\[\]>>/);
   assert.match(text, /9: \[\{ model: 'the Harmony 525', unitLabel: 'h525'/);
@@ -249,7 +243,7 @@ test('the rehearsal names its units, the Harmony 665 among them, and keys them b
   // its configuration region as read on 2.8.
   assert.match(text, /const H600_DUMPS = new Set<string>\(\[\s*'h600_config_region',\s*\]\);/);
   assert.match(text, /const H700_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h700_28_config_region',\s*\]\);/);
-  // The Harmony 665, decision 56, with its own unit record and its configuration region read from the configuration's
+  // The Harmony 665, with its own unit record and its configuration region read from the configuration's
   // base before anything was written to it.
   assert.match(text, /\{ model: 'the Harmony 665', unitLabel: 'h665', dumps: H665_DUMPS \}/);
   assert.match(text, /const H665_DUMPS = new Set<string>\(\['h665_config_region'\]\);/);
@@ -261,7 +255,7 @@ test('the rehearsal names its units, the Harmony 665 among them, and keys them b
 });
 
 test("the config writer ends an 885's write with the drop and the restart, and sends nothing an 885 must not get", () => {
-  // Decision 30. The Harmony 880 and 885's write end, `reference/architectures/
+  // The Harmony 880 and 885's write end, `reference/architectures/
   // harmony-880-885/usb.md` "How a write ends": `WRITE_MISC` selector 2 before the first erase and the
   // restart `E1 02` after the read back, and of the other Harmonys' eight steps neither selector `0x0A`,
   // which an 885 never answers, nor the update status set to 2, which turns its next restart into an
@@ -370,17 +364,11 @@ test("the config writer's code reads an 885's install status before the first er
 });
 
 test('a dry run asks for no write permission, whether or not the target has one', () => {
-  // **This was "being a rehearsal target is not being a write target"<!--superseded--> until 6
-  // September 2026**, and it asserted the two lists differing: the script could read and compare a
-  // Harmony 525 while `--commit` on one was refused inside `writeBlock`. Danny authorised the
-  // demonstration that day, so arch 9 (Harmony 525) is on both lists and the two now coincide.
-  //
-  // The claim that survives is the one that never depended on the lists, and it is the half that
-  // protects an operator: a run without `--commit` reaches its own end before anything asks for
-  // write permission, so a dry run on a permitted target is still a read. That is a property of the
-  // script's shape and it can fail on any refactor, where the old assertion could only fail on a
-  // decision. Arch 14 (Harmony 650) joined both on 27 September 2026, section 281.
-  // Arch 8 (Harmony 885 unit A) joined both under decision 30.
+  // Being a rehearsal target is not being a write target, though every rehearsal target is a write
+  // target. The claim here does not depend on the lists, and it is the half that protects an operator: a
+  // run without `--commit` reaches its own end before anything asks for write permission, so a dry run on
+  // a permitted target is still a read. That is a property of the script's shape and it can fail on any
+  // refactor, where an assertion about the lists could only fail on a decision.
   assert.deepEqual([...ARCHITECTURES_WITH_A_WRITE_TARGET], [8, 9, 12, 14]);
   const text = rehearsalScript();
   const dryReturn = text.indexOf("dry run: nothing was written");
@@ -390,13 +378,11 @@ test('a dry run asks for no write permission, whether or not the target has one'
 });
 
 test("the Harmony 525's registered blocks are its config region and nothing else", () => {
-  // **This test has failed twice and both times that was its job**, because every entry in the set
-  // is added by hand with the filename a region read produced, so the set growing is a decision
-  // somebody took rather than a drift. It asserted the set was empty until 6 September 2026, then
-  // that it held one block and therefore one rehearsable address, which is worth pinning because a
-  // dump covering one block makes every other block refuse and that reads like a broken script.
+  // Every entry in the set is added by hand with the filename a region read produced, so the set
+  // growing is a decision somebody took rather than a drift. A dump covering one block makes every
+  // other block refuse, which reads like a broken script.
   //
-  // It is the whole region now, section 270, so the claim moves up a level: the set is exactly the
+  // It is the whole region, so the claim is at that level: the set is exactly the
   // blocks between the architecture's config base and its writable ceiling, each named once. That
   // states the population instead of counting it, so a sixth entry fails here whether it is a block
   // outside the region or the same block twice.

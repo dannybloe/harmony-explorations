@@ -43,8 +43,8 @@ export function monitorFirstFrame(once: readonly Pulse[]): readonly Pulse[] {
 
 /**
  * The model of the Touch's engine, `harmonyTouch.TouchEngine` in the codec, with its sends timed as the bench's
- * monitor hears them. The engine itself is the codec's, since knowledge about a remote lives there, plan 013
- * decision 7, and this is the one part of it that is the bench's: the receiver's cut of a frame, `monitorFirstFrame`.
+ * monitor hears them. The engine itself is the codec's, since knowledge about a remote lives there, and this is the
+ * one part of it that is the bench's: the receiver's cut of a frame, `monitorFirstFrame`.
  */
 export class BenchTouchEngine extends harmonyTouch.TouchEngine {
   constructor(config: Configuration, timing: harmonyTouch.Timing) {

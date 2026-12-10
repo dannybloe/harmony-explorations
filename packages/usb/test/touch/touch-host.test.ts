@@ -137,7 +137,7 @@ test('every write of answers in the three recordings follows its announcement, t
 /** The file transport's wait for a reply to a command, `REPLY_TIMEOUT_MS` in `filepipe.ts`, which is not exported. */
 const TRANSPORT_REPLY_WINDOW_MS = 5000;
 
-/** The slow acknowledgement of each recording, in seconds to a tenth, as `docs/test-notes/harmony-touch.md` quotes them. */
+/** The slow acknowledgement of each recording, in seconds to a tenth, as the bench measured them. */
 const SLOW_ACK_SECONDS: Record<string, number> = {
   touch_sync_recording: 4.6,
   touch_full_sync_recording: 7.6,

@@ -15,7 +15,7 @@
  *
  * **What it measured, each against something independent of it.**
  *
- * 1. **The device's screen is the document's**, R35: the takeover's reading of the build gives the Denon's screen one
+ * 1. **The device's screen is the document's**: the takeover's reading of the build gives the Denon's screen one
  *    command entry, Mute, sending the Denon's own Mute, where the build of the document before gives the catalogue's
  *    page, opening with Power Toggle; the two subscreens' entries are not commands and the takeover does not list them.
  * 2. **Every press is a code the build stores**, matched from its pulses against the build alone, `runs650.ts`; All Off
@@ -23,11 +23,11 @@
  *    walk of the build sends, the All Off held to the end's code first and the rest as a set as
  *    `session-600-keys-runs.test.ts` holds it. Exit on the Sound subscreen sent the Denon's Back, the code the Denon's
  *    map binds Exit to, so a key on a subscreen does what it does on the screen the subscreen hangs under.
- * 3. **A command on the stated screen and inside a subscreen sends its code once**, R35 and R36, each named by the
+ * 3. **A command on the stated screen and inside a subscreen sends its code once**, each named by the
  *    document's own definitions and held to the command the document states at that place: the Denon's Mute on its own
  *    screen, the tuner input on Tuner, a subscreen inside a subscreen, the stereo mode on Sound, and the movie mode on TV
  *    kijken's Extra.
- * 4. **Opening a subscreen, paging and going back on the key under the screen send nothing**, R36: every such step is
+ * 4. **Opening a subscreen, paging and going back on the key under the screen send nothing**: every such step is
  *    silent in the run and in the monitor's log, a second file written by another path, which holds exactly the run's
  *    frames, step for step. What each screen showed was seen at the bench and is in no file.
  *
@@ -41,12 +41,11 @@
  * **What this does not show**: how a screen or a subscreen looks, which is the codec's drawing and the person's eye; a
  * subscreen more than one level inside another; an entry's icon or colour; any model but the 600.
  *
- * **Sources checked first**: the session's test notes, `docs/test-notes/harmony-600.md`, "A bench session of nine
- * tests"; the session's `README.md` and `h600-session-a.inspect.txt` in the lab, the predictions; the Harmony 650's
- * `subscreens-runs.test.ts`, whose shape this follows, and `subscreen-way-back-runs.test.ts`; the codec's test of the
- * build, `packages/config/test/families/harmony-600-650-700/subscreens.test.ts`. Logitech's client was not consulted:
- * the question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 600 on application
- * 0.2, one unit, one run; the 650 ran the same subscreens, its own tests.
+ * **Sources checked first**: the session's `README.md` and `h600-session-a.inspect.txt` in the lab, the predictions; the
+ * Harmony 650's `subscreens-runs.test.ts`, whose shape this follows, and `subscreen-way-back-runs.test.ts`; the codec's
+ * test of the build, `packages/config/test/families/harmony-600-650-700/subscreens.test.ts`. Logitech's client was not
+ * consulted: the question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 600 on
+ * application 0.2, one unit, one run; the 650 ran the same subscreens, its own tests.
  *
  * The document carries the setup and no account; this file asserts equalities, counts and names.
  */

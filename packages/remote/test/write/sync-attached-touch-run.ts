@@ -99,7 +99,7 @@ export interface TouchScenario {
   readonly doubleKeys?: boolean;
   /** The Touch's document gives the volume keys of its first device's own map a command when held, which the Touch builds. */
   readonly heldKeys?: boolean;
-  /** The Touch's document switches its third activity off, which the build leaves out and the outcome names, decision 44. */
+  /** The Touch's document switches its third activity off, which the build leaves out and the outcome names. */
   readonly switchedOff?: boolean;
   /**
    * The remote asks for the three favourites documents after the six, as a Touch with a favourites activity does: for
@@ -241,7 +241,7 @@ export function heldKeysTouchDocument(): Recipe {
 
 /**
  * The Harmony Touch's reference document with its third activity, Listen to Music, switched off through the toolkit:
- * a build leaves it out and a sync names it on its outcome, decision 44, so the pretend Touch and the attached one are
+ * a build leaves it out and a sync names it on its outcome, so the pretend Touch and the attached one are
  * compared on a sync that leaves one out.
  */
 export function switchedOffTouchDocument(): Recipe {

@@ -5,7 +5,7 @@
  * A picture's extent, a glyph's encoding, a font set's first code, a string's referenced address, a
  * mode page's program, the touch hit map: every one of those is asserted by a test that says a number
  * came back, and none of those tests can see that the number puts a label half a row too high or draws
- * an icon over its own caption. A rendered page can. Section 129.
+ * an icon over its own caption. A rendered page can.
  *
  * The pixel format is **big endian** RGB565, which is the one thing here that had to be measured
  * rather than assumed, and the first reading was wrong. Little endian, the order every framing field
@@ -58,17 +58,14 @@ import { modePages, type ModePage } from '../container/sections.ts';
  * @privateRemarks
  * **Measured from the configs, not from a data sheet.** Every one of these is the size of the full
  * screen background pictures the configs draw, 257 of them on one Harmony One, and the drawn text of
- * each architecture stops just inside it. Section 129.
+ * each architecture stops just inside it.
  *
- * **Arch 10 has an entry since section 183 and this comment used to explain why it did not.** The
- * reason was that an arch 10 container states no architecture, so nothing would look the row up. That
- * turned out to be wrong about the container rather than about the table: section 182 found the
- * architecture record at raw slot 0, where every other architecture keeps its name tree, so an arch 10
- * config does state its architecture and the row is live.
+ * **Arch 10 has an entry.** An arch 10 config states its architecture, in the architecture record at
+ * raw slot 0, where every other architecture keeps its name tree, so the row is live.
  */
 export const SCREEN_SIZES: Readonly<Record<number, { width: number; height: number }>> = {
   8: { width: 128, height: 160 },
-  // Arch 10, measured from its own picture bank rather than from where programs draw, section 179,
+  // Arch 10, measured from its own picture bank rather than from where programs draw,
   // and corroborated by the whole size profile matching a Harmony 885's ten distinct sizes.
   10: { width: 128, height: 160 },
   9: { width: 96, height: 64 },
@@ -139,10 +136,10 @@ export function blankScreen(c: Container): Raster | undefined {
 /**
  * The pixels of a picture, one row per row, `undefined` where the encoding skipped a pixel.
  *
- * The three kinds are section 50's, and the walk is the firmware's own: a raw picture is
+ * The three kinds and the walk are the firmware's own: a raw picture is
  * `stride * rows` pixels straight through, an encoded one is control bytes where bit 7 set skips and
  * a smaller byte introduces that many literal pixels, and on arch 9 (Harmony 525) kind 2 is one bit
- * a pixel padded to a whole byte per row, section 85.
+ * a pixel padded to a whole byte per row.
  *
  * **A skipped pixel is transparent and not black**, which is what makes an icon over a background
  * look right, and it is also why `Raster` carries `UNDRAWN` rather than starting black.
@@ -150,10 +147,9 @@ export function blankScreen(c: Container): Raster | undefined {
  * **This walk exists twice**, here and as `bitmapAt` plus `encodedExtent` in `screen.ts`, which walk
  * the same three forms to compute a length rather than pixels. They are not merged, because
  * `bitmapAt` runs inside `pictureBank`'s offset search and would then decode every candidate's
- * pixels; two copies of a derivation is the state `CLAUDE.md`'s oldest rule warns about, so the two
- * are tied by a test that can see both, `the length walk and the pixel walk agree about every
- * picture` in `render.test.ts`. Section 85's row padding correction had to be applied in both places
- * by hand, with nothing to say so. Section 139.
+ * pixels; two copies of a derivation drift apart, so the two are tied by a test that can see both, `the length
+ * walk and the pixel walk agree about every picture` in `render.test.ts`; a correction such as arch 9's
+ * row padding has to be made in both.
  */
 export function bitmapPixels(c: Container, b: Bitmap): (number | undefined)[][] | undefined {
   const off = c.blobOffsetOf(b.address);
@@ -262,7 +258,7 @@ function drawRegion(raster: Raster, rows: (number | undefined)[][],
 /**
  * A glyph's pixels, with arch 9's two bit grey levels turned into the same RGB565 the others use.
  *
- * Arch 9 stores ink and paper as the values 1 and 2, section 63, so a caller that treated them as
+ * Arch 9 stores ink and paper as the values 1 and 2, so a caller that treated them as
  * colours would draw a black on black screen. This is the only place the two differ.
  */
 function glyphPixels(c: Container, glyph: Glyph): (number | undefined)[][] {
@@ -274,7 +270,7 @@ function glyphPixels(c: Container, glyph: Glyph): (number | undefined)[][] {
  * How far the pen moves past a glyph's own width, in pixels.
  *
  * **Nothing, because the spacing is inside the glyph**, and that was measured rather than eyeballed,
- * since a rendered page looks plausible at nought and at one. Two things say it, section 129. A
+ * since a rendered page looks plausible at nought and at one. Two things say it. A
  * glyph's last column is entirely background in 142 of 160 arch 9 glyphs, 258 of 283 arch 8 ones and
  * 258 of 463 arch 14 ones, drawn as paper rather than skipped, so the gap between letters is a column
  * the font carries. And a remote never draws text off its own display: with no extra advance not one
@@ -364,7 +360,7 @@ export interface ScreenVariant {
  *
  * @privateRemarks
  * A screen program switches on the state of the remote, so "the screen of page 45" is not one image:
- * section 129 counted the branches and drew the first arm of each. This walks the arms instead, and
+ * drawing the first arm of each branch shows one of many. This walks the arms instead, and
  * each variant carries the choices that produced it, so an interface can say **when** a screen looks
  * like that rather than numbering the pictures.
  *
@@ -427,9 +423,6 @@ export interface TextDrawn {
    * behind the text, with every other text left out. Two lines of a screen can overlap by a row or more, 3 on
    * a Harmony One help screen, so a line's box can hold the bottom of the one above; that is another text and
    * not the background, and a letter blended for it would be blended for a neighbour's ink.
-   *
-   * @privateRemarks
-   * Said "the pixels in the box before the draw" until 16 October 2026, which was the same thing while letters were one bit and nothing overlapping had been blended.
    */
   under: number[];
   /**
@@ -525,7 +518,7 @@ function draw(
             drawPixels(stamps, stamped(rows, draws), o[0] ?? 0, o[1] ?? 0);
             } else {
               // Opcode 3 is a **region copy**, not a whole picture draw: six bytes are
-              // `dx, dy, sx, sy, w, h` with the destination first, section 118 and section 148.
+              // `dx, dy, sx, sy, w, h` with the destination first.
               drawRegion(raster, rows, o[0] ?? 0, o[1] ?? 0, o[2] ?? 0, o[3] ?? 0, o[4] ?? 0, o[5] ?? 0);
             drawRegion(backdrop, rows, o[0] ?? 0, o[1] ?? 0, o[2] ?? 0, o[3] ?? 0, o[4] ?? 0, o[5] ?? 0);
             drawRegion(stamps, stamped(rows, draws), o[0] ?? 0, o[1] ?? 0, o[2] ?? 0, o[3] ?? 0, o[4] ?? 0, o[5] ?? 0);
@@ -600,7 +593,7 @@ function draw(
 }
 
 /**
- * The pixels opcode 1 writes, `SCREEN_FILL`, as rows from `x, y`: the firmware's walk, findings section 425. One row
+ * The pixels opcode 1 writes, `SCREEN_FILL`, as rows from `x, y`: the firmware's walk. One row
  * at a time from `y` while the row is below `y + height` **taken in eight bits**, so a rectangle whose `y + height`
  * is 256 or more draws nothing on the Harmony One, where 220 rows from y 40 end at row 4; each row clipped to the display, its
  * width to the columns right of `x`, and a row or a column past the screen drawn nowhere. The colour is high byte
@@ -644,9 +637,6 @@ export function renderBackdrop(c: Container, address: number): Raster | undefine
 
 /**
  * Render a mode page, which is the unit a person sees: one screen of one mode.
- *
- * @privateRemarks
- * Section 66.
  */
 export function renderPage(c: Container, page: ModePage): RenderedPage | undefined {
   return renderProgram(c, page.program);

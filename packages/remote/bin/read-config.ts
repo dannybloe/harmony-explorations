@@ -57,7 +57,7 @@ try {
       lastPercent = percent;
       process.stdout.write(`\r  reading ${done} of ${total} bytes (${percent}%)`);
     },
-    // Said out loud rather than absorbed, section 223: a retry is recovery working, and a run full
+    // Said out loud rather than absorbed: a retry is recovery working, and a run full
     // of them is a fault worth seeing at the moment it happens rather than in a total at the end.
     onRetry: ({ at, attempt, error }) => {
       const why = error instanceof Error ? error.message : String(error);

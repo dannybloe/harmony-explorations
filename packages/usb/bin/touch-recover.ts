@@ -1,6 +1,6 @@
 /**
  * Send a Harmony Touch one step of the recovery tier, by hand, after a write has gone wrong: the abort of a
- * sync, the delete of every stored document, or the restart, decision 29.
+ * sync, the delete of every stored document, or the restart.
  *
  *   node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab folder>]
  *   HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 HARMONY_TOUCH_RECOVERY=1 \

@@ -1,13 +1,12 @@
 /**
  * Stamping a configuration at the moment it is written, which every write to a remote does.
  *
- * **Why every write and not only a save of an edit**, section 310: a
+ * **Why every write and not only a save of an edit**: a
  * Harmony 650 puts its clock back to the configuration's stamp at every restart, and a write ends
  * in a restart, so a file carried to the remote with an old stamp sets the remote's clock back by
- * exactly that file's age. The same holds on the Harmony One, section 111. A small edit restarts the
- * remote as surely as a large one, which is the case this exists for: the stamp used to be a
- * separate step in a lab script, run by hand before a write, and a step run by hand is one that
- * gets skipped.
+ * exactly that file's age. The same holds on the Harmony One. A small edit restarts the
+ * remote as surely as a large one, which is the case this exists for, and a step run by hand
+ * before a write is one that gets skipped.
  *
  * The stamp itself is `saveEdits` with no edits of its own: base slot 3's build timestamp and base
  * slot 13's clock records, through the codec's own rails, so this module adds no knowledge about the

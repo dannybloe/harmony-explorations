@@ -1,5 +1,5 @@
 /**
- * **A device the catalogue does not know, made of commands learned off its original remote**, R11: what a person says
+ * **A device the catalogue does not know, made of commands learned off its original remote**: what a person says
  * of it, its maker, its model, its kind, how it is switched on and off and how its inputs are changed, and the codes a
  * learn caught, turned into the device `recipe.addDevice` takes, its definition saying it was learned.
  *
@@ -27,7 +27,7 @@
  * are this library's choice, as a device kept on a configuration's codes has them. **It has no command of a codeset**:
  * every command is the document's own, `RecipeDevice.commands`, each holding its learned code, as a person's learned
  * command does, `recipe.setDeviceCommand`. **Its source is `learned`**, `CODE_LEARNED`, on the definition and on every
- * code, so the document says where the device came from for as long as it holds it, decision 58, and nothing is guessed:
+ * code, so the document says where the device came from for as long as it holds it, and nothing is guessed:
  * a code from anywhere else is refused here. Its catalogue entry is `learned/0`, numbered past any other learned device's
  * when it is added, `carriedName`, as a device kept on a configuration's codes is named by its place.
  *
@@ -43,9 +43,6 @@
  * through `recipe.setDevice`'s `inputs` after the device is added.
  *
  * Loads anywhere and asks the host for nothing, like the rest of the toolkit.
- *
- * @privateRemarks
- * R11; decision 2 for the client as the source; decision 11 and 58 for the provenance.
  */
 import type { CarriedDevice } from '../catalogue/search.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
@@ -80,9 +77,6 @@ export interface LearnedInputs {
  * person gives them, its kind as Logitech's numeric device type, how it is switched and how its inputs are changed, and
  * its commands, each name with the code a learn caught, `recipe.codeOfCapture`. Every command the client asks for first,
  * `commandsToTeach`, is among them.
- *
- * @privateRemarks
- * R11.
  */
 export interface LearnedDevice {
   readonly name: string;
@@ -165,9 +159,6 @@ const LEARNED_CODESET = `${CODE_LEARNED} 0`;
  * power commands for the way the device is switched, then the inputs' commands for the way they are changed. The client
  * asks for more after these, from a list its service supplies for the kind of device; that list is not held here, so an
  * application chooses what else a person teaches and what it is called.
- *
- * @privateRemarks
- * R11.
  */
 export function commandsToTeach(
   power: LearnedPower,
@@ -195,9 +186,6 @@ export function commandsToTeach(
  * the client asks none of or with no name, an empty name or one given twice, a command the client asks for first that
  * has no code, and a code that is not held as pulses with the source `learned`, since a device of learned commands holds
  * nothing else and a source is never guessed.
- *
- * @privateRemarks
- * R11; decision 58.
  */
 export function learnedDevice(device: LearnedDevice): NewDevice {
 
@@ -385,10 +373,7 @@ function inputsRecord(inputs: LearnedInputs): Readonly<Record<string, unknown>> 
  *
  * **Only the device is said to be learned.** Our record states where a device came from and nothing of each code, so
  * the codes a takeover keeps stay marked as read off a configuration, `CODE_FROM_A_CONFIGURATION`: a code is never said
- * to be learned on a guess, decision 58.
- *
- * @privateRemarks
- * R11; decision 52; decision 58.
+ * to be learned on a guess.
  */
 export function keptAsLearned(
   kept: CarriedDevice,

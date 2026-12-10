@@ -10,18 +10,17 @@
  * This module decides those from the content, with no offset of Logitech's as input: the caller hands
  * over the parked pieces and the pictures as a bag, in any order, and gets a `ContainerLayout` back.
  *
- * **One placer for both screen families, and nothing in it is either family's**, `docs/findings.md`
- * section 426: every rule below was measured on the thirteen arch 14 (Harmony 600, 650 and 700)
- * compiles of section 312, section 328, and again on the nineteen distinct arch 12 (Harmony One)
- * compiles of section 395, twenty fixtures, where every rule holds as it does on arch 14 and no rule
- * needed a second answer. What the Harmony One's container has and arch 14's does not, its own raw
- * slot 18, is the frame's data, `FRAME_ARCHITECTURES`: the placer carries its table through and parks
- * nothing in front of it, which is what all 36 distinct One containers in the lab do. So there is no
- * `Family` member here; a family whose compiles park differently would need one, and none measured does.
+ * **One placer for both screen families, and nothing in it is either family's**: every rule below was measured on the
+ * thirteen arch 14 (Harmony 600, 650 and 700) compiles, and again on the nineteen distinct arch 12 (Harmony One)
+ * compiles, twenty fixtures, where every rule holds as it does on arch 14 and no rule needed a second answer. What the
+ * Harmony One's container has and arch 14's does not, its own raw slot 18, is the frame's data, `FRAME_ARCHITECTURES`:
+ * the placer carries its table through and parks nothing in front of it, which is what all 36 distinct One containers
+ * in the lab do. So there is no `Family` member here; a family whose compiles park differently would need one, and none
+ * measured does.
  *
  * **The rule is that the compiler emits a structure after everything it names**, and it is measured
- * on the thirteen arch 14 compiles of section 312, `docs/findings.md` section 328, and on the nineteen
- * Harmony One compiles, section 426. Each table that has
+ * on the thirteen arch 14 compiles, and on the nineteen
+ * Harmony One compiles. Each table that has
  * something parked in front of it is a root, and what is parked is its descendants, in the table's
  * own field order:
  *
@@ -44,13 +43,13 @@
  * at the same place, their page lists likewise with 1 of 426. The pair differs in 14 body pieces and
  * its build time, so a dependence on those is not excluded. Over the thirteen, 17 pairs hold the same
  * pictures and none puts more than 3 of them at the same place. **The Harmony One's compiles say the
- * same**, section 426: `calibration_favchannels` and `phase7_before` hold the same 75 pictures and a
+ * same**: `calibration_favchannels` and `phase7_before` hold the same 75 pictures and a
  * body of 4509 pieces of which 4504 are identical at the same place, the five that differ being clock
  * records, and their banks put 3 of the 75 pictures and their page lists 1 of 198 at the same place.
  * Whether the order follows the build time, the clock it seeds or a hash order is open, since no two
  * One compiles share a build time.
  * That is what iterating a hash table keyed by object identity
- * looks like, which section 315's reading of Logitech's compiler as Java makes the natural guess, and
+ * looks like, which reading Logitech's compiler as Java makes the natural guess, and
  * it is a guess. So no placer here reproduces it, and none needs to, since nothing on the remote that
  * has been found reads an order (below). What the placer does instead:
  *
@@ -64,26 +63,24 @@
  *   13 of 13 and 19 of 19, and the ones that call none, about half on arch 14 and 12 to 35 percent on the
  *   One, take the order of their pages in the body,
  *   which is our choice. It is a property of Logitech's compiles and not of a configuration that
- *   runs: our two that ran, sections 285 and 291, call 271 of 277 and 274 of 649 parked lists, and
+ *   runs: our two that ran, call 271 of 277 and 274 of 649 parked lists, and
  *   not in ascending order.
  * * **The pictures go in the order a screen program first names them**, walking the key table and
  *   the body, which is our choice too, and deterministic, so the same content gives the same bytes.
  *
- * **What the remote demands of any of this is nothing that has been found.** Every piece placed here
- * is reached through an address. On the Harmony 600 and 650 0.2, 650 0.4 and 700 2.8 images, the
- * firmware fetches base slot 17 at two places, both indexing it as the touch hit map's page array,
- * one count byte then three byte entries, and neither adding the two bytes that reach the bank. Past
- * the header, the cookie at 0 and `end_addr` at 4, the container validator's only fixed offset is the
- * marker at `0x5B`, and no literal instruction in any of the four loads the key table's `0x5F`.
- * And two configurations of ours that parked differently ran on the Harmony 650, sections 285 and
- * 291, and one with every picture and page list moved, section 328. **On the Harmony One that firmware
- * half is not read**, section 426: its bank is stated nowhere in the container, section 62, every reader
- * here finds it by a search, and it starts on the byte after base slot 17's table, which the placer keeps;
- * fifteen configurations of ours that park differently were written to the spare Harmony One and read
- * back, section 395, the device of section 242 among them ran, and none had its bank or page lists
- * reordered. So the rule above is Logitech's habit, reproduced so that a
- * configuration of ours reads like one of theirs. What has not been done is writing a container
- * with the key table or the bank somewhere else, and this codec's own readers find both by position.
+ * **What the remote demands of any of this is nothing that has been found.** Every piece placed here is reached through
+ * an address. On the Harmony 600 and 650 0.2, 650 0.4 and 700 2.8 images, the firmware fetches base slot 17 at two
+ * places, both indexing it as the touch hit map's page array, one count byte then three byte entries, and neither
+ * adding the two bytes that reach the bank. Past the header, the cookie at 0 and `end_addr` at 4, the container
+ * validator's only fixed offset is the marker at `0x5B`, and no literal instruction in any of the four loads the key
+ * table's `0x5F`. And two configurations of ours that parked differently ran on the Harmony 650, and one with every
+ * picture and page list moved. **On the Harmony One that firmware half is not read**: its bank is stated nowhere in the
+ * container, every reader here finds it by a search, and it starts on the byte after base slot 17's table, which the
+ * placer keeps; fifteen configurations of ours that park differently were written to the spare Harmony One and read
+ * back, a device with its infrared blocks in front of base slot 5 among them ran, and none had its bank or page lists
+ * reordered. So the rule above is Logitech's habit, reproduced so that a configuration of ours reads like one of
+ * theirs. What has not been done is writing a container with the key table or the bank somewhere else, and this codec's
+ * own readers find both by position.
  *
  * Read only towards hardware, like everything in this package. The result is a layout in memory.
  */
@@ -110,9 +107,9 @@ export const LOOSE_KINDS = [
   'picture-bank',
 ] as const;
 
-/** The owner of a mode page, whose first field names its tagged list. Section 66. */
+/** The owner of a mode page, whose first field names its tagged list. */
 const PAGE_OWNER = 'slot-6-page';
-/** Instruction `0x7F` calls the action list its operand numbers. Section 34. */
+/** Instruction `0x7F` calls the action list its operand numbers. */
 const CALL_OPCODE = 0x7f;
 
 /** Everything a container holds, with the parked pieces and the pictures still unplaced. */
@@ -133,7 +130,7 @@ export interface UnplacedContainer {
   /**
    * The table of each section the architecture inserts, by **raw** slot, as `ContainerLayout.inserted`
    * holds them: the Harmony One's raw slot 18, absent on arch 14. Nothing is parked in front of one,
-   * which is what all 36 distinct One containers in the lab do, Logitech's and ours, section 395, so the
+   * which is what all 36 distinct One containers in the lab do, Logitech's and ours, so the
    * placer has no rule that puts anything there.
    */
   inserted?: Readonly<Record<number, ContainerPiece>>;
@@ -280,8 +277,8 @@ export function placePieces(input: UnplacedContainer): Placement {
 
   // The pictures, in the order a screen program first names them, walking the key table and the
   // body and then the tables in base slot order, with an inserted section's table last. Every picture
-  // of the thirteen arch 14 compiles is named by a program in the body, section 146, and so is every
-  // picture of the nineteen Harmony One compiles, 1506 over the twenty fixtures, section 426, so the
+  // of the thirteen arch 14 compiles is named by a program in the body, and so is every
+  // picture of the nineteen Harmony One compiles, 1506 over the twenty fixtures, so the
   // walk past the body names none of Logitech's; a picture nothing names is refused rather than appended.
   const pictures: ContainerPiece[] = [];
   const walk = [input.keyTable, ...input.body];
@@ -351,13 +348,13 @@ export function loosen(layout: ContainerLayout,
  * Every parked piece of a kind the placer has no rule for, into the body. A composer parks what it adds
  * in front of a table: a composed activity's key map in front of base slot 9's, a composed device's
  * infrared records in front of base slot 5's. Logitech's compiler parks only the kinds `LOOSE_KINDS`
- * names, exact on the thirteen arch 14 compiles of section 328 and on the nineteen Harmony One compiles
- * of section 395, so everything else is a body piece in its compiles: on `h650_test_config_clean`,
+ * names, exact on the thirteen arch 14 compiles and on the nineteen Harmony One compiles
+ * so everything else is a body piece in its compiles: on `h650_test_config_clean`,
  * `h650_start_config`, `h700_config` and `h600_config` every key map is in the body, the activities' in
  * one run that ends with the last. So each piece goes after the body's last piece of its own kind, which
- * is our choice, as the page lists' order is, section 328, and at the end of the body where it holds none
- * of that kind, section 378. Generic: the configurations this project wrote to the spare Harmony One park
- * the same two kinds the Harmony 650's do, section 395, and this takes both families' alike, section 426.
+ * is our choice, as the page lists' order is, and at the end of the body where it holds none
+ * of that kind. Generic: the configurations this project wrote to the spare Harmony One park
+ * the same two kinds the Harmony 650's do, and this takes both families' alike.
  * Here rather than in the Harmony 600 family's assembly, since a setup composed onto a Harmony One compile is
  * placed through it too; that module re-exports it, so a caller of the family's chain takes this step rather
  * than a copy of it.
@@ -374,7 +371,7 @@ export function composedIntoBody(layout: ContainerLayout): { layout: ContainerLa
     });
     // A body with none of its kind, an empty configuration's first device's infrared records, takes it last:
     // where it goes is our choice either way, and Logitech's compiles interleave those records with the
-    // state records, 73 of 73 arch 14 compiles, so no one kind marks where the first would go. Section 378.
+    // state records, 73 of 73 arch 14 compiles, so no one kind marks where the first would go.
     body.splice(last < 0 ? body.length : last + 1, 0, piece);
   }
   const gone = new Set(moving);

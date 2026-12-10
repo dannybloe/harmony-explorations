@@ -8,7 +8,7 @@
  * a picture asks for what the loader supplies, so a Node caller imports `@freeharmony-sdk/config/node` as well.
  */
 
-// The composers of a device, an activity, a menu row and a screen, every family's shared steps, plan 007; the
+// The composers of a device, an activity, a menu row and a screen, every family's shared steps; the
 // family's traits and choices they ask.
 export * from './compose/compose.ts';
 // The setup's devices and activities composed onto a donor, and the checks of the result.
@@ -50,7 +50,7 @@ export * from './drawing/glyphborrow.ts';
 export * from './drawing/icons.ts';
 // The bookkeeping of an attribution, which generator wrote each byte, the ledger every family's could share.
 export * from './assembly/attribution.ts';
-// The Harmony 300 and 350's family, plan 007: its composers of a device, its favourite channels, its activity and
+// The Harmony 300 and 350's family: its composers of a device, its favourite channels, its activity and
 // a whole setup; its constant sections and lists; its state tables and the allocator of a setup's variables; its
 // metadata archive; the configuration with no device and no activity and a whole setup built from nothing; and
 // which generator writes each byte, with the list writers it reads every list back through.

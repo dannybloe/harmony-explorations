@@ -1,8 +1,7 @@
 /**
- * The edits every composer makes to a configuration, whatever its family: the refusal class, the
- * restamped trailer, state variables and the name tree, action lists and value maps appended, the next
- * device identifier, and the check that a record is the one a composer generated. Plan 007's shared core,
- * cut out of `compose.ts` unchanged; it patches a container in place, as every composer does, the empty
+ * The edits every composer makes to a configuration, whatever its family: the refusal class, the restamped trailer,
+ * state variables and the name tree, action lists and value maps appended, the next device identifier, and the check
+ * that a record is the one a composer generated. It patches a container in place, as every composer does, the empty
  * configurations our own generators build included.
  */
 import { STATE_WRITE_BASE, stateVariableSite } from '../container/actions.ts';
@@ -37,7 +36,7 @@ export { ComposeError };
 export const STATE_WRITE_LIMIT = 128;
 
 /** Tag 5's handler, what the activity switch runs when the activity asked for is the one already
- *  running, section 313. Spelled here because the readers name only tag 1, `ACTIVITY_START_TAG`. */
+ *  running. Spelled here because the readers name only tag 1, `ACTIVITY_START_TAG`. */
 export const HANDLER_TAG_RESUME = 5;
 
 /** The one integrity field, recomputed over the finished bytes, always last. */
@@ -53,7 +52,7 @@ export function restamped(bytes: Uint8Array): Uint8Array {
  * tree node that gives the device its label.
  *
  * After this the device **exists and is named**: `inventory` reports it with its label through the
- * same route it names every corpus device, section 126. What it does not have yet is a screen
+ * same route it names every corpus device. What it does not have yet is a screen
  * page, which is the next insertion in the checklist's order.
  */
 /**
@@ -67,21 +66,21 @@ export function restamped(bytes: Uint8Array): Uint8Array {
  * `stateVariableSite` in `actions.ts` is the one place that knows where an index can sit inside an
  * action list, next to the readings that state the same fact in prose, because a second copy of
  * that list is how 1411 of 1511 references get missed: a first survey used two of the six `0x1F`
- * band sub opcodes and found 100 sites where there are 1511. Section 277.
+ * band sub opcodes and found 100 sites where there are 1511.
  *
- * The second is a **name tree node** at level 1, whose index is the variable it names, section 77.
+ * The second is a **name tree node** at level 1, whose index is the variable it names.
  * Those are `u16` fields at a known offset, so the rewrite is the same shape.
  *
  * What deliberately needs no rewrite, both checked rather than assumed: base slot 14's records are
- * chosen by `0x72`'s **high** byte rather than indexed by the variable, section 39, and base slot
- * 16's are reached through a transition's action list rather than by variable index, section 154.
+ * chosen by `0x72`'s **high** byte rather than indexed by the variable, and base slot
+ * 16's are reached through a transition's action list rather than by variable index.
  * A transition's own `operand` is a list index and not a variable.
  *
  * **The bound is the write band's seven bits.** A variable shifted to 128 would need an opcode of
  * `0x100`, which does not exist, so the shift is refused rather than truncated. Nothing in the
  * corpus comes within 34 of it, which is exactly why the check has to be reasoned about. **Logitech's
  * own eight device compiles do**, lab fixtures outside that population: they hold 112 to 124
- * variables, section 331, so a composer adding several devices to one of them meets this bound, and
+ * variables, so a composer adding several devices to one of them meets this bound, and
  * `devicemode.test.ts` meets it on two.
  *
  * **`by` of -1 is the other direction**, for a variable taken out, as a device removed does: every variable at
@@ -233,9 +232,9 @@ function holdsControl(text: string): boolean {
 /**
  * A label as base slot 0 spells it, a space written as an underscore: Logitech's compilers write no space
  * in a name, none of 5397 names across 128 configurations of five architectures, and spell a device
- * "LG TV" as `LG_TV_Power_2`, section 86. A label itself holds no underscore, `composeDeviceFor`, so the
+ * "LG TV" as `LG_TV_Power_2`. A label itself holds no underscore, `composeDeviceFor`, so the
  * screen's spelling is the name's with each underscore a space again, which is how every reader here
- * reads it back. Section 380.
+ * reads it back.
  */
 export function nameOfLabel(label: string): string {
   return label.replaceAll(' ', '_');
@@ -245,8 +244,8 @@ export function nameOfLabel(label: string): string {
  * Name a state variable: a level 1 node added to the name tree's frame, the frame's own length grown
  * to say so, and then the level 1 nodes put back in the compiler's order, `orderNameTree`.
  *
- * **The order is the part that was wrong**, section 331. This appended the node at the frame's end, and
- * Logitech's compiler stores level 1 nodes in the bucket order of the variable's index, section 324, so
+ * **The order is the part that was wrong**. This appended the node at the frame's end, and
+ * Logitech's compiler stores level 1 nodes in the bucket order of the variable's index, so
  * every tree it composed broke that order, twenty of twenty in the lab. Several devices made it worse
  * twice over: more nodes out of place, and the renumbering each one byte insertion performs moves every
  * index at or above `narrow`, which reshuffles the order of nodes that were in place. So the whole level
@@ -274,7 +273,7 @@ export function appendNameNode(c: Container, name: string, variable: number): Ui
 }
 
 /**
- * The name tree with its level 1 nodes in `composedNameTreeOrder`, the compiler's order, section 331;
+ * The name tree with its level 1 nodes in `composedNameTreeOrder`, the compiler's order;
  * the same bytes otherwise, so the frame keeps its length and nothing outside it moves.
  *
  * Only a tree of the shape the arch 12 and 14 compilers write is reordered, its level 0 nodes first and
@@ -309,7 +308,7 @@ export function orderNameTree(c: Container): Uint8Array {
  * This is `composeDevice`'s power variable insertion lifted out unchanged so that a device's input
  * variables, `inputs.ts`, go in by the same route rather than a second copy of it, which is the state
  * `CLAUDE.md`'s oldest rule forbids. The reasons for each step are in `composeDevice`'s comments where
- * they were first measured, sections 276 and 277, and are summarised here:
+ * they were first measured, and are summarised here:
  *
  * 1. the record goes after the last existing record, never at the section's start, `stateRecordEnd`;
  * 2. the pointer goes in at `narrow`, because no two byte variable in the corpus carries a transition,
@@ -460,7 +459,7 @@ export function appendValueMap(
   current = parse(relocate(current, tableAt, tableLength).bytes);
   // Any program the table already names will do as the stand in, and the last record may have none:
   // the Harmony 700's record for leaving USB mode is the last of an empty configuration's and has no
-  // cases, section 382.
+  // cases.
   const stand = (valueMaps(current) ?? []).slice(0, table).filter((one) => one.entries.length > 0)
     .at(-1)?.entries[0]?.[1];
   if (stand === undefined) throw new ComposeError('base slot 14 stopped reading');
@@ -518,12 +517,12 @@ export function queueing(operand: number, opcode: number): Uint8Array {
 export const FIRST_DEVICE_IDENTIFIER = 10_000_000;
 
 /**
- * The identifier a device composed onto `c` takes, section 319: one more than the highest any of the
+ * The identifier a device composed onto `c` takes: one more than the highest any of the
  * configuration's variable names carries.
  *
  * **What an identifier is**: Logitech's own key for the device on the account, eight digits, which
  * the compiler writes into the names of the device's delay variables, `PowerOnDelay_<identifier>`.
- * Nothing in the remote reads a name, and the composer emits none of section 303's programs that save
+ * Nothing in the remote reads a name, and the composer emits none of the programs that save
  * a device's delays in the settings store under a key of its own, so for a composed device it only has
  * to be a number no other device here carries, in the shape `stateVariables` reads back as an
  * identifier. Whether that key is derived from the identifier is unexamined, and matters once those
@@ -541,7 +540,7 @@ export const FIRST_DEVICE_IDENTIFIER = 10_000_000;
  * anything; the number itself is built, and is checked against nothing else in the configuration.
  *
  * **A configuration that names no identifier takes `FIRST_DEVICE_IDENTIFIER`**, one of ours built from
- * nothing, section 376: a choice with nothing to measure it against, since nothing on the remote reads a
+ * nothing: a choice with nothing to measure it against, since nothing on the remote reads a
  * name, made in the shape the compiler writes.
  */
 export function nextDeviceIdentifier(c: Container): number {

@@ -2,7 +2,7 @@
  * Base slot 14, the state value map, ported from `src/harmony/gspm.py`.
  *
  * For each record, a map from a state variable's value to a flash address, which the firmware
- * hands to the screen language. `docs/findings.md` section 39.
+ * hands to the screen language.
  *
  * Ported ahead of its own turn because `screenProgramRoots` needs it: every target of a lookup
  * here is a program entry point, and a coverage walk that missed them would understate the screen

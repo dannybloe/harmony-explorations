@@ -11,10 +11,9 @@
  * **The keycode is character for character what the live service returns**, `G:Toshiba 32 Bit:(0x20DF9E61)(Repeat)():3`,
  * so `statedCode` parses it with no adapter and the archive is a drop-in for the live device fetch.
  *
- * **Decision 15 in `docs/decisions.md` governs what may cross.** Names and durations come through our own
- * readers; the archive's own JSON never enters this repository, and neither does its 13.29 million
- * rendered waveforms. **And decision 11**: a definition taken from here says so, per code since decision 58, as
- * information that limits nothing a person does with it.
+ * **What may cross is names and durations, through our own readers**, since the files are Logitech's: the
+ * archive's own JSON never enters this repository, and neither does its 13.29 million rendered waveforms. A
+ * definition taken from here says so, per code, as information that limits nothing a person does with it.
  *
  * **The layout, from the manifest.** `index.json` lists the manufacturers; `devices/<slug>/index.json`
  * lists that manufacturer's models; `devices/<slug>/<file>.json` is one device, naming the codeset it
@@ -22,7 +21,7 @@
  * devices use 54610 of them, one of which serves 3932 devices, so a codeset is a code table rather than
  * a device's property and 35511 of them belong to exactly one device.
  *
- * **The files are read in `catalogue.node.ts`, and parsed here**, plan 013 decision 5: each reader by path there
+ * **The files are read in `catalogue.node.ts`, and parsed here**: each reader by path there
  * hands what it read to a parser here, so the catalogue's reading loads where there is no disk, and a builder that
  * needs the catalogue is handed a `CatalogueSource` rather than a path. Every reader there is lazy except `codeIndex`.
  */
@@ -142,8 +141,7 @@ export const DISPLAY_KINDS: ReadonlyMap<number, { readonly rank: number; readonl
  * named after.
  *
  * @privateRemarks
- * Plan 013 decision 5. `archiveAt` in `catalogue.node.ts` answers them from a checkout on disk through the readers
- * there, which is what every builder was handed the path of before.
+ * `archiveAt` in `catalogue.node.ts` answers them from a checkout on disk through the readers there.
  */
 export interface CatalogueSource {
   /** Every protocol definition, `archiveProtocols`. */
@@ -207,9 +205,6 @@ export function commandsOfCodeset(parsed: unknown, options: { readonly pronto?: 
  * **The normalisation is load bearing.** Logitech pads a keycode's number to a whole number of nibbles
  * and our decoder does not, so a Sony frame is `70` here and `070` there, which is the same code. That
  * exact mistake was made once already when comparing our decoding against their analyser.
- *
- * @privateRemarks
- * section 159.
  */
 export function codeKey(hex: string): string {
   return BigInt(`0x${hex}`).toString(16);

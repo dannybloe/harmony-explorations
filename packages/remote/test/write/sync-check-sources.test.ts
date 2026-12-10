@@ -1,6 +1,6 @@
 /**
  * The sync's check judges a document by the build it stands for: a build told to leave our record out,
- * `BuildSources.record` false, is checked with the record left out, `CheckSources.record`, decisions 48 and 52.
+ * `BuildSources.record` false, is checked with the record left out, `CheckSources.record`.
  *
  * **What is claimed.** A document whose record is too large to carry is refused at the check when the build would
  * write the record, and synced when the build leaves it out; the pretend remote holds the build in the second case

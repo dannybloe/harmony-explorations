@@ -4,8 +4,8 @@
  * **What this is**: the whole of `compose-device.ts`'s composition lifted out of the command line, so
  * that one device and a list of them go through one derivation rather than a bin and a copy of it. A
  * catalogue device is looked up in the public infrared archive, its commands, its power as the
- * catalogue states it (section 320), its inputs where asked (section 321) and its device mode (section
- * 285, or the compiler's whole layout, section 325) are composed with `composeDevice`,
+ * catalogue states it, its inputs where asked and its device mode (section
+ * 285, or the compiler's whole layout) are composed with `composeDevice`,
  * `composeDeviceInputs`, `joinPowerOff` and `composeDeviceScreen`, in the order the bin used. Nothing is
  * stamped: a save stamps once, at the end, and a caller that composes several devices stamps the
  * result and not every step.
@@ -14,8 +14,7 @@
  * what chaining the bin did, and that is deliberate rather than a shortcut: every composer here reads
  * what it needs off the configuration it is given, so a device composed second sees the first exactly
  * as a later run of the bin would. A test holds the two equal byte for byte. What composing several at
- * once has to get right on top of that, and what Logitech's compiles of the same devices show, is
- * section 331:
+ * once has to get right on top of that, and what Logitech's compiles of the same devices show:
  *
  * * **The identifiers** climb by one per device, `nextDeviceIdentifier` reading the one before's delay
  *   variables, and that is the order Logitech's numbering gives devices added together: on the six
@@ -67,9 +66,6 @@ export * from './cataloguecodes.ts';
 /**
  * One entry of a device's own screen as a person states it, `CatalogueDeviceRequest.screen`: a command by its name with
  * the label drawn for it, or a subscreen with its name and entries.
- *
- * @privateRemarks
- * R36.
  */
 export type CatalogueScreenEntry =
   | { readonly command: string; readonly label?: string }
@@ -90,7 +86,7 @@ export interface CatalogueDeviceRequest {
   readonly number?: number;
   /** Under `full`, the name its device mode pages carry where `label` would be too long; else `label`. */
   readonly title?: string;
-  /** Every command the catalogue holds whose code composes, laid out as the compiler lays it, section 325. */
+  /** Every command the catalogue holds whose code composes, laid out as the compiler lays it. */
   readonly full?: boolean;
   /** Otherwise the commands asked for, in page order, and what each pad says, the names by default. */
   readonly commands?: readonly string[];
@@ -100,9 +96,9 @@ export interface CatalogueDeviceRequest {
   readonly keysLike?: string;
   /** False sends the first command both ways rather than the catalogue's power steps. Default true. */
   readonly powerSteps?: boolean;
-  /** False leaves the device out of the lists that switch devices off, section 280. Default true. */
+  /** False leaves the device out of the lists that switch devices off. Default true. */
   readonly powerOff?: boolean;
-  /** Compose the catalogue's inputs and states too, section 321, the 600 family and the Harmony One. Default false. */
+  /** Compose the catalogue's inputs and states too, the 600 family and the Harmony One. Default false. */
   readonly inputs?: boolean;
   /**
    * The two delays in tenths, which win over the catalogue's: both on the 600 family, the power on delay
@@ -115,9 +111,6 @@ export interface CatalogueDeviceRequest {
    * each value stands over the catalogue's on every record built from that command, its own, a power step sending it
    * and an input step sending it, so it applies wherever the command is sent. A name the codeset does not hold, or
    * whose code does not compose, is refused rather than passed over.
-   *
-   * @privateRemarks
-   * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /**
@@ -126,9 +119,6 @@ export interface CatalogueDeviceRequest {
    * given. Its record is the code as stated, `ComposeCommand.learned`, wherever the command is sent: its own, a power
    * step and an input step sending it. A person's tuning of how such a command is sent is refused, since the runs are
    * its record.
-   *
-   * @privateRemarks
-   * R19; decision 51.
    */
   readonly learned?: Readonly<Record<string, ComposeLearned>>;
   /**
@@ -139,18 +129,12 @@ export interface CatalogueDeviceRequest {
    *
    * **An entry may open a subscreen**, `{ subscreen, screen }`, the subscreen's name drawn on the entry and its
    * own entries laid on a subscreen, which a family builds where its screens state so.
-   *
-   * @privateRemarks
-   * R35; R36.
    */
   readonly screen?: readonly CatalogueScreenEntry[];
   /**
    * **How a person states the device is switched and moved between its inputs and states**, over the catalogue's,
    * `StatedDriving`: the power variable, the input variable and the state variables are composed from the two together
    * as from the catalogue's alone, a device with no power among them.
-   *
-   * @privateRemarks
-   * R14; R15.
    */
   readonly stated?: StatedDriving;
 }
@@ -162,9 +146,6 @@ export interface CatalogueDeviceRequest {
  * composer reads the device's driving: its power steps and their delays, its input plan with the states it sets, the
  * count a press sends and the judgement of its power before a build. Generic: every family that composes catalogue
  * devices through this module reads the device's driving here.
- *
- * @privateRemarks
- * R14; R15; R16; R17; decision 55.
  */
 export interface StatedDriving {
   readonly power?: RecipeDevicePower;
@@ -174,24 +155,15 @@ export interface StatedDriving {
    * wherever the catalogue's would: the power steps' delays, `catalogueDevicePower`, the input plan's waits, `inputPlan`,
    * and the count a press sends a code whose family states none, `cataloguePressRepeats`. A member the model's family
    * keeps no place for never gets here, since every build's guard refuses a document stating it first, `VERSION_TWO`.
-   *
-   * @privateRemarks
-   * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
    * The states the document states, each whole in place of the catalogue's state of that name, `statesOver`.
-   *
-   * @privateRemarks
-   * R15; decision 55.
    */
   readonly states?: Readonly<Record<string, DeviceState>>;
   /**
    * **Every input sent every time an activity puts the device on one**, `RecipeDevice.alwaysSendInput`: every state an
    * input sets, the catalogue's or the person's, written to be sent on every write, `drivingSendingInputsEveryTime`.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly alwaysSendInput?: true;
 }
@@ -254,9 +226,6 @@ export function drivingStated(driving: DeviceDriving, stated: StatedDriving | un
  *   and tail". **Only on the command's own records**, the ones a key, a screen entry, an input step and a sequence
  *   send, which repeat while held: a power step's record is never held by the remote and keeps the length its code
  *   gives it, `tunedPower`.
- *
- * @privateRemarks
- * R89; decision 49.
  */
 export interface CommandSending {
   readonly copies?: number;
@@ -271,9 +240,6 @@ export interface CommandSending {
  * the document's `RecipeLearnedCode`: the carrier, and the code's runs as one group and its toggled runs as a second.
  * Undefined where the device states none. A code in the catalogue's notation is not here: no build reads one, and every
  * build's guard refuses it first, `VERSION_TWO`.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 export function learnedCodesOf(device: RecipeDevice): Readonly<Record<string, ComposeLearned>> | undefined {
 
@@ -320,9 +286,6 @@ export interface ComposedCatalogueDevice {
    * another, `CatalogueDeviceRequest.screen`, and so the pages hold theirs. What an activity's keypad rule reads of the
    * device, since an activity is derived from its devices' default maps and never from what a person chose for a device,
    * `families/maps.ts`. Absent where the pages hold the layout's own.
-   *
-   * @privateRemarks
-   * R35; R77.
    */
   readonly layoutScreen?: readonly ComposeRow[];
 }
@@ -374,7 +337,7 @@ export interface CatalogueDevicePlan {
  * its driving, and the judgement of whether a code composes, with the blocks that judgement derives. One reading
  * behind two questions, `catalogueDevicePlan`, what a composition carries and how, and `catalogueCommandsCarried`, which
  * of the device's commands a configuration can be given at all, so that what a family's maps say a device carries is
- * what its build carries, decision 43.
+ * what its build carries.
  */
 interface CatalogueCodes {
   readonly entry: CatalogueDevice;
@@ -385,7 +348,7 @@ interface CatalogueCodes {
   readonly composable: (keycode: string) => boolean;
   readonly withBlocks: <T extends { stated: string }>(one: T) => T;
   /**
-   * The command `name` as the composer takes it with a person's tuning, `CommandSending`, R89: `withBlocks`, its blocks
+   * The command `name` as the composer takes it with a person's tuning, `CommandSending`: `withBlocks`, its blocks
    * built at the person's count where one is stated, and the hold and the lead in put on it. Exactly `withBlocks` where
    * nothing is stated, so an untuned device is composed as before. Refuses, naming the command, where the count cannot
    * be built, rather than composing the command at the catalogue's count.
@@ -450,7 +413,7 @@ function catalogueCodes(
   for (const [name, code] of Object.entries(learned ?? {})) own.set(`${LEARNED_KEY}${name}`, code);
   const learnedOf = (keycode: string): ComposeLearned | undefined => own.get(keycode);
 
-  // A code whose family states no repeat count is composed at the device's count, section 348, from the
+  // A code whose family states no repeat count is composed at the device's count, from the
   // family's definition in the archive; the device's count is judged once, over its whole codeset.
   const driving = drivingStated(archive.driving(manufacturer, model), stated);
   const protocols = archiveProtocolsByName(archive);
@@ -476,7 +439,7 @@ function catalogueCodes(
     return (blocks === undefined || !('refusal' in blocks)) && (toggled === undefined || !('refusal' in toggled));
   };
   /**
-   * The command as the composer takes it: the code as its definition reads it, section 359, its derived
+   * The command as the composer takes it: the code as its definition reads it, its derived
    * blocks where it has them, and the code with its toggle bit flipped where it toggles, section
    * 365, which becomes the record's second pointer group.
    */
@@ -592,9 +555,6 @@ function tunedPower(
  * refuses on first. Asked by the check of a document before a build, `devicePowerRefusals` in `shared/setup.ts`, so a
  * document refused there is one the build refuses. Generic: every family that composes catalogue devices through this
  * module makes each a power variable from these steps.
- *
- * @privateRemarks
- * R14; R78.
  */
 export function cataloguePowerRefusal(
   archive: CatalogueSource,
@@ -629,9 +589,6 @@ export function cataloguePowerRefusal(
  * the device cannot be read, which the build refuses on first. Asked by the check of a document before a build,
  * `deviceTimingRefusals` in `shared/setup.ts`. Generic: the count is a property of the codes on every family that
  * composes catalogue devices through this module.
- *
- * @privateRemarks
- * R17.
  */
 export function cataloguePressRefusal(
   archive: CatalogueSource,
@@ -664,9 +621,6 @@ export function cataloguePressRefusal(
  * runs, `CatalogueCodes.tuned` and `commandRecordRefusal`, and thrown away. Asked by the check of a document before a
  * build, `commandSendingRefusals` in `shared/sending.ts`, so a document refused there is one the build refuses.
  * Generic: the records are base slot 5's on every family that composes catalogue devices through this module.
- *
- * @privateRemarks
- * R89; R78.
  */
 export function catalogueSendingRefusal(
   archive: CatalogueSource,
@@ -737,7 +691,7 @@ export interface CatalogueCommandCarried {
  * **Which of a catalogue device's commands a whole composition carries**, every name of its codeset once, the first
  * code of each, in catalogue order, each with whether its code composes: the commands `catalogueDevicePlan` takes under
  * `full` are exactly the carried ones, and the rest are its `leftOut`. Asked by a family's maps, `FamilyMaps.commands`,
- * decision 43, so the default map a person is shown leaves out what the build leaves out, from the same judgement
+ * so the default map a person is shown leaves out what the build leaves out, from the same judgement
  * rather than a copy of it.
  *
  * Generic: the judgement is the shared composer's and asks no family. Whether a configuration of a family can carry a
@@ -841,7 +795,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   }
   const codes = catalogueCodes(archive, manufacturer, model, request.learned, request.stated);
   const { entry, available, byName, driving, composable } = codes;
-  // A person's tuning of a command, R89, on every record built from it, by the catalogue's name of the command; a
+  // A person's tuning of a command, on every record built from it, by the catalogue's name of the command; a
   // command named that the device does not have or cannot send is refused before anything is decided.
   const { sending } = request;
   refuseUntunable(codes, sending, `${manufacturer} ${model}`);
@@ -882,7 +836,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   // The command sent both ways where the catalogue's power steps are not used.
   const powerIndex = full ? Math.max(0, wanted.indexOf('PowerToggle')) : 0;
 
-  // The catalogue's power and delays, section 320. A statement no compile shows composed is refused.
+  // The catalogue's power and delays. A statement no compile shows composed is refused.
   const statedPower = request.powerSteps === false ? undefined
     : catalogueDevicePower(driving, (name) => byName.get(name));
   // Each step with its blocks, and with the tuning of the command it sends: a power step is where an activity's start
@@ -956,7 +910,7 @@ export function composeCatalogueDevice(
   // A pad for a power command performs the power action where that action is the command alone, rather than the
   // ordinary press: the reason a long press version exists is that the press is not enough for this device.
   // **Logitech's device mode does not**: it sends the plain press and none of the power transition's
-  // records, on all thirteen devices section 331 compared. Kept as a choice of ours and named there, for the
+  // records, on all thirteen devices compared. Kept as a choice of ours and named there, for the
   // catalogue's power alone, `padPower`.
   const padList = (k: number): number => commandList(wanted[k] as string, k, padPower(power, request), device);
   const listOfName = (name: string): number | undefined => {
@@ -968,7 +922,7 @@ export function composeCatalogueDevice(
   // casts hold.
   const whole = layout === undefined ? undefined : carriedLayout(layout, new Set(wanted));
   // A screen a person stated is laid out in their order, each entry by the command's own list, in place of the layout's,
-  // and an entry opening a subscreen by the subscreen's entries, laid out alike, R36.
+  // and an entry opening a subscreen by the subscreen's entries, laid out alike.
   const statedRows = (entries: readonly CatalogueScreenEntry[]): ComposeScreenRow[] => entries.map((entry) => {
     if ('subscreen' in entry) {
       return {
@@ -1053,10 +1007,7 @@ export function composedCommandList(composed: ComposedCatalogueDevice, name: str
  * after the power on, is how an activity switches it and not what the command's own pad sends: Logitech's compiles of
  * two Harmony 700s whose devices are switched on by their power command and one more each send that command alone on
  * its pad and on an activity's entry naming it, and running the action there would send both. So where the steps are
- * stated, every pad sends its own command, as Logitech's device mode does everywhere, section 331.
- *
- * @privateRemarks
- * R14.
+ * stated, every pad sends its own command, as Logitech's device mode does everywhere.
  */
 function padPower(power: CataloguePower | undefined, request: CatalogueDeviceRequest): CataloguePower | undefined {
   const steps = request.stated?.power;
@@ -1146,7 +1097,7 @@ function recordWords(c: Container, address: number): string {
  * commands, so each is found by its code: the command composed from the catalogue into a scratch copy, its
  * record's three blocks matched word for word against the device's own group, and the one list that sends
  * that record and nothing else but its quantity taken as the command's. **That rests on the records being
- * the catalogue's**, which section 337 measured, 418 of 418 records of seven devices identical to one of
+ * the catalogue's**, as measured: 418 of 418 records of seven devices identical to one of
  * Logitech's; and it is refused rather than guessed where a command's code is in no record of the group,
  * or where no single list sends it. Two records with one code, the LG's `Home` twice, send the same code,
  * so the first is taken. **A send list is the family's**, `Family.sends`, and so is matching one,
@@ -1207,7 +1158,7 @@ export function composeDonorDeviceInputs(
   });
   const device: ComposedDevice = { bytes: c.blob, group: own.group, lists: listOf, variable: power };
   // The records go with the commands: the input composer writes its own send lists, and without them it would
-  // take a command's place among `sent` for its record, findings section 436.
+  // take a command's place among `sent` for its record.
   return composeDeviceInputs(c, { device, label: request.label, commandNames: sent, records, driving });
 }
 

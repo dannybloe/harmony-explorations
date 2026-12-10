@@ -1,5 +1,5 @@
 /**
- * **Our record put into a configuration**, decisions 48 and 52: the bytes `encodeOurRecord` gives, placed in base slot 0 after
+ * **Our record put into a configuration**: the bytes `encodeOurRecord` gives, placed in base slot 0 after
  * Logitech's name tree, and every address and the trailer written again around them.
  *
  * **By the frame, not by a relocation.** The configuration is taken apart into the pieces `layOutContainer` puts back,

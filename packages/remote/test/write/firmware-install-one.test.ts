@@ -1,7 +1,6 @@
 /**
  * **Installing Logitech's 3.4 on the spare Harmony One, and bringing one back from the copy it keeps**, `installFirmware`
- * against a pretend One whose staging and install go through the real rails for architecture 12 (R70, R71; decision
- * 62).
+ * against a pretend One whose staging and install go through the real rails for architecture 12.
  *
  * The One installs as the Harmony 600 does from another place, `reference/architectures/harmony-one/firmware.md`,
  * "Installing an application": its staged copy is the stored copy at external `0x3D0000`, 128 KiB, which its safe mode

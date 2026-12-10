@@ -3,7 +3,7 @@
  *
  * Two defects, both found by review rather than by a failure, both in `find`: it took the first
  * match in traversal order with no uniqueness check, and it called `statSync` outside the `try` that
- * exists for exactly the case that call throws on. `docs/findings.md` section 139.
+ * exists for exactly the case that call throws on.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

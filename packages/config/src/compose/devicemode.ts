@@ -1,17 +1,17 @@
 /**
  * How Logitech's compiler lays a whole device out in device mode, the part every family shares: which
  * commands go to the keypad, by the family's own table of hard keys, `Family.deviceModeKeys`, and which go
- * to the screen and in what order. Section 325 read it on the Harmony 600, 650 and 700, section 397 the keys
- * on the Harmony One. How a four slot page sizes, splits and places a label, cuts a title and draws its
+ * to the screen and in what order. It was read on the Harmony 600, 650 and 700, and the keys on the Harmony
+ * One. How a four slot page sizes, splits and places a label, cuts a title and draws its
  * counter is that family's, `families/harmony-600-650-700/devicemode.ts`.
  *
  * **Every rule here is read off the compiler's output and none off its code.** The population is the
  * twenty devices Logitech compiled from its catalogue for the test accounts, in seven of the thirteen
- * configurations of section 312: seventeen test devices of the six power hold compiles and the three
+ * configurations: seventeen test devices of the six power hold compiles and the three
  * devices of `calibration_h600`, nineteen catalogue entries since one is on two records. Each
  * device's commands are named from the archive's own codeset, and its device mode is then read as a key
  * map and a run of screen pages. `test/families/harmony-600-650-700/devicemode.test.ts` scores every rule against all twenty and names
- * every difference; the counts live there and in section 325, not here.
+ * every difference; the counts live there, not here.
  *
  * Two things a reader should know before trusting it, each said again where it bites:
  *
@@ -167,9 +167,9 @@ export function carriedLayout(layout: DeviceModeLayout, carried: ReadonlySet<str
  * refuses on, asked in advance so a whole device can leave out what it cannot send and say how much.
  *
  * `read` is the code as its family's definition reads it, `statedCodeOfDefinition`, where the caller has
- * the archive, which is what the catalogue composer passes since section 359; without it the code is read
+ * the archive, which is what the catalogue composer passes; without it the code is read
  * at the widths its family's name spells, which is the verdict `make composecensus` prints as the table
- * alone, before section 348.
+ * alone.
  */
 export function composableKeycode(keycode: string, read: StatedCode | undefined = statedCode(keycode)): boolean {
   if (read === undefined || statedProtocol(read.family) === undefined) return false;

@@ -3,7 +3,7 @@
  * anything opens unless the library names it, the remote's version and identity read and judged, what the session
  * would send said in words, and, when the caller commits, the session run and its reports turned into a capture.
  *
- * **A code is kept from two presses that agree**, decision 61: `learnAgreedCode` runs one session after another on
+ * **A code is kept from two presses that agree**: `learnAgreedCode` runs one session after another on
  * the remote it opened once, compares each press heard as a code with every one before it, `capturesAgree`, and keeps
  * one of the first two that agree. `learnOneCode` is one session alone, which the bench uses to measure a single press.
  *
@@ -72,10 +72,10 @@ import { TransportError } from './transport.ts';
  *
  * **And the Harmony 300 and 350 of the bench, over the file protocol**, architecture 16, each with the skin its
  * identity file states, which is the skin a learn holds it to: the 300's European printing states 79 there while its
- * USB descriptor says 78, the family's base skin, `docs/test-notes/harmony-300.md`, and the 350 states 104,
- * `docs/test-notes/harmony-350.md`; the file write's `FILE_FAMILY_UNITS` holds the same two. Their session is the 0.2
- * session behind `/ir/ir_cap` on their application 1.4, `reference/usb-protocol/file-protocol.md`, "Learning a code",
- * and whether either board carries a learning receiver is not known.
+ * USB descriptor says 78, the family's base skin, and the 350 states 104; the file write's `FILE_FAMILY_UNITS` holds
+ * the same two. Their session is the 0.2 session behind `/ir/ir_cap` on their application 1.4,
+ * `reference/usb-protocol/file-protocol.md`, "Learning a code", and whether either board carries a learning receiver
+ * is not known.
  *
  * **And the Harmony Touch of the bench**, skin 99, architecture 17 as its identity file states it, over the file
  * protocol as Logitech's client drives it, `reference/remotes/harmony-touch/usb.md`, "Learning a code".
@@ -88,7 +88,7 @@ import { TransportError } from './transport.ts';
  *
  * @privateRemarks
  * The library's list, as `FILE_FAMILY_UNITS` and the configuration writer's are, so a script reads this rather than
- * keeping a copy. A unit added here is a line beside the decision that permits it, decision 61.
+ * keeping a copy. A unit added here is a line beside the decision that permits it.
  */
 export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
   h650: { model: 'Harmony 650', skin: 72, architecture: 14, protocol: 'command' },
@@ -120,7 +120,7 @@ export type LearnRunPhase =
  * else is sent.
  *
  * @privateRemarks
- * Measured on the bench Harmony 650 on 0.2, `docs/test-notes/harmony-650.md`: of eight presses the infrared monitor
+ * Measured on the bench Harmony 650 on 0.2: of eight presses the infrared monitor
  * heard within about two seconds of Start, six were not heard by the remote at all, and after that nearly every press
  * was heard whole. The seconds are good to about one, since a learn's file name holds whole seconds and Start comes a
  * moment before `0x70` is written. The firmware arms the receiver after a wait of its own whose length is not read,
@@ -1021,7 +1021,7 @@ function comparedWords(press: number, agreesWith: readonly number[]): string {
 /**
  * A code learned from two presses that agree, on the unit `run.unit` names: one session after another, each its own,
  * start learn, `0x70`, `0x80` and stop learn as `learnOneCode` runs it, until the captures of two presses agree,
- * `capturesAgree`, decision 61.
+ * `capturesAgree`.
  *
  * * **A press is counted when it is heard as a code.** A session in which nothing was heard, whose capture holds no
  *   code, `notACode`, or whose reports made no capture is not counted, and the same press is asked for again.

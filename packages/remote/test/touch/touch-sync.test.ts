@@ -63,7 +63,7 @@
  *
  * **Sources checked first.** `reference/architectures/harmony-touch/answering-a-sync.md`, `api/proxy.md` and
  * `api/setup.md`; `packages/usb/src/touchsession.ts` and its tests; the recordings through
- * `touch-recording.ts`; and Logitech's Harmony Desktop web application in the lab, decision 2, for how their
+ * `touch-recording.ts`; and Logitech's Harmony Desktop web application in the lab, for how their
  * client answers `proxy://Finished` and `proxy://Abort` (a status of 200 and the address, nothing else) and that
  * it takes a new session id for every read of the request list. Stated by Logitech, in their client, for those
  * two; the rest is the reference's reading of the firmware.

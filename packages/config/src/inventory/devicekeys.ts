@@ -2,14 +2,14 @@
  * Where a configuration allocates one infrared group per device key and press, per architecture: the device keys, the
  * key map table their bindings sit in, and which key map a group's key selects.
  *
- * **A reader's table**, plan 007's one exception, the way `CORNER_LAYOUTS` in `cornerlayout.ts` is: reading which map
- * a device key selects is per architecture by nature, so the architecture is looked up here, once, and never tested
- * inline. Only arch 16 (Harmony 300 and 350) has an entry. On a remote with no screen a device key **is** device mode:
- * pressing it selects the device's key map, `reference/how-a-harmony-works.md`. So each group stands for a key and a
- * press, the key's place for a short press and the number of keys plus it for a long one, and Logitech's compiler
- * allocates every group whether a device is on its key or not, `reference/architectures/harmony-300-350/memory.md`
- * "Which infrared group a device takes". A group no device of its own is on is an empty slot, and `devices` in
- * `devices.ts` leaves it out, `emptyDeviceSlots`.
+ * **A reader's table**, the one exception to testing no architecture outside a family, the way `CORNER_LAYOUTS` in
+ * `cornerlayout.ts` is: reading which map a device key selects is per architecture by nature, so the architecture is
+ * looked up here, once, and never tested inline. Only arch 16 (Harmony 300 and 350) has an entry. On a remote with no
+ * screen a device key **is** device mode: pressing it selects the device's key map, `reference/how-a-harmony-works.md`.
+ * So each group stands for a key and a press, the key's place for a short press and the number of keys plus it for a
+ * long one, and Logitech's compiler allocates every group whether a device is on its key or not,
+ * `reference/architectures/harmony-300-350/memory.md` "Which infrared group a device takes". A group no device of its
+ * own is on is an empty slot, and `devices` in `devices.ts` leaves it out, `emptyDeviceSlots`.
  *
  * The Harmony 300 and 350 family's builders take the same entry, `DEVICE_KEYS` and `mapOfGroup` in
  * `families/harmony-300-350/`, so that the device keys have one home rather than a reader's copy and a builder's,

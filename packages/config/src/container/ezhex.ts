@@ -2,7 +2,7 @@
  * Logitech's config file wrappers: EZHex, and EZUp's hex encoded variant.
  *
  * A port of `src/harmony/ezfile.py`. A firmware package, the `.hfw` that is a ZIP of these files, is
- * read by `firmwarepackage.ts` beside this, since an application installs one (R70); the inflate it
+ * read by `firmwarepackage.ts` beside this, since an application installs one; the inflate it
  * needs is the codec's own, `support/deflate.ts`, so no dependency came with it.
  *
  * `.EZHex`
@@ -12,7 +12,7 @@
  *     `<INTENDEDVERSION>`, which pins the six fields a remote must report before the file is
  *     offered to it. That is a safety rail, not a curiosity: it is what a write path checks.
  *
- *     **The split is structural**, section 87: the header ends at the line carrying
+ *     **The split is structural**: the header ends at the line carrying
  *     `</INFORMATION>` and the payload is everything after that line's terminator. The declared
  *     length is a check on that rather than the definition of it, and both are optional. A file
  *     with no header at all is all payload, and the corpus holds one. Both splits are computed
@@ -60,10 +60,8 @@ const XML_OPEN = 0x3c;
  * before the comparison sees it.
  *
  * @privateRemarks
- * Not the four this used to list. Three arch 8 wrappers state `SOFTWARE` inside `INTENDEDVERSION`, and this said one
- * until they were counted. The comparison's refusal of an unknown field never meets it on a real file:
- * `packages/remote/test/read/compatibility.test.ts`.
- * section 87.
+ * Three arch 8 wrappers state `SOFTWARE` inside `INTENDEDVERSION`. The comparison's refusal of an unknown field never
+ * meets it on a real file: `packages/remote/test/read/compatibility.test.ts`.
  */
 export const INTENDED_VERSION_FIELDS = [
   'PROTOCOL',
@@ -189,11 +187,11 @@ export function parseEzhex(blob: Uint8Array, name = '<blob>'): EzHex {
   const declaredChecksum = xmlInt(head, 'CHECKSUM');
   const structural = structuralSplitOf(head);
   // A file that opens with `<` has an XML header, and if the terminator is not inside the window
-  // then the window is too small, not the header absent. This used to fall through to the declared
-  // length and then to the cookie search, and report `bare-container` for a file with a header:
-  // prepending a 16 KiB comment to a real config made the structural split, the declared size and
-  // the declared checksum all undefined, and **all four checks then passed on a payload with a
-  // flipped byte** where the unpadded file correctly fails. The largest header in the lab is 6851
+  // then the window is too small, not the header absent. Falling through to the declared length and
+  // then to the cookie search would report `bare-container` for a file with a header: prepending a
+  // 16 KiB comment to a real config makes the structural split, the declared size and the declared
+  // checksum all undefined, and **all four checks then pass on a payload with a flipped byte** where
+  // the unpadded file correctly fails. The largest header in the lab is 6851
   // bytes against a 16384 byte window, a margin of 2.4, so the honest answer when it is exceeded is
   // an error rather than a different reading.
   if (blob[0] === XML_OPEN && structural === undefined) {
@@ -300,7 +298,7 @@ export function decodePayload(blob: Uint8Array, name = '<blob>'): Region {
 export interface EzPhase {
   /**
    * The phase's `<TYPE>`, which is what says where it goes: `Firmware_Main` for an application image,
-   * `Configuration_Static` for the configuration an arch 12 package carries before it, section 87.
+   * `Configuration_Static` for the configuration an arch 12 package carries before it.
    */
   readonly kind: string;
   /** The phase's `<NAME>`, Logitech's description of the step, such as the version it upgrades to. */

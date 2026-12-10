@@ -1,6 +1,6 @@
 /**
  * Joining power off across activities and keeping a device on between them: edits of existing lists that
- * every family makes the same way. Plan 007's shared part, cut out of `compose.ts` unchanged.
+ * every family makes the same way.
  */
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { Writer } from '../container/emit.ts';
@@ -17,7 +17,7 @@ import { ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, taggedList } 
 import { appendActionLists, ComposeError, restamped } from './core.ts';
 
 /*
- * ---- Switching a device off, section 280 ----
+ * ---- Switching a device off ----
  *
  * A device is switched off by writing 0 into its `Power` variable, which runs the variable's
  * transition from on to off, and **nothing writes that 0 for a composed device**: Logitech's
@@ -52,7 +52,7 @@ export interface JoinedPowerOff {
  * every user configuration. A list named by two base slot 10 entries is refused, because growing it would
  * change the other one too.
  *
- * **With fewer than two devices there is no list**, section 376: a configuration with one device has its
+ * **With fewer than two devices there is no list**: a configuration with one device has its
  * idle switch off record's case queue that device's write of 0 itself, on all four Logitech built ones
  * with one, on the Harmony 525 and the Harmony One, and one with none has a record with no case,
  * `idleOffRecord`. So the first device gives that record its case, and the second turns the case into a
@@ -132,19 +132,19 @@ interface IdleOffRecord {
 
 /**
  * The base slot 14 record the idle key map's enter list maps through to switch every device off, found by
- * shape, section 376: of the records that enter list maps through, the one with no case at all, or whose
+ * shape: of the records that enter list maps through, the one with no case at all, or whose
  * one case, for 0, queues a write of 0 into a `Power` variable, or a call to the all off list, or, where no
  * device has a power variable, ends at once. On the Harmony One, the 525 and the 650 compiles the enter list
  * maps through two records and the other's case writes something else. Refused unless exactly one fits.
  *
  * **The case that ends at once** is the Harmony One's all off with nothing to switch off: Logitech's compile
- * `harvest_one_families_1`, whose devices have no power variable, holds it, section 430, and the empty Harmony One
- * is built with it, section 434, so composing a first device onto the empty One finds it here.
+ * `harvest_one_families_1`, whose devices have no power variable, holds it, and the empty Harmony One
+ * is built with it, so composing a first device onto the empty One finds it here.
  * Read only where no device but the one being joined, `variable`, has a power variable,
  * since a case that ends with another present would leave that one on; the Harmony 650 family's form with none is
  * the record with no case. Measured on the Harmony One alone, the One family's compiles and its empty
  * configuration; the Harmony 600, 650 and 700 family composes onto its empty configuration through the record with
- * no case, section 377, and a case that ends at once is not measured there.
+ * no case, and a case that ends at once is not measured there.
  */
 function idleOffRecord(c: Container, variable: number): IdleOffRecord {
   const sets = handlerSets(c);
@@ -243,7 +243,7 @@ function firstPowerOffs(c: Container, variable: number): Uint8Array {
  * the all off list names, in that order, which is the order a real enter list calls them in.
  *
  * **`keepOn` names the devices MyHarmony's "keep this device on when switching Activities" is set
- * on**, by their power variables, and they get no write of 0: section 340 measured that the setting
+ * on**, by their power variables, and they get no write of 0: measured, the setting
  * removes exactly that write from the starts of the activities that do not use the device and changes
  * nothing else. A device in both `on` and `keepOn` is simply switched on, as Logitech's compile does.
  */
@@ -282,11 +282,11 @@ function switchedOffWhenIdle(c: Container): number[] {
 /**
  * Which activities' starts switch a device off: every list a write of 0 into its Power `variable` sits
  * in, with the activities whose start reaches it, by name. A start is its enter list and the lists that
- * calls, two calls deep, which is where every power write of a Logitech start sits, section 280.
+ * calls, two calls deep, which is where every power write of a Logitech start sits.
  *
  * `keepDeviceOn`'s reading, split out so that a caller can ask whether MyHarmony's "keep this device on
  * when switching Activities" is already in force without cutting anything: an empty answer for a device
- * some activity does not use is the setting in force, section 340. `assembleSetup` asks it of every
+ * some activity does not use is the setting in force. `assembleSetup` asks it of every
  * device a setup names.
  */
 export function startsSwitchingOff(c: Container, variable: number): Map<number, Set<string>> {
@@ -332,11 +332,11 @@ export interface KeptOn {
 /**
  * Apply MyHarmony's "keep this device on when switching Activities" to the activities a configuration
  * already holds: cut the write of 0 into `variable` out of every activity's start, and leave the all
- * off list alone, so only All Off switches the device off. Section 340: on the Harmony 650 that setting
+ * off list alone, so only All Off switches the device off. On the Harmony 650 that setting
  * changed exactly those writes and nothing else, and it was heard so on the remote.
  *
  * **A start is its enter list and the lists that calls**, two calls deep, which is where every power
- * write of a Logitech start sits (section 280: "directly or through the lists it calls"). A write found
+ * write of a Logitech start sits, directly or through the lists it calls. A write found
  * there is cut whole, three bytes, by `excise`, and the list's count byte lowered; the cuts go from the
  * highest offset down, re-reading after each, since every cut moves what follows it.
  *

@@ -4,7 +4,7 @@
  *   node packages/usb/bin/read-battery.ts --product 0xc122
  *
  * Logitech's client offers this reading on a Harmony One alone; the Harmony 600, 650 and 700
- * firmware implements it too, `docs/findings.md` section 212, and it was first sent by this script.
+ * firmware implements it too, and it was first sent by this script.
  * It prints the sixteen bit value as the firmware sends it, high byte first, and beside it the
  * check: detail 0's low byte is data memory `0x3FF` on the Harmony 650's 0.2 build, so it must equal a
  * `READ_MISC` selector `0x07` read of that address, and its high byte must be 0. A mismatch means the

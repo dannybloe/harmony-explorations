@@ -4,7 +4,7 @@
  *
  * **What this is for.** The archive (`catalogue.ts`, `driving.ts`) is its author's projection of
  * Logitech's service replies, and the replies themselves are a release asset of the archive, kept in
- * the lab at `work/ir-archive-raw/`. Three things the composers need exist only there, section 321:
+ * the lab at `work/ir-archive-raw/`. Three things the composers need exist only there:
  * whether a state step **sends** its code or only **records** that the device is now in that state
  * (`DevActionType` 2 or 1, the second compiled behind the silent flag), the number Logitech gives each
  * input (`InputOrder`, which is how the compiler numbers an input variable's values), and the mark on
@@ -26,7 +26,7 @@
  * the same path, and **attaches a field only where the two agree step for step**. A list where they
  * disagree is named in the device's `unaligned` set and nothing is attached under it, rather than a
  * field landing on the wrong step. That comparison is also the measurement that every list is
- * in `Order` sequence, section 305.
+ * in `Order` sequence.
  *
  * **Adding a field is one entry in `RAW_FIELDS`**: its name, the raw key, what it hangs off, and the
  * value it takes on most records, which is left out of the side file so that the file stays small.
@@ -42,7 +42,7 @@
  * series of independent gzip members of `RAW_BLOCK_LINES` lines each and writes an index of every
  * device's member, so one device costs one seek and one small decompression rather than a 329 MB scan.
  *
- * **The files are read in `catalogueraw.node.ts`**, plan 013 decision 5: the derived files' state, the single device
+ * **The files are read in `catalogueraw.node.ts`**: the derived files' state, the single device
  * fetch and `catalogueRules`, which hands the side file's entry to `rawDrivingFields` here. What stays here is pure.
  *
  * **The same projection turns what Logitech's service answers today into a record**, `serviceDriving`: a device's
@@ -51,7 +51,7 @@
  * and the capture is what holds it to the archive: over the whole capture the two state 278166 of 278220 devices
  * alike, the rest named in the test.
  *
- * Decision 15 applies as it does to the archive's readers: this is Logitech's data, and it crosses
+ * As with the archive's readers, this is Logitech's data, and it crosses
  * into this repository only through readers like this one. The derived files live in the lab, never here.
  */
 import { ArchiveError } from './archive.ts';
@@ -173,7 +173,7 @@ export interface DrivingList {
   readonly setType?: number;
 }
 
-/** Which family a path belongs to, for counting: the four whose order section 305 measured, and the rest. */
+/** Which family a path belongs to, for counting: the four whose order was measured, and the rest. */
 export type ListFamily = 'device' | 'input' | 'stateList' | 'stateRoute';
 
 export function listFamily(path: string): ListFamily {
@@ -227,7 +227,7 @@ export interface RawList extends DrivingList {
   readonly actions: readonly RawAction[];
   /** The same list projected in the order the service stored it, for the comparison the other way. */
   readonly storedSteps: readonly DriveStep[];
-  /** True where array position differs from `Order`, which is what section 305 counts. */
+  /** True where array position differs from `Order`, which is what the comparison counts. */
   readonly storedOutOfOrder: boolean;
 }
 
@@ -324,7 +324,7 @@ export function rawProjection(record: RawDeviceRecord): RawProjection {
   return { lists, inputs, stateValues, duplicated };
 }
 
-/** How one list compared, for section 305's counts. */
+/** How one list compared, for the counts of lists stored out of `Order`. */
 export interface ListComparison {
   readonly path: string;
   readonly family: ListFamily;
@@ -579,7 +579,7 @@ function stated(value: unknown): number | undefined {
  * what is given reads as the archive's does.
  *
  * @privateRemarks
- * R82; decision 58. The archive's own projection is its README's and `rawProjection`'s, section 305.
+ * The archive's own projection is its README's and `rawProjection`'s.
  */
 export function serviceDriving(statement: ServiceStatement): ServiceDriving {
 

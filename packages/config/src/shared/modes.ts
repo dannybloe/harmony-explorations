@@ -1,8 +1,7 @@
 /**
  * Adding a mode, base slot 6, with its pages: the one step every screen composer of every family shares,
- * decision 17, so the order that keeps the container parseable through it is written once. Moved out of
- * the four slot family's `devicescreen.ts`, where it was `appendArch14Mode`, when the Harmony One's
- * activity screens came to be built rather than copied.
+ * since the screen builders stay separate and share steps, so the order that keeps the container parseable
+ * through it is written once.
  *
  * What differs between the families is data the caller passes: the Harmony One's page record opens with a
  * byte naming its hit page, the lead, which the Harmony 600, 650 and 700 have no use for, and the Harmony
@@ -38,13 +37,13 @@ export interface ModeBlock {
 export interface AppendModeOptions {
   /**
    * The pool copies, page for page, where they are not the lists' own bytes: a copy that binds row lists
-   * of its own, as the compiler's do, differs from its page's list in its operands only, section 69.
+   * of its own, as the compiler's do, differs from its page's list in its operands only.
    * Omitted, each copy is its page's list byte for byte.
    */
   copies?: readonly Uint8Array[];
   /**
    * Per page, the hit page its record names in a lead byte, which makes the record seven bytes rather than
-   * six: the Harmony One's, whose pages are touched, section 275. Omitted, the record has no lead.
+   * six: the Harmony One's, whose pages are touched. Omitted, the record has no lead.
    */
   leads?: readonly number[];
 }
@@ -54,7 +53,7 @@ export interface AppendModeOptions {
  *
  * 1. the mode table gains an entry, on a placeholder until the block exists;
  * 2. each page's list, its copy at the end of the last pool and itself at the end of the page lists,
- *    in page order, because the copies pair with the pages by position, section 69; one hole each
+ *    in page order, because the copies pair with the pages by position; one hole each
  *    for all the copies and all the lists, since a list nothing names yet is invisible to the walks
  *    that find the ends, and a second insertion then lands in front of the first;
  * 3. the block, where the mode entries end: the mode's own tagged list, the head program if any, then
@@ -184,7 +183,7 @@ export function appendMode(
  * and what its program draws, stays the family's.
  *
  * 1. the pool copy, `copy`, right after the copy of the mode's last page, since copies pair with the pages by
- *    position, section 69;
+ *    position;
  * 2. the page's own list, `list`, at the end of the run every page list lives in. Nothing names it until the page
  *    record exists, so its address is carried by arithmetic through the next two insertions;
  * 3. the entry: its page count one higher, and a pointer at the last page until the new record exists;
@@ -297,7 +296,7 @@ export function appendModePage(
  *
  * **Only for a family whose device modes state an entry for the press of every key a person may choose**, so that
  * changing what a key does is never a key added, which would grow the list and is a relocation, not this: every
- * Harmony One device mode states all 46 key codes, section 420, and every Harmony 600, 650 and 700 device mode its
+ * Harmony One device mode states all 46 key codes, and every Harmony 600, 650 and 700 device mode its
  * family's device mode builder writes states one entry for each hard key of its table. Each family's `RecipeKeyBuilder`
  * asks this with its own scan for a word it took, after the device is composed.
  *

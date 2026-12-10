@@ -8,7 +8,7 @@
  * device's power variable runs it. **Device mode does not**: on Logitech's compiles a device's power keys on its own
  * screen send the ordinary press, which leaves such a device as it was. Pointing the key at the long press version,
  * one byte of the key's send list, switched a television on from device mode on a Harmony 650 where the press had
- * not, `docs/findings.md` section 309. Our own builds already point them there, `composeCatalogueDevice`; this is
+ * not. Our own builds already point them there, `composeCatalogueDevice`; this is
  * the same for a configuration read off a remote.
  *
  * **How the long press version is found, by nothing but the configuration.** A power transition's record with one
@@ -26,20 +26,20 @@
  * and a code the other direction of the switch sends as a press, the PlayStation 3's, whose short press switches
  * it on and whose long press switches it off.
  *
- * **What the edit changes**, the route section 309 took by hand: the record index of the one send in the key's send
+ * **What the edit changes**, the route once taken by hand: the record index of the one send in the key's send
  * list, from the press to the long press version, one byte. A page's key and its pool copy name the list, and
  * the list is changed only where nothing else names it, every call of it in the configuration, `listCallSites`,
  * being a device mode screen key of this device: an activity's key, a sequence or another page reaching the same
  * list would change with it. Same length, through `applyEdits`, which restamps the trailer.
  *
- * **Scope, decision 16**: read on Logitech's compiles for the Harmony One and the Harmony 600, 650 and 700, whose
+ * **Scope**: read on Logitech's compiles for the Harmony One and the Harmony 600, 650 and 700, whose
  * families state `Family.longPressPowerKeys`; every other family refuses. The refusal is for want of a case, not a
  * reading against one: none of the lab's eight compiles for the Harmony 880 and 885 holds a long press version, and
  * of its five for the Harmony 300 and 350 one does, a PlayStation's power off, whose short press is its power on key
  * and so would be left as it is, the case the Harmony 600's PlayStation is.
  *
  * @privateRemarks
- * R14. The measurement behind the reader and the keys is this module's test,
+ * The measurement behind the reader and the keys is this module's test,
  * `test/edit/longpress.test.ts`.
  */
 import { u16 } from '../support/bytes.ts';
@@ -100,7 +100,7 @@ interface RecordShape {
  * The shape of record `record` of group `group`, or undefined where it does not read. `body` is the first block
  * from its first mark, so a lead in, which an ordinary press opens with and a power step does not, is no
  * difference; `press` ends on the last mark, so the gap after it, which a long press version spells a microsecond
- * shorter, is none either, section 309.
+ * shorter, is none either.
  */
 function recordShape(
   c: Container,
@@ -288,9 +288,6 @@ function listEntries(list: TaggedList | undefined): ListEntry[] {
  * family or, where none serves it, its architecture. A key is left, and reported, where its code is a hard key's,
  * where two ordinary presses carry it, where the other direction sends it as a press, where its list is not the
  * family's send shape, and where anything but this device's screen keys runs its list.
- *
- * @privateRemarks
- * R14; section 309 is the one byte edit this generalises.
  */
 export function pointPowerKeysAtLongPress(c: Container): PowerKeysPointed {
 
@@ -360,7 +357,7 @@ export function pointPowerKeysAtLongPress(c: Container): PowerKeysPointed {
     // The send list each key reaches: its own list where that is the family's send, the Harmony 600, 650 and 700's
     // screen keys, or the one send list its own list calls with no send of its own, the Harmony One's, whose screen
     // key's list opens with the beeper, `FamilyTraits.screenItemsBeep`, and whose page and pool copy name two such
-    // lists, section 69.
+    // lists.
     const reached = (list: number): number | undefined => {
       if (sendLists.has(list)) return list;
       const body = lists[list] ?? [];

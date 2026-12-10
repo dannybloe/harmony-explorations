@@ -82,12 +82,11 @@ test('the 525 reads at 0x820000 and its container counts from 0x020000', () => {
   assert.equal(profileFor(H525).containerBase, 0x020000);
   // Not the 4 MiB ceiling: the 525's flash is 512 KiB.
   assert.equal(profileFor(H525).configEnd, 0x880000);
-  // **The three ceilings are three different numbers and this comment said two of them matched.**
-  // The Harmony One's part really is 4 MiB, so `0x400000` is right there. The arch 14 part is
-  // 2 MiB: the firmware refuses every flash address at or above `0x200000`, section 88, agreed by
-  // the validator's bound, the `FLASH` capacity byte, the part number and the bench remote. This
-  // entry carried `0x400000` until 29 August 2026, inherited from concordance's refuted 3904 KiB,
-  // which made the plausibility check below about twice as loose as it should be on a Harmony 600.
+  // **The three ceilings are three different numbers.** The Harmony One's part really is 4 MiB, so
+  // `0x400000` is right there. The arch 14 part is 2 MiB: the firmware refuses every flash address at
+  // or above `0x200000`, agreed by the validator's bound, the `FLASH` capacity byte, the part number
+  // and the bench remote. Concordance's 3904 KiB would make the plausibility check below about twice
+  // as loose as it should be on a Harmony 600.
   assert.equal(profileFor(ONE).configEnd, 0x400000);
   assert.equal(profileFor(H600).configEnd, 0x200000);
   assert.equal(profileFor(H600).configEnd - profileFor(H600).configBase, 1856 * 1024,
@@ -251,7 +250,7 @@ test('a config whose trailer checksum does not recompute is not filed', skipUnle
   const config = Uint8Array.from(configOf('h600_config'));
   const profile = profileFor(H600);
   // Two transposed words would be invisible, so damage one word instead. The point of this check is
-  // the Harmony 890 case, section 122: a transfer duplicated whole 54 byte chunks and every other
+  // the Harmony 890 case: a transfer duplicated whole 54 byte chunks and every other
   // check the read makes passed. That damage cannot be staged here, because a duplicate moves the
   // end marker and the check above would fire first, so this stages the narrower case.
   config[128] = config[128]! ^ 0x40;
@@ -359,7 +358,7 @@ test('what came off the fake remote parses as the same container as the file', s
  * A remote whose flash reads are fine except that the window starting at `failAt` refuses the first
  * `failures` times it is asked for. Which is what a lost chunk looks like from up here: the sequence
  * check in `readFlash` throws, the same request afterwards is answered normally, and nothing about
- * the remote's contents has changed. Section 223.
+ * the remote's contents has changed.
  */
 function flakyRemote(config: Uint8Array, profile: RemoteProfile, failAt: number, failures: number) {
   const good = fakeRemote(config, profile);
@@ -415,7 +414,7 @@ test('a window that never answers fails the read rather than being retried forev
   });
 
 /**
- * **Our record, read off the remote with the configuration**, decision 52: a build of ours read back gives the record
+ * **Our record, read off the remote with the configuration**: a build of ours read back gives the record
  * of the document it was built from, which that document matches, a configuration without one gives none, a record of
  * a version this build does not read is answered as one, and a record marked as ours that does not read is said beside
  * a read that is otherwise good, never read as none. The fake serves each model's build as the one build gives it, at

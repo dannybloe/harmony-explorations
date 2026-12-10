@@ -1,5 +1,5 @@
 /**
- * Codes learned by a Harmony 650 from two presses that agree, R54, as the bench unit ran them: seven learns, each filed
+ * Codes learned by a Harmony 650 from two presses that agree, as the bench unit ran them: seven learns, each filed
  * in the lab's `reads/` as a run and a file per session, read here and judged again from the remote's own words.
  *
  * **What was run.** A learn asks the person for a press, opens one learn session on the remote, start learn, the
@@ -8,7 +8,7 @@
  * bench 650, the sending remote held close to its learning sensor:
  *
  * * three learns from the learn page, the spare Harmony One's LG TV Mute, the KPN box's own remote's Mute and the
- *   Denon's own remote's Mute, `docs/test-notes/harmony-650.md`, "Learning a code from two presses that agree";
+ *   Denon's own remote's Mute;
  * * the same three again, each started as a learn step of the bench test "Harmony 650 learning three Mutes as learn
  *   steps", "Three learns as learn steps of a bench test";
  * * the KPN box's own remote's Channel Up, as a learn step of "Harmony 650, learning the KPN's Channel Up", whose code
@@ -41,13 +41,13 @@
  * kept presses that do not agree, or a kept press that is not the shorter; a number read off the kept capture that is not
  * the monitor's.
  *
- * **What this does not show**: why the 650 misses a press, which the test notes leave open: of 18 presses the Flirc
+ * **What this does not show**: why the 650 misses a press: of 18 presses the Flirc
  * heard in the first round the 650 heard 6 whole, and of 7 in the learn steps it missed one, presses a session never
  * reports and so no file here holds. That a learned code is sent and obeyed is the test of the Channel Up bench
  * run's, beside this one. **Which architectures**: the Harmony 650 on 0.2's learn session, the one unit the
  * learn's rail names; the 600 and 700 learn by their manuals and have not run it.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the decoder's and the judgement's
+ * **Sources checked first**: the decoder's and the judgement's
  * own tests, `packages/usb/test/write/learn.test.ts` and `learncapture.test.ts`, which hold their constants against the
  * single learns filed before these; `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". Logitech's
  * client was the source of the session's words when the decoder was written, and is not read again here.
@@ -78,7 +78,7 @@ import {
 interface Expected {
   /** The run's stamp, the prefix of its files in `reads/`. */
   readonly stamp: string;
-  /** What was pressed, as the test notes name it. */
+  /** What was pressed, by name. */
   readonly key: string;
   /** Each session's result, as worked out from its reports. */
   readonly sessions: readonly string[];

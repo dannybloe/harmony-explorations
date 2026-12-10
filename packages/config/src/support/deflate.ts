@@ -1,6 +1,6 @@
 /**
  * A raw deflate stream, RFC 1951, written the way stock zlib writes one at its default level, so that the metadata
- * archive a configuration carries can be built byte for byte, plan 011 step 4.
+ * archive a configuration carries can be built byte for byte.
  *
  * **Why our own and not `node:zlib`.** Logitech's compiler deflates the archive as stock zlib 1.2.12 does at level 6,
  * memory level 8 and the default strategy: that setting reproduces the six distinct archives of the family's seven

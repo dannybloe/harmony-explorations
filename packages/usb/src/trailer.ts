@@ -1,5 +1,5 @@
 /**
- * The trailer checksum, moved to `packages/base/src/trailer.ts`, plan 013 decision 4.
+ * The trailer checksum, in `packages/base/src/trailer.ts`.
  *
  * A re-export, not a copy, so the derivation still exists once. Two readers remain: the
  * `@freeharmony-sdk/usb/trailer` subpath, kept for compatibility until FreeHarmony's imports have moved, and

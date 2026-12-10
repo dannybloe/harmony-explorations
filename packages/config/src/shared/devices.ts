@@ -1,6 +1,6 @@
 /**
  * Composing a device: its group, its state variables, its power and input lists, and on the Harmony 600,
- * 650 and 700 its delays. Plan 007's shared part, cut out of `compose.ts` unchanged. What a send is and
+ * 650 and 700 its delays. What a send is and
  * what a device needs for it, the delay prelude with its two delays or the send and its quantity alone, is
  * the family's, `Family.sends`: the four slot family's `sends.ts` holds the delays.
  */
@@ -23,9 +23,6 @@ export interface ComposeDevice {
    * is `<label>_<property>_<values>` and the underscore is the separator that makes the label
    * recoverable, and no control character, `deviceNameRefusal`. A letter beyond ASCII is written
    * into the name tree as `nameBytes` writes it.
-   *
-   * @privateRemarks
-   * section 126.
    */
   readonly label: string;
   /**
@@ -50,9 +47,6 @@ export interface ComposeDevice {
    * wrote one list calling that step's send list three times, which is what the off transition runs. A
    * step stated twice is one record and one send list, called twice. `catalogueDevicePower` in
    * `devicepower.ts` reads these out of the catalogue.
-   *
-   * @privateRemarks
-   * section 309; section 320.
    */
   readonly powerOn?: ComposePowerStep | readonly ComposePowerStep[];
   readonly powerOff?: ComposePowerStep | readonly ComposePowerStep[];
@@ -64,10 +58,6 @@ export interface ComposeDevice {
    * some devices, an uncalled second list per digit at the inter key delay and a second list for some
    * input commands at the input delay; what decides either is not read and neither is composed.
    * Default `DEVICE_QUANTITY_DEFAULT`.
-   *
-   * @privateRemarks
-   * The default is what a power step got before section 320.
-   * section 320.
    */
   readonly interKeyDelay?: number;
   /**
@@ -76,9 +66,6 @@ export interface ComposeDevice {
    * `INTER_DEVICE_DELAY_DEFAULT`. On the Harmony 880 and 885 the silence each power step's record opens
    * with, `SendShape.powerStep` in the side keys family, `reference/infrared/sending.md`; default its
    * `SIDE_KEYS_INTER_DEVICE_DEFAULT`. The Harmony One's composer reads none.
-   *
-   * @privateRemarks
-   * section 335.
    */
   readonly interDeviceDelay?: number;
   /**
@@ -94,9 +81,6 @@ export interface ComposeDevice {
    * Logitech's compiles hold for a device whose catalogue entry states its power as none, a media player among them, on
    * the Harmony One and the Harmony 600, 650 and 700: a device with no `<label>_Power_2` variable, which on the 600, 650
    * and 700 keeps its delay variables. `powerOn` and `powerOff` are refused beside it.
-   *
-   * @privateRemarks
-   * R14; decision 51.
    */
   readonly noPower?: true;
 }
@@ -113,9 +97,6 @@ export interface ComposedDevice {
    * for several it is a list calling each step's send list in order. `off` is also what
    * the power variable runs to switch the device off. `on` never carries the power on delay, which
    * only the transition adds: no device mode key Logitech compiled runs one.
-   *
-   * @privateRemarks
-   * section 320.
    */
   powerSteps?: { on?: number; off?: number };
   /** The device's power variable, in base slot 13's numbering; absent for a device composed with none, `noPower`. */
@@ -124,18 +105,12 @@ export interface ComposedDevice {
    * Harmony 600, 650 and 700 only: what every command opens with. `variable` is the device's
    * `InterDeviceDelay_<identifier>`, `table` the base slot 14 record mapping it, `list` the one list
    * of the device's own that applies it, and `identifier` the number the variable's name carries.
-   *
-   * @privateRemarks
-   * section 287.
    */
   delay?: { variable: number; table: number; list: number; identifier: number };
   /**
    * Harmony 600, 650 and 700 only: the power on delay. `variable` is `PowerOnDelay_<identifier>`,
    * `table` the base slot 14 record mapping it, `list` the list holding that `0x72`, and `on` the
    * list the power variable runs to switch the device on: the power command, then `list`.
-   *
-   * @privateRemarks
-   * section 288.
    */
   powerOnDelay?: { variable: number; table: number; list: number; on: number };
 }
@@ -181,7 +156,7 @@ export interface DeviceRecords {
  * take is derived once.
  *
  * `stepLeadInUs` is the silence in front of every power step's record, held or not, the family's
- * `SendShape.powerStep`: 0, the default, is the Harmony 650 and 700 compiles' power step, section 309; the Harmony
+ * `SendShape.powerStep`: 0, the default, is the Harmony 650 and 700 compiles' power step; the Harmony
  * 880 and 885 open it with the device's delay between devices, `reference/infrared/sending.md`. The two callers in
  * `composecatalogue.ts` that compare records with a Harmony One's donor leave it at 0, as they always did. That the
  * default gives the bytes it gave before is held by `test/compose/devicepower.test.ts`, whose calibration against
@@ -212,7 +187,7 @@ export function deviceRecords(device: ComposeDevice, stepLeadInUs = 0): DeviceRe
     ...steps.map((step): ComposeCommand => {
       // A code held as pulses is its record as stated, with no lead in and no hold put on it.
       if (step.learned !== undefined) return { stated: step.stated, learned: step.learned };
-      // A person's lead in for the command the step sends stands over the family's, R89.
+      // A person's lead in for the command the step sends stands over the family's.
       const leadInUs = step.leadInUs ?? stepLeadInUs;
       return {
         // A step is never held by the remote: its record is one block, the press or the long press version. The
@@ -272,7 +247,7 @@ export function composeDeviceFor(
   }
 
   // The amount a power step's `0x7C` carries, the catalogue's inter key delay where the caller states
-  // it, section 320; an ordinary command's stays 1. One byte of the operand, the group the other.
+  // it; an ordinary command's stays 1. One byte of the operand, the group the other.
   const keyDelay = device.interKeyDelay ?? DEVICE_QUANTITY_DEFAULT;
   if (!Number.isInteger(keyDelay) || keyDelay < 0 || keyDelay > 0xff) {
     throw new ComposeError(`an inter key delay is 0 to 255 tenths of a second, not ${keyDelay}`);
@@ -280,7 +255,7 @@ export function composeDeviceFor(
   // **How a power step is spelled is the family's where its compiles differ**, `SendShape.powerStep`: the
   // Harmony 880 and 885's compiles open every power record with the device's delay between devices and send it at
   // the device's own quantity, not the inter key delay, `reference/infrared/sending.md`. Absent, the Harmony
-  // 650 and 700 compiles' form, no lead in and the inter key delay, sections 309 and 320.
+  // 650 and 700 compiles' form, no lead in and the inter key delay.
   const spelling = shape.powerStep?.(device);
   const quantity = spelling?.quantity ?? keyDelay;
 
@@ -293,17 +268,15 @@ export function composeDeviceFor(
   // to the table. The list index is what the transitions below and phase 6's screen bindings point
   // at.
   //
-  // **Two instructions and not one**, `u8 2; u16 (group << 8) | record; u8 0x7d;
-  // u16 (group << 8) | amount; u8 0x7c`. This emitted the send alone until 8 September 2026 and the
-  // result was a device that answered every button press and sent nothing when an activity asked
-  // for it, on hardware. `DEVICE_QUANTITY`'s docstring carries the measurement, section 278: every
-  // send list Logitech's generator wrote is this pair, none is bare, and the bare form is not sent
-  // when an activity's state transition runs it. On arch 14 every real one also opens with a `0x7F`,
-  // the delay step, which the four slot family's send emits since section 287.
+  // **Two instructions and not one**, `u8 2; u16 (group << 8) | record; u8 0x7d; u16 (group << 8) | amount; u8 0x7c`.
+  // The send alone gives a device that answers every button press and sends nothing when an activity asks for it, on
+  // hardware. `DEVICE_QUANTITY`'s docstring carries the measurement: every send list Logitech's generator wrote is this
+  // pair, none is bare, and the bare form is not sent when an activity's state transition runs it. On arch 14 every
+  // real one also opens with a `0x7F`, the delay step, which the four slot family's send emits.
   //
   // **What a send is, and what a device needs for it, is the family's**, `Family.sends`: on the Harmony 600, 650
   // and 700 the device's two delays, each a variable and the base slot 14 table that maps it, composed here before
-  // any list, sections 287 and 288, and a delay the device does not state is the family's choice,
+  // any list, and a delay the device does not state is the family's choice,
   // `CommonChoices.delays`; on the Harmony One nothing. Each family's `sends.ts` holds its own.
   const deviceSends = shape.device(parse(group.bytes), group.group, device, delayDefaults);
   let current = deviceSends.container;
@@ -348,9 +321,9 @@ export function composeDeviceFor(
 
   // The power variable: a seven byte header and two transitions, each running the power command's
   // list, except that on arch 14 switching on runs the list that follows it with the power on delay,
-  // as every compiled device there does, section 288. `first` is 0 because nothing is running when a config is generated, section 130, and the
+  // as every compiled device there does. `first` is 0 because nothing is running when a config is generated, and the
   // maximum is 1 because a power switch has two states, which is also what the node's trailing
-  // count states, section 86.
+  // count states.
   const recordLength = STATE_RECORD_HEADER + STATE_VALUE_LENGTH * 2;
   // What performs each action: a step's own send list for an action of one, the action's own list for
   // several. The off transition runs `offSend`; the on transition runs the on list where there is a
@@ -367,7 +340,7 @@ export function composeDeviceFor(
   // the end of its entry pointers, then the header at its start.
   //
   // **Two words move, not one, and getting that wrong produced a config the remote accepts and
-  // ignores**, section 276. The new pointer goes on the end, so its index is at or above the
+  // ignores**. The new pointer goes on the end, so its index is at or above the
   // table's own `narrow` threshold and the variable is a wide one: `wide` has to say so. The
   // firmware sizes the variable storage as `narrow + 2 * wide` and **fills every byte above it with
   // `0xFE` at each boot**, while the seeding loop runs first and over `count`. So raising `count`
@@ -376,7 +349,7 @@ export function composeDeviceFor(
   // appeared on the menu, beeped, and started nothing, and the `0xFE` run on the connected remote
   // begins at exactly the byte this arithmetic predicts.
   //
-  // **The pointer goes in at `narrow`, so the new variable is a one byte one**, section 277, which
+  // **The pointer goes in at `narrow`, so the new variable is a one byte one**, which
   // is a reversal: appending it at the end made it a two byte variable, and **no two byte variable
   // anywhere in the corpus carries a transition**, 0 of 64, against 91 of 194 one byte ones. A
   // device's power variable is nothing but its transitions, so the appended shape is one Logitech's
@@ -390,8 +363,8 @@ export function composeDeviceFor(
   // the single top variable is named by 22 to 40 instructions. `renumberStateVariables` below is
   // that rewrite, and it is the reason this insertion is three steps rather than one.
   //
-  // **The steps live in `appendNarrowStateVariable` since section 321**, where a device's input
-  // variables needed the same insertion: one copy of the derivation rather than two, and the record
+  // **The steps live in `appendNarrowStateVariable`**, since a device's input variables need the same
+  // insertion: one copy of the derivation rather than two, and the record
   // built here is handed over whole. The name tree node is `<label>_Power_2`, indexed by the new
   // variable.
   // A device with no power to switch has no power variable, `ComposeDevice.noPower`: the lists above stay, a command

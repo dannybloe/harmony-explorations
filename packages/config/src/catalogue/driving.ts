@@ -6,12 +6,12 @@
  * inputs are called and which commands reach each, how many digits a channel number takes, and how long
  * to wait between devices and between presses. An activity's opening moves are exactly these, so a
  * device imported without them can be operated key by key and cannot be switched on from an activity
- * with any confidence. Section 305 is where the gap was found: a Panasonic television whose power codes
+ * with any confidence. A Panasonic television shows the gap: its power codes
  * a configuration holds seven times where every other code is held three, because Logitech's catalogue
  * says to hold power for a second and their compiler wrote that out as copies.
  *
  * **Where the data comes from.** Logitech's service hands these out per catalogue entry, as device
- * **features** plus the entry's own timing record, section 305. The archive carried none of it at its
+ * **features** plus the entry's own timing record. The archive carried none of it at its
  * schema version 1; its author added all of it in version 2, after this project told him of the calls,
  * and every value on that television's record equals what the service answered. The field names below
  * are the archive's, which are its own renaming of Logitech's, and the meaning given to each is the
@@ -23,9 +23,8 @@
  * knowing: the README's example timing names `minRepeats` where the records carry `pressMinRepeats`,
  * and both occur, `minRepeats` beside it on 79464 records.
  *
- * **Decision 15 and decision 11 apply as they do to `catalogue.ts`**: what is read here is Logitech's
- * data, it crosses into this repository only through this reader, and nothing derived from it may be
- * shared through a community device database.
+ * **As in `catalogue.ts`**, what is read here is Logitech's data, and it crosses into this repository
+ * only through this reader.
  */
 import { ArchiveError } from './archive.ts';
 
@@ -50,10 +49,6 @@ import { ArchiveError } from './archive.ts';
  * - `{delayMs}` is `wait`, nothing sent;
  * - `{set, to}` is `state`, **not a transmission**: it records that the device's state `state` now holds
  *   `value`, which is what lets a later input change know where it starts from.
- *
- * @privateRemarks
- * Section 305 is about the `durationMs` field.
- * section 305.
  */
 export type DriveStep =
   | { readonly kind: 'send'; readonly command: string; readonly holdMs?: number }

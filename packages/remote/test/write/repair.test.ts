@@ -3,7 +3,7 @@
  * step's pretend Harmony 700 in safe mode with the 2.8 staged, the copy it keeps, and the configuration step's pretend
  * adopted through its record. No remote is opened.
  *
- * **What is claimed**, decision 62's rule for a repair:
+ * **What is claimed**, the rule for a repair:
  *
  * * **Where the copy is the version the record states, the configuration is kept**: the copy put back, nothing
  *   written, nothing kept by the keeper, the saved delays left, and the remote held to its record before and after.

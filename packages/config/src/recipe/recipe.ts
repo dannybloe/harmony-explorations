@@ -1,5 +1,5 @@
 /**
- * The recipe: everything a configuration of ours depends on, as data, plan 007. The
+ * The recipe: everything a configuration of ours depends on, as data. The
  * setup files in `packages/remote/setups/` are recipes, and `docs/recipe.md` is the format's
  * preliminary definition, field by field against FreeHarmony's data model.
  *
@@ -19,7 +19,7 @@
  * named the way the catalogue names them and the choices ones the family makes is for the steps that use
  * them, which already refuse each.
  *
- * **Version 2, decision 43**, is one document shape for every model: what a Harmony Touch's own block held a person's
+ * **Version 2** is one document shape for every model: what a Harmony Touch's own block held a person's
  * choice of becomes ordinary fields that every model shares, a device's timing, power, channel tuning, screen and
  * commands, an activity's opening screen, favourites, power order, extra steps and sequences, the remote's settings,
  * and a third press. Version 2 only adds fields, so a version 1 document reads as it did, but for a sequence: a
@@ -84,8 +84,8 @@ import {
   type ModelChoice,
 } from '../families/registry.ts';
 
-// Logitech's name for a model record, which the registry holds since it chooses by model, plan 013; exported here as
-// it was, for the callers that took it from the recipe.
+// Logitech's name for a model record, which the registry holds since it chooses by model; exported here as well, for
+// the callers that take it from the recipe.
 export { modelName } from '../families/registry.ts';
 
 /** A recipe that cannot be read, or names a model nothing here can build for. */
@@ -207,7 +207,7 @@ export function modelsDisagree(model: RecipeModel): ModelMismatchError | undefin
 
 /**
  * The converter of a Harmony Touch's document of the earlier form, with its own block, into the shape every model
- * shares, as an application finds it: what a refusal of that form names, decision 43.
+ * shares, as an application finds it: what a refusal of that form names.
  */
 export const TOUCH_CONVERTER = 'harmonyTouch.describeTouchDocument on @freeharmony-sdk/config/build';
 
@@ -215,9 +215,6 @@ export const TOUCH_CONVERTER = 'harmonyTouch.describeTouchDocument on @freeharmo
  * The version of the recipe's format this reads and writes, `Recipe.version`. Version 2 adds the fields of one shape
  * for every model, and changes the meaning of none, so a document of version 1 reads as before, but for a sequence
  * written out on its screen, which is read in no version: a sequence is one of the activity's own, of version 2.
- *
- * @privateRemarks
- * decision 43; decision 51.
  */
 export const RECIPE_VERSION = 2;
 
@@ -226,9 +223,6 @@ export const RECIPE_VERSION = 2;
  * command chosen by how long the key is down, which is a property of the key, and not repeating while held, which is
  * the command's, `reference/how-a-harmony-works.md`; `double` is two presses in quick succession, which a Harmony
  * Touch's gestures take. `double` is of version 2. Which presses a model has is its family's to say.
- *
- * @privateRemarks
- * R40.
  */
 export type RecipePress = 'short' | 'held' | 'double';
 
@@ -254,9 +248,6 @@ export interface RecipeDevice {
    * hand, which the toolkit's `open` gives one. The number it carries is the device's number, `deviceNumbers`, which
    * the Harmony 600, 650, 665 and 700's build makes the device's identifier of, the key a delay saved on the remote is
    * kept under; nothing else of it is read by a build.
-   *
-   * @privateRemarks
-   * Decision 43; decision 60.
    */
   readonly id?: string;
   readonly name: string;
@@ -273,9 +264,6 @@ export interface RecipeDevice {
    * The device key it goes on, on a remote with a key per device and no screen, the Harmony 300 and 350: the key's
    * place as `DevicePlace` counts it, from 0, `DEVICE_KEYS` in the family's `keys.ts`, and a short or a long press, short unless given. A
    * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
-   *
-   * @privateRemarks
-   * Plan 014.
    */
   readonly key?: RecipeDeviceKey;
   /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
@@ -284,18 +272,12 @@ export interface RecipeDevice {
    * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
    * commands, served before any archive, `carriedCatalogue` in `catalogue/carried.ts`. Absent, the build reads the
    * catalogue entry `device` names from the archive it is given.
-   *
-   * @privateRemarks
-   * plan 014.
    */
   readonly definition?: RecipeDefinition;
   /**
    * A person's timing for the device, in the catalogue's own member names, `DeviceTiming`, each member
    * given standing over the catalogue's and every other the catalogue's. Kept apart from `definition` so that fetching
    * the definition again replaces the catalogue's statement and never the person's. Version 2.
-   *
-   * @privateRemarks
-   * R16 and R17.
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
@@ -305,9 +287,6 @@ export interface RecipeDevice {
    * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
    * no input to choose; `next` empty for inputs that do not step, over a definition whose inputs do, `inputsOver`. Kept
    * apart from `definition` so that fetching the definition again replaces nothing a person chose. Version 2.
-   *
-   * @privateRemarks
-   * R15; decision 43.
    */
   readonly inputs?: Partial<DeviceInputs>;
   /**
@@ -317,18 +296,12 @@ export interface RecipeDevice {
    * that value already; and the steps around a change. **Each state stated is stated whole** and stands in place of the
    * definition's state of that name, with no merge of values between the two; a state left out is the definition's.
    * Kept apart from `definition` so that fetching the definition again replaces nothing stated here. Version 2.
-   *
-   * @privateRemarks
-   * R15; decision 55.
    */
   readonly states?: Readonly<Record<string, DeviceState>>;
   /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
-   *
-   * @privateRemarks
-   * R14.
    */
   readonly power?: RecipeDevicePower;
   /**
@@ -340,34 +313,22 @@ export interface RecipeDevice {
    * builds for it is `compose/alwayssend.ts`. An input reached by stepping, by holding a key, or the device's only input,
    * cannot be sent so, and the check lists each one an activity puts the device on. Not in Logitech's software, and so
    * never stated by a takeover of a configuration it built. Version 2.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly alwaysSendInput?: boolean;
   /**
    * A person's choice of how a channel number is entered, in the catalogue's shape, `DeviceChannelTuning`, whose
    * steps name the device's commands by name. **Member by member, as `timing` is**: each member stated, the digits or
    * one of the four lists, stands over the catalogue's, and each one left out keeps the catalogue's. Version 2.
-   *
-   * @privateRemarks
-   * R18.
    */
   readonly channelTuning?: DeviceChannelTuning;
   /**
    * The device's screen list in device mode as a person chose it, stated whole: every entry in order, an empty
    * list for none. Absent is what the family derives. Version 2.
-   *
-   * @privateRemarks
-   * R35.
    */
   readonly screen?: readonly RecipeDeviceScreenItem[];
   /**
    * The device's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
    * way back. Absent is none. Version 2.
-   *
-   * @privateRemarks
-   * R36.
    */
   readonly subscreens?: readonly RecipeSubscreen<RecipeDeviceScreenItem>[];
   /**
@@ -375,9 +336,6 @@ export interface RecipeDevice {
    * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
    * definition taken away. Kept apart from `definition` for the same reason as `timing`, so the definition stays as
    * it came. Version 2.
-   *
-   * @privateRemarks
-   * R19.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
   /**
@@ -386,9 +344,6 @@ export interface RecipeDevice {
    * nothing that builds: an application holds it against the shelf to tell which documents hold a device copied from
    * an earlier version of an entry. Left out of the checksum our record states, `documentChecksum`, so it is never a
    * change of what a remote holds. Absent for a device that came from no entry. Version 2.
-   *
-   * @privateRemarks
-   * R96; decision 58.
    */
   readonly copiedFrom?: RecipeCopiedFrom;
 }
@@ -398,9 +353,6 @@ export interface RecipeDevice {
  * which it keeps through every version, and the version copied, the fingerprint of the entry's content at the time.
  * The device follows that entry and no other: it is behind where the entry's version has moved on and the device is
  * as it was copied.
- *
- * @privateRemarks
- * R96; decision 58.
  */
 export interface RecipeCopiedFrom {
   readonly entry: string;
@@ -426,9 +378,6 @@ export interface RecipeDevicePower extends Partial<DevicePower> {
  * `CommandCode` is this. **Either form may say where the code came from**, `source`, as a carried definition says it of
  * its own codes, `RecipeDefinition.source`: the archive, Logitech's service, a configuration taken over, learned from
  * hardware, typed by hand. Absent is not known, and nothing fills it in. Information only, which limits nothing.
- *
- * @privateRemarks
- * R19 and R11; decision 58.
  */
 export type RecipeCommandCode = { readonly keycode: string; readonly source?: string } | RecipeLearnedCode;
 
@@ -456,9 +405,6 @@ export type RecipeCommandCode = { readonly keycode: string; readonly source?: st
  *
  * **Every run is kept as the durations were given, never joined**: two durations of one kind side by side stay two,
  * since a remote stores some codes so, and a code joined comes back in other words.
- *
- * @privateRemarks
- * R11; R19; R83; decision 51.
  */
 export interface RecipeLearnedCode {
   readonly learned: readonly number[];
@@ -478,9 +424,6 @@ export interface RecipeLearnedCode {
  * pause in turn from a flash, a 0 being a duration of no length that only marks the turn, so a run opening on a pause
  * and two durations of one kind side by side come back as they were written. The run's reader, `runOf`, has refused
  * anything else before a run gets here.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 export function pulsesOfRun(run: readonly number[]): Pulse[] {
 
@@ -498,9 +441,6 @@ export function pulsesOfRun(run: readonly number[]): Pulse[] {
  * **Durations as a run of a code held as pulses**, the inverse of `pulsesOfRun`: a 0 first where the durations open on
  * a pause, and a 0 between two durations of one kind, so none is joined to its neighbour and the run states the
  * durations word for word as a record stores them. Each duration a whole number from 1.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 export function runOfPulses(pulses: readonly Pulse[]): number[] {
 
@@ -525,9 +465,6 @@ export function runOfPulses(pulses: readonly Pulse[]): number[] {
  * writes on every code it keeps, so the code says where it came from for as long as a document holds it. Such a code
  * is what that software compiled, from Logitech's database where Logitech's compiler built it: no code learned from
  * hardware. The origin is information, kept per code, and limits nothing a person does with the code.
- *
- * @privateRemarks
- * Decision 11; decision 51; decision 58.
  */
 export const CODE_FROM_A_CONFIGURATION = 'configuration';
 
@@ -577,9 +514,6 @@ export function catalogueEntryOf(name: string): string {
  * player has been read, and a build of any other refuses a document stating one. **The Harmony Touch builds the hold
  * alone**, as the `Duration` of each step of the device's own lists that sends the command, the only place its engine
  * reads one, and refuses a hold on a command anything else also sends, `families/harmony-touch/hold.ts`.
- *
- * @privateRemarks
- * R89; decision 49.
  */
 export interface RecipeSending {
   /**
@@ -619,9 +553,6 @@ export const SENDING_VALUES: readonly RecipeSendingValue[] = ['copies', 'holdMs'
  * the family whose build takes the value, `Family.sendingRanges` and `DocumentFamily.sendingRanges`, since the reader
  * knows no model's limits; the one judgement by it is `sendingRangeRefusal`, which a change and a build both ask, so
  * neither passes what the other refuses.
- *
- * @privateRemarks
- * R89.
  */
 export interface SendingRange {
   readonly least: number;
@@ -647,9 +578,6 @@ const SENDING_WORDS: Readonly<Record<RecipeSendingValue, string>> = {
  * model's build does not take at all, which is another answer, not built, and is not judged here.
  *
  * Generic: the ranges are data handed in, and nothing here is true of one remote and not another.
- *
- * @privateRemarks
- * R89; R78.
  */
 export function sendingRangeRefusal(
   sending: RecipeSending,
@@ -691,9 +619,6 @@ export interface RecipeCommand {
    * alone, since a command taken away has no code and is not sent. The definition is left as it came, so fetching it
    * again keeps the command taken away, and dropping the mark gives the command back. A device's commands, its default
    * keys and screen among them, are its definition's without the ones taken away, `removedCommands`. Version 2.
-   *
-   * @privateRemarks
-   * R19.
    */
   readonly removed?: true;
 }
@@ -719,9 +644,6 @@ export function removedCommands(device: RecipeDevice): ReadonlySet<string> {
  * command, and the command's name where the screen states none or the document states no screen for the device.
  * What an activity's screen entry of the command draws where the entry states no label of its own,
  * `activityEntryLabel`.
- *
- * @privateRemarks
- * R34; R35.
  */
 export function deviceEntryLabel(setup: Recipe, device: string, command: string): string {
 
@@ -739,9 +661,6 @@ export function deviceEntryLabel(setup: Recipe, device: string, command: string)
  * **The label an activity's screen entry of a device's command draws**: the label of its own the entry states,
  * and otherwise the one its device's own screen draws the command under, `deviceEntryLabel`. The one derivation the
  * build draws a row by and a family's check judges the row's width by.
- *
- * @privateRemarks
- * R34.
  */
 export function activityEntryLabel(setup: Recipe, item: { readonly device: string; readonly command: string; readonly label?: string }): string {
   return item.label ?? deviceEntryLabel(setup, item.device, item.command);
@@ -756,9 +675,6 @@ export function activityEntryLabel(setup: Recipe, item: { readonly device: strin
  * **An empty `next` stated steps nowhere**, so the inputs together do not step: how a document says that a device whose
  * definition steps through its inputs is put on each by the steps its list states, since a member left out keeps the
  * definition's, and stepping beside an input's own steps is a shape no compile shows.
- *
- * @privateRemarks
- * R15.
  */
 export function inputsOver(
   catalogue: DeviceInputs | undefined,
@@ -781,9 +697,6 @@ export function inputsOver(
  * `RecipeDevice.states` standing whole in place of the definition's state of that name, and no merge of values between
  * the two. In the definition's order, a state only the document states after them in the document's order. Undefined
  * where neither states any. The one reading of the two together, which the composer, the takeover and the check ask.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 export function statesOver(
   catalogue: ReadonlyMap<string, DeviceState> | undefined,
@@ -807,9 +720,6 @@ export function statesOver(
  * device a toggle over a catalogue that states it discrete has not kept its on and off lists beside the toggle, which no
  * build takes, and one who states it discrete or with no power has not kept its toggle. A step list the person states
  * stands whatever its type, and the catalogue's `onReset` stays. Undefined where neither states any.
- *
- * @privateRemarks
- * R14.
  */
 export function powerOver(
   catalogue: DevicePower | undefined,
@@ -850,8 +760,7 @@ export interface RecipeDefinition {
    * Version 2.
    *
    * @privateRemarks
-   * Decision 11 asks every definition to carry its provenance from the first version; decision 58 keeps it per code,
-   * as information only.
+   * Every definition carries its provenance from the first version, per code, as information only.
    */
   readonly source?: string;
   /**
@@ -859,9 +768,6 @@ export interface RecipeDefinition {
    * network names its release by its tag, `networkArchiveSource`. With `source` and the catalogue device, `device`, it
    * says which catalogue device of which release a device of a person's library came from, so whether the source now
    * holds a different one can be asked. Absent is not stated, as for the archive read from a folder. Version 2.
-   *
-   * @privateRemarks
-   * R96; decision 58.
    */
   readonly release?: string;
 }
@@ -987,7 +893,7 @@ export interface VersionTwoField {
   readonly parts: (value: unknown, model: RecipeModel, owner?: object) => readonly VersionTwoPart[];
 }
 
-/** The repeat counts of `DeviceTiming`, R17; its other members are delays, R16. */
+/** The repeat counts of `DeviceTiming`; its other members are delays. */
 const REPEAT_COUNTS: readonly string[] = ['pressMinRepeats', 'minRepeats'];
 
 /**
@@ -1002,7 +908,7 @@ const TIMING_READ_BY_DOCUMENTS: readonly string[] = ['interKeyDelay', 'interDevi
 /** The kinds of family that read a part, written once. */
 const DOCUMENTS: readonly BuildKind[] = ['document'];
 /**
- * Both kinds: a part every build reads, the two of decision 44. An activity switched off is read once, before any
+ * Both kinds: a part every build reads, of which there are two. An activity switched off is read once, before any
  * family builds, `takingPart`; an activity's attention mark changes no build, so every build reads it by building as
  * it would without it. Neither is ever refused as not built.
  */
@@ -1032,9 +938,6 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
  * **Who reads a language other than English**: the build of a model whose family has the remote's own words in it,
  * `Family.languages`, which draws them in that language, or whose firmware has them and is told which,
  * `DocumentFamily.languages`, the Harmony Touch's; no other.
- *
- * @privateRemarks
- * R94.
  */
 function languageReadBy(model: RecipeModel, language: string): readonly BuildKind[] {
   try {
@@ -1050,12 +953,9 @@ function languageReadBy(model: RecipeModel, language: string): readonly BuildKin
 /**
  * **Who reads an activity's own icon**: the build of a model whose family draws it, `buildsActivityIcons`, the Harmony
  * One's and the Harmony Touch's; and the build of a model with no place for one, `showsNoActivityIcon`, the Harmony 650,
- * 300 and 350, which reads it by drawing nothing, so a document stays valid across models, decision 49. No other: the
+ * 300 and 350, which reads it by drawing nothing, so a document stays valid across models. No other: the
  * Harmony 600, 665 and 700, of whose screens no page says whether they could show one, still stop on it as not built,
  * and none where no family serves the model.
- *
- * @privateRemarks
- * R27; decision 49.
  */
 function activityIconReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1071,11 +971,8 @@ function activityIconReadBy(model: RecipeModel): readonly BuildKind[] {
 /**
  * **Whether a model has no place for an activity's own icon**: its bench model lacks one, by a page of the reference, the
  * Harmony 650's display and the Harmony 300's and 350's, which have no screen. A build of such a model ignores an icon
- * a document states, decision 49, and the check says so once, as a note. False for a model whose reference says
+ * a document states, and the check says so once, as a note. False for a model whose reference says
  * nothing either way, the Harmony 600, 665 and 700, and for a model no family serves.
- *
- * @privateRemarks
- * R27; decision 49.
  */
 export function showsNoActivityIcon(model: RecipeModel): boolean {
   try {
@@ -1095,9 +992,6 @@ function showsNoActivityIconOn(skin: number): boolean {
  * **Who reads a favourite channel's name**: the build of a model whose family builds favourite channels,
  * `buildsFavourites`, the Harmony 300 and 350's and the Harmony Touch's; no other, and none where no family serves the
  * model. Told by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R45.
  */
 function favouritesReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1116,9 +1010,6 @@ function favouritesReadBy(model: RecipeModel): readonly BuildKind[] {
  * Harmony One's and the Harmony 600, 650 and 700's, `buildsSequences`. No build of a model whose compiled family does
  * not, the Harmony 300 and 350's and the Harmony 880 and 885's, so theirs refuse a document stating one. Told by the
  * family and not by its kind, as the remote's settings are, `settingsReadBy`.
- *
- * @privateRemarks
- * R37.
  */
 function sequencesReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1135,9 +1026,6 @@ function sequencesReadBy(model: RecipeModel): readonly BuildKind[] {
  * **Who reads one value of a command's sending**, `RecipeSending`: the build of a model whose family builds that value,
  * `buildsSending`, a compiled family's or the Harmony Touch's, and no other, so a value is refused per value where its family does not build it, and
  * by every build of a model no family serves. Told by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R89.
  */
 function sendingReadBy(model: RecipeModel, value: RecipeSendingValue): readonly BuildKind[] {
   try {
@@ -1154,9 +1042,6 @@ function sendingReadBy(model: RecipeModel, value: RecipeSendingValue): readonly 
  * **Who reads a person's power members but always on**, `RecipeDevice.power`: the build of a model whose compiled family
  * composes them over the catalogue's, `buildsStatedPower`, the Harmony One's and the Harmony 600, 650 and 700's, and no
  * other. Told by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R14.
  */
 function statedPowerReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1175,9 +1060,6 @@ function statedPowerReadBy(model: RecipeModel): readonly BuildKind[] {
  * the build of a model whose compiled family writes that member, `timingBuilt`, the Harmony One's, the Harmony 600, 650
  * and 700's and the Harmony 300 and 350's each for the members it keeps a place for. Told by the family and not by its
  * kind, as the settings are, so a member is refused where its family keeps no place for it.
- *
- * @privateRemarks
- * R16; R17.
  */
 function timingReadBy(model: RecipeModel, member: string): readonly BuildKind[] {
 
@@ -1214,9 +1096,6 @@ function timingReadByOwnFamily(model: RecipeModel, member: string): boolean {
 /**
  * **Who reads a person's inputs**, `RecipeDevice.inputs`: the build of a model whose compiled family composes them over
  * the catalogue's, `buildsStatedInputs`, and no other, as `statedPowerReadBy`.
- *
- * @privateRemarks
- * R15.
  */
 function statedInputsReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1233,9 +1112,6 @@ function statedInputsReadBy(model: RecipeModel): readonly BuildKind[] {
  * **Who reads a device's input sent every time**, `RecipeDevice.alwaysSendInput`: the build of a model whose family
  * builds it, `buildsAlwaysSentInput`, the Harmony One's, the Harmony 600, 650 and 700's, the Harmony 300 and 350's and
  * the Harmony Touch's, and no other. Told by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R95.
  */
 function alwaysSentInputReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1251,9 +1127,6 @@ function alwaysSentInputReadBy(model: RecipeModel): readonly BuildKind[] {
 /**
  * **Who reads a person's states**, `RecipeDevice.states`: the build of a model whose family drives a device by them,
  * `buildsStatedStates`, a compiled family's with the inputs and the Harmony Touch's, and no other.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 function statedStatesReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1271,9 +1144,6 @@ function statedStatesReadBy(model: RecipeModel): readonly BuildKind[] {
  * `buildsLearnedCodes`, the Harmony Touch's and the compiled families' that state so, and no other, so a document
  * stating one is refused where its family does not. A code in the catalogue's notation is read by no build yet. Told
  * by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 function learnedReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1292,9 +1162,6 @@ function learnedReadBy(model: RecipeModel): readonly BuildKind[] {
  * `buildsDeviceScreens`, which lays the entries of the device's own commands on its pages; an entry sending another
  * device's command a part of its own, which no compiled family builds yet. Told by the family and not by its kind, as an
  * activity's own sequences are, `sequencesReadBy`.
- *
- * @privateRemarks
- * R35.
  */
 const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefined): VersionTwoPart[] => {
   const items = value as readonly RecipeScreenCommand[];
@@ -1350,9 +1217,6 @@ function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeMod
  * the build of a model whose family builds one, `buildsSubscreens`, the Harmony One's and the Harmony 600, 650, 665 and
  * 700's, and no other, so a
  * document stating a subscreen is refused as not built where its family does not.
- *
- * @privateRemarks
- * R36.
  */
 function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1369,9 +1233,6 @@ function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
  * **A subscreen's own colour, one part each**, read by the build of a model whose family draws a subscreen in a colour of
  * its own, `buildsSubscreenColours`, the Harmony 600, 650, 665 and 700's, and no other, so a document stating one is
  * refused as not built where its family draws every subscreen in its owner's look.
- *
- * @privateRemarks
- * R36.
  */
 function subscreenColourParts(subscreens: readonly RecipeSubscreen<unknown>[], model: RecipeModel): VersionTwoPart[] {
   return subscreens.flatMap((subscreen) => (subscreen.colour === undefined
@@ -1392,14 +1253,11 @@ function subscreenColoursReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
- * **Who reads what a screen entry shows other than a text, and a circle behind it**, decision 53: the build of a model
+ * **Who reads what a screen entry shows other than a text, and a circle behind it**: the build of a model
  * whose compiled family draws it, `buildsScreenIcons` for an icon or nothing in place of the text and
  * `buildsScreenCircles` for a circle, the Harmony One's; no other, the Harmony 600, 650 and 700's drawing a text alone,
  * and no document family's, the Harmony Touch's screens being its documents' matter. Told by the family and not by its
  * kind, as a code held as pulses is, `learnedReadBy`.
- *
- * @privateRemarks
- * decision 53.
  */
 function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly BuildKind[] {
   try {
@@ -1414,8 +1272,8 @@ function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly
 }
 
 /**
- * The parts of a screen's entries' looks, decision 53: per entry, an icon or nothing in place of its text and a circle
- * behind it, each a part of its own waiting on `requirement`, R35 on a device's screen and R34 on an activity's, read by
+ * The parts of a screen's entries' looks: per entry, an icon or nothing in place of its text and a circle
+ * behind it, each a part of its own, on a device's screen and on an activity's, read by
  * `entryLookReadBy`. A circle stated `false` asks for nothing to be drawn, so every build reads it.
  */
 function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, called = 'screen item'): VersionTwoPart[] {
@@ -1437,7 +1295,7 @@ const entire = (what: string, readBy?: readonly BuildKind[]) =>
 /** A field stated whole that no build has anything to read in, so none refuses it: one inert part, what it is called. */
 const ignored = (what: string) => (): readonly VersionTwoPart[] => [{ what, inert: true }];
 
-/** The double presses among a map's keys, each a part waiting on R40: a double press is a gesture's alone. */
+/** The double presses among a map's keys, each a part of its own: a double press is a gesture's alone. */
 const doubles = (readBy?: readonly BuildKind[]) => (value: unknown): VersionTwoPart[] => ((value ?? []) as readonly RecipeKey[])
   .filter((key) => key.press === 'double')
   .map((key) => ({ what: `${key.key} key, pressed twice`, ...(readBy === undefined ? {} : { readBy }) }));
@@ -1448,9 +1306,6 @@ const doubles = (readBy?: readonly BuildKind[]) => (value: unknown): VersionTwoP
  * them, the Harmony One's and the Harmony 600, 650 and 700's, `buildsActivitySteps`. No build of a model whose compiled
  * family does not, the Harmony 300 and 350's among them, so theirs refuse a document stating one. Told by the family
  * and not by its kind, as an activity's own sequences are, `sequencesReadBy`.
- *
- * @privateRemarks
- * R30.
  */
 function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1467,9 +1322,6 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
  * **Who reads the activity key an activity states**: the build of a model whose compiled family puts an activity on a
  * given key, `buildsActivityKeys`, the Harmony 600, 650, 665 and 700's; no other, and none where no family serves the
  * model. Told by the family and not by its kind, as the settings are.
- *
- * @privateRemarks
- * R29.
  */
 function activityKeysReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1487,9 +1339,6 @@ function activityKeysReadBy(model: RecipeModel): readonly BuildKind[] {
  * and the build of a model whose compiled family draws it, the Harmony One's and the Harmony 600, 650 and 700's,
  * `buildsActivityScreenLabels`; only the document families where no family serves the model. Told by the family and not
  * by its kind, as an activity's own sequences are, `sequencesReadBy`.
- *
- * @privateRemarks
- * R34.
  */
 function screenLabelsReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1510,9 +1359,6 @@ function screenLabelsReadBy(model: RecipeModel): readonly BuildKind[] {
  * and `buildsSequences`, the Harmony One's and the Harmony 600, 650, 665 and 700's, which call a copy of the sequence's
  * list. Only the document families where no family serves the model, as an activity's other steps,
  * `activityStepsReadBy`.
- *
- * @privateRemarks
- * R30; R37.
  */
 function sequenceStepsReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
@@ -1551,16 +1397,15 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
 };
 
 /**
- * **Every field version 2 adds, and which builds read it**, decision 43. The one list the
+ * **Every field version 2 adds, and which builds read it**. The one list the
  * reader takes its members of version 2 from, the guard of every build walks, `refuseUnbuiltFields`, and the toolkit's
  * check lists from, `unbuiltFields`.
  *
- * Two of the requirements are for one field each: R90, the order an activity switches its devices on and off, and
- * R91, the screen it opens on. A double press is R40, a gesture's, since no key but a gesture has one. A command's
- * code is R19 and how it is sent R89. The highest ids given wait on nothing, since they change no byte a remote
- * receives, and neither does the document's own id, which changes only our record's.
+ * Two fields stand alone: the order an activity switches its devices on and off, and the screen it opens on. A double
+ * press is a gesture's, since no key but a gesture has one. The highest ids given wait on nothing, since they change no
+ * byte a remote receives, and neither does the document's own id, which changes only our record's.
  *
- * **What a Harmony Touch's build reads**, `touchSetupOfDocument` in `families/harmony-touch/recipemaps.ts`, decision 43:
+ * **What a Harmony Touch's build reads**, `touchSetupOfDocument` in `families/harmony-touch/recipemaps.ts`:
  * the settings; a device's timing in the members its composer writes, `TIMING_READ_BY_DOCUMENTS`, its being
  * always on, its channel tuning and its screen; an activity's opening screen, favourites, power order, extra steps, one
  * running a sequence laid out as its commands and pauses, sequences, a screen entry's label and a sequence named on its screen, and a double press,
@@ -1568,9 +1413,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * states, a command's code, how it is sent and a command taken away, which its composer writes nothing of, and a
  * device key's double press, which no key of a device's map has. A definition's source is read by no build and refused by none,
  * since it changes no byte a remote receives.
- * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
- * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
- * R93, which changes no build; the remote's settings, which the build of a model whose family states them reads,
+ * The compiled families' builds read none of it yet, but for the two every build reads: an activity
+ * switched off, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
+ * which changes no build; the remote's settings, which the build of a model whose family states them reads,
  * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`; an activity's own
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
@@ -1580,7 +1425,7 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * own, which the same two families' builds read, `screenLabelsReadBy`; each value of how a command is sent, read
  * by the build of a model whose family states it builds that value, `sendingReadBy`; and what a screen entry shows in
  * place of a text and the circle behind it, read by the build of a model whose family draws them, the Harmony One's
- * alone, `entryLookReadBy`, decision 53, a circle stated `false` read by every build; and a device's input sent every
+ * alone, `entryLookReadBy`, a circle stated `false` read by every build; and a device's input sent every
  * time, read by the build of a model whose family builds it, the Harmony One's, the 600, 650 and 700's, the 300 and
  * 350's and the Touch's, `alwaysSentInputReadBy`.
  */
@@ -1588,9 +1433,6 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * **The language a document is in where it states none**, English: the language a build writes the remote's fixed
  * words in, those that are no name a person gave, where the document states none, and the one every family's words
  * are complete in. A code of two lower case letters, as `Recipe.language` is.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 export const DEFAULT_LANGUAGE = 'en';
 
@@ -1620,7 +1462,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
       }))),
   },
   // The language of the remote's fixed words: English stated waits on nothing, and any other is read by the build of a
-  // model whose family has the remote's words in it, `languageReadBy`, and waits on R94 everywhere else.
+  // model whose family has the remote's words in it, `languageReadBy`, and is not built everywhere else.
   {
     owner: 'document',
     member: 'language',
@@ -1696,7 +1538,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     ],
   },
   {
-    // A command taken away waits on R19 with a command's code: no build leaves a command of the definition out yet,
+    // A command taken away is not built: no build leaves a command of the definition out yet,
     // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
     // value stated, each read by the build of a model whose family builds that value, `sendingReadBy`, so a refusal
     // names the value a family does not build.
@@ -1764,7 +1606,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
       ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }] : [])),
   },
-  // What an activity's screen entry shows in place of a text, and a circle behind it, decision 53: read by the build of
+  // What an activity's screen entry shows in place of a text, and a circle behind it: read by the build of
   // a model whose family draws them, `entryLookReadBy`. A circle stated false asks nothing to be drawn, so every build
   // reads it.
   {
@@ -1819,7 +1661,7 @@ function gateVersionTwo(owner: VersionTwoField['owner'], value: Json, version: n
 }
 
 /**
- * **Every field of version 2 a recipe states**, decision 43: the document's first, then the devices' and the
+ * **Every field of version 2 a recipe states**: the document's first, then the devices' and the
  * activities', each in the recipe's order and each owner's in the order of `VERSION_TWO`, each part with the kinds of
  * family whose build reads it. One walk for every question about them: every build refuses on the first its kind does
  * not read, `refuseUnbuiltFields`, and the toolkit's check lists those the build of the document's model does not
@@ -1910,9 +1752,6 @@ export interface RecipeActivityDevice {
  *
  * Left out, each is its default, `screenEntryLook`: a colour key is its circle with its word on it, a symbol key its
  * symbol with no word and no circle, every other entry its text.
- *
- * @privateRemarks
- * R34; R35; decision 49; decision 53.
  */
 export interface RecipeScreenCommand {
   readonly device: string;
@@ -1928,9 +1767,6 @@ export interface RecipeScreenCommand {
  * circle behind an entry may be named by, and the commands whose entry is its circle with its word on it unless the
  * document says otherwise. A family shades each as its own screens draw that key, `OneChoices.colourButtons` on the
  * Harmony One.
- *
- * @privateRemarks
- * decision 53.
  */
 export const SCREEN_COLOUR_KEYS = ['red', 'green', 'yellow', 'blue'] as const;
 
@@ -1941,9 +1777,6 @@ export type ScreenColourKey = typeof SCREEN_COLOUR_KEYS[number];
  * **The symbol keys a screen entry may be, and the icon each shows**: the four symbols of a games
  * console's pad, by the word a catalogue names each command, each with the icon of Material Design Icons that is its
  * symbol. An entry of one shows its symbol, with no word and no circle, unless the document says otherwise.
- *
- * @privateRemarks
- * decision 53.
  */
 export const SCREEN_SYMBOL_KEYS: Readonly<Record<string, string>> = {
   triangle: 'triangle-outline',
@@ -1956,9 +1789,6 @@ export const SCREEN_SYMBOL_KEYS: Readonly<Record<string, string>> = {
  * **What a screen entry shows and what stands behind it, its defaults filled in**: `shows` the text, the
  * icon by its name, or nothing; `circle` a colour key by name or a `#rrggbb`, absent for none. `label` is the text a
  * build draws where the entry shows one, the label its own or its device's screen gives, `activityEntryLabel`.
- *
- * @privateRemarks
- * decision 53.
  */
 export interface ScreenEntryLook {
   readonly shows: { readonly text: string } | { readonly icon: string } | 'nothing';
@@ -1976,9 +1806,6 @@ export interface ScreenEntryLook {
  * A family draws what it can of it: one that draws text alone draws the text and refuses a stated icon or circle as not
  * built, `Family.buildsScreenIcons` and `Family.buildsScreenCircles`; a default it cannot draw is not stated, so it draws
  * the text.
- *
- * @privateRemarks
- * decision 53.
  */
 export function screenEntryLook(
   entry: Pick<RecipeScreenCommand, 'command' | 'label' | 'icon' | 'blank' | 'circle'>,
@@ -2005,11 +1832,8 @@ export function screenEntryLook(
 
 /**
  * **Why a screen entry's look cannot be built as stated, or undefined**: a text and an icon together, or either beside
- * `blank`, since an entry shows one of the three, decision 53. The one judgement the check and a build both ask, in the
+ * `blank`, since an entry shows one of the three. The one judgement the check and a build both ask, in the
  * same words.
- *
- * @privateRemarks
- * decision 53.
  */
 export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' | 'icon' | 'blank'>): string | undefined {
 
@@ -2030,9 +1854,6 @@ export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' 
  * draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name of one of the activity's own,
  * `RecipeActivity.sequences`. **A sequence is written by its commands and in no other form**: its steps name a
  * device's command and never a key, so a document moved to another model means the same commands. Version 2.
- *
- * @privateRemarks
- * section 323; decision 51.
  */
 export type RecipeScreenItem =
   | RecipeScreenCommand
@@ -2043,9 +1864,6 @@ export type RecipeScreenItem =
  * **An entry that opens a subscreen**, by the subscreen's name among its owner's subscreens, `RecipeSubscreen`: drawn
  * under that name, it opens the subscreen, and the subscreen's first entry goes back to the screen the entry sits on. One shape on
  * every model, the model's family saying what its build makes of it, `buildsSubscreens`. Version 2.
- *
- * @privateRemarks
- * R36.
  */
 export interface RecipeSubscreenEntry {
   readonly subscreen: string;
@@ -2062,9 +1880,6 @@ export type RecipeDeviceScreenItem = RecipeScreenCommand | RecipeSubscreenEntry;
  * opened by exactly one entry**, on the owner's screen or on a subscreen opened from it, so it has one way back; a subscreen
  * nothing opens, or opened twice, or only from within itself, is refused by the check and the build alike,
  * `subscreenRefusals`. Named once among its owner's subscreens. Version 2.
- *
- * @privateRemarks
- * R36.
  */
 export interface RecipeSubscreen<Item = RecipeScreenItem> {
   readonly name: string;
@@ -2074,9 +1889,6 @@ export interface RecipeSubscreen<Item = RecipeScreenItem> {
    * their own derives one from the screen it opens from, a shade of the device's or the activity's colour; built on the
    * Harmony 600, 650, 665 and 700, `Family.buildsSubscreenColours`, and refused as not built on every other model.
    * Version 2.
-   *
-   * @privateRemarks
-   * R36.
    */
   readonly colour?: string;
 }
@@ -2084,9 +1896,6 @@ export interface RecipeSubscreen<Item = RecipeScreenItem> {
 /**
  * **Every entry of an owner's screen and of its subscreens**, each with the subscreen it sits on, undefined for the owner's own
  * screen: the one walk that finds a command wherever a person put it.
- *
- * @privateRemarks
- * R36.
  */
 export function screenAndSubscreenEntries<Item>(
   owner: { readonly screen?: readonly Item[]; readonly subscreens?: readonly RecipeSubscreen<Item>[] },
@@ -2104,9 +1913,6 @@ export function screenAndSubscreenEntries<Item>(
  * one opened by more than one entry, whose way back would be one of them, and one opened only from within itself or
  * from another subscreen nothing reaches from the owner's screen, which has no way back to it. The one judgement the check
  * and a build both ask, in the same words. An entry naming no subscreen of the owner is the reader's to refuse.
- *
- * @privateRemarks
- * R36.
  */
 export function subscreenRefusals<Item>(
   owner: { readonly screen?: readonly Item[]; readonly subscreens?: readonly RecipeSubscreen<Item>[] },
@@ -2150,9 +1956,6 @@ export function isSubscreenEntry(item: unknown): item is RecipeSubscreenEntry {
 /**
  * One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
  * tenths of a second, as the toolkit's `SequenceStep` counts a pause.
- *
- * @privateRemarks
- * R37.
  */
 export type RecipeCommandStep = { readonly device: string; readonly command: string } | { readonly pause: number };
 
@@ -2160,9 +1963,6 @@ export type RecipeCommandStep = { readonly device: string; readonly command: str
  * A named sequence an activity owns: its id in the document, which the toolkit gives it as it gives a device's,
  * its name, and its steps, at least one of them sending a command. It draws on its activity's devices; a key, a
  * screen item and an extra step of the same activity name it. Version 2.
- *
- * @privateRemarks
- * R37.
  */
 export interface RecipeSequence {
   readonly id?: string;
@@ -2175,9 +1975,6 @@ export interface RecipeSequence {
  * pause in tenths of a second, one of the activity's sequences by its name, or a channel tuned through a device,
  * `RecipeChannelStep`. The first three are the toolkit's `ActivityStep`'s; the channel is the document's alone, since
  * the toolkit's step has no channel. Devices by name, since the recipe names a device by its name underneath. Version 2.
- *
- * @privateRemarks
- * R30.
  */
 export type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string } | RecipeChannelStep;
 
@@ -2187,9 +1984,6 @@ export type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string
  * tuning says. A step of the activity's own and never of a sequence: a Harmony Touch, the one remote whose documents
  * were measured holding one, keeps a channel step among an activity's start steps, and its engine skips a sequence's
  * step of any kind but a command or a pause, `reference/architectures/harmony-touch/activities-and-buttons.md`. Version 2.
- *
- * @privateRemarks
- * R30.
  */
 export interface RecipeChannelStep {
   readonly device: string;
@@ -2199,9 +1993,6 @@ export interface RecipeChannelStep {
 /**
  * One activity: its name, MyHarmony's type, its devices, and its working screen's items in order, which
  * a person chooses and the compile does not derive. Absent or empty is a screen with no item.
- *
- * @privateRemarks
- * section 323.
  */
 export interface RecipeActivity {
   /** The activity's id in this document, as `RecipeDevice.id` is a device's. */
@@ -2211,9 +2002,6 @@ export interface RecipeActivity {
   /**
    * The devices it uses. **None is allowed and kept**: an activity with no device stays in the document,
    * and every build and sync leaves it out and says so, `leftOutBecause`, until a device is added.
-   *
-   * @privateRemarks
-   * decision 44.
    */
   readonly devices: readonly RecipeActivityDevice[];
   readonly screen?: readonly RecipeScreenItem[];
@@ -2222,9 +2010,6 @@ export interface RecipeActivity {
   /**
    * The screen the activity opens on, by the word the model's family names it by; absent is the family's
    * default. Which words there are is the family's to say, so this reader takes any. Version 2.
-   *
-   * @privateRemarks
-   * R91.
    */
   readonly opensOn?: string;
   /**
@@ -2235,18 +2020,12 @@ export interface RecipeActivity {
    * `CommonChoices.activityKeys`, unless an activity taking part states that key, `activityKeyHolders`. One activity per
    * key: the reader refuses two activities stating the same key, and the toolkit takes a key off the activity that held
    * it. Version 2.
-   *
-   * @privateRemarks
-   * R29.
    */
   readonly activityKey?: number | 'none';
   /**
    * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
    * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
    * check, where the set was supplied, and not by this reader, which loads with no icon list. Version 2.
-   *
-   * @privateRemarks
-   * R27; decision 49.
    */
   readonly icon?: string;
   /**
@@ -2255,46 +2034,28 @@ export interface RecipeActivity {
    * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, and nothing while it
    * is switched off or uses no device, since a build leaves it out. Absent and false alike leave this activity showing
    * none, and no rule gives them to another. Version 2.
-   *
-   * @privateRemarks
-   * R45; decision 46.
    */
   readonly favourites?: boolean;
   /**
    * The order the activity switches its devices on and off in, by their names: every device of the activity once.
    * Absent is the family's default. Version 2.
-   *
-   * @privateRemarks
-   * R90.
    */
   readonly powerOrder?: readonly string[];
   /**
    * Extra steps when the activity starts; absent is none. Version 2.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly start?: readonly RecipeActivityStep[];
   /**
    * Extra steps when the activity ends; absent is none. Version 2.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly end?: readonly RecipeActivityStep[];
   /**
    * The activity's own sequences, each named once within it. Version 2.
-   *
-   * @privateRemarks
-   * R37.
    */
   readonly sequences?: readonly RecipeSequence[];
   /**
    * The activity's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
    * way back. Absent is none. Version 2.
-   *
-   * @privateRemarks
-   * R36.
    */
   readonly subscreens?: readonly RecipeSubscreen[];
   /**
@@ -2303,9 +2064,6 @@ export interface RecipeActivity {
    * in the document without giving it to the remote: every build leaves it out, `takingPart`, before any family builds,
    * and says which it left out. Kept apart from everything else about the activity, so switching it on again gives back
    * the activity it was, under the same id. Version 2.
-   *
-   * @privateRemarks
-   * R92; decision 44.
    */
   readonly enabled?: false;
   /**
@@ -2314,9 +2072,6 @@ export interface RecipeActivity {
    * worked out again**: once a device is removed, nothing left in the document says what the activity's keys did with
    * it. It changes no build: an activity needing attention is built and synced as it is, since it is never invalid. The
    * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
-   *
-   * @privateRemarks
-   * R93; decision 44.
    */
   readonly attention?: readonly RecipeAttention[];
 }
@@ -2366,18 +2121,11 @@ export interface RecipeAttentionKey {
  *
  * An activity both switched off and with no device is left out as `switched-off`, the person's own choice, which is
  * what switching it on again would answer first.
- *
- * @privateRemarks
- * No device, no activity was taken on 16 November 2026.
- * decision 44; R92; decision 44.
  */
 export type LeftOutReason = 'switched-off' | 'no-device';
 
 /**
  * An activity a build left out: its id where it has one, its name, and why, `LeftOutReason`.
- *
- * @privateRemarks
- * decision 44.
  */
 export interface LeftOutActivity {
   readonly id?: string;
@@ -2393,9 +2141,6 @@ export interface LeftOutActivity {
  * an activity unmarked, switched off, removed or without the device leaves no activity showing them until the person
  * marks one, since another activity changes channels with another device. The one reading of the mark, for the
  * toolkit's changes and the builds alike, each asking it of the activities that take part.
- *
- * @privateRemarks
- * decision 46.
  */
 export function favouritesShownBy(activities: readonly RecipeActivity[]): number {
   const marked = activities.findIndex((one) => one.favourites === true);
@@ -2407,9 +2152,6 @@ export function favouritesShownBy(activities: readonly RecipeActivity[]): number
 
 /**
  * Whether an activity has a device changing channels, the one whose favourites it shows.
- *
- * @privateRemarks
- * decision 46.
  */
 export function changesChannels(activity: RecipeActivity): boolean {
   return activity.devices.some((used) => used.roles.includes('ChannelChanging'));
@@ -2433,9 +2175,6 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
  * a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
  * or that the document builds and leaves something out the person may not mean to, `unfinished`. Absent is an error.
- *
- * @privateRemarks
- * decision 44; R78.
  */
 export interface BuildRefusal {
   readonly owner:
@@ -2460,7 +2199,7 @@ export interface BuildRefusal {
 }
 
 /**
- * **Why every build leaves this activity out**, or undefined where it takes part, decision 44: switched off first, then
+ * **Why every build leaves this activity out**, or undefined where it takes part: switched off first, then
  * no device. The one judgement of it, read by `takingPart` before any family builds and by the toolkit wherever it asks
  * which activities a remote is given, its limit on activities among them, so a build, a sync, the check and a change
  * always agree on which activities count.
@@ -2472,7 +2211,7 @@ export function leftOutBecause(activity: RecipeActivity): LeftOutReason | undefi
 }
 
 /**
- * **The document as every build reads it**, R92, decision 44: the activities that take no part taken out, and which
+ * **The document as every build reads it**: the activities that take no part taken out, and which
  * they were and why, `leftOutBecause`: those switched off and those that use no device. The one place either is
  * judged for a build, called before any family builds by `recipeToBuild`, so no family's build meets an activity left
  * out and each family's build reads both without knowing it. A family's own refusal of an activity with no device, the
@@ -2526,9 +2265,6 @@ export function recipeToBuild(recipe: Recipe, route: string, kind: BuildKind): R
  * recipe that states a channel, since none of them writes a favourite channel, rather than build a configuration
  * without what the recipe asked for, and `check` lists them for those models from the same rule,
  * `Family.buildRefusals`; an empty list asks for nothing and is refused by none.
- *
- * @privateRemarks
- * R45.
  */
 export interface RecipeFavourites {
   readonly device: string;
@@ -2555,9 +2291,6 @@ export interface Recipe {
    * Absent in a document written by hand, which `recipe.open` leaves without one, since an id given on opening would be
    * another each time the same file is opened, and two builds of one document would then differ. No build reads it but
    * into our record. Version 2.
-   *
-   * @privateRemarks
-   * Decision 52; R3.
    */
   readonly id?: string;
   readonly about?: string;
@@ -2578,9 +2311,6 @@ export interface Recipe {
   /**
    * The protocol definitions the carried devices' commands are written in, as the archive's protocol files hold
    * them; served before the archive's, by name.
-   *
-   * @privateRemarks
-   * plan 014.
    */
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
@@ -2591,9 +2321,6 @@ export interface Recipe {
    * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
    * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
    * 650, 665 or 700's four, `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
-   *
-   * @privateRemarks
-   * R47.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**
@@ -2608,9 +2335,6 @@ export interface Recipe {
    * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
    * form alone. A build draws those words in it, and a word that language's file lacks in English, which it names,
    * `Built.untranslated`. Version 2.
-   *
-   * @privateRemarks
-   * R94; decision 49.
    */
   readonly language?: string;
 }
@@ -2651,9 +2375,6 @@ export function deviceIdNumber(id: string | undefined): number | undefined {
  * taken from a device's place in the list would hand a removed device's saved delay to the device after it; the
  * toolkit's ids are never given twice, so a device removed takes its number with it and no later device inherits
  * what the remote saved under it.
- *
- * @privateRemarks
- * Decision 43; decision 60; R16.
  */
 export function deviceNumbers(document: Recipe): readonly number[] {
 
@@ -2680,9 +2401,6 @@ export interface RecipeTarget {
  * refused where the model's family is a
  * document family, the Harmony Touch's, which builds its documents from the recipe through its own members,
  * `HARMONY_TOUCH_FAMILY.readSetup` and `build`, rather than from a recipe target.
- *
- * @privateRemarks
- * plan 013.
  */
 export function recipeTarget(recipe: Recipe): RecipeTarget {
   // A name and a skin of two different models are refused as such, before the registry's own sentence for it.
@@ -2791,9 +2509,6 @@ function activityKeyOf(value: unknown, what: string): number | 'none' {
  *   has it, so an activity added later never takes a key from one already on it.
  *
  * A place past the model's keys is on no key here; the check lists it and the build refuses it, `activityKeyRefusals`.
- *
- * @privateRemarks
- * R29.
  */
 export function activityKeyHolders(
   recipe: Recipe,
@@ -3012,8 +2727,8 @@ function sendingOf(value: unknown, what: string): RecipeSending {
   const s = something(fields(value, what, [], ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs']), what);
 
   // A hold excludes the wait and the pace, `RecipeSending`: refused here, in the one reading of what a document may
-  // hold, so the change that would state both is refused where it is made. Until then the document took both and the
-  // check answered with the composer's sentence about a record that does not repeat.
+  // hold, so the change that would state both is refused where it is made, not later in the composer's words
+  // about a record that does not repeat.
   const beside = (['heldDelayMs', 'heldPaceMs'] as const).find((one) => s[one] !== undefined);
   if (s.holdMs !== undefined && beside !== undefined) {
     throw new RecipeError(`${what} states a hold beside ${SENDING_WORDS[beside]}: a command held for a time is sent `
@@ -3412,9 +3127,6 @@ void STATE_COVERS_THE_CATALOGUE;
  * values, at least one, each a name given once with the ways that reach it, each a set type, a whole number from 0, and
  * its steps; the four lists of steps around a change; and the pause between steps through the values, in milliseconds.
  * A record stating no state is refused, as `something` refuses any field stating nothing.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 function statesOf(value: unknown, device: string): Record<string, DeviceState> {
 
@@ -3495,7 +3207,7 @@ function highestIdsOf(value: unknown): RecipeIds {
 }
 
 /**
- * **Refuses a Harmony Touch's own block, `touch`**, the earlier form of a Touch's document, decision 43, which no build
+ * **Refuses a Harmony Touch's own block, `touch`**, the earlier form of a Touch's document, which no build
  * reads, naming the converter that writes it in the shape every model shares. The reader calls it on what it is given,
  * and the Touch's build calls it again on the document it is handed, since a document that reached the build without
  * the reader, built in code or cast, would otherwise have its block passed over without a word.
@@ -3574,7 +3286,7 @@ export function readRecipe(json: unknown): Recipe {
     const what = `activity ${text(a.name, `activity ${k + 1}'s name`)}`;
     gateVersionTwo('activity', a, version, `${what}'s`);
     // Held to the list here, in the one reading of what a document may hold, so a change never returns a type no
-    // build knows and no such document opens: until then one family's build refused it and the others took it.
+    // build knows and no such document opens, rather than one family's build refusing it and the others taking it.
     const type = text(a.type, `${what}'s type`);
     if (!isActivityType(type)) throw new RecipeError(noSuchActivityType(what, type));
     const used = list(a.devices, `${what}'s devices`).map((one, j): RecipeActivityDevice => {
@@ -3697,7 +3409,7 @@ export function readRecipe(json: unknown): Recipe {
   // Every device a screen names is one of the document's: a device's own screen sends to any device, as device mode
   // does, and an activity's screen of version 2 is held to the same. Version 1 is left as it was.
   const deviceNames = new Set(devices.map((one) => one.name));
-  // A subscreen's entries are held as the screen's, R36.
+  // A subscreen's entries are held as the screen's.
   const where = (whose: string, subscreen: string | undefined, at: number) => `${whose}'s ${subscreen === undefined ? 'screen' : `subscreen ${subscreen}'s`} item ${at + 1}`;
   const screens = [
     ...devices.flatMap((one) => screenAndSubscreenEntries<RecipeScreenItem>(one).map(({ item, subscreen, at }) => ({ item, at: where(`device ${one.name}`, subscreen, at) }))),

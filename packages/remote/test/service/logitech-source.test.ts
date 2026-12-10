@@ -1,6 +1,6 @@
 /**
  * **Logitech's service as a source of devices**, `logitechServiceSource` on `@freeharmony-sdk/remote/logitech`,
- * requirement R82: found beside the other sources, fetched as a document carries a device, and put on the shelf with
+ * found beside the other sources, fetched as a document carries a device, and put on the shelf with
  * every code's origin the service's.
  *
  * **No network is reached by this file, and no reply of the service is in it.** The source is handed a fetch that
@@ -26,7 +26,7 @@
  *   for again by its entry is searched for and taken by its id.
  * * A features or row read the service answers with no result leaves that part out, named with why, and the device
  *   still fetches; `ErrorCode` 5 on either stops the source as on any read.
- * * One search asks the archive from the lab's sample, decision 42, the service and the person's own shelf at once,
+ * * One search asks the archive from the lab's sample, the service and the person's own shelf at once,
  *   and each result says which of the three it came from.
  * * The source asks nothing for a query naming nothing or the model alone, which the service's search answered with
  *   nothing when tried, sends no request but the sign in, the search and the commands, stops for good at `ErrorCode`

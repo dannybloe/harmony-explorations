@@ -214,8 +214,8 @@ async function showInventory(name) {
   const head = clear($('inventory-head'));
   for (const [label, value] of [
     ['config', inv.name],
-    // The skin comes from the config's own slot 1, which is per config and not per model: section 81
-    // found one Harmony One carrying two different words either side of a sync, and the number a
+    // The skin comes from the config's own slot 1, which is per config and not per model: one Harmony
+    // One carried two different words either side of a sync, and the number a
     // config states is often not the one the remote reports.
     [
       'skin in slot 1',

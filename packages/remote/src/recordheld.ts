@@ -1,5 +1,5 @@
 /**
- * **Whether a remote still holds what its adoption record says**, decision 47 as amended on 4 December 2026: a call of
+ * **Whether a remote still holds what its adoption record says**: a call of
  * its own, which reads only, so an application can tell before a sync whether a new backup is worth making. The
  * backup is the adoption's, `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, and the sync takes none of its own;
  * what an application does with this answer, a backup first or the sync asked to write it all the same,
@@ -37,9 +37,6 @@
  * **Reads only.** Nothing here sends a command that changes a remote: flash and files are read through the read
  * routes, and a Touch is asked the read tier's two requests through the session's own rail. A read that fails, a
  * record that is damaged and a refusal of a switch are thrown, as a read's are; the four answers are data.
- *
- * @privateRemarks
- * Decision 47 as amended on 4 December 2026.
  */
 import { parse } from '@freeharmony-sdk/config/node';
 import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
@@ -435,9 +432,6 @@ const touchQueued = (key: string): string => `the read back of ${key} its adopti
  * Throws, as a read throws: `AdoptionError` for a damaged record; `ReadError` for a read that fails, a remote found
  * that is not of the way the record's model is read, a Harmony Touch on a power source but `usb`, or one that is
  * running a sync; and `RailError` for a Harmony Touch where the switches its request rail needs are not set.
- *
- * @privateRemarks
- * Decision 47 as amended on 4 December 2026.
  */
 export async function holdsWhatItsRecordSays(
   remote: CheckableRemote,

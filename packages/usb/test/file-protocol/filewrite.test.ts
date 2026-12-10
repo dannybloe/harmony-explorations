@@ -1,5 +1,5 @@
 /**
- * The file based family's write path, decision 26, tested against a fake remote.
+ * The file based family's write path, tested against a fake remote.
  *
  * Nothing here touches a device. The test kit's `fake-file-remote.ts` answers the way the 1.4 firmware reading says a
  * Harmony 300 or 350 does, so the whole sequence runs end to end and the exact bytes it sends are

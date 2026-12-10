@@ -2,9 +2,10 @@
  * A picture drawn by us, from rows of colour or an icon of Material Design Icons, and a configuration's picture
  * bank read by content and added to: what every family draws its pictures with.
  *
- * Shared, while the Harmony 650's own pictures, their list, the icons chosen for them and the builder that puts
- * them in a configuration are the four slot family's, `families/harmony-600-650-700/pictures.ts`, section 363; the One family draws the Harmony One's boxes and icons through
- * the same `pictureRows` and `iconOverRows`. Read only towards hardware: the result is pixels or pieces.
+ * Shared, while the Harmony 650's own pictures, their list, the icons chosen for them and the builder that puts them in
+ * a configuration are the four slot family's, `families/harmony-600-650-700/pictures.ts`; the One family draws the
+ * Harmony One's boxes and icons through the same `pictureRows` and `iconOverRows`. Read only towards hardware: the
+ * result is pixels or pieces.
  */
 import { type ContainerLayout, type ContainerPiece, type PieceRef, layOutContainer, takeApart } from '../assembly/frame.ts';
 import { type Container } from '../container/gspm.ts';
@@ -254,8 +255,7 @@ export function withReplacedPictures(
  * piece of the layout, whose bytes are the fill's width, height and colour, high byte first. One per rectangle, so
  * two draws of the same fill carry the same target, as two draws of one picture do. A reader of a program that meets
  * a `SCREEN_FILL` where a template draws a picture takes `fillTarget`, and a writer that meets one emits the fill,
- * `fillOf`: so a screen whose background `withPictureFilled` made a fill is described and rebuilt as it is, findings
- * section 425.
+ * `fillOf`: so a screen whose background `withPictureFilled` made a fill is described and rebuilt as it is.
  */
 const FILLS = new Map<string, PieceTarget>();
 const FILL_OWNER = 'fill';
@@ -298,10 +298,9 @@ const DRAW_ADDRESS_AT = 3;
 const FILL_LENGTH = 7;
 
 /**
- * The configuration with every draw of the picture at `address` made a filled rectangle of its size and colour,
- * opcode 1, `SCREEN_FILL`, and the picture out of the bank: findings section 425, where the firmware's handler is
- * read. One instruction of seven bytes in place of a draw of six, in the same place, every address into the program
- * after it moved by the byte it gains.
+ * The configuration with every draw of the picture at `address` made a filled rectangle of its size and colour, opcode
+ * 1, `SCREEN_FILL`, and the picture out of the bank. One instruction of seven bytes in place of a draw of six, in the
+ * same place, every address into the program after it moved by the byte it gains.
  *
  * **Only a picture a fill draws exactly is taken**, so the result shows what the input showed: a raw picture drawn in
  * every pixel, every pixel one colour, each draw a `SCREEN_DRAW_IMAGE` whose `y + height` is below 256, since the
@@ -310,7 +309,8 @@ const FILL_LENGTH = 7;
  *
  * Generic, and every compiled family's: it reads the references the frame keeps and the picture header every
  * architecture's compiles share. Opcode 1 is read as this rectangle in full on the Harmony One 3.4 and the Harmony 650
- * 0.2, and to its row loop and clip on the Harmony 600 0.2 and 700 2.8, section 425; it has run on the Harmony One alone. The Harmony One's background is the one caller, `families/harmony-one/pictures.ts`.
+ * 0.2, and to its row loop and clip on the Harmony 600 0.2 and 700 2.8; it has run on the Harmony One alone. The
+ * Harmony One's background is the one caller, `families/harmony-one/pictures.ts`.
  */
 export function withPictureFilled(c: Container, address: number): PictureFilled {
   const layout = takeApart(c);

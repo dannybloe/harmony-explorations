@@ -92,7 +92,7 @@ export const ONE_SKIN_54_FAMILY: Family = {
 };
 
 /**
- * The thirteen Harmony 600, 650 and 700 compiles of section 312.
+ * The thirteen Harmony 600, 650 and 700 compiles the device list's paging is measured on.
  *
  * The pair is two models, two skins and the two shapes of the activity keys: `h650_panasonic_config`, the
  * bench Harmony 650 programmed through MyHarmony, skin 72, an activity on each of the three keys; and
@@ -110,7 +110,7 @@ export const ARCH14_FAMILY: Family = {
 };
 
 /**
- * Logitech's eight later compiles of the test record's Harmony 650, sections 337 to 351.
+ * Logitech's eight later compiles of the test record's Harmony 650.
  *
  * One record, so the pair differs in what was set on it: `h650_start_config`, the starting setup of seven
  * devices and four activities, and `h650_favourites_config`, a later setup with four favourite channels on
@@ -123,7 +123,8 @@ export const LATER_650_FAMILY: Family = {
 };
 
 /**
- * The 22 Harmony 600, 650 and 700 compiles sections 356 to 360 measure: the thirteen, the eight later
+ * The 22 Harmony 600, 650 and 700 compiles that the records built from a description are measured
+ * against: the thirteen, the eight later
  * compiles of the test record's Harmony 650, and the Harmony 650 another owner posted as harmony-decompiler
  * issue 36.
  *

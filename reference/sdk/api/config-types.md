@@ -523,8 +523,8 @@ interface ComposeActivity {
    * opens the way every Harmony One activity's does: enter the start up screen, cancel the timers,
    * write the state, say an activity is running, and enter the working screen **deferred**, through
    * the six byte `0x3F` band `0xD0` instruction every activity's chain uses, so it is not on until
-   * the infrared ahead of it is out. Omitted, the enter list writes state and nothing else, which is
-   * what this function produced until then and what left the remote on the page that started it.
+   * the infrared ahead of it is out. Omitted, the enter list writes state and nothing else, which
+   * leaves the remote on the page that started it.
    */
   readonly screen?: {
     readonly startupMode: number;

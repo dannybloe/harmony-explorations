@@ -117,14 +117,13 @@ test('a RAM read that echoes a different selector is an error, not a value', asy
 });
 
 test('a Harmony 525 refuses a RAM read rather than returning a cleared zero', async () => {
-  // Only selector `0x01` has a body in arch 9's `READ_MISC` executor, section 90, so every other
+  // Only selector `0x01` has a body in arch 9's `READ_MISC` executor, so every other
   // selector emits two bytes the firmware has just cleared: this call would answer **zero** for every
   // address on the device, and a zero is what a real variable holding zero looks like.
   //
-  // Section 137 is what that costs. Selector 1 was read as answering zero for a **year**, because the
-  // decoder took the byte before the one carrying the value: `decodeReply` says as much on `value`,
-  // that on arch 9 the byte after the selector is the high half of a sixteen bit word. `readRam`
-  // returned that byte regardless of architecture. Section 139.
+  // And a decoder that takes the byte before the one carrying the value reads selector 1 as answering
+  // zero: `decodeReply` says as much on `value`, that on arch 9 the byte after the selector is the
+  // high half of a sixteen bit word, so `readRam` cannot return that byte regardless of architecture.
   //
   // The transport is scripted with a plausible answer on purpose, so the refusal cannot be mistaken
   // for the device failing to reply.
@@ -142,10 +141,9 @@ test('a RAM read still works where the selector has a body', async () => {
     const remote = new HarmonyRemote(transport, { timeoutMs: 1, architecture });
     assert.equal(await remote.readRam(0x0ec9), 0x5a, `architecture ${architecture}`);
   }
-  // **And with no architecture stated it now refuses**, which is the reverse of what this asserted
-  // until section 139. The old claim was that an unpinned caller is the ordinary case and the
-  // refusal is about arch 9 (Harmony 525) specifically, and that reasoning has a hole in it: with
-  // nothing pinned the arch 9 branch cannot fire at all, so a Harmony 525 read through an unpinned
+  // **And with no architecture stated it refuses.** Treating an unpinned caller as the ordinary case
+  // and the refusal as about arch 9 (Harmony 525) alone has a hole in it: with nothing pinned the
+  // arch 9 branch cannot fire at all, so a Harmony 525 read through an unpinned
   // handle got the byte the refusal exists to prevent. Which byte carries the value depends on the
   // architecture, so answering without knowing it is answering from arch 12 (Harmony One)'s rule
   // by default.
@@ -155,9 +153,9 @@ test('a RAM read still works where the selector has a body', async () => {
 });
 
 test('reading a version block tells the handle which architecture it is talking to', async () => {
-  // `useArchitecture` was opt-in and three of the four callers that read a version block did not
-  // call it, so `regionOf` kept falling back to arch 12 (Harmony One) while the reply in hand said
-  // 9. `getVersion` narrows it now. Section 139.
+  // With `useArchitecture` opt-in, a caller that reads a version block and does not call it leaves
+  // `regionOf` falling back to arch 12 (Harmony One) while the reply in hand says 9. `getVersion`
+  // narrows it.
   const fields = [1, 2, 3, 4, 0x90, 6, 7, 8, 9, 10, 11, 12];
   const { transport } = scriptedRemote([report(0x28, ...fields)], 0);
   const remote = new HarmonyRemote(transport, { timeoutMs: 1 });
@@ -202,12 +200,10 @@ function flashChunk(sequence: number, data: number[]): Uint8Array {
 const FLASH_DONE = report(0xf0, READ_FLASH);
 
 test('a flash read assembles its chunks and encodes its request', async () => {
-  // **This used to script a full final chunk and assert the surplus was dropped**, on the comment
-  // "the remote sends 63 byte chunks, the last one overshoots the request". The device does not:
-  // `reference/usb-protocol/commands.md` records 256 requested and 256 delivered as 62+62+62+62+6+2, measured on
-  // hardware, so the final chunk is short and its length nibble says so. The fixture was an
-  // assumption written as evidence, contradicted by a measurement already in the repository, and it
-  // is what let `Math.min` discard a surplus in silence. Section 139.
+  // **The final chunk is short, and the fixture says so**: the remote does not overshoot the request.
+  // `reference/usb-protocol/commands.md` records 256 requested and 256 delivered as 62+62+62+62+6+2,
+  // measured on hardware, so the final chunk's length nibble says how short it is. A fixture with a
+  // full final chunk would be an assumption written as evidence.
   // 62 + 30 + 6 + 2, which is how the device splits 100: the length nibble encodes 0 to 7, 15, 31
   // and 63 payload bytes and nothing else, so a remainder comes off in those steps. The same shape
   // as the 256 the protocol document records as 62+62+62+62+6+2.
@@ -229,7 +225,7 @@ test('a flash read assembles its chunks and encodes its request', async () => {
 test('a chunk carrying more than was asked for is an error, not a truncation', async () => {
   // The other direction of the pipe hygiene the completion check guards: surplus bytes are evidence
   // that the request and the reply disagree about the length, and `Math.min` threw that evidence
-  // away while reporting a clean transfer. Section 139.
+  // away while reporting a clean transfer.
   const first = flashChunk(0x01, new Array(62).fill(0xaa));
   const second = flashChunk(0x12, new Array(62).fill(0xbb));
   const { transport } = scriptedRemote([first, second, FLASH_DONE], 0);
@@ -261,8 +257,8 @@ test('a flash read of a region the firmware rejects never reaches the wire', asy
 });
 
 test('the same address is legal on one bench architecture and refused on the other', async () => {
-  // Section 88. `0x200000` used to be refused on both, because arch 14's bound had been applied to
-  // arch 12 as well; each firmware stops at its own flash size. This is the address that separates
+  // Each firmware stops at its own flash size, so arch 14's bound applied to arch 12 as well would
+  // refuse `0x200000` on both. This is the address that separates
   // them, so it is the one worth a test rather than a constant.
   const one = new HarmonyRemote(scriptedRemote([], 0).transport, { architecture: 12, timeoutMs: 1 });
   const h600 = new HarmonyRemote(scriptedRemote([], 0).transport, { architecture: 14, timeoutMs: 1 });
@@ -301,12 +297,12 @@ test('every write method refuses before it touches the transport', async () => {
     architecture: 12,
     configLength: 0x1000,
     originalDumpVerified: true,
-    // The compatibility gate's two inputs rather than a boolean about them, section 225. A block
+    // The compatibility gate's two inputs rather than a boolean about them. A block
     // stating arch 12 and a config claiming nothing, so this permission is as good as one gets and
     // the flag is still what refuses.
     intendedVersion: {},
     versionBlock: encodeVersionBlock({ architecture: 12 }),
-    // The unit check's two inputs, section 226, agreeing, so the flag is still what refuses. The
+    // The unit check's two inputs, agreeing, so the flag is still what refuses. The
     // `0xEE` fill is the shape a real block has in the field named the serial.
     identityBlock: TEST_UNIT,
     permittedUnit: TEST_UNIT,
@@ -383,8 +379,8 @@ test('device matching is the Logitech vendor and the Harmony product range', () 
 });
 
 test('a bootloader is Microchip, and asking that question never widens what can be opened', () => {
-  // Section 189. Both bench bootloaders present 04D8:000B, so a remote held in recovery is not a
-  // Harmony by vendor id and used to enumerate as nothing at all.
+  // Both bench bootloaders present 04D8:000B, so a remote held in recovery is not a
+  // Harmony by vendor id and would otherwise enumerate as nothing at all.
   assert.ok(isMicrochipBootloader(0x04d8, 0x000b));
   assert.ok(!isMicrochipBootloader(0x04d8, 0x000c), 'a neighbouring product');
   assert.ok(!isMicrochipBootloader(0x046d, 0x000b), 'Logitech is not Microchip');
@@ -433,13 +429,11 @@ test('two families sit inside the Harmony range and isHarmony claims neither: th
     assert.equal(claims.length, 1, `0x${product.toString(16)} must be exactly one of the three`);
   }
 
-  // **This block asserted the opposite until section 207, and the claim in its title was the wrong
-  // one.** It said 0xC112 to 0xC115 stays a Harmony because excluding it would make a Harmony 890
-  // unopenable, arch 10 being an architecture this project reads. A Harmony 890 was never openable
-  // here: it does not speak this command protocol, its configs came through concordance, which
-  // implements the tunnel, and Logitech's own client hands the same ids to a different driver
-  // entirely. So the exclusion is not "refusing anything unfamiliar", it is the same rule the old
-  // comment stated, applied now that we can check it.
+  // **Excluding 0xC112 to 0xC115 does not make a Harmony 890 unopenable.** A Harmony 890 is not
+  // openable here: it does not speak this command protocol, its configs came through concordance,
+  // which implements the tunnel, and Logitech's own client hands the same ids to a different driver
+  // entirely. So the exclusion is not "refusing anything unfamiliar": it excludes where we provably
+  // have no protocol.
   for (let product = 0xc112; product <= 0xc115; product += 1) {
     assert.ok(!isHarmony(0x046d, product), `0x${product.toString(16)} is tunnelled, not this protocol`);
     assert.ok(isTunnelledRemote(0x046d, product), 'and it is reported rather than made invisible');
@@ -468,11 +462,10 @@ test('the skin comes out of bcdDevice, and its encoding is per firmware generati
   // The Python side asserts the same table from the files themselves, in `tests/usb_protocol/test_usbdesc.py`;
   // this one pins the arithmetic so the two implementations cannot drift.
   //
-  // The two cases that used to be here, 0x1015 and 0x1022, were invented rather than measured, and
-  // they were wrong: an 880 is 0x080F and a 525 is 0x0916, neither of them 0x10 anything. Inventing
-  // a fixture is how a wrong rule gets a passing test.
+  // Every case is measured: an invented fixture is how a wrong rule gets a passing test. An 880 is
+  // 0x080F and a 525 is 0x0916, neither of them 0x10 anything.
   //
-  // Ten words now, section 195, and the title changed with the tenth: on this generation the whole
+  // Ten words, and on this generation the whole
   // word is BCD of 1000 plus the skin, so the low byte alone is only the reading for a skin under
   // 100. The high byte is the carry, which is why it looked like a constant on nine of the ten.
   assert.equal(skinId(0x080f), 15, 'Harmony 880, protocol 8');
@@ -505,13 +498,8 @@ test('an unreadable bcdDevice is undefined rather than a plausible wrong model',
 });
 
 test('a skin of 100 or more carries into the high byte, which is what settled its meaning', () => {
-  // Section 195, and this test asserted the opposite for one commit. It required these words to be
-  // refused, because the whole word reading had been proposed with a descriptor value computed from
-  // it rather than read off a remote, and no other word could separate the two readings.
-  //
-  // Then the remote was plugged in: a Harmony 350 enumerates 0x1104, and its own /sys/sysinfo says
-  // skin 104. So the refusal is gone and the measurement is here, which is the only order these two
-  // may arrive in.
+  // Measured on a remote: a Harmony 350 enumerates 0x1104, and its own /sys/sysinfo says skin 104,
+  // which no other word could tell apart from the low byte reading.
   assert.equal(skinId(0x1104), 104, 'Harmony 350, measured');
   assert.equal(skinId(0x1102), 102, 'a Harmony Ultimate One would be this, unmeasured but implied');
   assert.equal(skinId(0x1999), 999, 'and Logitech\'s highest skin, a Harmony Link, still fits');
@@ -593,9 +581,9 @@ test('an internal read ending in a one byte chunk is refused, because they resta
   // project performs by accident.
   const { transport, written } = scriptedRemote([], 0);
   const remote = new HarmonyRemote(transport, { timeoutMs: 1 });
-  // Every odd count, which is the condition section 94 read out of the loop rather than fitted to
-  // the measurements. 65 and 127 are the ones that matter: they are odd and they are not 62n + 1,
-  // so the rail section 93 installed would have let them hang a remote.
+  // Every odd count, which is the condition read out of the loop rather than fitted to the
+  // measurements. 65 and 127 are the ones that matter: they are odd and they are not 62n + 1, so a
+  // rail on that shape would let them hang a remote.
   for (const count of [1, 63, 65, 125, 127, 187]) {
     await assert.rejects(() => remote.readInternalMemory(0xff, 0, count), /never terminates/);
   }
@@ -628,10 +616,10 @@ test('the odd test was arithmetic that is false for a whole class of counts', as
 });
 
 test('an even internal read is allowed, because the loop can reach zero', async () => {
-  // The other half, and the one that matters: the refusal used to be `> 62`, which is a bound
-  // around the hazard rather than the hazard, and it refused the 64 byte read Logitech's own client
-  // uses for a unit GUID. 64 and 124 were repeated on the spare One on 9 August 2026 across both
-  // internal pages, with the config verified against its dump afterwards. Section 93.
+  // The other half, and the one that matters: a refusal of `> 62` is a bound around the hazard
+  // rather than the hazard, and refuses the 64 byte read Logitech's own client uses for a unit GUID.
+  // 64 and 124 were repeated on the spare One across both internal pages, with the config verified
+  // against its dump afterwards.
   //
   // Asserted as "not refused for that reason" rather than as a success, because there is no device
   // here: what this pins is the rule, and the transport then fails for its own reasons.
@@ -662,8 +650,8 @@ test('the refusal covers arch 9, where internal memory is at plain low addresses
 });
 
 test('field 4 decodes into an architecture and a software type, in one place', () => {
-  // Section 118, and the values are measurements. The 525 answered 0x90 running normally on
-  // 8 August 2026 and 0x94 in safe mode on 11 August, same unit, same field.
+  // The values are measurements. The 525 answered 0x90 running normally and 0x94 in safe mode, same
+  // unit, same field.
   const normal = new Uint8Array([0x30, 0x25, 0x12, 0xff, 0x90, 0x16, 0x09]);
   const safe = new Uint8Array([0x20, 0x25, 0x12, 0xff, 0x94, 0x16, 0x00]);
   assert.equal(architectureFromVersion(normal), 9);
@@ -695,18 +683,16 @@ test('useArchitecture narrows and never overrides what a caller pinned', async (
   await assert.rejects(() => pinned.readFlash(0x820000, 16), /architecture 12/);
 
   // With nothing pinned, the remote's own answer is adopted and the read reaches the wire, which is
-  // the case that was refused on a real 525 in safe mode before section 118.
+  // the case a real 525 in safe mode needs.
   const learned = new HarmonyRemote(scriptedRemote([], 0).transport, { timeoutMs: 1, idlePolls: 1 });
   learned.useArchitecture(9);
   await assert.rejects(() => learned.readFlash(0x820000, 16), /returned 0 of 16 bytes/);
 });
 
 test('an internal read may not run off the end of its own page', async () => {
-  // The `0xFFC0` offset bound was justified in comment by "an offset plus one report cannot leave
-  // the window", which held only while this method was capped at one chunk, and that cap does not
-  // exist: section 139 entry 17 found the comment describing it and no code enforcing it. So
-  // `readInternalMemory(0xff, 0xffc0, 512)` walked past the end of the 64 KiB page with the
-  // library's blessing, and what the device serves there is unread. Section 139.
+  // The `0xFFC0` offset bound keeps one report inside the window, and this method is not capped at
+  // one chunk. So without a count check `readInternalMemory(0xff, 0xffc0, 512)` would walk past the
+  // end of the 64 KiB page with the library's blessing, and what the device serves there is unread.
   const { transport, written } = scriptedRemote([], 0);
   const remote = new HarmonyRemote(transport, { timeoutMs: 1, idlePolls: 1, architecture: 12 });
   await assert.rejects(() => remote.readInternalMemory(0xff, 0xffc0, 512), /runs past the end/);
@@ -734,7 +720,7 @@ test('an internal read that ends exactly on the page boundary is allowed', async
 });
 
 test('the first GET_VERSION of a session is sent twice when the remote says nothing', () => {
-  // **Measured on the bench, 23 August 2026, section 155.** A Harmony One idle in USB mode for about
+  // **Measured on the bench.** A Harmony One idle in USB mode for about
   // forty minutes after a sync by Logitech's own software dropped its first GET_VERSION entirely:
   // three polls of two seconds, no reply, while its screen said "USB Connected". The cable was not
   // touched, the remote was not reconnected, and its clock proved no reboot happened, so asking
@@ -801,7 +787,7 @@ test('a remote that has already answered does not get the retry', () => {
 /**
  * 62 bytes of one value, which is a full chunk's payload for the helper above.
  *
- * Section 223's subject is what happens when some chunks never arrive, which on the bench is
+ * The subject is what happens when some chunks never arrive, which on the bench is
  * HIDAPI's macOS backend discarding the oldest of an overfull input queue, and here is simply
  * leaving them out of the script.
  */

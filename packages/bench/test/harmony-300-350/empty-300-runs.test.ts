@@ -1,5 +1,5 @@
 /**
- * **The bench Harmony 300 cleared to the model's empty configuration through its adoption record**, R61, and **a dry
+ * **The bench Harmony 300 cleared to the model's empty configuration through its adoption record**, and **a dry
  * run of the same sync with the unit in safe mode**, refused by the unit check because safe mode states the base skin.
  *
  * **What was run.** The model's empty document, `recipe.create` for the Harmony 300 at the skin its record states, kept
@@ -21,10 +21,10 @@
  * **What would have falsified it**: a document with a device or an activity, a read back of another length, a written
  * outcome without the record's check before it, or a safe mode run that wrote or was not refused.
  *
- * **What this does not show**: why safe mode states the base skin, an open question in the reference and a todo item;
+ * **What this does not show**: why safe mode states the base skin, an open question in the reference;
  * the 350 in safe mode, not tried. **Which architectures**: 16, the Harmony 300 alone, one unit.
  *
- * **Sources checked first**: the unit's test notes, `reference/remotes/harmony-300/firmware.md` "Safe mode and
+ * **Sources checked first**: `reference/remotes/harmony-300/firmware.md` "Safe mode and
  * recovery", and the header of `packages/remote/bin/file-family-sync.ts`.
  */
 import { test } from 'node:test';

@@ -67,6 +67,6 @@ export * from './edit/edit.ts';
 export * from './edit/longpress.ts';
 // What the codec asks its loader for.
 export * from './support/resources.ts';
-// A Harmony Touch's setup file of the earlier form, decision 43, one namespace: read and built for the converter and
+// A Harmony Touch's setup file of the earlier form, one namespace: read and built for the converter and
 // for the tests that rebuild what was sent to a remote from one, and on no entry an application imports.
 export * as earlierTouchSetupFile from './families/harmony-touch/earlierform.ts';

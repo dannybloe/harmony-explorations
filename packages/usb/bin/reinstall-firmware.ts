@@ -1,18 +1,17 @@
 /**
  * Ask an arch 14 remote to reinstall the application image already staged in its own external flash,
- * from safe mode, section 295, or from an application build whose status byte handler is read, which
- * is the Harmony 700's 2.5 and 2.8, sections 297 and 298.
+ * from safe mode, or from an application build whose status byte handler is read, which
+ * is the Harmony 700's 2.5 and 2.8.
  *
  *   node packages/usb/bin/reinstall-firmware.ts --unit h700
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_REINSTALL=1 node packages/usb/bin/reinstall-firmware.ts \
  *     --unit h700 --commit
  *
- * With `--image <file> --backup <lab region read>` it first **stages** that image, section 297 and
- * decision 18: the backup must equal the remote's staging region as it stands, byte for byte, before
+ * With `--image <file> --backup <lab region read>` it first **stages** that image, Logitech's own and
+ * unmodified: the backup must equal the remote's staging region as it stands, byte for byte, before
  * anything is erased, and `--commit` then also needs `HARMONY_FIRMWARE_STAGE=1`. This is how the
  * bench Harmony 700 was taken from 2.5 to 2.8, and the way back is the same command with the 2.5
- * image as `--image` and a fresh read of the region as `--backup`; 2.8's status byte handler is read
- * since section 298.
+ * image as `--image` and a fresh read of the region as `--backup`; 2.8's status byte handler is read.
  *
  * **An erased region is accepted in place of an equal one** when the backup holds an image that
  * verifies, which was written for the one run that stopped past its erase. That arm checks the backup
@@ -88,7 +87,7 @@ class Refusal extends Error {}
 
 /**
  * The units this may be pointed at: the arch 14 (Harmony 600, 650 and 700) remotes on the write list,
- * Danny's decisions of 27 and 29 September 2026. The rail compares the identity read off the remote
+ * each permitted. The rail compares the identity read off the remote
  * with the record for the label, so this list is what keeps a label for any other unit out, the
  * everyday Harmony One's included, rather than the architecture check alone.
  */
@@ -199,9 +198,9 @@ async function main(): Promise<void> {
       for (let at = 0; at < current.length; at += 0x8000) current.set(await remote.readFlash(at, 0x8000), at);
       const backup = new Uint8Array(readFileSync(backupPath)).subarray(0, 0x20000);
       const same = backup.length === current.length && backup.every((byte, i) => byte === current[i]);
-      // An erased region is what a stage interrupted after its erase leaves, which the first run of
-      // this did, section 297. The backup is then accepted as the way back only if it holds an image
-      // that verifies, since there is nothing on the remote left to compare it with.
+      // An erased region is what a stage interrupted after its erase leaves. The backup is then
+      // accepted as the way back only if it holds an image that verifies, since there is nothing on
+      // the remote left to compare it with.
       const erased = current.every((byte) => byte === 0xff);
       const backupImage = checkFirmwareImage(backup);
       process.stdout.write(`backup ${backupPath}: ${same ? 'equals' : 'DIFFERS FROM'} the staging region `

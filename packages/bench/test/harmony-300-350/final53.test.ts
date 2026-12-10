@@ -4,7 +4,7 @@
  * `irtests/350-5-3-final.json` is for the bench Harmony 350 and `irtests/300-5-3-final.json` for the bench Harmony
  * 300, the European printing.
  *
- * **Why two files for one configuration.** Decision 28 makes the two remotes one for configurations, and the steps are
+ * **Why two files for one configuration.** The two remotes are one for configurations, and the steps are
  * the same keys in the same order, but a step's instruction names the keys as they are printed, and the printing
  * differs: the device keys (TV/Media, Cable/PC, AVR/Game and DVD/Music on the 350, TV, Cable/Sat, DVD and VCR/Aux on
  * the 300) and the favourite block (five favourites on the 350; on the European 300 four and Teletext, the key printed

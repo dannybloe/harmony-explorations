@@ -1,6 +1,6 @@
 /**
  * **A user's own Harmony Touch, adopted by a sync that changes nothing and a read back of each document, and synced
- * through its record**, decisions 47 and 51, against the pretend Touch of `adopt-touch-run.ts`, which keeps what it
+ * through its record**, against the pretend Touch of `adopt-touch-run.ts`, which keeps what it
  * holds from one step to the next, its store and queue the test kit's pretend engine.
  *
  * What is held here, each with its control: an adoption answers every document the remote asks for 304 against its own

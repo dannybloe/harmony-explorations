@@ -48,7 +48,7 @@
  * sends is answered by a routine read in those builds alone; the Harmony 700's 2.5 is among the builds not read.
  *
  * @privateRemarks
- * R65. The argument, the addresses and the measured units are the header of `test/read/battery.test.ts`.
+ * The argument, the addresses and the measured units are the header of `test/read/battery.test.ts`.
  */
 import {
   PARAMETER_GROUP_COUNTS,

@@ -3,10 +3,10 @@
  *
  *   node packages/remote/bin/write-config.ts --config <file> --dump one_spare_20260901_region
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 ... --commit
- *   ... --commit --no-restart      section 247's control: every step but the last
- *   ... --commit --no-invalidate   section 250's control: every step but the first
- *   ... --commit --drop-only      section 250's isolating control: the drop and nothing else
- *   ... --commit --restart-only   section 282: the restart and nothing else
+ *   ... --commit --no-restart      a control: every step but the last
+ *   ... --commit --no-invalidate   a control: every step but the first
+ *   ... --commit --drop-only      the isolating control: the drop and nothing else
+ *   ... --commit --restart-only   the restart and nothing else
  *   ... --as-is                   write the file's own stamp, for putting a compile back unchanged
  *   ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does
  *   ... --document <file> --adopted <unit> [--fast] [--commit]   the same through the unit's adoption record
@@ -30,28 +30,23 @@
  *
  * **Every write stamps the configuration at the moment of writing**: the build
  * timestamp and the clock records, since a restart puts the remote's clock back to that stamp
- * (sections 111 and 310). The stamped file is saved over `--config` before the first erase, so the
- * lab holds what went onto the remote, and a rerun after a run that stopped past its erase writes
- * that saved file unchanged rather than stamping again, `stoppedAfterErase`. `--as-is` writes the
- * file as it is, which is what a compile written back unchanged as a compare base needs, and `--drop-only` and
- * `--restart-only` imply it, since both compare the remote against the file and write nothing.
+ * on the Harmony One and the Harmony 650 alike. The stamped file is saved over `--config` before the first erase, so
+ * the lab holds what went onto the remote, and a rerun after a run that stopped past its erase writes that saved file
+ * unchanged rather than stamping again, `stoppedAfterErase`. `--as-is` writes the file as it is, which is what a
+ * compile written back unchanged as a compare base needs, and `--drop-only` and `--restart-only` imply it, since both
+ * compare the remote against the file and write nothing.
  *
- * **Two units since 27 September 2026, section 282**, chosen by the architecture read off the remote
- * the way `rehearse-block.ts` chooses: the spare Harmony One on arch 12 and the Harmony 650 on arch
- * 14, each with its own unit record and its own list of dumps. The Harmony 525 is not here, since
- * nothing has composed a configuration for it. On arch 14 the Harmony 600 enumerates identically to
- * the 650 and is refused by the unit check.
+ * **The units are chosen by the architecture read off the remote** the way `rehearse-block.ts`
+ * chooses, each with its own unit record and its own list of dumps: the spare Harmony One on arch 12,
+ * and the Harmony 600, 650 and 700 on arch 14, where the three enumerate alike, so the dump names
+ * which unit is expected and the identity block has to match its record. The Harmony 525 is not
+ * here, since nothing has composed a configuration for it. **A unit also states the firmware builds
+ * its cache drop and restart were read in**, and a commit on any other build is refused. The 700's
+ * 2.8 is read: its drop is the 0.2 builds' at other addresses plus a second flag, and its restart is
+ * the 700's own. The version string is not a build: the 600 and the 650 both report 0.2 and differ
+ * in 1395 bytes, and 0.2 is listed for both only because every routine involved is identical in the two.
  *
- * **Four since 29 September 2026**, Danny's decision: the Harmony 600 and the Harmony 700 join the 650
- * on arch 14, so the dump names which unit is expected and the identity block has to match its
- * record, the way `rehearse-block.ts` does it. **A unit also states the firmware builds its cache
- * drop and restart were read in**, and a commit on any other build is refused. The 700's 2.8 is read
- * since section 299: its drop is the 0.2 builds' at other addresses plus a second flag section 283
- * read, and its restart is section 97's.
- * The version string is not a build: the 600 and the 650 both report 0.2 and differ in 1395 bytes,
- * and 0.2 is listed for both only because section 282 found every routine involved identical.
- *
- * **Six with the two bench Harmony 885s**, units A and B, decision 30, on
+ * **The two bench Harmony 885s**, units A and B, both permitted, on
  * arch 8, which every arch 8 model reports alike, so again the dump names the unit and the identity block
  * has to match its record. **Their write end is not the others'**, `reference/architectures/
  * harmony-880-885/usb.md` "How a write ends": the cache drop, `WRITE_MISC` selector 2, before the first
@@ -72,7 +67,7 @@
  * **It writes only the blocks that differ.** A container is over a megabyte and a same length edit
  * changes a handful of bytes, so writing all of it would be twenty six erase cycles to change two.
  * A one byte edit lands in two blocks rather than one, since the trailer checksum moves with it and
- * lives at the far end, `docs/findings.md` section 187.
+ * lives at the far end.
  *
  * **The dump must be a region and not a container**, which is why `read-region.ts` exists. A
  * container stops at its declared end, part way through the block the checksum sits in, and this
@@ -136,7 +131,7 @@ const cli = commandLine({
  * rather than cross referencing: nothing this script can see distinguishes two Harmony Ones, so
  * naming a **programmed** unit's dump would compare it against its own content, match, and erase the
  * remote this project must never write to. The list narrows which slip is possible; the unit itself
- * is identified by `assertUnitIsPermitted` from its identity block, section 226.
+ * is identified by `assertUnitIsPermitted` from its identity block.
  *
  * Only region reads are here, unlike that script's list. A container stops part way through its last
  * block and this needs whole blocks.
@@ -144,27 +139,27 @@ const cli = commandLine({
 const SPARE_DUMPS = new Set([
   'one_spare_20260901_region',
   // The state after the first config this codec wrote, so the revert has something to compare
-  // against. Every write adds one of these, which section 237 records as the open wart.
+  // against. Every write adds one of these, an open wart.
   'one_spare_written_region',
-  // After the first write that added a device, section 242, for the second one.
+  // After the first write that added a device, for the second one.
   'one_spare_plus_lg_region',
-  // Mid write: 24 blocks of the second candidate and one erased, section 242.
+  // Mid write: 24 blocks of the second candidate and one erased.
   'one_spare_mixed_region',
   // And that state finished, the compare base for the first write to use the whole eight step
-  // sequence, section 246.
+  // sequence.
   'one_spare_plus_lg2_region',
-  // And after that write, section 247, which is the compare base for whatever comes next.
+  // And after that write, which is the compare base for whatever comes next.
   'one_spare_denon65_region',
-  // And after the revert, section 248. Identical to `one_spare_plus_lg2_region`, so either name
+  // And after the revert. Identical to `one_spare_plus_lg2_region`, so either name
   // is a valid compare base for whatever comes next.
   'one_spare_reverted_region',
-  // And after the first activity write, section 276, read on 7 September 2026 with the unit's
+  // And after the first activity write, read with the unit's
   // identity checked by `assertUnitIsPermitted` before it was filed. It is the compare base for the
   // write that corrects that configuration's base slot 13 header, and it is the reason this list has
   // to be added to by hand: the previous entry stopped describing the remote the moment that write
   // landed, and a stale compare base is exactly what this rail exists to refuse.
   'one_spare_lg_activity_region',
-  // And after the second activity write, section 277, which is the compare base for the write that
+  // And after the second activity write, which is the compare base for the write that
   // moves the power variable below `narrow`.
   'one_spare_narrow_base',
   'one_spare_probe_base',
@@ -175,10 +170,10 @@ const SPARE_DUMPS = new Set([
   'one_spare_screen_base',
   'one_spare_poweroff_base',
   'one_spare_page4_base',
-  // MyHarmony's sync of the spare with the two test activities of section 293 composed onto it, read before
+  // MyHarmony's sync of the spare with two test activities composed onto it, read before
   // the first write of a configuration composed for the One: the compare base for that write.
   'one_spare_track_start',
-  // The same unit unchanged and read further, because the configuration with our look, section 399, outgrew it.
+  // The same unit unchanged and read further, because the configuration with our look outgrew it.
   'one_spare_look_base',
   // The spare with that configuration on it, the base for the next write.
   'one_spare_look_written',
@@ -201,23 +196,23 @@ const SPARE_DUMPS = new Set([
   'one_spare_devlistfix_written',
   'one_spare_pictures2_written',
   'one_spare_empty_written',
-  // Before the first sync of a document, `--document`: what the spare held on 14 November 2026.
+  // Before the first sync of a document, `--document`: what the spare held then.
   'one_spare_sync_base',
   // And after that sync, the compare base for whatever comes next.
   'one_spare_sync_written',
 ]);
 
 /**
- * The Harmony 650's own region reads, section 282. Same rule as the spare's list: region reads only,
+ * The Harmony 650's own region reads. Same rule as the spare's list: region reads only,
  * each one the unit's content at the moment it was read, so every write adds the next one.
  */
 const H650_DUMPS = new Set([
   'h650_config_region',
-  // After 1.4.2's write, the Denon's power on delay at 90 tenths: the compare base for the revert.
+  // After the write of the Denon's power on delay at 90 tenths: the compare base for the revert.
   'h650_delay90_region',
-  // After 1.4.3's write, the composed LG television, section 285: the compare base for the next one.
+  // After the write of the composed LG television: the compare base for the next one.
   'h650_lg_region',
-  // After section 286's write, the introduction tour skipped: the compare base after that.
+  // After the write that skipped the introduction tour: the compare base after that.
   'h650_notour_region',
   // Read again before the composed activity's write, one block longer, since that write reaches the block at 0x110000.
   'h650_pre144_region',
@@ -228,12 +223,13 @@ const H650_DUMPS = new Set([
   'h650_glow20_region',
   // And after it went to 10: the same two bytes again. The compare base after that.
   'h650_glow10_region',
-  // After section 294, LG kijken's own device list, written in two runs. The compare base after that.
+  // After LG kijken's own device list, written in two runs. The compare base after that.
   'h650_devicelist_region',
-  // Before section 309's test device with held power steps: the Panasonic configuration as MyHarmony
+  // Before the test device with held power steps: the Panasonic configuration as MyHarmony
   // left it. The compare base for that write.
   'h650_plasma_base',
-  // After section 309's one byte write: the compare base for the seventh device, the one that opens a new device list page, section 312.
+  // After that device's one byte write: the compare base for the seventh device, the one that opens a new device list
+  // page.
   'h650_seventh_base',
   // After the seventh device, read back identical to that write: the compare base for the combined
   // bench file, the device and activity features composed for the 650 in one configuration.
@@ -285,12 +281,12 @@ const H650_DUMPS = new Set([
 ]);
 
 /**
- * The Harmony 600's and the Harmony 700's region reads. Danny's decision of 29 September 2026 made
- * both writable, and an empty list is what kept a unit from being written before the lab held bytes
- * to restore it from. The 600's first is section 302's.
+ * The Harmony 600's and the Harmony 700's region reads, both units permitted to be written. An empty
+ * list keeps a unit from being written before the lab holds bytes to restore it from. The 600's first
+ * is the read after its first block was written back unchanged.
  */
 const H600_DUMPS = new Set<string>([
-  // Read straight after section 302 put block 0x030000 back unchanged: the configuration region to
+  // Read straight after block 0x030000 was put back unchanged: the configuration region to
   // the 0x200000 ceiling, identical to the read before that rehearsal. The compare base for the
   // 600's first configuration write.
   'h600_after_rehearsal_region',
@@ -299,7 +295,7 @@ const H600_DUMPS = new Set<string>([
   'h600_kpn45_region',
   // Before the empty configuration: the region to the 0x200000 ceiling.
   'h600_before_empty',
-  // With our empty configuration on it, before the same file with the Off screen's mark at 0, section 387.
+  // With our empty configuration on it, before the same file with the Off screen's mark at 0.
   'h600_empty_on',
   // With the mark at 0 on it, before the empty configuration in grey 2.
   'h600_markoff_on',
@@ -319,16 +315,16 @@ const H600_DUMPS = new Set<string>([
   'h600_model71_on',
 ]);
 const H700_DUMPS = new Set<string>([
-  // Read straight after section 300 put block 0x030000 back unchanged: the 2.8 configuration, the
+  // Read straight after block 0x030000 was put back unchanged: the 2.8 configuration, the
   // whole region to 0x150000, identical to the read before that rehearsal. The compare base for the
   // 700's first configuration write.
   'h700_after_rehearsal_region',
   // After the 700's first real write, the Denon's power on delay raised from 60 to 90 tenths: the two
   // bytes the file changed and nothing else. The compare base for putting it back.
   'h700_delay90_region',
-  // Before the empty configuration built from nothing, section 382.
+  // Before the empty configuration built from nothing.
   'h700_before_empty',
-  // With the empty configuration on it, section 383: the compare base for putting the original back.
+  // With the empty configuration on it: the compare base for putting the original back.
   'h700_empty_on',
   'h700_before_setup',
   'h700_six_on',
@@ -337,7 +333,7 @@ const H700_DUMPS = new Set<string>([
 ]);
 
 /**
- * The Harmony 665's region reads, decision 56: its configuration region from `0x030000`, the compare base a write
+ * The Harmony 665's region reads: its configuration region from `0x030000`, the compare base a write
  * needs and the bytes it would restore from. The whole flash reads start at `0x000000`, so they are not one.
  * `h665_combined_on` is the region while the unit held our combined bench document, the compare base for putting the
  * unit's own configuration back.
@@ -383,8 +379,8 @@ const H885_B_DUMPS = new Set<string>([
  * the 600 and the 650 enumerate identically and so do two Harmony Ones. What each model's write end needs is
  * `CONFIG_WRITE_MODELS` beside it, in the library, which holds the sequence.
  *
- * **Several units per architecture since Danny's decision of 29 September 2026**, the Harmony 600 and the
- * Harmony 700 beside the 650, and the two bench Harmony 885s, decision 30.
+ * **Several units per architecture**, the Harmony 600 and the Harmony 700 beside the 650, and the two
+ * bench Harmony 885s.
  */
 const REGIONS: Readonly<Record<ConfigWriteUnitLabel, ReadonlySet<string>>> = {
   h885_a: H885_A_DUMPS,
@@ -401,10 +397,10 @@ const ALL_DUMPS = new Set(UNITS.flatMap((unit) => [...unit.regions]));
 /**
  * Every line this prints, appended to a file as it is printed.
  *
- * **Because a killed run's account of itself was lost, and that is worse than the kill**, section
- * 243: on 3 September 2026 a write was killed on a log that had stopped moving, and the flash
- * afterwards held 22 blocks the log did not mention. The remote cannot erase its own configuration
- * region, section 243, so those blocks were this script's own work and nothing recorded it.
+ * **Because a killed run's account of itself can be lost, and that is worse than the kill**: a write
+ * once killed on a log that had stopped moving left 22 blocks in the flash the log did not mention.
+ * The remote cannot erase its own configuration region, so those blocks were this script's own work
+ * and nothing recorded it.
  * `appendFileSync` is the whole point: the line reaches the file before the next one is composed, so
  * a `SIGTERM` cannot take away the record of what has already been sent to the flash. One file per
  * run, beside the config, and a journal that cannot be opened is a refusal rather than a warning,
@@ -450,17 +446,15 @@ async function main(): Promise<void> {
   const dumpName = cli.value('dump')
     ?? fail("--dump names the lab region read holding this unit's current content");
   const commit = cli.flag('commit');
-  // **The control for section 247, and it exists because that write proved two things at once.**
-  // The invalidate and the restart went in together, so the screen coming back clean could have
-  // been either. **What that run actually showed is not what section 248 concluded**, section 250:
-  // no write clears the flag a status screen needs to be gone, so neither command was suppressing
+  // **A control, and it exists because a write with both commands proves two things at once.**
+  // The invalidate and the restart go in together, so the screen coming back clean could be
+  // either. No write clears the flag a status screen needs to be gone, so neither command was suppressing
   // anything and the state the remote was already in was doing the work. This flag stays because a
   // run without the restart is still worth being able to perform deliberately.
   // It only ever **skips** a command, so it needs no rail of its own.
   const restart = !cli.flag('no-restart');
-  // **The control for section 250, which is the counterfactual section 248 never ran.** That
-  // section credited the invalidate with keeping the sync screen away, and reading the firmware
-  // afterwards found that no write clears the flag a status screen needs to be gone, so a write
+  // **The control for what the invalidate is for.** It looks as if the invalidate keeps the sync screen
+  // away, and the firmware says that no write clears the flag a status screen needs to be gone, so a write
   // without the invalidate should be just as quiet, and should leave the remote holding a verdict
   // it earned against different bytes. This omits the invalidate and nothing else.
   //
@@ -468,8 +462,8 @@ async function main(): Promise<void> {
   // is what both working implementations do not do, so an ordinary write sends it.
   const invalidate = !cli.flag('no-invalidate');
 
-  // **The isolating control for section 250, added 4 September 2026, and it writes no flash at
-  // all.** That section's mechanism was argued from the firmware and then measured twice with
+  // **The isolating control for what the invalidate is for, and it writes no flash at
+  // all.** The mechanism was argued from the firmware and then measured twice with
   // opposite outcomes: a run whose verdict had been dropped came back from a cable transition with
   // its clock reseeded, so the remote had restarted, and a run whose verdict stood came back with
   // its clock still running. One run each side with the **write** present in only one of them, so
@@ -482,15 +476,15 @@ async function main(): Promise<void> {
   //
   // **It presents the full write permission for something that precedes no erase**, which
   // `assertInvalidateAllowed`'s own docstring calls a decision to take in a commit that says so.
-  // This is that commit: the drop touches three records in data memory and no flash gate, section
-  // 246, so what the permission is protecting here is the **unit**, and that is exactly the check
+  // The drop touches three records in data memory and no flash gate,
+  // so what the permission is protecting here is the **unit**, and that is exactly the check
   // worth keeping.
   const dropOnly = cli.flag('drop-only');
   if (dropOnly && !invalidate) {
     fail('--drop-only and --no-invalidate ask for opposite things: the first sends only the drop '
       + 'and the second sends everything but');
   }
-  // **The restart alone, section 282**, the other half of sending the two commands once each on the
+  // **The restart alone**, the other half of sending the two commands once each on the
   // Harmony 650 before any write depends on them. Same precondition as `--drop-only`: the remote
   // holds the file, read whole and compared, and nothing is erased.
   const restartOnly = cli.flag('restart-only');

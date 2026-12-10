@@ -10,7 +10,7 @@
  * 1. **The document holds the learn's code**: its KPN ChannelUp is the learn run's kept capture word for word and the
  *    50 ms closing pause, `LEARNED_CLOSING_PAUSE_US`, with no held run, the KPN stated no command of its own in the
  *    document before, and nothing else of the two differs. That is the code with no held run; `recipe.codeOfCapture`
- *    of each unit's kept capture takes a held run from its last two frames, decision 61, which the documents these units
+ *    of each unit's kept capture takes a held run from its last two frames, which the documents these units
  *    were given do not hold, so a held key on them sends the capture once and a document made again would differ.
  * 2. **The document built again is the file the unit was given**, byte for byte, at the moment the committed write's
  *    journal states, so the family's builder is what made the bytes read below. A compiled family's build takes tens
@@ -49,7 +49,7 @@
  * other unit's pauses inside a press are 86 ms and its presses a third of a second or more apart, so a fifth splits
  * them where a quarter did.
  *
- * **That the KPN box obeyed** is the report of the person at the bench, in each model's test notes. No file here
+ * **That the KPN box obeyed** is the report of the person at the bench. No file here
  * holds what the box did, so nothing here claims it.
  */
 import { test } from 'node:test';

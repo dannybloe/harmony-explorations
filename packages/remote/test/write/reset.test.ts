@@ -10,12 +10,12 @@
  *   the record returned stating 2.8, the build the remote now runs, and the store's two delays cleared, in that order.
  *   **The control**: a reset with no firmware step leaves the record stating 2.5, so the 2.8 is the install's doing.
  * * **A document the sync refuses stops the reset before anything is sent**: no firmware opened, no settings opened,
- *   nothing kept. So firmware never goes on that no configuration can follow, decision 18.
+ *   nothing kept. So firmware never goes on that no configuration can follow.
  * * **A remote that does not come back from its install stops the reset** with no configuration written and the
  *   saved delays left, the message saying the remote needs a configuration before it is used.
  * * **A stop is honoured only where nothing has changed the remote or between whole steps**, and ends `stopped as
  *   asked` with the steps taken: asked before the reset, nothing is sent; asked during the firmware's stage, the
- *   install and the configuration after it both run, decision 18, and only the saved delays step is spared; with no
+ *   install and the configuration after it both run, and only the saved delays step is spared; with no
  *   firmware, asked as the configuration step begins, the sync honours it before it writes; asked once the
  *   configuration is written, the saved delays are left. **The control** for the configuration step: the same stop
  *   with the firmware before it is not honoured there.

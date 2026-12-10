@@ -1,10 +1,8 @@
 /**
  * Which action list instructions have a reading, and how far that reading goes.
  *
- * This file is the step 6 progress number in executable form. The share of instructions whose
- * opcode nobody has read used to be quoted in prose and recomputed by hand each time, which is
- * exactly the shape of claim `docs/superseded.md` exists to stop. Here it is a function over
- * the corpus, so it moves when the reading moves and cannot drift away from the documents.
+ * The share of instructions whose opcode nobody has read is a function over the corpus here, so it
+ * moves when the reading moves and cannot drift away from the documents.
  *
  * The structure mirrors the firmware's, because anything else would be a second opcode table by
  * another name. Above `SECOND_SPACE_LIMIT` a binary search names one handler per opcode. Below it
@@ -13,8 +11,6 @@
  * key here is a band, not a value, and a band that the firmware tests and then does nothing with
  * is recorded as a reading too. "Does nothing" is a fact about the instruction, not an absence of
  * one, and an emitter needs it as much as any other.
- *
- * `docs/findings.md` sections 33, 34, 37, 39, 42, 43, 69, 70, 71, 72, 73 and 74.
  */
 
 import { SECOND_SPACE_LIMIT, ACTION_NOOP_LIMIT, subOpcode } from '../infrared/ir.ts';
@@ -23,11 +19,10 @@ import type { Instruction } from './gspm.ts';
 /**
  * The opcode above which bit 7 is stripped and one routine handles everything.
  *
- * The index is `opcode - STATE_WRITE_BASE`, so it is **seven** bits wide, 0 to 127, and not the five
- * this and section 73 both said<!--superseded-->: the corpus emits up to opcode `0xC5`, index 69,
- * over 4138 state writes, and base slot 13's own tables reach index 93. Every index below 128 makes
- * `0x80 | index` and `0x80 + index` the same byte, which is why the wrong width could sit next to
- * right code for a month. Section 139.
+ * The index is `opcode - STATE_WRITE_BASE`, so it is **seven** bits wide, 0 to 127: the corpus emits
+ * up to opcode `0xC5`, index 69, over 4138 state writes, and base slot 13's own tables reach index 93.
+ * Every index below 128 makes `0x80 | index` and `0x80 + index` the same byte, so a narrower width
+ * would look right beside right code.
  */
 export const STATE_WRITE_BASE = 0x80;
 
@@ -41,35 +36,35 @@ export const STATE_BAND = 0x1f;
 
 /**
  * Instruction `0x07` with operand `0xFFFD` pushes the current mode before entering another, and `0xFFFC`
- * pops it, section 311.
+ * pops it.
  */
 export const PUSH_MODE = { opcode: 0x07, operand: 0xfffd } as const;
 export const POP_MODE = { opcode: 0x07, operand: 0xfffc } as const;
 /**
  * `0x07` band `0xFF`, the silent flag: it sets one byte, `0xE24` on arch 12 (Harmony One), and the state
- * write that follows skips its notification while it is nonzero, sections 73 and 276. The "an activity is
+ * write that follows skips its notification while it is nonzero. The "an activity is
  * running" list writes it first, and every list of the 600, 650 and 700's "USB Connected" opens with it,
  * where its effect is not read.
  */
 export const SILENT_WRITE = { opcode: 0x07, operand: 0xffff } as const;
 /**
- * `0x07` band `0xFB`, cancel all four running timers, section 73, `BANDS_07` below. Named for the Harmony 300
+ * `0x07` band `0xFB`, cancel all four running timers, `BANDS_07` below. Named for the Harmony 300
  * and 350's composer, `families/harmony-300-350/`: every send list of their configurations opens with it, and so does
  * every binding of a device key, `reference/architectures/harmony-300-350/memory.md`.
  */
 export const CANCEL_TIMERS = { opcode: 0x07, operand: 0xfffb } as const;
-/** `0x1F` band `0xEB`: start the base slot 12 timer the low byte indexes, section 43, `BANDS_1F`. */
+/** `0x1F` band `0xEB`: start the base slot 12 timer the low byte indexes, `BANDS_1F`. */
 export const START_TIMER_BAND = 0xeb;
 /**
- * `0x1F` band `0xE9`: the low byte split into three fields and acted on, section 73, `BANDS_1F`. On the Harmony
+ * `0x1F` band `0xE9`: the low byte split into three fields and acted on, `BANDS_1F`. On the Harmony
  * 300 and 350 the operand `0xE9p2` and `0xE9p0` switch one of four output pins, `p`, one way and the other,
  * `reference/architectures/harmony-300-350/memory.md`; what the pins drive is not checked.
  */
 export const PIN_BAND = 0xe9;
 /**
  * Opcode `0x3F` with the operand's high nibble `0xD`: the six byte instruction whose second half is an
- * ordinary instruction carried as data, its argument, section 73. Every one of the eight on the spare
- * Harmony One is the operand `0xD000` heading a two slot list whose payload is a `0x7F`, sections 139 and 279.
+ * ordinary instruction carried as data, its argument. Every one of the eight on the spare
+ * Harmony One is the operand `0xD000` heading a two slot list whose payload is a `0x7F`.
  */
 export const DEFERRED = { opcode: 0x3f, operand: 0xd000 } as const;
 
@@ -88,7 +83,7 @@ export const STATE_FROM_BYTE_REGISTER = 0xee;
  * `test/container/actions.test.ts` compares the two by reading the reading strings, so adding a sub opcode
  * to one and not the other fails rather than drifting.
  *
- * **Two of these were nearly missed and that would have been silent**, section 277: a first survey
+ * **Two of these were nearly missed and that would have been silent**: a first survey
  * of the corpus counted only `0xF0` and `0xEE`, the pair `inventory.ts` needs by name, and found 100
  * references. All six carry 1511. A renumbering built on the pair would have left 1411 references
  * pointing at the wrong variable in a file that still parses.
@@ -124,8 +119,8 @@ export interface StateVariableSite {
  * ones a generator uses, and it is asserted in `test/container/actions.test.ts`.
  *
  * A variable index is **not** carried anywhere else a rewriter has to follow. Base slot 14's records
- * are selected by `0x72`'s **high** byte rather than being indexed by the variable, section 39, and
- * base slot 16's are reached through a transition's list rather than by index, section 154. What does
+ * are selected by `0x72`'s **high** byte rather than being indexed by the variable, and
+ * base slot 16's are reached through a transition's list rather than by index. What does
  * carry one outside an action list is a name tree node, which `stateVariables` reads and a caller
  * moves separately.
  */
@@ -177,12 +172,11 @@ const noop = (section: number): Reading => ({
 /**
  * Opcodes at or above `SECOND_SPACE_LIMIT`, where the opcode is the whole instruction.
  *
- * `0x80` and above are not here: they are one family with a parameter, resolved in `reading`.
- * Every opcode in this space has a reading since section 108, which read the last three, `0x65`,
- * `0x66` and `0x76`. No config in the corpus uses any of those, so they cost the number nothing;
- * they are here because an absent entry and a placement are different claims.
+ * `0x80` and above are not here: they are one family with a parameter, resolved in `reading`. Every opcode in this
+ * space has a reading, `0x65`, `0x66` and `0x76` among them. No config in the corpus uses any of those, so they cost
+ * the number nothing; they are here because an absent entry and a placement are different claims.
  *
- * **The block `0x65` to `0x6E` is arch 14 only**, `ARITHMETIC_BLOCK`, section 107. Arch 9 and arch
+ * **The block `0x65` to `0x6E` is arch 14 only**, `ARITHMETIC_BLOCK`. Arch 9 and arch
  * 12 test every one of those opcodes in the same descending ladder and branch to the dispatcher's
  * exit, so an entry below is a reading for arch 14 and a no-op everywhere else. This is the second
  * place the language is not one table across architectures, after arch 12's `0x3F` band `0xC0`.
@@ -203,8 +197,8 @@ type MainEntry = Reading | ((operand: number) => Reading);
  * 12 to 14 are read by nothing and zero in every instruction in the corpus, so the high byte is a
  * nibble and a flag with three dead bits between them.
  *
- * Section 34 read this as "compare" alone, which is what six of the eight are. Nibble 7 is what a
- * generator builds a remainder out of, so calling it a comparison hid the whole of section 107.
+ * Six of the eight are comparisons and two are not: nibble 7 is what a generator builds a remainder
+ * out of, the arch 14 arithmetic of `ARITHMETIC_BLOCK`.
  */
 const STATE_OPERATIONS: readonly (readonly [string, boolean])[] = [
   ['is equal to', true],
@@ -217,11 +211,11 @@ const STATE_OPERATIONS: readonly (readonly [string, boolean])[] = [
   ['is subtracted from', false],
 ];
 
-/** Opcodes only arch 14 implements: elsewhere the ladder tests them and returns. Section 107. */
+/** Opcodes only arch 14 implements: elsewhere the ladder tests them and returns. */
 export const ARITHMETIC_BLOCK: ReadonlySet<number> = new Set([
   0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e,
 ]);
-/** The architectures implementing `ARITHMETIC_BLOCK`, arch 14 (Harmony 600, 650 and 700) alone. Section 107. */
+/** The architectures implementing `ARITHMETIC_BLOCK`, arch 14 (Harmony 600, 650 and 700) alone. */
 export const ARITHMETIC_BLOCK_ARCHITECTURES: ReadonlySet<number> = new Set([14]);
 
 /**
@@ -245,18 +239,16 @@ function stateOperation(opcode: number, operand: number): Reading {
       107,
     );
   }
-  // Bit 15 is the **else** arm, section 140. Section 34 saw the bit and could only say the
-  // dispatcher masks it off with `& 0x0F`, which is true of the nibble decode above and not of the
-  // instruction: the same handler tests it with a `BTFSS`, at `0x0EF62` on the Harmony 700, `0x25252`
-  // on the Harmony One, `0x01EFE` on the Harmony 525 and `0x134A0` on the Harmony 880, so all seven
-  // images and all four architectures we hold firmware for implement it identically, which is not
-  // something to assume here: three structures in this language are per architecture.
-  // A false comparison always skips the next instruction by fetching
-  // it; with the bit set, a **true** one additionally zeroes the three bytes two slots ahead in the
-  // queue, and opcode `0x00` does nothing. So the two instructions after the comparison are the two
-  // arms, and whichever is not taken is neutralised rather than jumped over. It has to be
-  // neutralised, because the handler returns before the arm runs and the interpreter has no way to
-  // skip an instruction it has not reached: which is also why the queue is a writable copy in RAM.
+  // Bit 15 is the **else** arm. The dispatcher masks it off with `& 0x0F`, which is true of the nibble decode above and
+  // not of the instruction: the same handler tests it with a `BTFSS`, at `0x0EF62` on the Harmony 700, `0x25252` on the
+  // Harmony One, `0x01EFE` on the Harmony 525 and `0x134A0` on the Harmony 880, so all seven images and all four
+  // architectures we hold firmware for implement it identically, which is not something to assume here: three
+  // structures in this language are per architecture. A false comparison always skips the next instruction by fetching
+  // it; with the bit set, a **true** one additionally zeroes the three bytes two slots ahead in the queue, and opcode
+  // `0x00` does nothing. So the two instructions after the comparison are the two arms, and whichever is not taken is
+  // neutralised rather than jumped over. It has to be neutralised, because the handler returns before the arm runs and
+  // the interpreter has no way to skip an instruction it has not reached: which is also why the queue is a writable
+  // copy in RAM.
   return means(
     `condition: ${left} ${what} the state variable the low byte names, ` +
       (operand & 0x8000
@@ -268,7 +260,7 @@ function stateOperation(opcode: number, operand: number): Reading {
 
 const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
   // `0x65` and `0x66` are two more producers into the diagnostic channel `0x0F`'s `0xE0` band
-  // feeds, which section 108 read to the end: it is a byte at a time page program into a region of
+  // feeds, read to the end: it is a byte at a time page program into a region of
   // the external serial flash. Placement, because nothing names what the bytes are for.
   [0x65, placed("appends the operand's low byte and then its high byte to the flash journal", 108)],
   [0x66, placed("appends the operand's high byte to the flash journal", 108)],
@@ -280,10 +272,10 @@ const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
   [0x6c, means('write a device record', 71)],
   [0x6d, means('accumulator shifted left by the low byte', 34)],
   // The remainder of the same division the divide opcode below takes the quotient of: one helper,
-  // two result slots. Arch 14 only, like the rest of this block. Section 107.
+  // two result slots. Arch 14 only, like the rest of this block.
   [0x6e, means('accumulator modulo the operand, unsigned', 107)],
   // Not absent and not a gap: the handler reads the accumulator, tests it for zero and returns by
-  // the same path either way, on all three architectures whose firmware we hold. Section 107.
+  // the same path either way, on all three architectures whose firmware we hold.
   [
     0x6f,
     {
@@ -299,11 +291,10 @@ const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
   [0x73, means('run the base slot 11 screen program the operand indexes', 73)],
   [0x74, means('accumulate a digit into a twenty four bit value', 74)],
   [0x75, means('sound a tone: low byte the half period, high byte the cycles', 74)],
-  // Section 34 could only say "an accumulator operation through a helper" because it had not read
-  // the helpers. They are a restoring division and a 16 by 16 multiply, and both are compiled into
-  // all four images. Section 107.
+  // The helpers are a restoring division and a 16 by 16 multiply, and both are compiled into
+  // all four images.
   // Positions a serial flash cursor at the record its operand indexes, in a three byte pointer
-  // array the section could not identify. Section 108.
+  // array the section could not identify.
   [
     0x76,
     placed(
@@ -333,7 +324,7 @@ const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
  * A band's reading may be a **function of the whole operand** instead of a constant, for the one
  * band whose handler dispatches again on a field of its own. Arch 12's `0xC0` is that band: one
  * Reading for it would have to pick a single depth for three unrelated mechanisms, and the honest
- * answer differs per selector. Section 103.
+ * answer differs per selector.
  */
 type Band = readonly [number, Reading | ((operand: number) => Reading)];
 
@@ -341,16 +332,15 @@ const BANDS_3F: readonly Band[] = [
   // The nibble selects through an `XORLW` chain whose **case set differs per architecture**, so the
   // wording says which is which rather than stating one remote's as everyone's. It read "six
   // stores, disjoint between architectures; nibble 3 is the sound enable", and nibble 3 is the
-  // sound enable on arch 12 (Harmony One), section 74, while on arch 14 (Harmony 600 and 700) the
-  // chain's cases are 0, 1, 2, 6 and 7, so nibbles 3 and 5 fall into the default and do nothing,
-  // section 73. One line cannot be both, and the corpus uses those nibbles 84 times.
+  // sound enable on arch 12 (Harmony One), while on arch 14 (Harmony 600 and 700) the
+  // chain's cases are 0, 1, 2, 6 and 7, so nibbles 3 and 5 fall into the default and do nothing.
+  // One line cannot be both, and the corpus uses those nibbles 84 times.
   [0xf0, placed('six stores selected by the nibble through a per architecture chain; nibble 3 is '
     + 'the sound enable on arch 12 and falls into the default on arch 14', 74)],
   [0xe0, placed('four operations on a pair of RAM words', 73)],
   [0xd0, placed('consume the following three bytes as an argument, a six byte instruction', 73)],
-  // Arch 14's lowest band, and the wording is deliberately its own. Describing it as "a peripheral
-  // operation selected by the operand's low bits" was arch 12's `0x24F24` again, the mistake
-  // section 102 records, put back on arch 14's floor: section 73 says `0x0F782` **seeks base slot
+  // Arch 14's lowest band, and the wording is deliberately its own: "a peripheral operation
+  // selected by the operand's low bits" is arch 12's `0x24F24`, and `0x0F782` **seeks base slot
   // 8** and bounds the operand against that section's leading byte. `BANDS_3F_ARCH12` has the
   // peripheral one, at its own floor.
   [0xb0, placed("arch 14's handler seeks base slot 8 and bounds the operand against its leading "
@@ -371,22 +361,17 @@ const BANDS_3F: readonly Band[] = [
  * `0x24F24`: it starts the leading list's entry the operand's low byte numbers, through `0x02402`,
  * which seeks base slot 8 with the seeker `0x066A8` and bounds the index by the list's count, as
  * arch 14's lowest band does. For a nibble of 2 or 3 it first validates the stored containers, in
- * one order or the other, and starts no entry when neither check sets its verdict bit. Section 139
- * entry 23 located the handler, section 257 followed the check, and the entry it starts is read in
- * `actions.test.ts`, whose header holds the addresses.
+ * one order or the other, and starts no entry when neither check sets its verdict bit. The entry it
+ * starts is read in `actions.test.ts`, whose header holds the addresses.
  */
 const BANDS_3F_ARCH9: readonly Band[] = [
   BANDS_3F[0] as Band,
   BANDS_3F[1] as Band,
   BANDS_3F[2] as Band,
-  // **Followed at last, section 257**, which is what moved this from `placed` to `means`. Section
-  // 139 located the handler and said in as many words that it had not been followed further, and
-  // that gap is the one genuinely new thing an afternoon of re-deriving this ladder produced.
-  //
   // `0x02432` re-validates the remote's stored configurations and writes the verdict bit the status
   // screens are chosen by, `0x109` bit 2, with bit 1 carrying the other container's, when the nibble
   // is 2 or 3, the two orders. **Arch 9 is the only architecture where a configuration can ask for
-  // this**: arch 12 re-checks on a cable transition and arch 14 from a poll, sections 251 and 252,
+  // this**: arch 12 re-checks on a cable transition and arch 14 from a poll,
   // and on both it is the firmware's decision. **And it then starts an entry of the leading list**,
   // the low byte's, as arch 14's `0xB0` band does; `WRITE_MISC` selector `0x0A` queues exactly this
   // instruction from the USB side.
@@ -397,16 +382,13 @@ const BANDS_3F_ARCH9: readonly Band[] = [
 
 const BANDS_1F: readonly Band[] = [
   [0xff, means('select the current binding table entry, base slot 9', 39)],
-  // **A stack and not a set**, section 176, which is what moved these two from `placed` to
-  // `means`. Key lookup walks a stack of base slot 9's binding lists top down and the first match
+  // **A stack and not a set**: key lookup walks a stack of base slot 9's binding lists top down and the first match
   // wins, so the low byte is an index into that array and the ordering is the whole mechanism: it
-  // is what lets one list override another rather than merely coexist with it. The old wording
-  // said "a set the interpreter keeps", <!--superseded--> which was not vague but wrong in the
-  // one respect that carries the behaviour. It also explains base slot 9's enter and leave
-  // handlers, section 67,
-  // which the spec recorded structurally and never accounted for.
+  // is what lets one list override another rather than merely coexist with it. It also explains
+  // base slot 9's enter and leave handlers, which the spec recorded structurally and never accounted
+  // for.
   //
-  // The firmware reading is trelowney's and has not been repeated here. What the corpus adds is
+  // The firmware reading is a third party's and has not been repeated here. What the corpus adds is
   // that the counts are fixed scaffolding: 5 and 0 on arch 9 and arch 14, 13 and 8 on arch 8,
   // 14 and 9 on arch 12, identical within an architecture whether a config drives one device or
   // seven, where `0xFF` above swings from 3 to 180 across the same configs.
@@ -415,7 +397,7 @@ const BANDS_1F: readonly Band[] = [
   // Not a no-op, and the dispatcher is not where to look for it: the instruction **fetch** tests
   // for this exact opcode and band before dispatching, and routes the low byte to the stack of
   // active handlers instead. So the dispatcher's arm genuinely does nothing and the instruction
-  // never reaches it. Section 104, and no config in the corpus emits one.
+  // never reaches it. No config in the corpus emits one.
   [
     0xfc,
     means('deliver the low byte as a firmware event to the innermost handler that accepts it', 104),
@@ -459,17 +441,14 @@ const BANDS_0F: readonly Band[] = [
 /**
  * The Harmony 525's own `0x0F` ladder, read out of `h525_code` at `0x02246` to `0x02344`.
  *
- * **`BANDS_0F` was one table for four architectures and that was not established anywhere.** The
- * shared entries come from section 73, which read the arch 12 (Harmony One) and arch 14 (Harmony 600
- * and 700) dispatchers; arch 9 was never one of them. Its ladder differs in four ways, and one of them
- * was answering for real instructions: the two Harmony 525 configs emit `0x0F` with low byte `0x60` or
- * `0x61` twelve times, the shared table sent those to its `[0x50, noop]` entry, and the reading came
- * back "nothing: the dispatcher returns without acting" at depth `meaning`. The firmware masks bit 0
- * of the low byte into `0x0C3` and calls `0x03602`. A no-op is the strongest claim this table can make
- * and it was being made, for another remote's dispatcher, about a call.
+ * **The Harmony 525 has a table of its own.** `BANDS_0F` is read from the arch 12 (Harmony One) and
+ * arch 14 (Harmony 600 and 700) dispatchers; arch 9's ladder differs in four ways, and one of them
+ * answers for real instructions: the two Harmony 525 configs emit `0x0F` with low byte `0x60` or
+ * `0x61` twelve times, which the shared table's `[0x50, noop]` entry would read as "nothing: the
+ * dispatcher returns without acting". The firmware masks bit 0 of the low byte into `0x0C3` and
+ * calls `0x03602`. A no-op is the strongest claim this table can make.
  *
- * `docs/findings.md` section 73 is the shared reading and section 139 is this one. Disassembled with
- * `--part 4550`: on this part the default register map names the wrong registers, section 80.
+ * Disassembled with `--part 4550`: on this part the default register map names the wrong registers.
  *
  * Read conservatively. Where the arm's mechanism is visible the meaning is stated; where it only
  * reaches a routine nobody has followed, the depth is placement, which is what the arch 14 table would
@@ -521,16 +500,13 @@ const BANDS_07: readonly Band[] = [
  * `0x3F 0xC0` through the arch 14 handler says it indexes base slot 8, and the corpus refutes
  * that: indices reach 194 where that slot's leading byte is 1.
  *
- * **It used to be built by renaming arch 14's `0xB0` entry to `0xC0`**, which kept arch 14's
- * description on arch 12's handler. That is the mistake section 73 warns about in the same breath,
- * committed one line below the warning, and the text survived only because it was vague enough to
- * read as true. Arch 12 has its own entry now, from `0x24F24` reached by the dispatcher at
- * `0x25330`, section 102.
+ * **Arch 12 has its own entry**, from `0x24F24` reached by the dispatcher at `0x25330`, not arch 14's
+ * `0xB0` entry renamed, which would carry arch 14's description onto arch 12's handler.
  *
- * **And it resolves by selector rather than carrying one reading**, section 103, because `0x24F24`
+ * **And it resolves by selector rather than carrying one reading**, because `0x24F24`
  * dispatches on the selector into three unrelated mechanisms and only one of them has a meaning.
- * The single reading it had before was accurate and had to call the whole band placement, which
- * understated 68 of the 106 uses in each One config.
+ * One reading for the band would have to call it all placement, which understates 68 of the 106
+ * uses in each One config.
  */
 
 /**
@@ -567,7 +543,7 @@ function band3fC0Arch12(operand: number): Reading {
     );
   }
   if (selector === BAND_3F_C0_PIN) {
-    // Placement, deliberately. Section 106 names the pin as the enable of the I2C device at 0x60,
+    // Placement, deliberately. The pin is the enable of the I2C device at 0x60,
     // which is its immediate effect and not what it means for a config: nobody knows what the
     // device does, so there is nothing here to put in front of a user.
     return placed(
@@ -577,7 +553,7 @@ function band3fC0Arch12(operand: number): Reading {
   }
   if (selector <= BAND_3F_C0_PROPERTY_LIMIT) {
     // Bits 1 to 3, not bit 0: `0x24F6C` normalises `0xEBB` to a boolean and bit 0 never reaches the
-    // handler. Section 103 had this the other way round for a few hours.
+    // handler.
     return placed(
       'sets channel ' +
         String(selector) +
@@ -597,7 +573,7 @@ function band3fC0Arch12(operand: number): Reading {
  * comparisons: at or above `0x3F` takes the `0x3F` bands, at or above `0x1F` the `0x1F` bands, at or
  * above `0x0F` the `0x0F` bands, and the rest the `0x07` ones. So `0x20` behaves exactly like
  * `0x1F`. Every config in the corpus emits only the four canonical values, which is why reading this
- * as four exact cases cost nothing; it was still wrong. Section 108.
+ * as four exact cases cost nothing; it was still wrong.
  */
 const BAND_FLOORS: readonly (readonly [number, readonly Band[]])[] = [
   [0x3f, BANDS_3F],
@@ -609,15 +585,14 @@ const BAND_FLOORS: readonly (readonly [number, readonly Band[]])[] = [
 /**
  * The ladders an architecture has of its own, read from its firmware; an architecture not named takes arch 14's.
  *
- * Arch 9 (Harmony 525) has its own `0x0F` ladder. Until 13 August 2026 it borrowed arch 14's, which is how twelve
- * of its instructions were reported as no-ops.
+ * Arch 9 (Harmony 525) has its own `0x0F` ladder; read through arch 14's, twelve of its instructions would report
+ * as no-ops.
  */
 const BANDS_0F_BY_ARCHITECTURE: Readonly<Record<number, readonly Band[]>> = { 9: BANDS_0F_ARCH9 };
 /**
  * Arch 12 (Harmony One) moves the lowest `0x3F` floor to `0xC0`. Arch 9 (Harmony 525) has its own lowest floor
- * too, `0xC0` like arch 12's and with a different handler behind it. Until 13 August 2026 it borrowed arch 14's
- * `0xB0`, so a `0xC0` instruction read as a base slot 8 seek and a `0xB0` one read as anything at all where its
- * firmware exits.
+ * too, `0xC0` like arch 12's and with a different handler behind it. Read through arch 14's `0xB0`, a `0xC0`
+ * instruction would read as a base slot 8 seek and a `0xB0` one as anything at all where its firmware exits.
  */
 const BANDS_3F_BY_ARCHITECTURE: Readonly<Record<number, readonly Band[]>> = {
   9: BANDS_3F_ARCH9,
@@ -643,7 +618,7 @@ export function reading(instruction: Instruction, architecture: number): Reading
   }
   if (opcode >= SECOND_SPACE_LIMIT) {
     // The arithmetic block exists only on arch 14. Everywhere else the ladder tests the opcode and
-    // branches to the exit, so the reading is "nothing" rather than the arch 14 one. Section 107.
+    // branches to the exit, so the reading is "nothing" rather than the arch 14 one.
     if (!ARITHMETIC_BLOCK_ARCHITECTURES.has(architecture) && ARITHMETIC_BLOCK.has(opcode)) return noop(107);
     const entry = MAIN.get(opcode);
     return typeof entry === 'function' ? entry(operand) : entry;
@@ -659,11 +634,9 @@ export function reading(instruction: Instruction, architecture: number): Reading
   // Opcodes from `0x1F` up dispatch on the operand's high byte, those below it on the low byte. The
   // boundary is the band floor, not the canonical opcode, for the same reason as `BAND_FLOORS`.
   //
-  // **Through `subOpcode`, because this was a second copy of it.** The expression here read
-  // `opcode >= 0x1f ? operand >>> 8 : operand & 0xff`, byte for byte what `ir.ts` already computes,
-  // with the boundary as a bare literal in both. The two guards above narrow the opcode to exactly
-  // `subOpcode`'s domain, so it cannot answer undefined here, and the fallback is the safe half of
-  // the split rather than a non null assertion.
+  // **Through `subOpcode`**, not a second copy of what `ir.ts` computes. The two guards above narrow the opcode to
+  // exactly `subOpcode`'s domain, so it cannot answer undefined here, and the fallback is the safe half of the split
+  // rather than a non null assertion.
   const sub = subOpcode(instruction)?.value ?? (operand & 0xff);
   for (const [floor, what] of bands) {
     if (sub >= floor) return typeof what === 'function' ? what(operand) : what;
@@ -686,12 +659,11 @@ export interface ReadingCoverage {
    * Three byte slots that are the **argument** of the six byte instruction before them, not
    * instructions.
    *
-   * Counted separately and excluded from `total` since section 139. `0x3F` with a high byte in
-   * `0xD0` to `0xDF` consumes the following three bytes, section 73, and this table had been
-   * resolving those bytes as though they were an instruction of their own: they decode as `0x7F` 55
-   * times, `0x7E` 19 and `0x72` once, all at depth `meaning`, so 75 arguments across the corpus were
-   * counted as instructions whose meaning is known. Section 73 recorded that consequence and nothing
-   * acted on it, because a decoder that misreads a boundary and then realigns produces no error.
+   * Counted separately and excluded from `total`. `0x3F` with a high byte in `0xD0` to `0xDF` consumes
+   * the following three bytes; read as an instruction of their own they decode as `0x7F` 55 times,
+   * `0x7E` 19 and `0x72` once, all at depth `meaning`, so 75 arguments across the corpus would count as
+   * instructions whose meaning is known, and a decoder that misreads a boundary and then realigns
+   * produces no error.
    */
   arguments: number;
 }
@@ -699,7 +671,7 @@ export interface ReadingCoverage {
 /**
  * Whether an instruction consumes the following three byte slot as its argument.
  *
- * `0x3F` with an operand high byte in `0xD0` to `0xDF`, section 73, which pops three bytes off the
+ * `0x3F` with an operand high byte in `0xD0` to `0xDF`, which pops three bytes off the
  * interpreter's own queue rather than fetching an instruction. Every one of the 75 in the corpus sits
  * at index 0 of a two slot list, so the whole list is one instruction.
  *

@@ -146,9 +146,8 @@ test('the region byte rule is the firmware validator, and it rejects', () => {
 });
 
 test('the two bench architectures bound the address differently, at their flash size', () => {
-  // Section 88, and this test is the correction: 0x20 was arch 14's bound applied to arch 12 as
-  // well. Each firmware's validator stops at exactly the capacity of that model's flash part, so
-  // the pair measures the flash size and not only the protocol.
+  // Arch 14's bound of 0x20 does not apply to arch 12. Each firmware's validator stops at exactly the capacity
+  // of that model's flash part, so the pair measures the flash size and not only the protocol.
   assert.equal(FLASH_TOP_BYTE_BOUND[12], 0x40, 'the One, 4 MiB');
   assert.equal(FLASH_TOP_BYTE_BOUND[14], 0x20, 'the 600, 2 MiB');
 
@@ -202,8 +201,8 @@ test('arch 8 reads one program memory space below 2 MiB, and has no internal win
 });
 
 test('arch 9 puts its flash a megabyte up, and the two rules disagree everywhere', () => {
-  // Measured on a Harmony 525 on 8 August 2026: silent at 0x010000, 0x020000 and 0x030000, and
-  // answering at 0x800000, 0x810000, 0x820000 and 0x870000. `docs/findings.md` section 76.
+  // Measured on a Harmony 525: silent at 0x010000, 0x020000 and 0x030000, and
+  // answering at 0x800000, 0x810000, 0x820000 and 0x870000.
   assert.equal(validateRegionByte(0x82, 9), 'config-flash');
   assert.equal(validateRegionByte(0x80, 9), 'config-flash');
   assert.equal(validateRegionByte(0x87, 9), 'config-flash');
@@ -217,10 +216,10 @@ test('arch 9 puts its flash a megabyte up, and the two rules disagree everywhere
 });
 
 test('arch 9 serves four windows below its flash, and three of them are not flash at all', () => {
-  // Section 119, read out of the validator's own XORLW chain at 0x02E14 in the application and
-  // 0x01836 in the safe mode image, identically. Section 88 read from 0x02E30, which is the default
-  // arm: the four cases are tested above it, so this library refused three regions the firmware
-  // serves and the documented reason described only what an unmatched top byte gets.
+  // Read out of the validator's own XORLW chain at 0x02E14 in the application and 0x01836 in the
+  // safe mode image, identically. The bound at 0x02E30 is the default arm: the four cases are tested
+  // above it, so a rule built on that bound alone refuses three regions the firmware serves and
+  // describes only what an unmatched top byte gets.
   assert.equal(validateRegionByte(0x20, 9), 'eeprom');
   assert.equal(validateRegionByte(0x30, 9), 'arch9-tag-30');
   assert.equal(validateRegionByte(0x40, 9), 'data-memory');
@@ -260,7 +259,7 @@ test('the arch 9 windows are readable and none of them becomes writable', () => 
   const start = CONFIG_REGION_BASE[9] as number;
   const ceiling = WRITABLE_CEILING[9] as number;
   // Every window arch 9 serves except the external flash the configuration lives on. The EEPROM
-  // holds the bootloader's image select byte, section 119, so a stray write there is what picks safe
+  // holds the bootloader's image select byte, so a stray write there is what picks safe
   // mode on the one architecture where entering safe mode destroys the application firmware.
   for (const address of [0x000000, 0x004000, 0x200000, 0x200010, 0x300000, 0x400000]) {
     assert.ok(address < start || address >= ceiling,
@@ -307,7 +306,7 @@ test('a READ_MISC reply echoes the selector alongside its byte', () => {
 });
 
 test('a READ_MISC reply keeps the byte after the value, because arch 9 puts the answer there', () => {
-  // Section 90. The header nibble claims two payload bytes on every architecture and the arch 9
+  // The header nibble claims two payload bytes on every architecture and the arch 9
   // firmware sends three: the echoed selector and then a sixteen bit result, **high byte first**.
   // `value` is the byte a Harmony One or a 600 answers with and the high half of what a 525 answers
   // with, so a caller that wants the 525's number reads `word` or the second of `bytes`.
@@ -344,15 +343,15 @@ test('a Harmony 525 answers 0x27 and seven fields, which used to decode as anony
   // The exact reply measured on the bench on 8 August 2026, every byte of it identified: firmware
   // 3.0, board 2.5.0, flash 0xFF:0x12, architecture 9, skin 22, and 0x09 where arch 12 and arch 14
   // carry a compiled in 0x0C. Matching the whole byte 0x28 instead of the high nibble is what made
-  // a working remote's correct answer look like a device fault. `docs/findings.md` section 76.
+  // a working remote's correct answer look like a device fault.
   const report = new Uint8Array(REPORT_SIZE);
   report.set([0x27, 0x30, 0x25, 0x12, 0xff, 0x90, 0x16, 0x09], 0);
   const reply = decodeReply(report);
   assert.equal(reply.kind, 'version');
   if (reply.kind !== 'version') return;
   assert.deepEqual([...reply.fields], [0x30, 0x25, 0x12, 0xff, 0x90, 0x16, 0x09]);
-  // The architecture in the high nibble of field 4, which section 57 derived from two
-  // architectures and this is the third test of.
+  // The architecture in the high nibble of field 4, derived from two architectures, and this is the
+  // third test of it.
   assert.equal((reply.fields[4] as number) >> 4, 9);
 });
 
@@ -384,7 +383,7 @@ test('the learn session uses only command bytes the firmware dispatches', () => 
   for (const code of [START_IRCAP, STOP_IRCAP, WRITE_MISC]) {
     assert.ok(code in COMMAND_NAMES, `0x${code.toString(16)} is not a command we found`);
   }
-  // And the capture opens into the state whose chain accepts only the stop, section 91.
+  // And the capture opens into the state whose chain accepts only the stop.
   assert.equal(COMMAND_STATES[START_IRCAP], 5);
 });
 
@@ -471,14 +470,14 @@ test('the whole block reads back as four bench remotes reported it', () => {
       softwareType: 0, softwareTypeName: 'application', skin: 75, platform: 0x0c },
   );
 
-  // Safe mode, measured on two architectures, and the contrast is the finding. Section 190.
+  // Safe mode, measured on two architectures, and the contrast is the finding.
   //
   // A Harmony One in safe mode differs from the same unit running normally in **one** of its twelve
   // fields, field 4's low nibble. A Harmony 525 differs in **three**, adding the firmware version and
   // the platform. That is not two remotes disagreeing: arch 9 copies its safe mode image over the
   // application, so a different firmware generation is answering and says so twice over, where arch 12
-  // hands control to an image resident beside the application and of the same generation. Section 189
-  // read that structural difference out of the firmware and this is what it predicts.
+  // hands control to an image resident beside the application and of the same generation. That
+  // structural difference is read out of the firmware and this is what it predicts.
   const oneSafe = Uint8Array.from([0x34, 0x05, 0xc8, 0x1f, 0xc4, 0x36, 0x0c, 0x34, 0x34, 0x16, 0x34, 0x34]);
   const h525Safe = Uint8Array.from([0x20, 0x25, 0x12, 0xff, 0x94, 0x16, 0x00]);
 
@@ -500,13 +499,12 @@ test('the whole block reads back as four bench remotes reported it', () => {
   assert.deepEqual(differing(one, oneSafe), [4], 'a Harmony One changes only its software type');
   assert.deepEqual(differing(h525, h525Safe), [0, 4, 6], 'a Harmony 525 also changes version and platform');
 
-  // And the refusal this replaces: zero here does not mean safe mode, which is what the docstring on
-  // `platform` said until section 190. Both remotes are in safe mode and they disagree about it.
+  // And zero here does not mean safe mode: both remotes are in safe mode and they disagree about it.
   assert.equal(readVersion(oneSafe).platform, readVersion(one).platform);
   assert.notEqual(readVersion(h525Safe).platform, readVersion(h525).platform);
   assert.equal(readVersion(oneSafe).softwareType, readVersion(h525Safe).softwareType);
 
-  // The platform is not the architecture, section 116, and these three are what says so: two
+  // The platform is not the architecture, and these three are what says so: two
   // architectures share `0x0c` and the third differs. A reading that returned the architecture twice
   // would pass every other assertion in this test.
   assert.equal(readVersion(h600).platform, readVersion(one).platform);
@@ -514,15 +512,15 @@ test('the whole block reads back as four bench remotes reported it', () => {
 });
 
 test('safe mode is the one software type a remote here has ever reported besides application', () => {
-  // Predicted in `docs/findings.md` section 87 before anyone tried it, `0xC4` for a Harmony One and `0xE4`
-  // for a Harmony 600, and then met on a stranded Harmony 525, section 118. The names are Logitech's
+  // Predicted before anyone tried it, `0xC4` for a Harmony One and `0xE4` for a Harmony 600, and then
+  // met on a stranded Harmony 525. The names are Logitech's
   // own, from their firmware packages and their client, which agree on all five.
   const stranded = Uint8Array.from([0x30, 0x25, 0x12, 0xff, 0x94, 0x16, 0x00]);
   const reading = readVersion(stranded);
   assert.equal(reading.softwareType, SOFTWARE_TYPE_SAFE_MODE);
   assert.equal(reading.softwareTypeName, 'safe mode');
   assert.equal(reading.architecture, 9, 'and the architecture is unaffected by the low nibble');
-  // A bootloader and a remote in safe mode both report platform 0, section 118, which is why the
+  // A bootloader and a Harmony 525 in safe mode both report platform 0, which is why the
   // platform cannot be used to tell what is running.
   assert.equal(reading.platform, 0);
 
@@ -619,7 +617,7 @@ test('the misc branch matches on the reply code, not on the whole first byte', (
 test('the battery read is READ_MISC selector 0x0C with its detail, a read the transport passes, and a detail without an arm is refused', async () => {
   const { hardwareFeatureRequest, isReadOnlyReport, HARDWARE_FEATURE_BATTERY, HARDWARE_FEATURE_FLAG, ProtocolError } =
     await import('../../src/internal.ts');
-  // Section 212: the parameter's low byte picks the arm, 0 the flag byte and 1 the battery level.
+  // The parameter's low byte picks the arm, 0 the flag byte and 1 the battery level.
   const battery = hardwareFeatureRequest(HARDWARE_FEATURE_BATTERY);
   assert.deepEqual([...battery.subarray(0, 4)], [...readMiscRequest(0x0c, 1).subarray(0, 4)]);
   assert.deepEqual([...battery.subarray(1, 4)], [0x0c, 0x00, 0x01]);
@@ -631,7 +629,7 @@ test('the battery read is READ_MISC selector 0x0C with its detail, a read the tr
 
 test('a hardware feature reply carries its value high byte first, as the Harmony 650 sends it', () => {
   // The 650's 0.2 build emits 0xD64 and then 0xD63, PRODH and then PRODL; the bytes are the first
-  // battery reading taken, on the bench 650, section 340.
+  // battery reading taken, on the bench 650.
   const report = new Uint8Array(REPORT_SIZE);
   report.set([MISC_REPLY, 0x0c, 0x0b, 0x2c]);
   const reply = decodeReply(report);

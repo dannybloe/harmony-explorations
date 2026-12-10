@@ -32,9 +32,6 @@
  * one key or through a state it sets, where the number of presses is the distance from the input the remote remembers,
  * so there is no code to send that does not depend on it; one reached by holding a key, which no family builds an input
  * of; and a device's only input, which no start sends since there is nothing to move from.
- *
- * @privateRemarks
- * R95.
  */
 import type { DeviceDriving, DeviceState, DriveStep } from '../catalogue/driving.ts';
 import type { BuildRefusal, Recipe, RecipeDevice } from '../recipe/recipe.ts';

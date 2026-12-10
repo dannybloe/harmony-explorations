@@ -1,6 +1,6 @@
 /**
  * **A sync through an adoption record with nothing attached**: a pretend remote standing behind the record's keeper,
- * `AdoptedPretendRemote`, and the adoptions of a pretend remote that give the record, decision 47; R80.
+ * `AdoptedPretendRemote`, and the adoptions of a pretend remote that give the record.
  *
  * **What is claimed**, through the public entries alone, each with a control on the same pretend remote:
  *

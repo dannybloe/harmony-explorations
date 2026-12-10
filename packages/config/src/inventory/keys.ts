@@ -31,9 +31,6 @@ export interface KeyCode {
   index: number;
   /**
    * The tagged list's key code: an event type in `0xC0` and a scan code in `0x3F`.
-   *
-   * @privateRemarks
-   * Section 17.
    */
   tag: number;
   /**
@@ -58,7 +55,7 @@ export interface KeyCode {
  *
  * @privateRemarks
  * This is the button map an interface shows for a device or for a running activity, and it is the last
- * hop of section 126: a page's tagged list binds a key to a base slot 10 list and the list's `0x7D`
+ * hop of the chain from a page to a code: a page's tagged list binds a key to a base slot 10 list and the list's `0x7D`
  * instructions name the device and the code. **A binding may send several**, 85 of 3106 across the
  * corpus, which is a macro and why the order is kept.
  *
@@ -68,19 +65,15 @@ export interface KeyCode {
  * Nothing sends a code on a release or on a repeat. And most bindings send nothing at all, because
  * navigation and screen switching are bindings too.
  *
- * **A code carries no name of its own**, since an infrared record is a stream of durations and an index
- * in its group, so a label for a button comes from the screen where a screen draws one. This used to
- * end "and from nowhere for a hard key"<!--superseded-->, and section 133 is where that stopped being
- * true: the durations decode back into the bit frame the device sees, `irframe.ts`, and a frame can be
- * matched against a catalogue of named commands. Thirty two buttons of a Harmony One and thirty six of
- * a Harmony 600 are named that way, with nothing written anywhere; the drawings in
- * `packages/silhouettes` carry them.
+ * **A code carries no name of its own**, since an infrared record is a stream of durations and an index in its group,
+ * so a label for a button comes from the screen where a screen draws one, and for a hard key from the code itself: the
+ * durations decode back into the bit frame the device sees, `irframe.ts`, and a frame can be matched against a
+ * catalogue of named commands. Thirty two buttons of a Harmony One and thirty six of a Harmony 600 are named that way,
+ * with nothing written anywhere; the drawings in `packages/silhouettes` carry them.
  *
  * **That route is not available from inside this function**, which is why the return value still has a
  * number and no name: it needs the catalogue and the button maps of the account that generated the
  * config, so it works on a config we had made and not on one somebody contributed.
- *
- * section 133.
  */
 export function keyCodes(c: Container): KeyCode[] {
   const codes = infraredCodesPerList(c);
@@ -117,9 +110,6 @@ export interface DeviceModeMap {
    * The tag is the whole key code, an event type in `0xC0` and a scan code in `0x3F`, exactly as
    * base slot 9 spells one. These are physical keys: the scan codes here and the ones a page binds
    * are disjoint populations on the Harmony 525, the Harmony One and the Harmony 600, 650 and 700.
-   *
-   * @privateRemarks
-   * section 271.
    */
   keypad: KeyCode[];
   /** The same for every page of that mode, which is device mode's screen and is usually the larger half. */
@@ -132,12 +122,10 @@ export interface DeviceModeMap {
  * Device mode's own map, per device: the map the remote installs when somebody picks a device.
  *
  * @privateRemarks
- * **This closes section 151's open question and refutes what it left standing.** That section
- * measured base slot 9 and found that every keypad map sending an infrared code is installed by an
- * activity, and concluded that no configuration here holds a map for device mode. Base slot 9 is
- * the wrong place to have looked: a device's map is a **base slot 6 mode record's own tagged list**,
- * the one section 52 reads through the back pointer beside the entry, and the firmware consults it
- * on every key press. Section 271.
+ * Every keypad map sending an infrared code in base slot 9 is installed by an activity, but a
+ * device's map is not there: it is a **base slot 6 mode record's own tagged list**, the one read
+ * through the back pointer beside the entry, and the firmware consults it
+ * on every key press.
  *
  * The mode is picked as the one whose maps are largest for this device, and that choice is checked
  * two ways rather than trusted: it is unique in all 62 device groups of the corpus that have codes,
@@ -150,11 +138,12 @@ export interface DeviceModeMap {
  * **The device list's mode is taken first, and the pick only where the list names none that sends the device**: the
  * mode the device list's row for the device enters, `devices`, which is read off the row and the pages it reaches and
  * never off a keypad map. On every configuration the lab holds that parses, the list's mode is the pick's for every
- * device the list names, so the order changes no device's mode in Logitech's compiles. It matters in ours twice. A map of ours can send another device's command, R32's receiver volume in the television's device
- * mode, and then the pick fails on the television, whose largest mode sends two devices, and on the receiver where
- * the television's mode is the larger; `test/families/harmony-one/onerecipekeys.test.ts` holds that case. And a
- * subscreen of a device's screen is a mode of its own with the device's key map, so a subscreen holding more of the
- * device's commands than its owner's first screen is the larger, and the pick took it for the device's mode;
+ * device the list names, so the order changes no device's mode in Logitech's compiles. It matters in ours twice. A map
+ * of ours can send another device's command, the receiver's volume in the television's device mode, and then the pick
+ * fails on the television, whose largest mode sends two devices, and on the receiver where the television's mode is the
+ * larger; `test/families/harmony-one/onerecipekeys.test.ts` holds that case. And a subscreen of a device's screen is a
+ * mode of its own with the device's key map, so a subscreen holding more of the device's commands than its owner's
+ * first screen is the larger, and the pick took it for the device's mode;
  * `test/families/harmony-600-650-700/subscreens.test.ts` holds that case.
  *
  * **A mode's handlers are not keys.** Tag 6 runs when the mode is entered and tag 7 when it is left,
@@ -244,7 +233,7 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
 /**
  * The scan codes this config's screens label, meaning its soft keys.
  *
- * **Derived rather than tabulated**, section 128, because the container states it: a mode page's tagged
+ * **Derived rather than tabulated**, because the container states it: a mode page's tagged
  * list belongs to a screen, so a scan bound there is a key that screen labels, and a base slot 9 set
  * belongs to a running activity, so a scan bound there is a key on the keypad. The closure is that the
  * two are **disjoint**: across the corpus arch 9 (Harmony 525), arch 12 (Harmony One) and arch 14
@@ -252,7 +241,7 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
  * one. The census is 8 scans on arch 8, 5 on arch 9, 8 on arch 12 and 4 on arch 14, and it is per
  * architecture rather than per config: six arch 8 configs agree exactly, as do four arch 12 ones and
  * three arch 14 ones. Two independent agreements, both partial and both worth having: arch 12's eight
- * are section 125's touch codes bar the two side keys, and arch 9's include the four that
+ * are its touch codes bar the two side keys, and arch 9's include the four that
  * `reference/silhouettes/h525.svg` narrows its soft keys to by a route through the firmware.
  */
 export function softKeyScans(c: Container): number[] {
@@ -268,9 +257,6 @@ export function softKeyScans(c: Container): number[] {
  * reports a binding that ends in an infrared code, so a key that starts an activity or opens another
  * menu is absent from it. Anything asking "which pages are there and what do they bind" wants this,
  * or it silently loses every activity page.
- *
- * @privateRemarks
- * Section 129.
  */
 export function pageScans(c: Container): number[][] {
   return modePages(c).map((page) => {
@@ -285,10 +271,10 @@ export function pageScans(c: Container): number[][] {
 /**
  * A screen row: the two keys beside it, and the band of pixel rows its label is drawn in.
  *
- * **Measured, not laid out by eye**, section 128. Every architecture but arch 12 (Harmony One) puts its
+ * **Measured, not laid out by eye**. Every architecture but arch 12 (Harmony One) puts its
  * soft keys in two columns down the side of the screen, and the row a key belongs to is fixed by the
  * hardware rather than stated by the config. The bands come from where the labels of activities are
- * actually drawn, which section 121 attributes without using geometry at all: on arch 8 (Harmony 880)
+ * actually drawn, which the activity chain attributes without using geometry at all: on arch 8 (Harmony 880)
  * four rows at pixel 42, 74, 106 and 138, on arch 14 (Harmony 600 and 700) two at 35 and 79, and on
  * arch 9 (Harmony 525) two at 13 and 35. An item may wrap onto a second line, so a band is roughly a
  * row and a half rather than a line.
@@ -302,16 +288,15 @@ export function pageScans(c: Container): number[][] {
  * help screens draw "No" at x 5 and "Yes" at x 97, and scan 9's action list is the one that differs per
  * screen while scan 34's is identical on all of them, which is what a retry and a finish look like.
  *
- * **Arch 14's top row had its sides the wrong way round, and its band started below a two line label's
- * first line.** It read `left: 2, right: 8, from: 29`<!--superseded-->, the bottom row's side carried up
- * without a measurement of its own, until a page of a Harmony 650 configuration showed a power on
+ * **Arch 14's top row is measured on its own, not carried up from the bottom row**: carried up, its
+ * sides come out the wrong way round, and a page of a Harmony 650 configuration shows a power on
  * command under "Power Off". The reference holds the upper left screen key as scan 8 and the upper right
  * as scan 2, `reference/architectures/harmony-600-650-700/compiler.md`, and the drawing agrees over all 22
  * compiles: a page binding scan 8 without scan 2 draws its top row at the left edge, 73 of 73, one binding
- * scan 2 without scan 8 draws a label off it, 11 of 11, and on 1292 top rows of two labels scan 8 now takes
+ * scan 2 without scan 8 draws a label off it, 11 of 11, and on 1292 top rows of two labels scan 8 takes
  * the left hand one. A two line label in that row starts at y 25, so the band starts at 23 and its first
- * line is no longer lost, 733 of those labels. Every single item row and every centred activity label read
- * the same either way, which is why the structural closure and the activity calibration never saw it.
+ * line is not lost, 733 of those labels. Every single item row and every centred activity label reads
+ * the same either way, so neither the structural closure nor the activity calibration shows it.
  */
 export interface ScreenRow {
   left: number;
@@ -373,7 +358,7 @@ export interface KeyLabel {
    * `touch` is stated: base slot 17 gives the key's rectangle and the label is the text inside it, so
    * it exists on arch 12 (Harmony One) alone. `row` is `SCREEN_ROWS`, whose band is measured and whose
    * side is established per architecture, so it is a reading of the hardware's layout rather than of
-   * the config. Neither is the chain of section 121, which names an activity's key without geometry of
+   * the config. Neither is the activity chain, which names an activity's key without geometry of
    * any kind: that is `activityNames`, and it is what these two are calibrated against rather than a
    * third route here, since it agrees with them on 62 of the 63 keys where both have an opinion.
    */
@@ -389,7 +374,7 @@ function inReadingOrder(a: ScreenString, b: ScreenString): number {
  * The label drawn for each button that a screen labels, keyed by `<page>:<scan>`.
  *
  * This is what turns "device 0, code 29" into a word on a page, and there is no other source for it:
- * an infrared record has no name, section 126, so a button's name is the text beside it or nothing.
+ * an infrared record has no name, so a button's name is the text beside it or nothing.
  *
  * **A label is attributed to the nearest region, not to the first one that contains it.**
  * `touchOwner` implements the firmware's rule, which is the first rectangle containing the point, and
@@ -412,13 +397,12 @@ function inReadingOrder(a: ScreenString, b: ScreenString): number {
  * corpus contests a group, 0 in nineteen, so the branch is unreachable through `devices` and a rail
  * nobody can trigger is a rail nobody has tested. Same move as `eraseBoundsFor` in `packages/usb`.
  *
- * **A contested group names nobody, and it is not "left over" either.** The rule used to be a bare
- * `continue`, which kept the group for the first label and left the second **free**, so the forced
- * pairing in `devices` could hand that label an unrelated leftover group and return it as
- * `source: 'elimination'`. That reads as a weaker but real answer where the evidence in fact
- * contradicts itself, and it is where a wrong device name would reach FreeHarmony. So both the
+ * **A contested group names nobody, and it is not "left over" either.** Keeping the group for the first
+ * label and leaving the second **free** would let the forced pairing in `devices` hand that label an
+ * unrelated leftover group and return it as `source: 'elimination'`, a weaker but real looking answer
+ * where the evidence contradicts itself, and that is where a wrong device name would reach
+ * FreeHarmony. So both the
  * label and the group are withdrawn, and `contested` is what keeps the group out of the free pool.
- * Section 139.
  */
 export function pairLabelsToGroups(
   reaches: readonly { label: string; group: number }[],
@@ -445,7 +429,7 @@ export function pairLabelsToGroups(
  * The scan codes one mode page binds, which is the population both label routes answer for.
  *
  * One derivation rather than two: the row route computed it and the touch route did not, which is
- * how the touch route came to label keys a page has not got. Section 139.
+ * how the touch route came to label keys a page has not got.
  */
 function boundScans(c: Container, page: ModePage): Set<number> {
   return new Set(
@@ -472,7 +456,7 @@ export function keyLabels(c: Container): Map<string, KeyLabel> {
     // this one did not: a region holding text got a label whether or not the page has a key there.
     // 292 of `one_config`'s 1103 entries named a scan its page does not bind. Inert for the bench,
     // which looks up by bound scan, and not inert for a consumer that **iterates** the map, which
-    // is what a `Map` invites: it would get labels for keys that page has not got. Section 139.
+    // is what a `Map` invites: it would get labels for keys that page has not got.
     const bound = boundScans(c, page);
     if (bound.size === 0) return;
     // The stated route. Group the page's strings by the region each belongs to, then join the strings

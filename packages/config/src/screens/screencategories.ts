@@ -1,6 +1,6 @@
 /**
  * Every byte of a configuration's screen sections, cut into units and given one of three categories:
- * **fixed**, **dynamic** or **setup**. Section 317.
+ * **fixed**, **dynamic** or **setup**.
  *
  * The question is a generator's. To build a Harmony 650 configuration with nothing copied, which screen
  * bytes are the same whatever the setup, which draw something the remote decides while it runs, and
@@ -66,7 +66,7 @@
  *   configurations is fixed in look and **re-encoded** per configuration: its glyph codes, its font index,
  *   its string sharing or its table indices are that configuration's own. `attributeScreens` says which.
  *
- * Arch 14 (Harmony 600, 650 and 700) and the Harmony One, section 405; `screenUnits` returns undefined
+ * Arch 14 (Harmony 600, 650 and 700) and the Harmony One; `screenUnits` returns undefined
  * anywhere else. The One brought three changes, each a no op on arch 14: the head of the mode table is read
  * from the event map, a page's call into its chrome is a followed transfer in the normal form, and its touch
  * map, base slot 17, is cut into hit pages. Its chrome turned out to be called by one mode each, so no
@@ -125,7 +125,7 @@ import {
 import { introductionTour } from '../edit/edit.ts';
 import { TOUCH_AREA_LENGTH, type TouchArea, touchPages } from '../container/tables.ts';
 
-/** The architectures `screenUnits` answers on: arch 14 since section 317 and the Harmony One since 405. */
+/** The architectures `screenUnits` answers on: arch 14 (Harmony 600, 650 and 700) and the Harmony One. */
 export const SCREEN_CATEGORY_ARCHITECTURES: ReadonlySet<number> = new Set([12, 14]);
 
 /**
@@ -150,12 +150,12 @@ export type ScreenUnitKind =
  * What a mode is, by structure alone and before any census.
  *
  * * `system`: the head of the mode table, a mode binding a whole keypad. Mode 0 is the screen an empty
- *   activity key shows, and its list is the key table, section 311.
+ *   activity key shows, and its list is the key table.
  * * `status`: the head of the mode table, a mode binding nothing. The firmware enters these by number.
  * * `tour`: the introduction tour, found as `introductionTour` finds it, in either of its two forms.
  * * `off`: the screen shown while the system switches off. Every key bound to nothing, as on a start
  *   up screen, and entered by no activity's start.
- * * `start-up`: an activity's start up screen, the mode its start list enters first, section 290.
+ * * `start-up`: an activity's start up screen, the mode its start list enters first.
  * * `device`: a device's own mode, the one its device list row enters.
  * * `device-list`: a mode one of whose pages holds a device list row.
  * * `other`: everything else, which on the four Harmony 650 compiles is the help and Remote Assistant
@@ -219,7 +219,7 @@ const WHOLE_KEYPAD = 20;
 
 /**
  * A short stable hash of some bytes, FNV-1a and a second multiplier, as sixteen hex digits. What a look
- * keys a picture or a glyph by, and exported since section 330, where the device mode composer names
+ * keys a picture or a glyph by, and exported because the device mode composer names
  * the fixed pictures a page's chrome draws by this key rather than by majority over the device pages.
  * It identifies content and secures nothing.
  */
@@ -328,7 +328,7 @@ function instructionForm(
   if (one.opcode === SCREEN_SWITCH_NARROW || one.opcode === SCREEN_SWITCH_WIDE) {
     const decoded = screenSwitch(one);
     if (decoded === undefined) return 'S?';
-    // The state variables the firmware owns, 0 to 17 on arch 14, section 284: a switch on one of these is a switch
+    // The state variables the firmware owns, 0 to 17 on arch 14: a switch on one of these is a switch
     // on the same thing in every configuration, so its index is content; above it is placement.
     const variable = look && decoded.variable > firmwareStateVariableMax(ctx.c.architecture) ? 'v' : `${decoded.variable}`;
     const arms = decoded.cases.map((arm) => {
@@ -353,10 +353,10 @@ export function modeRoles(c: Container): ModeRole[] {
     record.pages.flatMap((page) => taggedList(c, page.list)?.entries ?? []);
 
   // The head of the table: the compiler emits the firmware's own screens first, as many as the event map's
-  // fallback names, and then the status screens its events name, one per status code, section 36 and
+  // fallback names, and then the status screens its events name, one per status code,
   // `FIRMWARE_SCREENS`; split by whether a mode binds a whole keypad. A configuration carrying no status
-  // screens, as ours leave them out (section 355), points every event at one blank firmware screen, so its
-  // event map does not say where the head ends, and there the head is the run section 317 read: modes binding
+  // screens, as ours leave them out, points every event at one blank firmware screen, so its
+  // event map does not say where the head ends, and there the head is the run of modes binding
   // a whole keypad or nothing, ended by the first of any other shape. That run alone ends at mode 0 on the
   // Harmony One, and at mode 2 even with a keypad taken as more than 20 entries, since its head modes bind four
   // or five handler entries; on every arch 14 compile of Logitech's here the two rules give the same 44 or 49.
@@ -828,7 +828,7 @@ export function householdNames(c: Container): { devices: string[]; activities: s
  * Whether no device name and no activity name is in every member, so that no screen naming one can occur in all
  * of them. It says nothing of a screen a feature every member has brings with it: two generic help screens are in
  * fifteen of the sixteen Harmony One compiles of skin 54, kept out of fixed by one compile alone. Undefined where a member does not say. The four Harmony 650 compiles share five devices and three
- * activities and the eighteen English Harmony One compiles share none, findings section 405.
+ * activities and the eighteen English Harmony One compiles share none.
  */
 export function sharesNoHousehold(population: readonly CensusMember[]): boolean | undefined {
   if (population.length === 0 || population.some((member) => member.household === undefined)) return undefined;

@@ -1,6 +1,6 @@
 /**
- * The composers' public face, plan 007: the shared composers' names callers have always imported from here,
- * now living in `shared/`, and the three composers whose work differs by kind of screen, which choose
+ * The composers' public face: the shared composers' names callers import from here, which live in
+ * `shared/`, and the three composers whose work differs by kind of screen, which choose
  * the family through `families/registry.ts` and nowhere else. **Nothing of a family's own passes through
  * here**: a family's modules are reached through the family, and a test
  * or a script that wants one of them imports it from `families/` itself.
@@ -96,7 +96,7 @@ export function composeDeviceScreen(
     // of the ones that do, which went stale here once already: it named two after a third had joined.
     throw new ComposeError(`the screen half is composed for a remote with a family, and arch ${c.architecture} has none`);
   }
-  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  // A row opening a subscreen reaches only a family whose screens build one.
   const subscreens = subscreenRowsRefusal(family.buildsSubscreens === true, rows, family.name);
   if (subscreens !== undefined) throw new ComposeError(subscreens);
   return family.composeDeviceScreen(c, label, rows, options);
@@ -131,7 +131,7 @@ export function composeActivityScreen(
   if (family === undefined) {
     throw new ComposeError('an activity screen is composed for the Harmony One, 600, 650 and 700 alone');
   }
-  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  // A row opening a subscreen reaches only a family whose screens build one.
   const subscreens = subscreenRowsRefusal(family.buildsSubscreens === true, rows, family.name);
   if (subscreens !== undefined) throw new ComposeError(subscreens);
   return family.composeActivityScreen(c, activity, label, rows, options);
@@ -143,26 +143,24 @@ export function composeActivityScreen(
  * The other half of `composeActivity`, which builds everything a remote needs to **run** an activity
  * and nothing that lets anybody **start** one.
  *
- * **A separate builder from the device list's page builder, deliberately: decision 17.** The first attempt reused
- * the device list's page builder on the strength of the two menus sharing a row pitch, and it threw
- * on every real configuration, correctly: an activity page has two bottom keys where a device page
- * has one, so its hit page offers a different number of rectangles. Reuse would have meant
+ * **A separate builder from the device list's page builder, deliberately.** The two menus share a row
+ * pitch, but an activity page has two bottom keys where a device page has one, so its hit page offers a
+ * different number of rectangles, and the device list's builder throws on every real configuration. Reuse
+ * would have meant
  * a builder branching on which menu it was building, which is the shape that rots. What the two may
  * share is a **step**, and they do: `withActivityHitPage` composes a hit page through `withHitPage`, the
- * step every menu page builder takes. See `ACTIVITY_ROWS` for the measured layout and section 275 for the
- * evidence.
+ * step every menu page builder takes. See `ACTIVITY_ROWS` for the measured layout.
  *
  * **Arch 12 (Harmony One) here, and arch 14 (Harmony 600, 650 and 700) in
- * `composeFourSlotActivityRow`**, decision 16's question answered: the pixel grid, the hit rectangles
+ * `composeFourSlotActivityRow`**: the pixel grid, the hit rectangles
  * and the screen program around a row are the Harmony One's, and arch 14 has no touch panel at all,
- * its menu being section 289's two row layout, so the two share nothing but the menu finder and this
+ * its menu being a two row layout, so the two share nothing but the menu finder and this
  * function's refusals. Arch 8 (Harmony 880 and 885) and arch 9 (Harmony 525) are refused, the 525
  * binding its activities to keys rather than to a list.
  *
- * **It fills the last page, and adds one when that page is full**, `composeActivityMenuPage`, since
- * section 293. Until then a full last page was refused, because a new page needs a page counter, a
- * pool copy, a page count and, on a menu of one page, the page turn keys brought back, none of which
- * had been measured on an activity menu.
+ * **It fills the last page, and adds one when that page is full**, `composeActivityMenuPage`: a new page
+ * needs a page counter, a pool copy, a page count and, on a menu of one page, the page turn keys brought
+ * back.
  */
 export function composeActivityMenuRow(
   c: Container, label: string, set: number, options: ComposeActivityRowOptions = {},

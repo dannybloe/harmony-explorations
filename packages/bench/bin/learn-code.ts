@@ -11,7 +11,7 @@
  * **Without `--commit` it only reads**: the remote's version and its identity block, the unit judged against the lab's
  * record, and what a learn would send said in words. Nothing that is not a read reaches the remote.
  *
- * **With `--commit`** it learns a code from two presses that agree, the library's `learnAgreedCode`, decision 61: one
+ * **With `--commit`** it learns a code from two presses that agree, the library's `learnAgreedCode`: one
  * session after another, each start learn, `0x70`, every report the remote sends until a key has been heard at its
  * receiver and a moment after, `0x80` and stop learn, until the first frames of two presses agree. It prints, on a line
  * of its own, what the person at the remote is to do: which press it asks for, "Wait" as each session opens and "Press"

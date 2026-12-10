@@ -40,7 +40,6 @@ import { writeChunkLengths } from './writes.ts';
  * writes that afternoon broke off part way through a block, once with the host unable to hand the
  * remote a packet at all and once with the remote rebooting under the next read, and a burst ten
  * times longer than the only two known good implementations use is the first thing to suspect.
- * Section 245.
  *
  * The cost is 21 transfers per block instead of 2, so 21 acknowledgement round trips instead of 2 and
  * about the same number of reports. What it buys is that a failure loses at most 3150 bytes of

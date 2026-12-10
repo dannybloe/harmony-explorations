@@ -10,7 +10,7 @@
  * model indexes of the few that fit, and fits the model there: three or four small files for a search.
  *
  * **A search naming the model alone reads every manufacturer's index**, since a folder holds them all at hand: 7908
- * files and 14 MB for the whole archive at its release of 10 November 2026, read once per source and kept: over that
+ * files and 14 MB for the whole archive at the release measured, read once per source and kept: over that
  * release the first such search took 1.4 s and each after it 0.3 s on the machine this was measured on. The archive
  * over the network, `networkArchiveSource`, answers it only once the person has fetched all of them into its cache,
  * `fetchModelIndex`, and says what is missing until then.
@@ -35,9 +35,6 @@ export { ARCHIVE_SOURCE_NAME };
  * The archive checked out at `root` as a source. `find` reads indexes only, and a device's own file only for
  * the results it is about to give, to state the kind of device and to hold a kind that was asked for; `fetch` reads
  * the device's record, its codeset and the protocol definitions its codes name, `carriedDeviceAt`.
- *
- * @privateRemarks
- * R9.
  */
 export function archiveSourceAt(root: string): DeviceSource {
 

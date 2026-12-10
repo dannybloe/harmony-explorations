@@ -13,7 +13,7 @@
  *
  * The plan is to put a Touch only in the states Logitech's client puts it in, so the dialect sends what the client
  * sends, in its order, with its waits and its handling of silence and of a person cancelling, and nothing the client
- * does not. Read in MyHarmony, decompiled, which is decision 2's client: the learn template for skin 99, which names
+ * does not. Read in MyHarmony, decompiled, the reference client: the learn template for skin 99, which names
  * architecture 18, and the code that runs a template's commands, the operation task's loop, a command's next action,
  * the learn action that parses the packets, and the language commands the learn screen sends. Search terms for
  * whoever holds the same files: `learnir`, `LearnIrAction`, `GetNextAction`, `CancelLearnLanguage`.

@@ -1,15 +1,14 @@
 /**
  * A catalogue device's power, as `composeDevice` takes it: the steps that switch it on and off, and the
- * three delays its catalogue entry states, section 320.
+ * three delays its catalogue entry states.
  *
  * **Why this exists.** `driving.ts` reads what Logitech's catalogue says about driving a device and
- * `composeDevice` builds what a configuration needs, and until section 320 the step between them lived
- * in `compose-device.ts`, a command line script, where no test could reach it. It took a power action
- * only when it was one send, and set every delay to what most compiled devices carry rather than to
- * what the device's own entry states. Calibrated against Logitech's compiler on the 18 test device
- * instances of the six power hold compiles, sections 306 to 308, this reproduces every step record and
+ * `composeDevice` builds what a configuration needs, and this is the step between them, where a test can
+ * reach it, taking a power action of any number of sends and every delay the device's own entry states.
+ * Calibrated against Logitech's compiler on the 18 test device
+ * instances of the six power hold compiles, this reproduces every step record and
  * every transition their compiler wrote, except the input states a power on resets, which
- * `composeDeviceInputs` composes since section 332 because they are writes into the input variables,
+ * `composeDeviceInputs` composes because they are writes into the input variables,
  * and one device whose family has no press block to build from.
  *
  * **What the catalogue states and how each part lands**:
@@ -17,8 +16,8 @@
  * - **Power on and off.** A `discrete` device states an `on` and an `off` action; a `toggle` device
  *   states one `toggle` action, used both ways, which is what Logitech's compile of every toggle test
  *   device does: one record, sent by both transitions. Each action is an ordered list of steps.
- * - **A step** is a command sent once, or a command held for a stated time, the long press version,
- *   section 309. A step stated twice is one record and one send list called twice, as their compile of
+ * - **A step** is a command sent once, or a command held for a stated time, the long press version.
+ *   A step stated twice is one record and one send list called twice, as their compile of
  *   the Knoll HDP-1100's off does, three holds of its power toggle.
  * - **The power on delay** is the catalogue's `powerOnDelay` in tenths of a second, and the inter device
  *   delay its `interDeviceDelay`: both equal the compiled variables' first values on every test device.
@@ -44,12 +43,12 @@
  * - a power on followed by a send or a wait, `onReset` holding anything but states. The input states a
  *   power on resets are reported rather than refused, because Logitech's compile writes them after the
  *   power action and the power on delay and they change neither, and `composeDeviceInputs` composes
- *   them, section 332; a send there would be a command the device misses;
+ *   them; a send there would be a command the device misses;
  * - a delay that is not a whole number of tenths, 119 power on delays, 3 inter device delays and 1 inter
  *   key delay over the 240520 discrete and toggle devices of the archive; a delay out of the
  *   composer's range is refused there.
  *
- * Decision 15 applies: what is read here is Logitech's data and stays on this machine.
+ * What is read here is Logitech's data, and none of it enters this repository.
  */
 import { ComposeError, type ComposePowerStep } from './compose.ts';
 import type { DeviceDriving, DriveStep } from '../catalogue/driving.ts';
@@ -77,7 +76,7 @@ export interface CataloguePower {
   /**
    * How many input states the catalogue resets after a power on, `onReset`. Logitech's compile writes
    * one list per state after the power on delay, on the six test devices that state any and compose,
-   * thirteen lists over eight device instances. `composeDeviceInputs` composes them, section 332, since
+   * thirteen lists over eight device instances. `composeDeviceInputs` composes them, since
    * they write the input variables it creates; this only counts them.
    */
   readonly onResetStates: number;

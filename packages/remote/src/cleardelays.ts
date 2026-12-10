@@ -28,8 +28,8 @@
  * name and the identity block the record holds. A user's own remote is not among them yet.
  *
  * @privateRemarks
- * The store's append and the purge's order are section 304, the slots section 303 and 305. Decision 18 asks for the
- * saved settings cleared as part of a reset.
+ * The store's append, the purge's order and the slots are `reference/architectures/harmony-600-650-700/memory.md`,
+ * "The settings store". A reset clears the saved settings, so the remote runs on the configuration's delays.
  */
 import {
   architectureFromVersion,

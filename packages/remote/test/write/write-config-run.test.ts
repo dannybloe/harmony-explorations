@@ -53,10 +53,10 @@ function withFlags(scenario: WriteScenario): WriteRun {
 }
 
 describe('the units and models are the library\'s, and hold what the script\'s table held', () => {
-  it('holds every unit with the name and the model `write-config.ts`\'s table gave it at 24590a98, the Harmony 665 of decision 56, and no other', () => {
+  it('holds every unit with the name and the model `write-config.ts`\'s table gave it at 24590a98, the bench Harmony 665, and no other', () => {
     // Copied by hand from `TARGETS` in `packages/remote/bin/write-config.ts` as it stood at 24590a98, the commit
     // before the write moved into the library, so a change to the list is a change to this test and is visible in its diff.
-    // The one unit that table did not hold is the bench Harmony 665, permitted by decision 56.
+    // The one unit that table did not hold is the bench Harmony 665, permitted to be written.
     assert.deepEqual(CONFIG_WRITE_UNITS, {
       h885_a: { name: 'the Harmony 885 unit A', model: 'Harmony 885' },
       h885_b: { name: 'the Harmony 885 unit B', model: 'Harmony 885' },

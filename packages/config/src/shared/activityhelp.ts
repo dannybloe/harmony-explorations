@@ -11,9 +11,6 @@
  *
  * Measured the same on arch 12 and arch 14, the Harmony One and the Harmony 600, 650 and 700; the other families'
  * starts are not read for this.
- *
- * @privateRemarks
- * R44.
  */
 import type { Container, Instruction } from '../container/gspm.ts';
 import {

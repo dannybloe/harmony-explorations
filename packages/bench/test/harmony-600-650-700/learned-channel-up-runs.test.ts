@@ -1,5 +1,5 @@
 /**
- * A code a Harmony 650 learned, built into a device and sent by the unit, R55: the KPN box's Channel Up, learned off the
+ * A code a Harmony 650 learned, built into a device and sent by the unit: the KPN box's Channel Up, learned off the
  * box's own remote, given to the KPN's ChannelUp and to device mode's Channel Up key, synced to the bench unit through
  * its adoption record and run on the infrared monitor with the 650 pointed at the KPN box.
  *
@@ -17,7 +17,7 @@
  *
  * 1. **The document holds the learn's code**: its KPN ChannelUp is the learn run's kept capture word for word and the
  *    50 ms closing pause, with no held run, and nothing else of the document differs from the one before but device
- *    mode's Channel Up key. `codeOfCapture` of the same capture takes a held run from its last two frames, decision 61,
+ *    mode's Channel Up key. `codeOfCapture` of the same capture takes a held run from its last two frames,
  *    which this document does not hold, so a held key on it sends the capture once.
  * 2. **The build holds one record the build before did not**, and it plays the capture word for word. Every infrared
  *    record of both builds the sync wrote is compared by what it holds, its class, carrier, count of pointer groups and
@@ -32,17 +32,16 @@
  *    run, holds 12 frames inside the Channel Up step, in three runs of four, about 86 ms apart within a run and over a
  *    quarter of a second between two. Of the three first frames one is the KPN group's code 14 of the build, matched from
  *    its pulses against the build alone, with the capture's 35 flashes and pauses; the other two reached the Flirc with a
- *    different count and are named by nothing. That one first frame in three is named whole is what the test notes
- *    record and leave open: whether the 650 plays its 56 kHz light so or the Flirc hears it so is not known.
+ *    different count and are named by nothing. That one first frame in three is named whole leaves open whether the 650
+ *    plays its 56 kHz light so or the Flirc hears it so is not known.
  * 5. **Channel Down** sent the KPN definition's ChannelDown, a 38 kHz code, named so by the document's own definitions.
  *
  * **The control**: the build the unit held before names none of the step's 12 frames as its KPN code 14, which there is
  * the definition's ChannelUp, and its device mode Channel Up sends nothing.
  *
- * **That the KPN box obeyed** is the report of the person at the bench, recorded in the test notes,
- * `docs/test-notes/harmony-650.md`, "A learned code the box obeys: the KPN's Channel Up as the 650 learned it": the box
- * went up a channel, and did nothing at Channel Down. No file here holds what the box did, so this file does not claim
- * it; it holds what the box was sent. Before the write the key sent nothing, so the channel change is the learned code's.
+ * **That the KPN box obeyed** is the report of the person at the bench: the box went up a channel, and did nothing at
+ * Channel Down. No file here holds what the box did, so this file does not claim it; it holds what the box was sent.
+ * Before the write the key sent nothing, so the channel change is the learned code's.
  *
  * **What would have falsified it**: a second record differing between the builds, or the learned one not playing the
  * capture; device mode's Channel Up sending another code or nothing; no first frame of the step named as the learned
@@ -52,7 +51,7 @@
  * a learned code on a screen button or as an input's step, which the codec's tests build and no run has sent; any model
  * but the 650. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run.
  *
- * **Sources checked first**: the unit's test notes; `learned-mute-predicted.test.ts`, the earlier learned code's
+ * **Sources checked first**: `learned-mute-predicted.test.ts`, the earlier learned code's
  * prediction; the codec's test of a learned code's build,
  * `packages/config/test/families/harmony-600-650-700/learnedcode.test.ts`, whose reading of a block this repeats on the
  * builds the sync wrote; `reference/infrared/sending.md` for how the 650 plays a class 1 record. Logitech's client was

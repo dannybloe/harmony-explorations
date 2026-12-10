@@ -1,13 +1,13 @@
 /**
  * What a learn's capture holds: its first frame, whether it holds a code at all, and whether two captures of one key
- * agree. A learn keeps a code only once two captures agree, decision 61, so these three questions are what stands
+ * agree. A learn keeps a code only once two captures agree, so these three questions are what stands
  * between a press at the receiver and a code kept in a document.
  *
  * **Why on the first frame.** An infrared command is a lamp blinking in a precise rhythm, and most remotes send it as
  * frames: the code once, then, for as long as the key is held, the code or a short repeat frame again after a gap of
  * tens of milliseconds. A capture holds the first frame and whatever followed it until the session stopped, so two
  * presses of one key differ in how many frames followed and agree in the first. Measured on the bench Harmony 650 on
- * 0.2, `docs/test-notes/harmony-650.md`: whole captures of the LG TV's Mute came to 71 or 75 flashes and pauses and of
+ * 0.2: whole captures of the LG TV's Mute came to 71 or 75 flashes and pauses and of
  * the KPN box's Mute to 103 or 137, while their first frames held 67 and 35 every time.
  *
  * **Nothing here reads a protocol.** A capture is compared with another capture of the same key, number for number, so

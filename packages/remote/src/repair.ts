@@ -4,8 +4,8 @@
  * document written after it otherwise. The repair an application offers a person whose remote is stuck in safe mode,
  * on `@freeharmony-sdk/remote/write`.
  *
- * **Why the record decides.** Decision 18 permits firmware only with a configuration written after it, since the
- * configuration the remote holds may not suit another firmware. Decision 62 narrows that for a repair: where the copy
+ * **Why the record decides.** Firmware is permitted only with a configuration written after it, since the
+ * configuration the remote holds may not suit another firmware. A repair narrows that: where the copy
  * put back is the version the configuration ran on, the configuration suits it and is kept. **Which version a
  * configuration was made for cannot be read off a remote**, and a remote whose application is broken runs only its
  * safe mode, so the adoption record, which states the build the remote ran when it was adopted or last written, is
@@ -31,10 +31,7 @@
  * `RemoteRepair.stop` says where.
  *
  * **Which remotes**: where the firmware step reaches, the bench's Harmony 600, 650, 665 and 700 and the spare Harmony
- * One, `FIRMWARE_INSTALL_UNITS`. A user's own remote waits on a bench run of this path, decision 62.
- *
- * @privateRemarks
- * R71; decisions 18 and 62.
+ * One, `FIRMWARE_INSTALL_UNITS`. A user's own remote waits on a bench run of this path.
  */
 import {
   FirmwareInstallStopped,
@@ -94,7 +91,7 @@ export interface RemoteRepair {
    *   put back and the document written after it, since firmware is put on only with a configuration written after it.
    *
    * @privateRemarks
-   * Decision 18 is the rule that firmware goes on only with a configuration written after it.
+   * Firmware goes on only with a configuration written after it.
    */
   readonly stop?: AbortSignal;
 }

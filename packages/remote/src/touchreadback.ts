@@ -1,8 +1,8 @@
 /**
  * **Reading one stored document back off a Harmony Touch**, the one route a Touch has for it: a resource put that
  * names the document's address and carries no document, after which the next request list hands that document over
- * as the remote stores it, and an answer for its address clears what the put queued. Decision 51 opens the request
- * for the backup a takeover starts from; the rail is `touchReadBackOfLine` in `@freeharmony-sdk/usb/rails`, and the
+ * as the remote stores it, and an answer for its address clears what the put queued. The request is open for the
+ * backup a takeover starts from; the rail is `touchReadBackOfLine` in `@freeharmony-sdk/usb/rails`, and the
  * transport holds the line back until it has judged it whole.
  *
  * **What the put does on a Touch**, read in the production build 4.15.330 and run on a unit for the six configuration
@@ -40,9 +40,6 @@
  * **After the put, every failure says the put is still queued and how to clear it**, `TouchReadBackStopped`:
  * the clearing answer alone, which `bin/touch-read-back.ts --clear` sends, since an answer finds a queued put by its
  * address whether it was handed over or not. A restart does not clear it: the queued puts are kept in a file.
- *
- * @privateRemarks
- * Decision 51.
  */
 import { randomUUID } from 'node:crypto';
 

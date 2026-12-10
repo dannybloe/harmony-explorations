@@ -61,10 +61,9 @@ const productId = (candidates[0] as { productId: number }).productId;
 const remote = new HarmonyRemote(await openHarmony({ productId }));
 try {
   // **The first question asked of a remote is the one a previous session's leftovers answer**, which
-  // `write-config.ts` has drained since section 242 and this did not. On 3 September 2026 a region
-  // read straight after a replug failed with no reply to `GET_VERSION` in three polls, and the same
-  // command through `read-identity.ts` answered immediately afterwards, so the pipe was dirty rather
-  // than the remote unwell. Section 247.
+  // `write-config.ts` drains as well. A region read straight after a replug once failed with no reply
+  // to `GET_VERSION` in three polls, and the same command through `read-identity.ts` answered
+  // immediately afterwards, so the pipe was dirty rather than the remote unwell.
   await remote.drainLeftovers();
   const architecture = architectureFromVersion(await remote.getVersion());
   if (architecture === undefined) fail('the remote did not say which architecture it is');
@@ -74,12 +73,12 @@ try {
   const from = cli.value('from') === undefined ? base : address(cli.value('from'), '--from');
   const to = address(cli.value('to'), '--to');
   if (to <= from) fail(`--to 0x${to.toString(16)} is not above --from 0x${from.toString(16)}`);
-  // **Arch 8 (Harmony 880 and 885) reached this script when it became a write target**, decision 30, which
-  // gave it a config region base for a write, and until then the missing base refused it. Two reads there are not
-  // reads, `reference/architectures/harmony-880-885/usb.md` "Reading flash": from `0x1FE000` up sit the
-  // keypad, the USB controller and the display, and a read ending on `0x000104` or `0x000105` runs code.
-  // The library bounds a read by its start only, so this bounds the end, and keeps both ends even, which
-  // is what keeps every chunk from ending alone on either of the two. Pointed out by the review of the
+  // **Arch 8 (Harmony 880 and 885) is a write target**, which gives it a config region base for a write,
+  // and so this script reaches it. Two reads there are not reads,
+  // `reference/architectures/harmony-880-885/usb.md` "Reading flash": from `0x1FE000` up sit the keypad,
+  // the USB controller and the display, and a read ending on `0x000104` or `0x000105` runs code. The
+  // library bounds a read by its start only, so this bounds the end, and keeps both ends even, which is
+  // what keeps every chunk from ending alone on either of the two. Pointed out by the review of the
   // commit that made arch 8 a write target, as a read path that commit had opened without saying so.
   if (architecture === 8 && (to > 0x1fe000 || from % 2 !== 0 || to % 2 !== 0)) {
     fail('on a Harmony 880 or 885 a region read ends at or below 0x1fe000, where flash stops, and '
@@ -94,10 +93,9 @@ try {
   for (let done = 0; done < total; done += CHUNK) {
     const length = Math.min(CHUNK, total - done);
     // **A failed window is asked for again**, through `readFlashWindow`, the one retry loop
-    // `readConfig` uses too, section 223. This read had no retry at first, so a
-    // single lost chunk, `flash chunk out of sequence`, stopped the whole read and filed nothing, which
-    // is what both bench Harmony 885s did on long reads, `docs/test-notes/harmony-885.md`. A retry sends
-    // the same window again, the same address and count, so the arch 8 bounds above still describe
+    // `readConfig` uses too. Without it a single lost chunk, `flash chunk out of sequence`, stops the
+    // whole read and files nothing, which is what both bench Harmony 885s did on long reads. A retry
+    // sends the same window again, the same address and count, so the arch 8 bounds above still describe
     // every request this loop sends: the even ends and the `0x8000` chunks are untouched by it.
     //
     // Said out loud rather than absorbed, as `read-config.ts` does: a retry is recovery working, and a

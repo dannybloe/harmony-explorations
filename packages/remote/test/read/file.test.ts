@@ -164,7 +164,7 @@ test('the 525 region read agrees with the config read taken a month earlier',
 
     // **And the rest of the block is erased flash**, which is worth an assertion rather than a
     // shrug: on the spare Harmony One the equivalent tail holds 408034 bytes of a previous
-    // configuration, section 215, because flash is only erased where a write needs the room. This
+    // configuration, because flash is only erased where a write needs the room. This
     // unit's does not, so this particular region carries nothing its owner did not mean to hand
     // over. It stays in the lab regardless, since that is a property of this read and not of
     // regions.

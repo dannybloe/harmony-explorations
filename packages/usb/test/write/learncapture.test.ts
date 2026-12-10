@@ -4,8 +4,7 @@
  *
  * **The captures are the lab's**, each a session's reports as the learn page filed them in `reads/`, read here through
  * the same decoder a learn runs, `captureOfReports`, so the test reads both ends: the remote's words and the judgement
- * made of them. They are named in `packages/lab` by what was pressed, `docs/test-notes/harmony-650.md` holding each
- * run, and a test without them skips.
+ * made of them. They are named in `packages/lab` by what was pressed, and a test without them skips.
  *
  * **What the bench brought back, and what each constant rests on**:
  *

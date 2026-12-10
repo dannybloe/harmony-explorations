@@ -66,7 +66,8 @@ const REQUESTS: Readonly<Record<string, string>> = {
 
 /**
  * The lab records the request channel may compare against: the bench Harmony Touch, and the bench Harmony
- * Elite, whose channel the rail opens for the reads alone, `TOUCH_READ_ONLY_SKINS`, decision 36.
+ * Elite, whose channel the rail opens for the reads alone, `TOUCH_READ_ONLY_SKINS`, since nothing may be
+ * written to it.
  */
 const UNITS = ['touch', 'elite'] as const;
 

@@ -26,7 +26,7 @@
  * Harmony 600's configuration base slot 0's name tree begins 210690 bytes into the container, and
  * nearly everything below it is screen programs, mode pages, action lists, state records, timers,
  * value maps and infrared blocks, structures of eight slots interleaved in the compiler's own
- * emission order. Section 36 found the first instance, base slot 5's group arrays in base slot 4's
+ * emission order. The first instance found was base slot 5's group arrays in base slot 4's
  * gap, and it turns out to be the rule rather than the exception. So the unit the frame moves is a
  * piece, and a slot is only the piece its table entry names.
  *
@@ -35,10 +35,10 @@
  * per region.
  *
  * 1. The key table, immediately after the end marker. It is base slot 6's first mode record,
- *    section 52, and both parsers here read it at that offset, which is why `relocationFloor` will
- *    not insert in front of it, section 172. Section 311 reads the firmware reaching mode 0
+ *    and both parsers here read it at that offset, which is why `relocationFloor` will
+ *    not insert in front of it. The firmware reaches mode 0
  *    through base slot 6, like any other mode, and none of the four arch 14 application images read
- *    loads the key table's offset `0x5F` as a literal, section 328; a container with it elsewhere
+ *    loads the key table's offset `0x5F` as a literal; a container with it elsewhere
  *    has not been written. On the Harmony 300 and 350 it is the tagged list the key map table's
  *    entry 0 names, at `0x4B`, in all seven of their compiles, `keyTableList`.
  * 2. The body: every piece the caller lists, in the caller's order. Every piece in it is reached
@@ -56,19 +56,19 @@
  *    pages' tagged lists in front of base slot 9's, some action lists in front of base slot 10's and
  *    the parameter groups in front of base slot 15's. **That is Logitech's habit and not the remote's demand**: the
  *    configurations this project composed onto the Harmony 650 park infrared blocks in front of base
- *    slot 5 and base slot 9 lists in front of base slot 9, and the 650 ran them, sections 285 and 291.
+ *    slot 5 and base slot 9 lists in front of base slot 9, and the 650 ran them.
  *    The ones this project wrote to the spare Harmony One park the same two kinds the same way, and
- *    the television answered the device of section 242, whose infrared blocks sit in front of base
+ *    the television answered a device whose infrared blocks sit in front of base
  *    slot 5. So the caller says what goes where, and the frame decides nothing about it. `placer.ts`
- *    is the caller that decides it from the content the way Logitech's compiler does, section 328.
+ *    is the caller that decides it from the content the way Logitech's compiler does.
  * 4. The picture bank, immediately after base slot 17's two bytes. On arch 14 base slot 17 names the
- *    bank two bytes in front of it, section 62, which is where this codec's readers find the bank;
+ *    bank two bytes in front of it, which is where this codec's readers find the bank;
  *    every picture of the thirteen compiles is also reached by a screen program's address, section
  *    146, and the four arch 14 application images read fetch base slot 17 only as the touch hit map,
- *    never offset to the bank, section 328. So nothing found on the remote needs the bank there; no
+ *    never offset to the bank. So nothing found on the remote needs the bank there; no
  *    container with it elsewhere has been written. Every later picture is the byte after the one before.
  *    **On the Harmony One base slot 17 is the touch hit map's table**, a count and that many page
- *    addresses, and names the bank nowhere, section 62, so the codec finds the One's bank by search,
+ *    addresses, and names the bank nowhere, so the codec finds the One's bank by search,
  *    `pictureBank`. The bank still starts on the byte after base slot 17's table on all 35 distinct One
  *    containers in the lab that have one, which is the same region in the same place with a table of
  *    its own length in front of it rather than two bytes. The hit map's pages and areas are not in
@@ -79,15 +79,15 @@
  * Then the trailer: the checksum over every whole sixteen bit word below it, then the end marker.
  *
  * **Two sections are generated rather than given**, base slot 1 and base slot 3. Base slot 1 is the
- * architecture record, section 182: the architecture twice, the skin, the constant `0x0D` and three
+ * architecture record: the architecture twice, the skin, the constant `0x0D` and three
  * zeros. The skin is an argument and **the content does not determine it**: two Harmony 600
  * compiles here carry 73 and 71, the Harmony 600 EMEA and the Harmony 600, and which of a regional
- * pair a compile states is open, section 131. Base slot 3 is the build timestamp, eleven bytes framed
- * by `0xADDF` and `0xEFBF` plus three zeros, section 84, stamped from the time the caller gives
+ * pair a compile states is open. Base slot 3 is the build timestamp, eleven bytes framed
+ * by `0xADDF` and `0xEFBF` plus three zeros, stamped from the time the caller gives
  * through `clockRecordFields`, the one encoder there is. **Base slot 13's first seven records state
- * the same moment**, section 130, and they are the caller's content; the frame refuses a layout where
+ * the same moment**, and they are the caller's content; the frame refuses a layout where
  * the two disagree. That is a consistency rule and not a hardware one: the remote's clock is seeded
- * from base slot 13, section 310, so a stale base slot 13 is a wrong clock whatever base slot 3 says,
+ * from base slot 13, so a stale base slot 13 is a wrong clock whatever base slot 3 says,
  * and a save stamps both, `saveEdits`.
  *
  * **Everything else in a piece is carried.** Implied positions, the ones no field states, are inside
@@ -167,7 +167,7 @@ export interface FrameArchitecture {
   /**
    * Where the key table after the end marker is named, when it is not mode 0's record: the raw slot of
    * a counted table whose entry 0 names it, a tagged list. Absent on arch 12 and 14, whose key table is
-   * base slot 6's first mode record, section 52, and so `relocationFloor`'s; on the Harmony 300 and 350
+   * base slot 6's first mode record, and so `relocationFloor`'s; on the Harmony 300 and 350
    * there is no mode table and the key table is entry 0 of the key map table, raw slot 6.
    */
   keyTableList?: number;
@@ -176,15 +176,14 @@ export interface FrameArchitecture {
 /**
  * The architectures the frame lays out, each measured on its own files.
  *
- * * **Arch 14 (Harmony 600, 650 and 700)**: written at external flash `0x030000`, sections 281 and
- *   302, and no insertions.
+ * * **Arch 14 (Harmony 600, 650 and 700)**: written at external flash `0x030000`, and no insertions.
  * * **Arch 12 (Harmony One)**: written at external flash `0x040000`, the configuration region's start
- *   on that remote, sections 88 and 222, and the base on every One user configuration in the lab. It
+ *   on that remote, and the base on every One user configuration in the lab. It
  *   inserts two raw slots, `INSERTED_SLOTS`: raw slot 8 is NULL on every One container, and raw slot
- *   18 holds a section on every one, two zero bytes, which the One's firmware seeks twice, section 38.
+ *   18 holds a section on every one, two zero bytes, which the One's firmware seeks twice.
  * * **Arch 16 (Harmony 300 and 350)**: the file `/cfg/usercfg` sits at
  *   external `0x020000` and every pointer of the seven Logitech compiles the lab holds counts from it.
- *   Fifteen raw slots, section 194, which are not the base twenty with insertions, so the count is
+ *   Fifteen raw slots, which are not the base twenty with insertions, so the count is
  *   stated and the base slots come from `ARCH16_SLOT_MAP`. The five raw slots that map holds no base
  *   slot on and that hold a section are the family's own here: raw 5 the start up event table, raw 6
  *   the key map table, raw 8 the timer table, raw 12 the digit entry table and raw 13 the metadata
@@ -267,7 +266,7 @@ export function frameArchitecture(architecture: number): FrameArchitecture & { p
 }
 
 /**
- * The format word for `pointerCount` slots: its byte at `0x09` is the pointer count, section 194, and
+ * The format word for `pointerCount` slots: its byte at `0x09` is the pointer count, and
  * the rest is zero, `0x1400` on arch 14 and `0x1600` on the Harmony One. Written as a `u32`, so its top
  * byte is base slot 0's spare byte, which is zero too.
  */
@@ -386,15 +385,13 @@ export interface SectionPlacement {
 export interface ContainerLayout {
   /** 12, 14 or 16, the architectures `FRAME_ARCHITECTURES` holds. */
   architecture: number;
-  /** The skin byte of the architecture record, which names the model. Section 131. */
+  /** The skin byte of the architecture record, which names the model. */
   skin: number;
   /**
    * When the configuration is built, `YYYY-MM-DDTHH:MM:SS`, or the record's seven field bytes as
-   * stored for a stamp the reader refuses. Every compile in the lab reads now: the one that did not, a
-   * Harmony 650 sync stamped on 1 October with a stored day of 0, is how the 1st is stored, since the
-   * day counts from 0 and the weekday from Sunday, `docs/findings.md` section 322. This said it held
-   * 30 September's weekday and that six others stamped on 1 October stored day 1; those six were made
-   * on 2 October. The bytes path stays for a damaged stamp, which a layout must still carry.
+   * stored for a stamp the reader refuses. Every compile in the lab reads: a stored day of 0 is the
+   * 1st, since the day counts from 0 and the weekday from Sunday. The bytes path stays for a damaged
+   * stamp, which a layout must still carry.
    */
   builtAt: string | Uint8Array;
   /** Defaults to the architecture's own, `FRAME_ARCHITECTURES`. */
@@ -425,14 +422,14 @@ export interface LaidOut {
 /** `GSPM` and its end marker `PTYY`, with the marker after the table, `LWJL`. */
 const FAMILY = FAMILIES.find((one) => one.magic === 'GSPM')!;
 
-/** The architecture record for `skin`: section 182's seven bytes, of which the frame owns all. */
+/** The architecture record for `skin`: its seven bytes, of which the frame owns all. */
 export function architectureRecord(architecture: number, skin: number): Uint8Array {
   if (!Number.isInteger(skin) || skin < 0 || skin > 0xff) {
     throw new LayoutError(`a skin is one byte, not ${skin}`);
   }
   // Byte 3 is the version word's high byte, `0x0D` on every container built from 2009 onward, and
   // the last three are zero on every arch 14 and Harmony One container: the record is seven bytes
-  // long and states four. Section 182 and `reference/config-format/header-records.md`'s "Base slot 1: the
+  // long and states four, `reference/config-format/header-records.md`'s "Base slot 1: the
   // architecture record". **The one container here it
   // does not lay out is the Harmony One's safe mode configuration**, stamped 2007, whose byte 3 is
   // `0x0C`: rebuilt, it differs in that byte and in the trailer checksum it moves, and nowhere else.
@@ -500,7 +497,7 @@ function stampFields(builtAt: string | Uint8Array): Uint8Array {
   return fields;
 }
 
-/** Base slot 3 for a stamp: cookie, seven fields, terminator, three zeros. Section 84. */
+/** Base slot 3 for a stamp: cookie, seven fields, terminator, three zeros. */
 export function buildTimestampSection(builtAt: string | Uint8Array): Uint8Array {
   const out = new Uint8Array(CLOCK_SECTION_LENGTH);
   out.set(CLOCK_COOKIE, 0);
@@ -568,8 +565,8 @@ export function layOutContainer(layout: ContainerLayout): LaidOut {
   for (const [raw, kind] of slots.entries()) {
     if (kind.kind === 'null') {
       // Base slots 18 and 19 are NULL on arch 8, 9, 12 and 14, and `findMarker` relies on the last
-      // being NULL, section 20; the Harmony One's raw slot 8 is NULL on every One container, and its
-      // firmware never seeks it, section 38.
+      // being NULL; the Harmony One's raw slot 8 is NULL on every One container, and its
+      // firmware never seeks it.
       const base = baseSlot(layout.architecture, raw);
       if (base !== undefined && layout.sections[base] !== undefined) {
         throw new LayoutError(`base slot ${base} is NULL on arch ${layout.architecture}`);
@@ -600,8 +597,8 @@ export function layOutContainer(layout: ContainerLayout): LaidOut {
       continue;
     }
     // Every arch 14 compile states all eighteen, and the firmware seeks raw slots 3 to 17 on the
-    // Harmony 700, section 35; every Harmony One container states them too, and its firmware seeks
-    // every raw slot from 2 to 19 but 8, section 38. A NULL among them is a configuration nothing
+    // Harmony 700; every Harmony One container states them too, and its firmware seeks
+    // every raw slot from 2 to 19 but 8. A NULL among them is a configuration nothing
     // here has seen boot.
     if (placed === undefined || placed.head.length === 0) {
       throw new LayoutError(`base slot ${slot} has no table`);
@@ -677,7 +674,7 @@ export function layOutContainer(layout: ContainerLayout): LaidOut {
   }
 
   // The trailer. The checksum covers every whole sixteen bit word below it, so on an odd length the
-  // last byte before it is left out, section 41; the end marker after it is covered by nothing.
+  // last byte before it is left out; the end marker after it is covered by nothing.
   bytes.set(asciiBytes(FAMILY.endMarker), length - END_MARKER_LENGTH);
   view.setUint16(length - TRAILER_CHECKSUM_OFFSET, trailerChecksum(bytes), true);
 
@@ -698,7 +695,7 @@ function checkLaidOut(c: Container, base: number, fields: Uint8Array, readable: 
     .filter(([name, ok]) => !ok && (readable || name !== 'slot3_is_a_timestamp'))
     .map(([name]) => name);
   if (failed.length > 0) throw new LayoutError(`the result fails ${failed.join(', ')}`);
-  // Base slot 13's records 0 to 6 hold the same seven fields, each record's `first`, section 130.
+  // Base slot 13's records 0 to 6 hold the same seven fields, each record's `first`.
   const records = stateRecords(c);
   if (records === undefined || records.length < CLOCK_FIELD_COUNT) {
     throw new LayoutError(`base slot 13 has to hold the ${CLOCK_FIELD_COUNT} clock records`);
@@ -902,7 +899,7 @@ export function takeApart(c: Container): ContainerLayout {
     }
     const region = within(starts[raw]!, nextStart(raw, bank));
     // The table is the run of this slot's own pieces from where the pointer lands. Whatever follows
-    // belongs in front of the next table, which is where section 36 found base slot 5's groups. An
+    // belongs in front of the next table, which is where base slot 5's groups were found. An
     // inserted slot's own pieces carry its raw number, `tableOwner`, since it has no base number.
     const own = (piece: ContainerPiece): boolean => (kind.kind === 'base'
       ? slotOf(piece.owner) === kind.base

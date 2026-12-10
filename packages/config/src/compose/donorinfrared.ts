@@ -85,7 +85,7 @@ function describeRecord(c: Container, address: number): { header: string; blocks
  * records names it as its group and its index in the group, `(group << 8) | record`; so the records can be
  * replaced as long as every send is told the new index of the code it sent. Which composed record that is is
  * found by the code, as `composeDonorDeviceInputs` finds an input's: the donor's record whose blocks are word for
- * word one of ours is that record, section 338's measurement; one that is not is matched on its once block with
+ * word one of ours is that record, as measured; one that is not is matched on its once block with
  * the silence it opens with dropped, the code itself, and preferably on its other blocks too, and **every such
  * difference is reported** in `mapped`, since it is what a remote sends differently afterwards. A donor record
  * whose code no composed record has is refused rather than kept, since keeping it would leave a Logitech record
@@ -97,7 +97,7 @@ function describeRecord(c: Container, address: number): { header: string; blocks
  * base slot 5 and the send operands changes: the device's lists, its power variable and its pages are the donor's
  * as before, and they name records by index, so they are the composed device's now.
  *
- * **Scope, decision 16**: generic, base slot 5 and the send opcode being the same on every architecture this
+ * **Scope**: generic, base slot 5 and the send opcode being the same on every architecture this
  * codec composes for; run on the Harmony One alone, on `harvest_one_two_devices`' LG and Denon.
  */
 export function composeDonorDeviceInfrared(

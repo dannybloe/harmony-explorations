@@ -1,6 +1,6 @@
 /**
  * **The six documents of the Harmony Touch's test setup built from a document of version 2, compared field by field
- * with the six built from the same setup's earlier form**, decision 43.
+ * with the six built from the same setup's earlier form**.
  *
  * **The question.** The application's path builds a Touch's set from a document of version 2 alone, through
  * `buildFromRecipe`; the bench Touch's sets were built from setup files of the earlier form, with a block of the

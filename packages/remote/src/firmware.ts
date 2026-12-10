@@ -6,7 +6,7 @@
  *
  * **What it is for.** An application keeps it beside a whole backup of a remote, on the person's own machine, as an
  * extra; neither this library nor an application ever uploads one. Putting firmware back on a remote is another matter
- * entirely, decision 18, and nothing here writes.
+ * entirely, and nothing here writes.
  *
  * **Where the application is, per architecture**, `FIRMWARE_PLACES`, `reference/architectures/harmony-one/firmware.md`
  * and `reference/architectures/harmony-600-650-700/firmware.md`, "Saving the firmware as a file":
@@ -36,9 +36,6 @@
  * verified on a unit; the Harmony 300 and 350 through `readFileFamilyFirmware`, over the file protocol, whose two
  * units' applications were read the same way and verify; the Touch's firmware is not read, and the Harmony 525, 515,
  * 885, 785 and 880 are not built.
- *
- * @privateRemarks
- * No requirement names the save yet; R69 to R71 are the firmware's state and its install.
  */
 import {
   FILE_FAMILY_FIRMWARE_PATH,

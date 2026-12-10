@@ -1,8 +1,8 @@
 /**
  * Adopting a user's own remote: reading which unit it is and its whole configuration region, twice, into a record
- * the application keeps, decision 47. **Reads only**: nothing here sends a command that changes a remote. Its public
- * names are on the read side's own subpath, `./adopt`, and the sync that takes the record is on `./write`; the rest
- * of this module is what the sync shares with it.
+ * the application keeps, since a remote the application has never seen is written only through one. **Reads only**:
+ * nothing here sends a command that changes a remote. Its public names are on the read side's own subpath, `./adopt`,
+ * and the sync that takes the record is on `./write`; the rest of this module is what the sync shares with it.
  *
  * **Why a record, and why the application holds it.** The libraries write a remote of their own bench by the label
  * of its record in this project's lab, and a user's remote is in no list of the libraries'. So a remote the
@@ -32,7 +32,7 @@
  * words, `NOT_ADOPTED_BECAUSE`.
  *
  * @privateRemarks
- * Decision 47. No code keeps the everyday Harmony One of this project's bench out of this door:
+ * No code keeps the everyday Harmony One of this project's bench out of this door:
  * nothing here names it, and it is never written.
  */
 import { createHash } from 'node:crypto';
@@ -118,7 +118,7 @@ type AdoptableModel = keyof typeof ADOPTABLE_MODELS;
  *   adoption's sync asked for by address and tag, `AdoptionRecord.pictures`, and holds none of them.
  *
  * @privateRemarks
- * Decision 57, its last bullet: the application tells the person at the adoption and asks whether that is acceptable.
+ * The application tells the person at the adoption and asks whether that is acceptable.
  */
 export interface LeftOutOfBackup {
   readonly kind: 'pictures';
@@ -135,9 +135,6 @@ const LEFT_OUT_WORDS: Readonly<Record<LeftOutOfBackup['kind'], string>> = {
  * no remote opened, so an application can tell the person before it adopts: an empty list where the backup holds
  * everything the remote stores, which is every adoptable model but the Harmony Touch; for the Touch its pictures,
  * `LeftOutOfBackup`. Undefined for a model no record is taken of, `ADOPTABLE_MODELS`, since no backup of it is taken.
- *
- * @privateRemarks
- * Decision 57; R6 and R58.
  */
 export function leftOutOfBackup(model: string | undefined): readonly LeftOutOfBackup[] | undefined {
 
@@ -276,9 +273,6 @@ export interface AdoptionRecord {
    * are recognised as its own. So a write that stopped is run again from the document and the record alone.
    * Stated for a configuration written into flash only: a Harmony 300 or 350's file is written whole again whatever
    * it holds, and a Harmony Touch's documents take nothing from the moment.
-   *
-   * @privateRemarks
-   * Decision 49.
    */
   readonly builtAt?: string;
   /**
@@ -287,9 +281,6 @@ export interface AdoptionRecord {
    * it, and a sync's hand over would hand it up as a change made on the remote; so a sync through the record refuses
    * while this is here, and the adoption is taken up instead, `adoptTouch` with `takeUp`, which reads that document
    * back with the put already queued and every other the record holds no body of, and returns the record without it.
-   *
-   * @privateRemarks
-   * Decision 51.
    */
   readonly readBackQueued?: { readonly key: string; readonly uri: string };
   /**
@@ -304,9 +295,6 @@ export interface AdoptionRecord {
    * every reader of the backup reads what it did. Never changed by a sync: a sync through the record
    * answers each favourites document 304 and the remote keeps its own, unless its caller asks for these to be put back,
    * `AdoptedDocumentKeeper.restoreFavourites`. Only a Touch's record states it.
-   *
-   * @privateRemarks
-   * Decision 51; R6 and R58.
    */
   readonly favourites?: AdoptedContent;
   /**
@@ -316,9 +304,6 @@ export interface AdoptionRecord {
    * leaves the pictures out, `leftOutOfBackup`, and this list is what says which the remote held, for an application to
    * show what is not kept. Absent, the record does not say. Never changed by a sync. Only a Touch's
    * record states it.
-   *
-   * @privateRemarks
-   * Decision 57; R6 and R58.
    */
   readonly pictures?: readonly AdoptedPicture[];
 }

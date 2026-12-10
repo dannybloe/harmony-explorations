@@ -51,7 +51,7 @@
  * words, typed loosely ("is the lg set to hdmi1 input?"), so each is held to a device's name and input by its words and
  * not as the screen's text.
  *
- * **Sources checked first**: the spare's test notes; the 650's run of the same help;
+ * **Sources checked first**: the 650's run of the same help;
  * `reference/architectures/harmony-one/compiler.md`, "An activity's help", for how Logitech's compiles link and send;
  * the codec's reader of the chains, `packages/config/src/families/harmony-one/helpscreens.ts`. Logitech's client was not consulted: the question is what a
  * configuration of ours does on a remote. **Which architectures**: the Harmony One on application 3.4, the spare, one

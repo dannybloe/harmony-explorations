@@ -32,7 +32,7 @@
  * **What this does not show**: how the page looked beyond what the person reported, the white patch's width among it;
  * any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the codec's test of the build,
+ * **Sources checked first**: the codec's test of the build,
  * `packages/config/test/families/harmony-600-650-700/subscreens.test.ts`; `subscreens-runs.test.ts`, the earlier run of
  * the same setup, whose shape this follows; `reference/architectures/harmony-600-650-700/compiler.md`, "A page that
  * opens another: the favourites page". Logitech's client was not consulted: the question is what a configuration of ours

@@ -2,10 +2,9 @@
  * The base every other package stands on: facts about a Harmony that are neither a transport nor a
  * codec, and that a browser, an Electron window and the command line all need alike.
  *
- * Plan 013, decision 4. The first three modules lived in `packages/usb` at first, and the
- * codec depended on that package for two of them, so a program that only wanted to parse a
- * configuration pulled in `node-hid`, a native module with an install step. Here they depend on
- * nothing outside Node's own, and nothing in this package reads the disk or loads a native module;
+ * They are a package of their own so that a program that only wants to parse a configuration does
+ * not pull in `node-hid`, a native module with an install step. They depend on nothing outside
+ * Node's own, and nothing in this package reads the disk or loads a native module;
  * `test/base.test.ts` holds that.
  *
  * Each module is also its own subpath, `@freeharmony-sdk/base/models` and the rest, because the key reader page

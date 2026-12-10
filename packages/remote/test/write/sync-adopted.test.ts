@@ -1,5 +1,5 @@
 /**
- * A sync of a document to a user's own remote through its adoption record, decision 47, against the pretend remote of
+ * A sync of a document to a user's own remote through its adoption record, against the pretend remote of
  * the compiled families: no remote is touched by any of this, and every identity is made up.
  *
  * **What is claimed.**
@@ -119,7 +119,7 @@ test('a committed sync through a record writes each built model and ends with th
 test('a document of the other printing is written through each model\'s record, the configuration stating the record\'s number', () => {
   // The Harmony One, 600, 650 and 700 each come in two printings, one remote whose keys carry other words: a document
   // of the European printing, "Harmony 600 EMEA" of skin 73, through the record of a Harmony 600 that reports 71. The
-  // configuration written states the number the remote reports, decision 23, and is the build of that document for
+  // configuration written states the number the remote reports, and is the build of that document for
   // that number, so the remote holds what a build stating 71 gives. Until the sync compared models, each was refused
   // before anything was opened, the document's skin against the record's.
   const models = ['Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700'] as const;
@@ -572,9 +572,9 @@ test('a keeper or a model the path does not take is refused before anything is o
 });
 
 test('a Harmony 665 is written through an adoption record on the build its write end was read in, and refused on another before anything is opened', async () => {
-  // Decision 56 puts the bench 665 on the writer's lists. A user's own remote is written through its record on a model
-  // whose whole write was demonstrated on a unit, decision 47: the bench 665 took a document synced whole, the cache
-  // drop to the restart, `docs/test-notes/harmony-665.md`, so the 665 is among the door's models, on 0.5 alone.
+  // The bench 665 is on the writer's lists. A user's own remote is written through its record on a model
+  // whose whole write was demonstrated on a unit: the bench 665 took a document synced whole, the cache
+  // drop to the restart, so the 665 is among the door's models, on 0.5 alone.
   assert.deepEqual(CONFIG_WRITE_MODELS['Harmony 665'], {
     architecture: 14,
     sequenceReadOn: ['0.5'],

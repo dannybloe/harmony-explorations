@@ -52,12 +52,12 @@ import {
  * Encoding it is not permission to send it. The rails in `rails.ts` decide that, and they are
  * where the region restriction lives, because the firmware's own validator accepts **every** top
  * address byte below `0x40` on arch 12 (Harmony One), which is the whole 4 MiB part including the
- * running firmware at `0x020000` and the stored copy at `0x3D0000`, section 88. Both commands call
+ * running firmware at `0x020000` and the stored copy at `0x3D0000`. Both commands call
  * it, which is why one classification serves reads and writes alike. The one guard the firmware
  * keeps for itself is an **interlock** rather than a bound: a write below `0x020000` needs bit 5 of
  * `0x1A4` clear, that bit is set at boot and on every main loop pass, and the only thing that clears
  * it is an ERASE_FLASH below `0x020000`. So the low region opens just after a low erase and is shut
- * otherwise, section 175, which records two earlier readings of this that were both wrong. Nothing
+ * otherwise. Nothing
  * here relies on it, and the refusal below is what actually keeps the region safe.
  */
 export function writeFlashRequest(address: number, count: number): Uint8Array {
@@ -124,7 +124,7 @@ export function escapeRequest(subCommand: number): Uint8Array {
 /**
  * `0x40`: one packet of data for a write already announced.
  *
- * Section 175. The payload is data and nothing else, no offset and no sequence byte, which is why
+ * The payload is data and nothing else, no offset and no sequence byte, which is why
  * the announced address is the only thing that says where these bytes go and why a lost packet
  * cannot be detected from the wire: the remote advances its own pointer by whatever it received.
  */
@@ -206,7 +206,7 @@ export function writeFlashRequests(address: number, data: Uint8Array): Uint8Arra
   return out;
 }
 
-/** `0x14 0xB3 0x00 setting value`: append one record to the arch 14 settings store. Section 304. */
+/** `0x14 0xB3 0x00 setting value`: append one record to the arch 14 settings store. */
 export function settingsWriteRequest(setting: number, value: number): Uint8Array {
   if (!Number.isInteger(setting) || setting < 0 || setting > SETTING_MAX) {
     throw new ProtocolError(`setting ${setting} is outside 0 to 0x${SETTING_MAX.toString(16)}`);

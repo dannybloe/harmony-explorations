@@ -1,6 +1,6 @@
 /**
  * **A device the catalogue does not know, made of codes the Harmony 650 learned off original remotes, sent from its
- * device mode and read back as a learned device**, R11 for the Harmony 650: Old TV, Acme X1, a television powered by
+ * device mode and read back as a learned device**: Old TV, Acme X1, a television powered by
  * one toggle, `recipe.learnedDevice` and `recipe.addDevice`, synced to the bench unit through its adoption record and
  * run on the infrared monitor.
  *
@@ -52,7 +52,7 @@
  * **What this does not show**: what Old TV's devices did, since none was watched; a learned device on any model but the
  * 650. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run.
  *
- * **Sources checked first**: the unit's test notes; the prediction test; the codec's learned device test, whose
+ * **Sources checked first**: the prediction test; the codec's learned device test, whose
  * takeover of a build this repeats on the build the sync wrote; `learned-key-runs.test.ts` for a run judged again.
  * Logitech's client was not consulted here: the device's names and its power come from the toolkit, whose test header,
  * `packages/config/test/recipe/learneddevice.test.ts`, records what the client asks.

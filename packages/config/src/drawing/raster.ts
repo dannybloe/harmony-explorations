@@ -6,7 +6,7 @@
  *
  * * **coverage**, the share of the pixel the shape covers, 0 to 1, computed exactly for the flattened path
  *   by accumulating each edge's signed area (the method of font-rs and stb_truetype). This is what a
- *   blended letter's grey levels are, decision 22.
+ *   blended letter's grey levels are.
  * * **ink**, whether the pixel's centre lies inside the shape by the non-zero rule, which is how a one bit
  *   rendering decides, and what Logitech's letters and ours look like unblended.
  *

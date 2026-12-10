@@ -34,7 +34,7 @@
  *    alternates from one Philips send to the next: as stated, flipped, as stated across all nineteen frames of the held
  *    one, flipped, as stated, flipped.
  *
- * **The two things the test notes record as not looked into, and what the file says of each.**
+ * **The two things not looked into, and what the file says of each.**
  *
  * * **The first Off sent the LG TV's power on.** It is what the file sends from its start: the start up selects the
  *   map of the device on the lowest infrared group, the LG TV's, so Power is looked up there first, and the LG TV's
@@ -58,12 +58,11 @@
  * the next, mixes codes and states or holds one code on its own, which the family refuses; the Harmony 350, which
  * runs the same configuration; how long the remote waits between codes, which the host's clock measures only roughly.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-300.md`;
- * `reference/architectures/harmony-300-350/memory.md` for the activity, a held input and the start up event table;
- * `filemodel.ts` and `takeover300.test.ts`, whose walk this uses. Logitech's client was not consulted: the question is
- * what a configuration of ours does on a remote, and Logitech's compile of the same input is the codec's test's
- * comparison, `noscreenactivity.test.ts`. **Which architectures**: the European Harmony 300 on firmware 1.4.0, one
- * unit, one run.
+ * **Sources checked first**: `reference/architectures/harmony-300-350/memory.md` for the activity, a held input and the
+ * start up event table; `filemodel.ts` and `takeover300.test.ts`, whose walk this uses. Logitech's client was not
+ * consulted: the question is what a configuration of ours does on a remote, and Logitech's compile of the same input is
+ * the codec's test's comparison, `noscreenactivity.test.ts`. **Which architectures**: the European Harmony 300 on
+ * firmware 1.4.0, one unit, one run.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

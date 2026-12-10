@@ -16,7 +16,7 @@
  *
  * Nothing here touches hardware. Both sides are files, and it skips without a lab.
  *
- * Section 215. The instrument that produced the vendor side is section 214.
+ * The vendor side was read by Logitech's own classic client.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -160,8 +160,7 @@ test('the space past a config is not erased, which a writer may not assume, and 
 test('the embedded config parses as the container we cut out of a firmware image, on a different unit',
   lab.skipUnless(VENDOR, VENDOR_EMBEDDED, 'one_safemode'), () => {
 
-    // **This test was titled "the lab has no other copy" and that was wrong**, section 215: the copy
-    // is `one_safemode`. So the title is a claim, and the claim it makes now is the stronger one.
+    // **The lab has another copy**: `one_safemode`. So the title is a claim, and a strong one.
     // Two physical Harmony Ones, two implementations, no shared code: one container cut by us out of
     // the programmed unit's firmware image, one read by Logitech's client off the spare.
     const embedded = lab.require_(VENDOR_EMBEDDED);

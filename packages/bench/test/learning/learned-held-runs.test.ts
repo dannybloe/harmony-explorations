@@ -1,7 +1,7 @@
 /**
  * **A learned code with a held part repeats its last frame while the key is held**, on a Harmony 650, a Harmony 300
- * and a Harmony 665: the KPN box's Channel Up, learned off the box's own remote, given the held run of decision 61 ("A
- * held key repeats the capture's last frame"), synced to each bench unit through its adoption record and held down for
+ * and a Harmony 665: the KPN box's Channel Up, learned off the box's own remote, given a held run so a held key repeats
+ * the capture's last frame, synced to each bench unit through its adoption record and held down for
  * about two seconds on the infrared monitor, then pressed once briefly. One file for the three, since the change is one
  * change to each unit's learned Channel Up document, `UNITS`. The 650 and the 300 ran in one bench test, the 665 in a
  * second with the Harmony Touch, whose half is `learned-held-touch-runs.test.ts` beside this file: a Touch holds
@@ -72,10 +72,10 @@
  * learned code. **Which architectures**: the Harmony 650 on application 0.2, the European Harmony 300 on 1.4.0 and the
  * Harmony 665 on 0.5, one unit and one run each.
  *
- * **Sources checked first**: the units' test notes and the learned Channel Up runs tests of each,
+ * **Sources checked first**: the learned Channel Up runs tests of each,
  * `harmony-600-650-700/learned-channel-up-runs.test.ts`, `harmony-300-350/learned-channel-up-runs.test.ts` and
  * `harmony-600-650-700/learned-channel-up-600-665-700-runs.test.ts`, whose helpers for a run, a build and the monitor's
- * log this uses; decision 61 and `packages/config/test/recipe/learning.test.ts` for the held run;
+ * log this uses; `packages/config/test/recipe/learning.test.ts` for the held run;
  * `reference/infrared/sending.md` for what a held key sends. Logitech's client was not consulted: the question is what
  * a configuration of ours does on a remote.
  *

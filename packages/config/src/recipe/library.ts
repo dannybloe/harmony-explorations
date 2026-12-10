@@ -40,8 +40,7 @@
  * back; none reads or writes a file. Loads anywhere, like the rest of the main entry.
  *
  * @privateRemarks
- * R96; decision 58, which this module follows; decision 41, a document complete on its own; decision 11, provenance
- * never added in hindsight.
+ * A document is complete on its own, and provenance is never added in hindsight.
  */
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { composableKeycode } from '../compose/devicemode.ts';
@@ -506,9 +505,6 @@ export interface PutOptions {
  * The origins that are Logitech's own statement of a code: their device archive, their service, and a configuration
  * their software compiled. A code of one of these is stated and not verified on a unit, which is what
  * `CodeOrigin.stated` says; a code learned from hardware or typed by hand is neither.
- *
- * @privateRemarks
- * Decision 15.
  */
 const STATED_ORIGINS: readonly string[] = ['archive', 'logitech', CODE_FROM_A_CONFIGURATION];
 
@@ -1497,9 +1493,6 @@ export function onShelf(
  * to hold against another. Two devices of the same version are the same device, whatever they are named and wherever
  * each was placed in its document, so an application, or an import into another document, recognises the same device
  * arriving from elsewhere as the shelf does, `onShelf`.
- *
- * @privateRemarks
- * R60; R96.
  */
 export function deviceVersion(document: Recipe, device: DeviceId): string | undefined {
   return sideOf(deviceOf(document, device), document.protocols ?? [])?.version;

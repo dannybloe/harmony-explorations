@@ -1,6 +1,6 @@
 /**
  * **Installing Logitech's own firmware on a Harmony 600, 650, 665, 700 or One**, from a firmware file, and **bringing
- * one back that is stuck in safe mode** from the image it holds staged (R70, R71). The one firmware path an application
+ * one back that is stuck in safe mode** from the image it holds staged. The one firmware path an application
  * calls, on `@freeharmony-sdk/remote/write`.
  *
  * **The firmware file is ours**, `firmwarefile.ts`: a zip holding one image and its description, as a dump of a
@@ -8,7 +8,7 @@
  * support on the remote's model, `isSupportedFirmware`, judged by its fingerprint, one version per model. Logitech's
  * packages and update service play no part.
  *
- * **An install is never the whole job.** Decision 18 permits firmware only with a configuration written after it,
+ * **An install is never the whole job.** Firmware is permitted only with a configuration written after it,
  * since the one the remote holds may not suit the new image: the person's own document read in before, or the
  * reset's empty one. This function installs the image and reports the version the remote comes back on; the write
  * after it is the caller's.
@@ -17,10 +17,10 @@
  * the application image is written into external flash from `0x000000`, the staging region, the update status byte
  * is set to 2 and the remote restarts; its safe mode image then erases the application in the processor's own flash,
  * copies the staged one in, sets the byte back to 0 and runs the application only if its checksum holds. So this
- * writes nothing into the processor: the remote does that itself, from what is staged. Decision 18 permits exactly
- * this, with an image Logitech built and nobody modified.
+ * writes nothing into the processor: the remote does that itself, from what is staged. That is exactly what is
+ * permitted, with an image Logitech built and nobody modified.
  *
- * **The Harmony One installs the same way from another place**, decision 62,
+ * **The Harmony One installs the same way from another place**,
  * `reference/architectures/harmony-one/firmware.md`, "Installing an application": its staged copy is the stored copy
  * at external `0x3D0000`, 128 KiB, which its safe mode copies whole over the application at external `0x020000` when
  * it starts with the status byte at 2. **That copy checks nothing**, so the image is checked before the first erase
@@ -59,9 +59,6 @@
  * and the identity block the record holds, which the rails compare with the remote's own. A user's own remote is not
  * among them: installing firmware on one is not built, since it needs a decision of its own, as the adoption record
  * was for a configuration write.
- *
- * @privateRemarks
- * R70 and R71; decisions 18 and 62.
  */
 import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage, type StagingProgress } from '@freeharmony-sdk/usb/internal';
@@ -90,8 +87,8 @@ import {
  * read; it holds nothing staged to be brought back from, which the install reads off it and says.
  *
  * @privateRemarks
- * The bench's units of the 600's platform, decision 18 and the permissions of 27 and 29 September 2026, and the spare
- * Harmony One, decision 62, tried first on it; the everyday Harmony One has no label here and is never written.
+ * The bench's units of the 600's platform, each permitted, and the spare Harmony One, tried first on it; the everyday
+ * Harmony One has no label here and is never written.
  */
 export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700', 'one_spare'] as const;
 

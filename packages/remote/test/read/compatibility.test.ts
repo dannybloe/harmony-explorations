@@ -1,7 +1,7 @@
 /**
  * The compatibility gate against every wrapper in the corpus, and the two tables that must agree.
  *
- * Section 225. This lives here rather than in `packages/usb` because it needs both halves:
+ * This lives here rather than in `packages/usb` because it needs both halves:
  * `packages/config` parses a config's XML wrapper and `packages/usb` compares it against a remote's
  * version block, and `packages/usb` deliberately does not depend on the codec. `packages/remote` is
  * the package whose whole purpose is composing the two.
@@ -35,15 +35,14 @@ import { encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
  * row that cannot fail is worth knowing about.
  *
  * **The Harmony 885 row is measured**: its block is the one both bench
- * 885s returned to `GET_VERSION`, `44 21 49 01 80 11 08` (`tests/harmony_880_885/test_arch8_usb.py`,
- * `docs/test-notes/harmony-885.md`), and the test below the population checks that this row encodes to
+ * 885s returned to `GET_VERSION`, `44 21 49 01 80 11 08` (`tests/harmony_880_885/test_arch8_usb.py`),
+ * and the test below the population checks that this row encodes to
  * exactly those bytes. Its wrapper was written by Logitech's service and the block was read off a unit,
- * so the two ends are independent, which no arch 8 row was before.
+ * so the two ends are independent.
  *
- * **The four Harmony 880 rows are measured too**: their block was assembled from the wrappers until the bench
- * Harmony 880 returned `44 18 49 01 80 0F 08` to `GET_VERSION` (`tests/harmony_880_885/test_harmony_880.py`,
- * `docs/test-notes/harmony-880.md`), which is that block byte for byte, so the rows that could not fail became
- * a comparison of two independent ends. The test after the 885's holds the rows to those bytes.
+ * **The four Harmony 880 rows are measured too**: the bench Harmony 880 returned `44 18 49 01 80 0F 08` to
+ * `GET_VERSION` (`tests/harmony_880_885/test_harmony_880.py`), which is the block the wrappers give byte for byte,
+ * so the rows are a comparison of two independent ends. The test after the 885's holds the rows to those bytes.
  */
 const CASES = [
   { config: 'one_config', measured: true,
@@ -262,7 +261,7 @@ test('a Harmony 885 configuration file matches the block a Harmony 885 reported,
  *
  * **What was measured.** The bench Harmony 880 answered `GET_VERSION` with `44 18 49 01 80 0F 08`: firmware 4.4,
  * hardware 1.8, flash `0x49` from manufacturer `0x01`, architecture 8 as an application, skin 15, platform 8
- * (`tests/harmony_880_885/test_harmony_880.py`, `docs/test-notes/harmony-880.md`). The five Harmony 880 files this
+ * (`tests/harmony_880_885/test_harmony_880.py`). The five Harmony 880 files this
  * test can load, four contributed with harmony-decompiler and the 880 with a written description, were compiled by
  * Logitech's service for other people's 880s, so a match on all five fields is two independent ends agreeing: what
  * the service wrote for an 880 and what an 880 says it is. The control is the 885's file, refused against the 880's
@@ -302,13 +301,11 @@ test('the Harmony 880 configuration files match the block a Harmony 880 reported
  * six known names: the three later harmony-decompiler arch 8 samples, `arch8_config_b` to `_d`, each
  * `<SOFTWARE>4.4</SOFTWARE>` between `BOARD` and `SOFTWARETYPE`. The census is not asserted, since the
  * registry names few of those files; this test asserts it over the eleven wrappers of `CASES`, of which
- * exactly those three carry it. Section 87, the comment on `INTENDED_VERSION_FIELDS` and its Python twin
- * said one arch 8 config; it is three.
+ * exactly those three carry it: three arch 8 configs, not one.
  *
  * **What happens to it**: `parseEzhex` looks up the six known names only, so `SOFTWARE` is dropped
  * without a word and the comparison never sees it. The comparison's rule that an unknown field is a
- * refusal therefore cannot fire on a real file, and `reference/config-format/ezhex.md` credited that
- * rule with handling `SOFTWARE` until this test. Handed through, the comparison does refuse it, so a
+ * refusal therefore cannot fire on a real file. Handed through, the comparison does refuse it, so a
  * reader that passed every element on would start refusing these three files. `src/harmony/ezfile.py`
  * has the same shape. The outcome matches Logitech's classic client, whose matcher does not compare
  * `SOFTWARE` either: `VersionHelper` reads it only into its own description of the remote, as the
@@ -317,8 +314,8 @@ test('the Harmony 880 configuration files match the block a Harmony 880 reported
  * about the gate and is not taken here.
  *
  * **The message chain in the same three files** keys two entries on nine `SOFTWARE` values each, a
- * warning to upgrade the firmware and then an abort (the entry types are read, not asserted), and the values are 0.1 to 0.8 and 4.0, not the
- * 0.1 to 0.9 section 225 listed; the entry that matches the remote itself carries `SOFTWARE` 4.4 as well.
+ * warning to upgrade the firmware and then an abort (the entry types are read, not asserted), and the values are
+ * 0.1 to 0.8 and 4.0, not 0.1 to 0.9; the entry that matches the remote itself carries `SOFTWARE` 4.4 as well.
  * Every `SOFTWARE` element in each header is asserted below in order, so a misread value fails here.
  */
 test('three arch 8 wrappers state SOFTWARE inside INTENDEDVERSION, and the reader drops it before the comparison',

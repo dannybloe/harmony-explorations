@@ -2,10 +2,10 @@
  * Asking for one window of flash again when its transfer failed, bounded and counted. **Read only.**
  *
  * One copy of the retry, for every reader that walks the flash in windows: `readConfig` in
- * `@freeharmony-sdk/remote`, which had it alone, and the two region readers, `packages/remote/bin/read-region.ts`
- * and `packages/usb/bin/read-region.ts`, which had none and stopped on the first lost chunk without filing
- * anything. Both bench Harmony 885s met that on long reads, `docs/test-notes/harmony-885.md`, while
- * `readConfig` on the same cable finished. So the loop is here and the three
+ * `@freeharmony-sdk/remote` and the two region readers, `packages/remote/bin/read-region.ts` and
+ * `packages/usb/bin/read-region.ts`. Without it a reader stops on the first lost chunk without filing
+ * anything, as both bench Harmony 885s did on long reads while `readConfig` on the same cable
+ * finished. So the loop is here and the three
  * share it: a derivation lives once, and two copies of a retry diverge the same way two copies of an
  * opcode table do, one of them gaining a bound or a report the other never hears about.
  *
@@ -78,7 +78,7 @@ export interface WindowRead {
  * it, because a retry introduces no shape the first attempt did not already send.
  *
  * **Why the next attempt starts on a clean pipe**: `HarmonyRemote.readFlash` drains whatever the failed
- * transfer left queued before it throws, section 223, so the retry is not answered with the tail of the
+ * transfer left queued before it throws, so the retry is not answered with the tail of the
  * attempt it replaces.
  *
  * It is bounded and counted rather than silent, because a link that needs three goes at every window is

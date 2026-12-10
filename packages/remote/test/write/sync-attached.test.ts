@@ -1,5 +1,5 @@
 /**
- * A sync of a document to an attached Harmony One, requirement R79, against the pretend remote of the compiled
+ * A sync of a document to an attached Harmony One, against the pretend remote of the compiled
  * families: no remote is touched by any of this.
  *
  * **What is claimed.**

@@ -25,13 +25,13 @@
  *    held more loosely, as on the Harmony 650: All Off after TV kijken, whose walk frees the LG TV's power off and the
  *    Denon's at the same moment and puts the LG TV's first, sent the Denon's first in both runs, so it is held to the
  *    end's code first and the rest as a set.
- * 2. **Keys chosen in an activity**, R31: in TV kijken Channel Up sent the Denon's Mute, Channel Down nothing, with no
+ * 2. **Keys chosen in an activity**: in TV kijken Channel Up sent the Denon's Mute, Channel Down nothing, with no
  *    frame in the log over the step, and Guide the LG TV's Mute twice, the sequence Twice Mute, 333 ms apart start to
  *    start by the receiver, where the build's sequence step goes at its list's quantity of one tenth.
- * 3. **Keys chosen in device mode**, R32: the KPN's own Volume Up sent the Denon's VolumeUp, its Channel Down nothing,
+ * 3. **Keys chosen in device mode**: the KPN's own Volume Up sent the Denon's VolumeUp, its Channel Down nothing,
  *    silent by the log too, and its Channel Up, which nobody chose, the KPN's own learned code, the one the build of the
  *    document before stores there.
- * 4. **Steps at a start and an end**, R30, read off the build by the takeover, `statedOf`, against the document, and
+ * 4. **Steps at a start and an end**, read off the build by the takeover, `statedOf`, against the document, and
  *    heard where the build puts them: the KPN's 1 and then its 2 once each in Listen to Music, 4536 ms apart start to
  *    start by the host where the sequence pauses 2.0 s, and the KPN's 0 first in the All Off after it; Film kijken's
  *    Aspect last in Watch a Movie after a silence of 3623 ms where the start pauses 3.0 s; its Mute first in the All Off
@@ -39,12 +39,12 @@
  *    pauses**: each came out longer, and in each another device's code fell inside the pause, the Denon's input between
  *    the KPN's 1 and 2 and the Denon's power off between the Plasma's Mute and 3D. A pause is held as at least what it
  *    states; what the remote adds is not read here.
- * 5. **A pass through device**, R24: the build's Kodi kijken holds the Denon, switches it on and sets its input, and
+ * 5. **A pass through device**: the build's Kodi kijken holds the Denon, switches it on and sets its input, and
  *    gives it no key and no screen entry: 35 of its 38 keys send to the Kodi and 3 to the LG TV. Watch TV switched the
  *    Denon on and to its Media Player input, Volume Up sent the LG TV's VolumeUp and Play the Kodi's Play; Listen to
  *    Music from there sent no power code of the LG TV or the Denon, which both stay on, switched the Kodi off and ran
  *    the KPN's 1 and 2.
- * 6. **An activity switched off and on again**, R92: the document keeps Plasma kijken switched off, the build holds every
+ * 6. **An activity switched off and on again**: the document keeps Plasma kijken switched off, the build holds every
  *    activity but it, and the committed sync's journal, like its dry run's, says it was left out as switched off. That
  *    the list of activities did not show it was seen at the bench and is in no run file. In the next document it is on
  *    again as it was, the same activity but for the switch, its build holds it, and Plasma kijken from the list started
@@ -63,10 +63,9 @@
  * **What this does not show**: a key given a sequence in device mode; how the screens looked, seen at the bench; why a
  * pause came out longer than stated; any model but the 600.
  *
- * **Sources checked first**: the session's test notes, `docs/test-notes/harmony-600.md`, "A bench session of nine
- * tests"; the session's `README.md` and each document's `.inspect.txt` in the lab, the predictions; the Harmony 650's
- * runs tests of the same changes, `activity-steps-runs.test.ts` and `key-choices-runs.test.ts`, whose shape this
- * follows; `reference/how-a-harmony-works.md` for the two maps. Logitech's client was not consulted: the question is
+ * **Sources checked first**: the session's `README.md` and each document's `.inspect.txt` in the lab, the predictions; the
+ * Harmony 650's runs tests of the same changes, `activity-steps-runs.test.ts` and `key-choices-runs.test.ts`, whose shape
+ * this follows; `reference/how-a-harmony-works.md` for the two maps. Logitech's client was not consulted: the question is
  * what a configuration of ours does on a remote. **Which architectures**: the Harmony 600 on application 0.2, one unit,
  * one run of each; the 650 ran the same changes, its own tests.
  *

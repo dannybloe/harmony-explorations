@@ -215,7 +215,7 @@ export function contactSheetPng(
   // The grid is laid out from the first raster's size and each tile was then copied at its **own**
   // size, so a wider one wrote across the tile beside it and a taller one past the end of the
   // buffer. Only reachable by putting two architectures in one sheet, which no caller does today,
-  // and the failure is a silently wrong picture rather than an error. Section 139.
+  // and the failure is a silently wrong picture rather than an error.
   if (rasters.some((r) => r.width !== width || r.height !== height)) return undefined;
   const gap = 4;
   const rows = Math.ceil(rasters.length / columns);

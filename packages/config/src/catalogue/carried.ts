@@ -1,11 +1,11 @@
 /**
- * **A recipe's own codes as a catalogue**, plan 014: a recipe device may carry its definition,
+ * **A recipe's own codes as a catalogue**: a recipe device may carry its definition,
  * the catalogue's record of it and its codeset's commands, and a recipe the protocol definitions those commands are
  * written in, so a build needs no archive. That is what a code learned off a remote needs, which no archive holds, and
  * what lets a test of a whole setup run on a checkout with nothing beside it.
  *
  * **The same readers as the archive's**, `deviceOfRecord`, `deviceDriving` and `commandsOfCodeset`'s shape, so a
- * carried device builds exactly as the archive's file of it does; the test of 7.3.11.1 holds a setup built both ways to
+ * carried device builds exactly as the archive's file of it does; a test holds a setup built both ways to
  * the same bytes. A carried command is a name and a keycode, the two fields a builder reads: the rendered waveform the
  * archive holds beside them is never carried, and is refused if asked for, since nothing that builds asks for it.
  *

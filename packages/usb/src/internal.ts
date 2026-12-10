@@ -17,7 +17,7 @@ export * from './transport.ts';
 export * from './remote.ts';
 export * from './identity.ts';
 export * from './compatible.ts';
-// The file based family's protocol, read paths only, section 198.
+// The file based family's protocol, read paths only.
 export * from './filepipe.ts';
 export * from './firmware.ts';
 export * from './settings.ts';

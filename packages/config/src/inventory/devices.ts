@@ -26,8 +26,7 @@ export interface Device {
    * of its own.
    *
    * @privateRemarks
-   * Section 86. The Wii in a protocol campaign compile has not one infrared code, and until 1 September 2026 this
-   * reader did not see it, because it took the infrared groups as the population. Section 239.
+   * The Wii in a protocol campaign compile has not one infrared code, so the infrared groups are not the population.
    */
   group?: number;
   /** How many infrared codes it has. A group may be empty, and a device may have no group. */
@@ -62,7 +61,7 @@ export interface Device {
  * 1 nodes are state variables, and a device's label is only ever a **prefix** of one, `TV_Power_2`.
  * So the label is in the file in ASCII and nothing says which infrared group it belongs to. The link
  * is base slot 13: a variable's record carries its transitions, each holding one action list
- * instruction, section 86, and for a device's `Power` or `Input` variable that list is the one that
+ * instruction, and for a device's `Power` or `Input` variable that list is the one that
  * **sends the code**. So the group is `0x7D`'s own operand, reached from the variable that names it.
  *
  * That is route one and it is exact: 37 of 37 labels across eleven containers reach exactly one
@@ -102,18 +101,18 @@ const DEVICE_LIST_ROW_BEEPS: PerArchitecture<boolean> = { 8: false, 14: false };
  * A device list row's shape, per architecture, or false where none is known.
  *
  * Arch 12 (Harmony One): beep, enter a mode, mark device mode. Arch 14 (Harmony 600, 650 and 700):
- * enter a mode, mark device mode, **with no beep**, which is why the Harmony One's shape found no row
- * on any arch 14 configuration and this reader reported none there until section 285. Measured on
+ * enter a mode, mark device mode, **with no beep**, so the Harmony One's shape finds no row
+ * on any arch 14 configuration. Measured on
  * all four arch 14 user configurations: every list of the two instruction shape ends in the one
  * write each configuration uses, `0x9F` operand 1 on the Harmony 650, `0x9B` on the 600 and `0xA5`
  * on both 700s, half of them bound on a device list page and the other half the lists that page's
- * second copy names, section 69. Arch 8 (Harmony 880 and 885) has the arch 14 shape, its marker a write
+ * second copy names. Arch 8 (Harmony 880 and 885) has the arch 14 shape, its marker a write
  * of 1 to `0x98`, `0x99`, `0x9A` or `0x9B` by configuration, `packages/config/test/inventory/arch8devicelist.test.ts`.
  * Every other architecture is tested against the Harmony One's shape, which finds no marker on arch 9 or
  * 10 and so no row, rather than being read on its own terms.
  *
  * Exported for `menuMarkerOf` in `compose.ts`, which checks that every list of this shape writes the
- * one marker rather than taking the majority `deviceModeMarker` takes, section 329.
+ * one marker rather than taking the majority `deviceModeMarker` takes.
  */
 export function isDeviceListRowShape(
   list: readonly Instruction[] | undefined, architecture: number | undefined,
@@ -155,7 +154,7 @@ export function deviceListRowMode(
  * one of eight different variables across the fourteen configurations here that carry a device list,
  * moving between two syncs of one remote. It is unnamed in the name tree in all of them, so there is
  * nothing to look it up by. What is stable is that a config's own rows all write the same one, so the
- * majority answer over every row shaped list is the marker. Section 239.
+ * majority answer over every row shaped list is the marker.
  *
  * Undefined for a configuration with no such row, which is every architecture but arch 12 (Harmony
  * One) and arch 14 (Harmony 600, 650 and 700), and any config of those two with no device list.
@@ -229,7 +228,7 @@ export function deviceListRows(c: Container): DeviceListRow[] {
   // The labels, by rank on the page. A long name wraps onto a second line drawn a glyph height
   // below the first ("Yamaha AV" over "Receiver", "Microsoft Media" over "Player"), where the rows
   // themselves sit 54 pixels apart, so lines closer than half a row pitch are one label. Counting
-  // lines rather than labels is what left the Wii's page unpaired in section 240's first reading.
+  // lines rather than labels leaves the Wii's page unpaired.
   const record = records[best[0]!.menu] as ModeRecord;
   const drawn = screenStrings(c, characterMap(c));
   // A screen whose keys sit in cells, the corners of the Harmony 600, 650 and 700 or the two columns beside the
@@ -367,7 +366,7 @@ export function devices(c: Container): Device[] {
   // Route four, and the population fix: the device list itself. A row whose mode reaches exactly one
   // group ties that group to a mode and, where the first three routes named nothing, to the label the
   // row draws. A row whose mode reaches **no** group is a device with no infrared codes, which the
-  // groups above cannot hold, so it is appended: the Wii of section 240.
+  // groups above cannot hold, so it is appended: the Wii is one.
   for (const row of deviceListRows(c)) {
     const reached = new Set<number>();
     for (const page of (modeRecords(c) ?? [])[row.mode]?.pages ?? []) {
@@ -386,7 +385,7 @@ export function devices(c: Container): Device[] {
       }
     } else if (reached.size === 0 && !withoutInfrared.some((device) => device.mode === row.mode)) {
       // A mode with no codes on its pages can still belong to a device that has codes: the Harmony
-      // 600's Chromecast has a group and a mode whose one page binds nothing, section 285, and it
+      // 600's Chromecast has a group and a mode whose one page binds nothing, and it
       // was appended a second time as `GChromeca..` the moment arch 14 rows were read. So the label
       // names it first, where exactly one unmoded device carries it, a trailing `..` being the
       // screen's own elision of a name too long for its cell. A name spells a space as `_`, which a
@@ -436,12 +435,12 @@ export function devices(c: Container): Device[] {
  * 885's CD player, a device with no state variable and so no name in base slot 0, came back named `Pwr`, the first
  * line of the wrapped command label `Pwr` over `Toggle2` on the third page of its own mode, the highest line any of
  * its pages draws. And the route is not needed there: the device list labels every device of the eight, 51 rows of
- * 51, 44 counted once, which route four reads once route three leaves the device alone. Section 126 had counted
- * the top row as the label 1 time in 31, over the devices route one names in the six contributed configurations,
+ * 51, 44 counted once, which route four reads once route three leaves the device alone. The top row is the label
+ * 1 time in 31, over the devices route one names in the six contributed configurations,
  * `on arch 9 and arch 14 the device names its own mode` in `packages/config/test/inventory/inventory.test.ts`; of those 31,
  * one has a device mode of one page, and that mode is titled.
  *
- * **Arch 12 (Harmony One) does not either**: it draws no title, 0 of 7 by section 126's count. No device of
+ * **Arch 12 (Harmony One) does not either**: it draws no title, 0 of 7 counted the same way. No device of
  * Logitech's compiles reaches route three on it, but a build of ours does: a device composed with no power to switch
  * and no input has no variable to name it, as Logitech's compiles give such a device none, and route three named it
  * by the first label of its own screen, where the device list names it as Logitech's compiles' are named.
@@ -499,7 +498,7 @@ export interface InfraredCode {
 /**
  * Which codes each base slot 10 action list sends, in the order it sends them.
  *
- * `0x7D` is the only instruction that names a device, section 33, so this is the whole of it, plus
+ * `0x7D` is the only instruction that names a device, so this is the whole of it, plus
  * `0x7F` because a list may hand the work to another. **Order is kept** because a list is a macro: an
  * activity's start sends several codes and which comes first is part of what it does.
  *
@@ -517,8 +516,8 @@ export function infraredCodesPerList(c: Container): Map<number, InfraredCode[]> 
   if (lists === undefined) return out;
   // Each list gets its own walk with its own visited set. **Not a shared cache**: a nested walk stops
   // at whatever the outer one had already visited, so its answer is only correct in that context, and
-  // memoising it would let a list inherit a truncated result from whoever reached it first. That is
-  // the bug of section 126, which only arch 14 could show, because its send sits one list down.
+  // memoising it would let a list inherit a truncated result from whoever reached it first, which
+  // shows on arch 14, because its send sits one list down.
   const walk = (index: number, seen: Set<number>): InfraredCode[] => {
     const found: InfraredCode[] = [];
     if (seen.has(index) || lists[index] === undefined) return found;

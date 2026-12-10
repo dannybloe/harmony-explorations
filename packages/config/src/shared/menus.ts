@@ -1,8 +1,7 @@
 /**
  * What the device list and the activity menu are on every family that has them: the menu marker, finding
  * the menus and their rows, a value map case appended, a menu page's texts, and the types the screen
- * composers take and return. The pages themselves are each family's. Plan 007's shared part, cut out of
- * `compose.ts` unchanged.
+ * composers take and return. The pages themselves are each family's.
  */
 import type { FamilyTraits } from '../families/family.ts';
 import { familyOf, traitsOf } from '../families/registry.ts';
@@ -28,13 +27,13 @@ import { VALUE_MAP_COUNT_WIDTH, VALUE_MAP_KEY_WIDTH, valueMaps } from '../contai
 /**
  * What an **activity** row writes into the device mode marker, against a device row's 1.
  *
- * The value is ours and the variable is not: section 239 measured eight different variables across
- * fourteen configurations, so `activityMenus` reads the instruction off a row the config already
- * carries and this supplies only the operand. Section 275.
+ * The value is ours and the variable is not: eight different variables are measured across fourteen
+ * configurations, so `activityMenus` reads the instruction off a row the config already
+ * carries and this supplies only the operand.
  */
 export const ACTIVITY_MENU_MARKER_VALUE = 0;
 
-/** What a **device list** row writes into the same variable, section 239. */
+/** What a **device list** row writes into the same variable. */
 export const DEVICE_MENU_MARKER_VALUE = 1;
 
 // The menu rows are measured on the remotes a family serves, `familyOf`: arch 12 (Harmony One) and
@@ -44,16 +43,14 @@ export const DEVICE_MENU_MARKER_VALUE = 1;
 // variable is this marker being unread.
 
 /**
- * The variable every menu row writes last, the menu marker, section 329.
+ * The variable every menu row writes last, the menu marker.
  *
- * **Which variable it is differs per configuration**, ten different ones over the eighteen of the
- * marker census, sections 239 and 285, and fifteen over the 27 below, so the index is the configuration's own; in one built from nothing it is the
- * description's, `menuMarkerVariable`. **What is generated is everything else**: a device list row
- * writes `DEVICE_MENU_MARKER_VALUE`, an activity row `ACTIVITY_MENU_MARKER_VALUE`, and the variable is
- * an unnamed 0 of maximum 3 with no transition. Until then the composer copied the whole instruction
- * off the rows, the device rows' by majority in `deviceModeMarker` and the activity rows' off the
- * first activity menu it found, so a configuration with no activity row had no marker for a composed
- * activity's row to write.
+ * **Which variable it is differs per configuration**, ten different ones over the eighteen of the marker census, and
+ * fifteen over the 27 below, so the index is the configuration's own; in one built from nothing it is the
+ * description's, `menuMarkerVariable`. **What is generated is everything else**: a device list row writes
+ * `DEVICE_MENU_MARKER_VALUE`, an activity row `ACTIVITY_MENU_MARKER_VALUE`, and the variable is an unnamed 0 of maximum
+ * 3 with no transition. Copied off the rows instead, a configuration with no activity row would have no marker for a
+ * composed activity's row to write.
  *
  * **The variable is read off every row of both kinds and they must agree**, not off a majority: every
  * list of a device list row's shape, `isDeviceListRowShape`, writes it 1 as its last instruction, and
@@ -110,9 +107,6 @@ export interface ComposeRow {
  * **A row that opens a subscreen of rows**, with a row on that subscreen going back to the screen it sits on, drawn
  * under `label`: a subscreen. Built by a family whose screens state so, `Family.buildsSubscreens`;
  * every other refuses it, `subscreenRowsRefusal`.
- *
- * @privateRemarks
- * R36.
  */
 export interface ComposeSubscreenRow {
   readonly label: string;
@@ -131,9 +125,6 @@ export function isSubscreenRow(row: ComposeScreenRow): row is ComposeSubscreenRo
 
 /**
  * A row of one screen among `screensOfRows`: a command's list, or a subscreen opened by the index of its screen there.
- *
- * @privateRemarks
- * R36.
  */
 export type ScreenRowOf =
   | ComposeRow
@@ -142,9 +133,6 @@ export type ScreenRowOf =
 /**
  * One screen among `screensOfRows`: its rows, and for a subscreen the index of the screen whose row opens it, which its
  * way back returns to, and the label of that row, the subscreen's name.
- *
- * @privateRemarks
- * R36.
  */
 export interface ScreenOfRows {
   readonly rows: readonly ScreenRowOf[];
@@ -160,9 +148,6 @@ export interface ScreenOfRows {
  * follows the one it is opened from. A row opening a subscreen is given as the index of that subscreen's screen here, and
  * each subscreen names the screen it is opened from. How a family lays out the way back is the family's; nothing here is
  * a fact of one remote.
- *
- * @privateRemarks
- * R36.
  */
 export function screensOfRows(rows: readonly ComposeScreenRow[]): ScreenOfRows[] {
 
@@ -204,9 +189,6 @@ export function commandRows(rows: readonly ComposeScreenRow[]): ComposeRow[] {
  * **Why a family's composer cannot take these rows**, or undefined where it can: a row opening a subscreen on a family whose
  * screens build none, `Family.buildsSubscreens`. Asked by the shared screen composers before they hand the rows to a
  * family, so a family that does not build a subscreen never meets one.
- *
- * @privateRemarks
- * R36.
  */
 export function subscreenRowsRefusal(builds: boolean, rows: readonly ComposeScreenRow[], family: string): string | undefined {
   const opener = rows.find(isSubscreenRow);
@@ -224,16 +206,10 @@ export interface ComposedScreen {
    * The base slot 10 list the new menu rows run: beep, enter the mode, mark device mode. On the Harmony One every
    * row runs a list of its own, as Logitech's do, and this is the first list index the rebuilt device
    * lists took.
-   *
-   * @privateRemarks
-   * section 424.
    */
   rowList: number;
   /**
    * The menus whose last page was full, so a new one row page was added to each.
-   *
-   * @privateRemarks
-   * section 240.
    */
   pagesAdded: number[];
   /** Harmony 600, 650 and 700 only: how many row lists were written, from `rowList` on, one per menu binding and copy. */
@@ -245,9 +221,6 @@ export interface ComposedScreen {
   /**
    * Harmony One, 600, 650, 665 and 700, where a row opens a subscreen: each subscreen's mode, in the order of
    * `screensOfRows`.
-   *
-   * @privateRemarks
-   * R36.
    */
   subscreens?: number[];
   /**
@@ -270,7 +243,7 @@ export function deviceListMenus(
   c: Container,
 ): { menus: number[]; reach: number; marker: Instruction | undefined } {
   const lists = c.actionLists() ?? [];
-  // The row's last instruction, built rather than taken by majority off the rows, section 329; a
+  // The row's last instruction, built rather than taken by majority off the rows; a
   // configuration with no menu row at all has no marker to build, which the callers refuse.
   let marker: Instruction | undefined;
   if (familyOf(c) !== undefined) {
@@ -305,15 +278,13 @@ export function deviceListMenus(
 /**
  * Make a screen's paging agree with its page count, after pages were added to it: every page draws
  * its own number, the header draws the total, and a screen of more than one page no longer deadens
- * the two page turn keys. **Arch 12 (Harmony One) only**, which is where all three were measured,
- * section 293. Arch 14's paging is the counter alone and is `paginateFourSlot`, section 312; the two
+ * the two page turn keys. **Arch 12 (Harmony One) only**, which is where all three were measured.
+ * Arch 14's paging is the counter alone and is `paginateFourSlot`; the two
  * share their text edits through `pageTexts`.
  *
- * **One step for the menus that grow pages**, the activity menu's `composeActivityMenuPage` and, until the device
- * lists came to be built whole, section 424, the device list's own page builder, which is decision 17's rule:
- * builders stay separate and
- * what they share is a step. It exists because each of the three is a way to produce a screen the
- * remote accepts and mishandles, and two of them happened:
+ * **One step for the menus that grow pages**, the activity menu's `composeActivityMenuPage` among them: one
+ * screen builder per kind of menu, never one that branches, so the builders stay separate and what they share is a
+ * step. It exists because each of the three is a way to produce a screen the remote accepts and mishandles:
  *
  * * **The page turn keys.** A one page screen binds both in its mode record's own list, 598 of 598 on
  *   the six Harmony One containers, and a multi page one binds neither, 0 of 58. Grow a one page menu
@@ -321,8 +292,7 @@ export function deviceListMenus(
  *   page **list** menu binds them to the null instruction, but 67 other one page screens run a list
  *   there, so a binding that does something is refused rather than cut.
  * * **The total.** The header states it, so a page added without restating it leaves "2 pages" on a
- *   screen of three. The device list's page builder did exactly that to nine device lists on the spare Harmony
- *   One, which this step now restates.
+ *   screen of three, as nine device lists on the spare Harmony One once showed; this step restates it.
  * * **The numbers.** A one page screen draws no counter at all, so its first page gains one, and a
  *   page composed from a one page screen's last page has none to copy.
  *
@@ -335,9 +305,8 @@ export function deviceListMenus(
  * The text edits a paging step makes, on a container that is replaced after every one of them: spell a
  * text in a font that has its glyphs, measure it, draw it, insert bytes at an instruction boundary,
  * and restate a text that reads wrong. **One copy for both paging steps**, the Harmony One's `paginate`
- * and arch 14's `paginateFourSlot`, which is decision 17's rule: the builders stay separate and what
- * they share is a step. Lifted out of `paginate` unchanged when the second caller arrived, so the
- * borrower handling section 293 found the hard way is not written twice.
+ * and arch 14's `paginateFourSlot`: one screen builder per kind of menu, so the builders stay
+ * separate and what they share is a step, and the borrower handling is not written twice.
  *
  * `current` is the container as it now is; every edit replaces it, and a caller reads it again after
  * each one, since an address read before an insertion below it is stale by that insertion.
@@ -507,15 +476,13 @@ export function pageTexts(start: Container, menu: number): PageTexts {
  * position here are that model's, and what it was written for is a device on a Harmony
  * One. The hit rectangles themselves are reused rather than inserted: the page declares hit page
  * 10, the standard six slot device layout, and a page may bind any subset of what its hit page
- * offers, which is the closure section 125 measured at 268 of 268.
+ * offers, a closure measured at 268 of 268.
  *
  * What is deliberately not composed, each a difference for phase 7 to explain: the device icon on a
  * menu row **grown** on to an existing page (a row on a **new** page wears one, copied
  * from the row `iconLike` names), the page's bottom bar switch on state variable 35, the record
  * list's keypad bindings, and the per mode housekeeping lists the corpus chrome queues with opcode
  * 0x73.
- *
- * section 125; section 241.
  */
 export interface ComposeScreenOptions {
   /**
@@ -540,9 +507,6 @@ export interface ComposeScreenOptions {
    * is copied, its 47 tags and its two navigation entries, but none of its bindings. On the Harmony One the
    * rows are laid out by the One family's own rules, and of this only `keys` is read, into
    * the shape of an existing device mode of as many pages.
-   *
-   * @privateRemarks
-   * section 325; section 394.
    */
   compiled?: { title: string; keys: ReadonlyMap<number, number> };
 }
@@ -552,18 +516,17 @@ export interface ComposeScreenOptions {
  *
  * The shape of an activity row is the device list row's with one instruction swapped: beep, then
  * **select a base slot 9 entry** where a device row enters a mode, then the same per configuration
- * marker variable, written **0** where a device row writes 1. Section 275. On arch 14 (Harmony 600,
- * 650 and 700) there is no beep, as on that architecture's device rows, section 289.
+ * marker variable, written **0** where a device row writes 1. On arch 14 (Harmony 600,
+ * 650 and 700) there is no beep, as on that architecture's device rows.
  *
  * Read rather than tabulated for the same reason `deviceModeMarker` is: which variable marks the
  * top level screen differs per configuration, so a composer carrying a number would write a menu row
  * that parses, renders, and points the remote at the wrong screen.
  *
- * **The marker it returns is built**, section 329: `menuMarkerOf`'s variable with
+ * **The marker it returns is built**: `menuMarkerOf`'s variable with
  * `ACTIVITY_MENU_MARKER_VALUE`, checked against every row of both kinds, rather than the last
  * instruction of the last row this walk met. A configuration no family serves is refused, since reading its
- * rows asks the registry how its family shapes a row, `traitsOf`, plan 013 decision 2; until then it was read with
- * the Harmony One's row shape and got no marker.
+ * rows asks the registry how its family shapes a row, `traitsOf`.
  */
 export function activityMenus(c: Container): { menu: number | undefined; marker: Instruction | undefined } {
   const family = familyOf(c);
@@ -572,9 +535,8 @@ export function activityMenus(c: Container): { menu: number | undefined; marker:
 }
 
 /**
- * The activity menu found by its rows: the mode whose rows select the most base slot 9 entries, section 334.
- * The One family's rule, and the four slot family's before section 375,
- * kept there as its calibration. A menu with no row is not found.
+ * The activity menu found by its rows: the mode whose rows select the most base slot 9 entries.
+ * The One family's rule, and kept in the four slot family as its calibration. A menu with no row is not found.
  */
 export function activityMenuByRows(c: Container): number | undefined {
   const lists = c.actionLists() ?? [];
@@ -598,7 +560,7 @@ export function activityMenuByRows(c: Container): number | undefined {
 
 /**
  * An activity row without its beep: a Harmony 600, 650 and 700 row carries none and a Harmony One row
- * opens with one, section 289, which is `FamilyTraits.screenItemsBeep`.
+ * opens with one, which is `FamilyTraits.screenItemsBeep`.
  */
 function activityRowBody(
   list: readonly Instruction[] | undefined, traits: FamilyTraits,
@@ -610,7 +572,7 @@ function activityRowBody(
 
 /**
  * The instruction an activity row ends with, if `list` has an activity row's shape: select a base
- * slot 9 entry, then a state write, the menu marker's, section 275.
+ * slot 9 entry, then a state write, the menu marker's.
  */
 function activityRowEnd(
   list: readonly Instruction[] | undefined, traits: FamilyTraits,
@@ -641,9 +603,6 @@ export interface ComposedActivityRow {
   /**
    * Every scan the row answers to: `scan` alone on the Harmony One, and on the Harmony 600, 650 and
    * 700 both buttons of the row, top or bottom.
-   *
-   * @privateRemarks
-   * section 273.
    */
   scans: number[];
   /**
@@ -651,9 +610,6 @@ export interface ComposedActivityRow {
    * shares it, and on the Harmony 600, 650 and 700 one per button on the page and another per button
    * on its copy, as the compiler
    * writes them.
-   *
-   * @privateRemarks
-   * section 285.
    */
   rowLists: number;
 }
@@ -683,9 +639,6 @@ export interface ComposeActivityRowOptions {
    * the name given: the name itself, or the longest start of it with `..` after it that every place its family draws
    * the name holds. Without it the row draws the name, cut short only where the row itself cannot hold it. A text
    * that is neither the name nor a start of it cut short is refused.
-   *
-   * @privateRemarks
-   * Decision 54.
    */
   drawnName?: string;
 }
@@ -697,9 +650,6 @@ export interface ComposeActivityScreenOptions {
    * it, on the Harmony One, the start up screen of the activity whose working screen served as the
    * template is used. **Harmony One only**: on a Harmony 600, 650 or 700 every start up screen draws one picture and is
    * built, so it is refused there rather than ignored.
-   *
-   * @privateRemarks
-   * section 336.
    */
   startupLike?: string;
   /**
@@ -744,18 +694,12 @@ export interface ComposedActivityScreen {
   /**
    * Harmony One, 600, 650, 665 and 700, where a row opens a subscreen: each subscreen's mode, in the order of
    * `screensOfRows`.
-   *
-   * @privateRemarks
-   * R36.
    */
   subscreens?: number[];
   /**
    * Keys the screens need the activity's own keypad to bind, which `composeActivity` adds to the ones the
    * roles give: on the Harmony One, scan 55, the key that opens the device list, bound in every activity of
    * Logitech's compiles.
-   *
-   * @privateRemarks
-   * Findings section 399.
    */
   keys?: { scan: number; list: number }[];
   /**
@@ -764,9 +708,6 @@ export interface ComposedActivityScreen {
    * and its menu row, the longest start of it with `..` after it that does. One text for all of them, since a reader
    * names an activity by the text its menu row and its own screens agree on, `activityNames`. Absent where a family
    * draws the name in no other place than the row.
-   *
-   * @privateRemarks
-   * Decision 54.
    */
   drawnName?: string;
 }
@@ -775,9 +716,9 @@ export interface ComposedActivityScreen {
  * A base slot 14 case's program as the compiler writes every one an activity keyed record holds: queue
  * one action, `0x11` and its operand and opcode, then the end, five bytes. Every case of the working
  * screen, key under Devices and keypad map records has this shape on the thirteen compiles but the
- * working screen record's idle case, which queues a further record, section 336; one derivation for the
+ * working screen record's idle case, which queues a further record; one derivation for the
  * composer and the check. The Harmony One's and the Harmony 525's cases have it too, which is why it is
- * shared since section 376.
+ * shared.
  */
 export function caseProgram(opcode: number, operand: number): Uint8Array {
   return new Writer(5).u8(SCREEN_QUEUE_INSTRUCTION).u16(operand).u8(opcode).u8(SCREEN_END).bytes;
@@ -789,10 +730,10 @@ export function caseProgram(opcode: number, operand: number): Uint8Array {
  *
  * The case goes on the end of the record, pointing at an existing case's program so the census can
  * see it, then the program is inserted in front of the lowest one the record names, then the case is
- * swapped onto it. Moved out of the Harmony One's `composeActivityScreen` unchanged, section 279, with
+ * swapped onto it. Moved out of the Harmony One's `composeActivityScreen` unchanged, with
  * one refusal added: a key the record already has a case for, since the walk stops at the first match
  * and a second case for the same key would never run. **A record with no case** points its first at the
- * lowest program any record names, and the program goes in front of that one, section 376.
+ * lowest program any record names, and the program goes in front of that one.
  */
 export function appendValueMapCase(start: Container, map: number, key: number, program: Uint8Array): Container {
   // A record is a byte, a count of `VALUE_MAP_COUNT_WIDTH` bytes, then the cases: the count is one

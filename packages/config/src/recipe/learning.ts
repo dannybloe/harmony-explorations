@@ -1,7 +1,7 @@
 /**
  * **A code learned off a device's original remote, as the code a device's command holds**: what a remote's receiver
  * heard, the carrier and the flashes and pauses in turn, turned into `RecipeLearnedCode`, the form a document keeps a
- * code held as pulses in and every family that builds one reads, R55.
+ * code held as pulses in and every family that builds one reads.
  *
  * **What a capture is.** An infrared command is a lamp blinking in a precise rhythm. A remote that learns listens to
  * the original remote's lamp through its own receiver and reports how fast the lamp flickered, the carrier, and how
@@ -12,7 +12,7 @@
  * **Kept as captured, never interpreted.** The code is the capture word for word: every flash and pause as the
  * receiver measured it, in the order heard, nothing joined and nothing rounded to a protocol's nominal timing. So a
  * press on the Harmony sends what the original remote sent while the learn listened, and a capture of a key held down
- * sends its repeats too. Recognising a capture as a known kind of code and keeping it compactly is R56 and another
+ * sends its repeats too. Recognising a capture as a known kind of code and keeping it compactly is another
  * step; `codeReadings` in `infrared/stated.ts` already reads a kept code's first run, as a takeover does, and the test
  * reads a capture through it.
  *
@@ -34,9 +34,6 @@
  *   run is not a flash of no length but the mark of two durations of one kind side by side, `RecipeLearnedCode`.
  * * **The held run**, above: which frame repeats, and that it repeats at all, is read off the capture's last two
  *   frames, never a release, which a capture of one press cannot show.
- *
- * @privateRemarks
- * R55; R11 for the source a code carries, decision 58.
  */
 import { durationsAgree } from '@freeharmony-sdk/base/agreement';
 
@@ -95,9 +92,6 @@ export interface LearnedCapture {
  * Throws `RecipeError` for a carrier that is not a positive number of hertz up to a gigahertz, for a capture that holds
  * no flash or does not end on one, and for a duration that is not a whole number of microseconds from 0, each naming
  * what is wrong; a capture from a learn session is none of these.
- *
- * @privateRemarks
- * R55.
  */
 export function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode {
 
@@ -147,7 +141,7 @@ export function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode {
  * **What a held key repeats, taken from a capture**, or undefined where the capture does not show it: the first run and
  * the held run of `codeOfCapture`, from the capture's durations as they will be kept.
  *
- * **The rule is this project's own**, decision 61: Logitech's client keeps an unrecognised learned code as one run and
+ * **The rule is this project's own**: Logitech's client keeps an unrecognised learned code as one run and
  * leaves what repeats to the family's definition of a code its service recognises, so there is nothing of theirs to copy
  * for a code kept as captured. It follows the shape of a definition whose repetition is one frame, which every remote
  * heard on the bench sends, `reference/infrared/sending.md`: an opening frame or none, then one frame again and again
@@ -174,9 +168,6 @@ export function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode {
  * microseconds against 100000, and the LG code's, 107862 to 107888 against 107865, and Logitech's own compiled record of
  * the Denon's to within 0.6%. Whether a device obeys a held run built so, and what each remote sends from it while a
  * key is held, is not measured.
- *
- * @privateRemarks
- * R55; decision 61, "A held key repeats the capture's last frame".
  */
 function heldOfCapture(
   heard: readonly number[],
@@ -247,8 +238,8 @@ function framesOfCapture(heard: readonly number[]): CaptureFrame[] {
  * application can say what a learned code is where the reader knows it. Throws as `codeOfCapture` does.
  *
  * @privateRemarks
- * R55. Recognising a capture as a kind of code and keeping it compactly is R56, and this is not that: it names
- * numbers and keeps nothing.
+ * Recognising a capture as a kind of code and keeping it compactly is another step, and this is not that: it
+ * names numbers and keeps nothing.
  */
 export function captureNumbers(capture: LearnedCapture): string[] {
 

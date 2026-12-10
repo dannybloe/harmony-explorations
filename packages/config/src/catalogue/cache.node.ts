@@ -43,9 +43,6 @@ function fileOf(folder: string, key: string): string {
 /**
  * The cache of a network source kept in `folder`, which is made when the first file is kept. `get` answers undefined
  * for a key nothing was kept under; any other failure of the disk is thrown, as the disk says it.
- *
- * @privateRemarks
- * R81.
  */
 export function folderCache(folder: string): DeviceCache {
 

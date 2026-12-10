@@ -2,7 +2,7 @@
  * **A remote's firmware read as a file of its own**, `readFirmware`, tried on pretend remotes that serve the flash
  * read off bench units: the two pages of the processor's own flash of a Harmony 600, 650 and 665, of a Harmony 700 as it
  * arrived stuck in safe mode, after its reinstall and after its install of 2.8, and the Harmony One's application at
- * external `0x020000`, the 3.4 code image, which section 88 found byte for byte the copy a remote runs. No remote is
+ * external `0x020000`, the 3.4 code image, byte for byte the copy a remote runs. No remote is
  * opened here.
  *
  * **What is claimed.**

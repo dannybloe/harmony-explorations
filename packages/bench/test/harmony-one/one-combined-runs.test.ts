@@ -1,5 +1,5 @@
 /**
- * Three runs on the spare Harmony One of what a document states, R17, R30 and R92: an activity's start and end given
+ * Three runs on the spare Harmony One of what a document states: an activity's start and end given
  * steps of their own, a device's repeat count, and an activity switched off and on again. Each document was synced to
  * the spare through its adoption record on the fast path and run on the infrared monitor. The Harmony 650's runs of the
  * same three are `../harmony-600-650-700/activity-steps-runs.test.ts`, `repeat-count-runs.test.ts` and
@@ -34,7 +34,7 @@
  *    the sequence's end sent the Denon's power off before the LG TV's, where the walk holds the LG TV's first, both free
  *    at the same moment; as on the Harmony 650, where two power offs free together fall is not read, so that Off is held
  *    to the end's code first and the rest as a set. Each log holds exactly its run's frames inside the run's steps.
- * 2. **R30, steps at a start and an end.** The build states the document's steps, the takeover's reading of each build's
+ * 2. **Steps at a start and an end.** The build states the document's steps, the takeover's reading of each build's
  *    start and end, `statedOf`: a run of the sequence's codes and pause where the document gives a step running a
  *    sequence, the pause and the code where it gives them as steps of their own, each pause in the tenths the document
  *    states. Each step's code was heard once where the build puts it: the KPN's 1 and 2 in TV kijken, in the sequence's
@@ -42,14 +42,14 @@
  *    The pauses were kept: from the KPN's 1 to its 2, start to start by the host's clock, 2368 ms where the sequence
  *    pauses 2.0 s, the Denon's input sent between them; and the receiver heard 3166 ms of silence before the Aspect,
  *    where the start pauses 3.0 s before it.
- * 3. **R17, a repeat count.** The build writes the document's count into the Plasma's commands: its Menu, its input HDMI
+ * 3. **A repeat count.** The build writes the document's count into the Plasma's commands: its Menu, its input HDMI
  *    2 and the start's and end's Aspect and Mute each hold a first block of 5 frames and read a count of 5 back off the
  *    record, `irSendsPerPress`, where the build of the test setup, the same codes with no count stated, holds 3 frames
  *    and reads 3. Each of the four was heard once, as 5 frames, each the build's frame at its place, `sameFrame`. What the
  *    count does not reach did not move: the Plasma's power codes, records of 7 frames and no count in both builds, heard
  *    as 7; the Denon's power, 6, and the Kodi's, 2. And in the removals run, whose document states no count, the
  *    Plasma's input HDMI 2 was heard as 3 frames and its power codes as 7, the same unit in the same session.
- * 4. **R92, an activity switched off and on again.** The build holds every activity but Muziek, the committed sync's
+ * 4. **An activity switched off and on again.** The build holds every activity but Muziek, the committed sync's
  *    journal says it was left out as switched off and that the configuration was written, and the step that looked at
  *    the list holds no press and the log no frame. That the list did not show Muziek was seen at the bench and is in no
  *    run file; what the build holds is asserted instead, as for the 650. **On again**: the next document synced, the
@@ -71,13 +71,13 @@
  * or a count on a key held down; the list of activities as the remote drew it; what the Muziek key would have done,
  * since the One has no key of its own for an activity and its list showed none to press.
  *
- * **Sources checked first**: the spare's test notes, `docs/test-notes/harmony-one.md`, "Three runs on the spare of what
- * a document states"; the 650's three tests named above and the runs they read; `reference/architectures/harmony-one/
- * compiler.md` for where the build puts a start's steps; `reference/config-format/infrared-records.md`, "Once, held and
- * tail"; the codec's tests of an activity switched off, `packages/config/test/recipe/toolkitattention.test.ts`.
- * Logitech's client was not consulted: the question is what a configuration of ours does on a remote. **Which
- * architectures**: the Harmony One on application 3.4, the spare, one run of each document. The Harmony 650's runs are
- * the tests named above and the Harmony 600's its own session tests; the 665 and 700 have not run these.
+ * **Sources checked first**: the 650's three tests named above and the runs they read;
+ * `reference/architectures/harmony-one/ compiler.md` for where the build puts a start's steps;
+ * `reference/config-format/infrared-records.md`, "Once, held and tail"; the codec's tests of an activity switched off,
+ * `packages/config/test/recipe/toolkitattention.test.ts`. Logitech's client was not consulted: the question is what a
+ * configuration of ours does on a remote. **Which architectures**: the Harmony One on application 3.4, the spare, one run
+ * of each document. The Harmony 650's runs are the tests named above and the Harmony 600's its own session tests; the 665
+ * and 700 have not run these.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and names.
  */

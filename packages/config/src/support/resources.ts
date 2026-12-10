@@ -1,6 +1,6 @@
 /**
  * What the codec needs at run time and does not carry in its own source: two typefaces' files, Node's deflate for a
- * PNG of ours and SHA-256. Supplied by whoever loads the codec, plan 013 decision 5, so that the main
+ * PNG of ours and SHA-256. Supplied by whoever loads the codec, so that the main
  * entry loads where there is no disk and no Node, an Electron renderer or a browser.
  *
  * **Who supplies them.** The Node entry, `@freeharmony-sdk/config/node`, supplies all five as it loads, from this package's own

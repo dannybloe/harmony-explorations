@@ -1,5 +1,5 @@
 /**
- * A sync through a user's own remote's adoption record, decision 47, a part of the sync, `sync.ts`: the preamble
+ * A sync through a user's own remote's adoption record, a part of the sync, `sync.ts`: the preamble
  * every sync through a keeper begins with, `adoptedOrRefused`, and the judgement of a record in it, `adoptionOf`;
  * which models are written through a record and whether a remote can be adopted and written, `ADOPTED_WRITE_MODELS`
  * and `adoptionAnswer`; and what a Harmony Touch's record states for a sync through it, its addresses, its account
@@ -88,7 +88,7 @@ export interface KeeperJudgement {
  *
  * 1. **A user's own remote**: where the keeper is the way's adopted one, `WAYS`, the record read back and judged before
  *    anything else, `adoptionOf`, so every outcome from here on carries the record to keep, and a model, a build, a
- *    model on the cable or a printing the record refuses is refused before anything is opened, decision 47. A record
+ *    model on the cable or a printing the record refuses is refused before anything is opened. A record
  *    it refuses is still kept on the outcome where it was read back, and the refusal waits for the remote to be
  *    identified, so a remote of another model is refused as that first.
  * 2. **The model on the cable**, `identify`, by the skin the remote reports without being opened; which unit it is, is
@@ -156,7 +156,7 @@ export function adoptedOrRefused(
 }
 
 /**
- * **A record judged before anything is opened**, decision 47: read back whole, `readAdoptionRecord`; of a model a
+ * **A record judged before anything is opened**: read back whole, `readAdoptionRecord`; of a model a
  * sync writes through a record, `ADOPTED_WRITE_MODELS`; on a firmware build whose write end, for a Harmony 300 or 350
  * whose reading of our record, or for a Harmony Touch whose request names, were read; holding what the way it is
  * given to takes, a region read out of flash for a write into flash, a configuration file for a file put on the
@@ -230,7 +230,7 @@ function adoptionOf(
   }
 
   // The document's skin, as `identify` asks it, against the record's. Into flash the models are compared: a document
-  // of the other printing of the record's model passes and is built stating the record's number, decision 23. A file's
+  // of the other printing of the record's model passes and is built stating the record's number. A file's
   // printing is the document's own and stays compared as it is. Anything else is refused here as `identify` refuses it
   // against the remote, without needing the remote.
   let skin: number | undefined;
@@ -254,7 +254,7 @@ function adoptionOf(
  * adoptable model is adopted and not written yet, `adoptionAnswer` says which.
  *
  * @privateRemarks
- * Decision 47. Made of the three write paths' own lists, so a model joins this one only by joining its path's.
+ * Made of the three write paths' own lists, so a model joins this one only by joining its path's.
  */
 export const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', ...ADOPTED_FILE_WRITE_MODELS] as const;
 

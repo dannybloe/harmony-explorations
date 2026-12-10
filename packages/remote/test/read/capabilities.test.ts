@@ -51,16 +51,9 @@ test('no config holds more devices than its model is stated to take', skipUnless
 
 test('no sample reaches a stated maximum, so the column is bounded below only',
   skipUnless(...NAMES), () => {
-  // **This test used to be called `the 700 sits exactly at its stated maximum`<!--superseded--> and it
-  // was circular**,
-  // section 136. `maxDevices` for the 700 had been set to 6 because both its configs hold six devices,
-  // and then this asserted the configs sit at the maximum, which is the assumption restated. A config
-  // holding six devices bounds the maximum **below**: nothing about it forbids a seventh.
-  //
-  // **And the rewrite carried a second fault, found by a review sweep the same day**: it was named for
-  // a claim about every sample and its body read no sample at all, asserting one entry of the table.
-  // A title that overstates its body is the same defect as a circular assertion, one layer up, so the
-  // body is the corpus now.
+  // A config holding six devices bounds the maximum **below**: nothing about it forbids a seventh, so
+  // asserting that the configs sit at the maximum would be the assumption restated. And a title about
+  // every sample needs a body that reads every sample, so the body is the corpus.
   //
   // The claim is strict inequality, per sample: every count any config reaches is **below** the
   // maximum stated for its model, which is what "no number in this column is confirmed from a config"
@@ -78,7 +71,7 @@ test('no sample reaches a stated maximum, so the column is bounded below only',
     checked += 1;
   }
   assert.equal(checked, SAMPLES.length, 'a sample went unread');
-  assert.equal(modelForSkin(66)?.maxDevices, 8, 'the vendor figure, adopted in section 136');
+  assert.equal(modelForSkin(66)?.maxDevices, 8, 'the vendor figure');
 });
 
 test('both Harmony 700 configs hold six devices', skipUnless('h700_config', 'h700_config_2'), () => {
@@ -91,7 +84,7 @@ test('both Harmony 700 configs hold six devices', skipUnless('h700_config', 'h70
 });
 
 test('a monochrome model still carries two byte pixels', skipUnless('h600_config'), () => {
-  // Section 86's device count and the panel are independent, and this is the pair that proves a
+  // The device count and the panel are independent, and this is the pair that proves a
   // renderer cannot read the panel out of the file: the 600 is monochrome, confirmed by its owner
   // looking at it, and its pictures are the same two bytes a pixel as the colour models'.
   const model = modelForSkin(71);

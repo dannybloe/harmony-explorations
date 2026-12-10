@@ -1,8 +1,7 @@
 /**
  * Spelling a word in a configuration's own fonts, and reading the texts already drawn: glyph codes from
  * the character map, widths, the font that spells a word, and readers of texts and numbers in a screen
- * program. Every family that draws glyph fonts uses these. Plan 007's shared part, cut out of
- * `compose.ts` unchanged.
+ * program. Every family that draws glyph fonts uses these.
  */
 import { u24 } from '../support/bytes.ts';
 import { type FontSet, fontSets, glyphOf } from '../screens/font.ts';
@@ -68,7 +67,7 @@ export function textWidth(c: Container, set: FontSet, codes: readonly number[]):
 
 /**
  * A text spelled in one of the configuration's fonts, `codesFor`, with the pixels it occupies,
- * `textWidth`: for a caller that places it itself, the firmware's own screens of section 357 among them.
+ * `textWidth`: for a caller that places it itself, the firmware's own screens among them.
  * Refused where the configuration draws no text to spell from, lacks the font, or the font has no glyph
  * for a character.
  */
@@ -79,7 +78,7 @@ export function spelledText(c: Container, font: number, text: string): { codes: 
 /**
  * `spelledText` for many texts of one configuration: the character map and the font table are read
  * once, where `spelledText` reads them on every call, which is what spelling every text of a
- * configuration, section 358, cannot afford. The same refusals, from the same `codesFor`.
+ * configuration, cannot afford. The same refusals, from the same `codesFor`.
  */
 export function speller(
   c: Container, map: CharacterMap | undefined = characterMap(c),
@@ -103,7 +102,7 @@ export function textGlyphs(c: Container, one: ScreenInstruction): Uint8Array | u
 
 /**
  * How a reader takes a value off a configuration's bytes: one byte at a blob offset. The readers that
- * describe a configuration for a builder take one, section 356, so a caller can record which bytes are
+ * describe a configuration for a builder take one, so a caller can record which bytes are
  * read as values and hand them bytes it has overwritten everywhere else; where the reading only finds
  * its way, by an opcode, a count or a position, it reads the container itself.
  */
@@ -172,7 +171,7 @@ export function spellsIn(
  *
  * **A configuration carries only the glyphs it draws**, so a font is a partial alphabet and which
  * one is complete is per configuration rather than per model. Measured over 63 letters, digits and
- * the space on three arch 12 (Harmony One) configurations, section 275: the best set covers 61, 58
+ * the space on three arch 12 (Harmony One) configurations: the best set covers 61, 58
  * and 55 of them and it is font 9, 9 and **5**. So an index cannot be tabulated, which is what
  * `DEVICE_ROW_FONT` does and why a device title is refused for most words on the factory
  * configuration.

@@ -2498,7 +2498,7 @@ function statedProtocol(family: string, periodNs?: number): StatedProtocol | und
 The entry for a family, at a carrier where one is given.
 
 **The carrier is part of the key and that is measured, not tidiness.** SharpO1 48 Bit arrives at 36.4
-and 38 kHz and its durations came out as two sets until they were split that way, after which each half
+and 38 kHz and its durations come out as two sets unless they are split that way, and then each half
 reproduces every one of its codes to the microsecond. So asking without a carrier is asking for
 whichever variant was measured over more codes, which is the best guess available and is not the same
 question.
@@ -4248,10 +4248,9 @@ class Container {
    *
    * `frameLength` is the field, and for an empty frame the field is **zero**, which is a sentinel
    * meaning `EMPTY_FRAME_LENGTH` and nothing in the type says so. Three call sites decoded it
-   * separately and a fourth writing `frameLength + FRAME_END_LENGTH` would get 2 where the answer
-   * is 7. Measured before this existed: the frame tiles to the next section on 24 of the 26
-   * containers that have one, and the two misses are exactly the two empty frames, so the sentinel
-   * was already producing a wrong extent in a probe written to check something else.
+   * separately and a caller writing `frameLength + FRAME_END_LENGTH` gets 2 where the answer
+   * is 7: so read, the frame tiles to the next section on 24 of the 26 containers that have one, and
+   * the two misses are exactly the two empty frames.
    */
   get frameExtent(): number | undefined;
   /** The pointer count the header states, independent of `pointerCount`. */

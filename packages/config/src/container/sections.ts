@@ -1,5 +1,5 @@
 /**
- * The tabular sections, ported from `src/harmony/gspm.py` for milestone M2.
+ * The tabular sections, ported from `src/harmony/gspm.py`.
  *
  * Five slots whose shape is a header and a run of fixed size records: the firmware event map
  * (base slot 4), the mode table (6), the binding table (9), the state variable table (13) and the
@@ -8,7 +8,7 @@
  *
  * The reason they are worth porting as a group is that they share one hazard: **a section's size
  * is not the gap to the next pointer.** Base slot 4 is 125 bytes and the gap after it runs to 1532,
- * because base slot 5's arrays are laid out inside it. `docs/findings.md` section 36.
+ * because base slot 5's arrays are laid out inside it.
  */
 import { Container, GspmError, archSlot } from './gspm.ts';
 import { u16, u24, u8 } from '../support/bytes.ts';
@@ -23,17 +23,10 @@ export const MODE_TAG_ENTER = 6;
 /**
  * Architectures where a mode record carries a screen program immediately after its tagged list.
  *
- * Every record does on all four, 2515 of 2515 across the corpus: 536 of 536 on arch 8 (Harmony 880),
- * 233 of 233 on arch 9 (Harmony 525), 656 of 656 on arch 12 (Harmony One) and 1090 of 1090 on arch 14
- * (Harmony 600 and 700). Arch 12 looked like the exception until section 54 found that the only thing
- * stopping it was opcode 23's missing operand count. `docs/findings.md` sections 53 and 54.
- *
- * **This said "all three" and "arch 9 still manages only 43 of 114 ... and is not established" while
- * the set below held four**, which is section 54's own before column left standing next to the set it
- * changed: that section moved arch 9 from 0 of 114 to 114 of 114 and wrote "`MODE_PROGRAM_ARCHITECTURES`
- * is now all four" in the same breath. A docstring stating a reading is unestablished, over code that
- * relies on it in every container of that architecture, is the shape a reader has no way to doubt. The
- * counts here are asserted in `test/container/sections.test.ts` so the next corpus change moves them in a diff.
+ * Every record does on all four, 2515 of 2515 across the corpus: 536 of 536 on arch 8 (Harmony 880), 233 of 233 on arch
+ * 9 (Harmony 525), 656 of 656 on arch 12 (Harmony One) and 1090 of 1090 on arch 14 (Harmony 600 and 700); on arch 12
+ * that needs opcode 23's operand count. The counts here are asserted in `test/container/sections.test.ts` so the next
+ * corpus change moves them in a diff.
  */
 export const MODE_PROGRAM_ARCHITECTURES: ReadonlySet<number> = new Set([8, 9, 10, 12, 14]);
 export const HANDLER_TAG_ENTER = 1;
@@ -46,7 +39,6 @@ export const HANDLER_TAG_LEAVE = 2;
  * apart: the arch 14 reader at `0x16918` follows the `u24` at page offset 0 and the arch 12 one
  * at `0x28422` follows the `u24` at offset **1**, having read a single byte at offset 0 first
  * (`0x28166`). Nothing in either image reads that byte back, so what it selects is not known.
- * `docs/findings.md` section 66.
  */
 export const MODE_PAGE_LEAD_ARCHITECTURES: ReadonlySet<number> = new Set([12]);
 /** The two `u24`s a page always carries; the arch 12 lead byte is on top of this. */
@@ -193,14 +185,12 @@ export interface NameNode {
  * +0x07  char  name[]      `nameBytes`
  * ```
  *
- * **This section was "understood only as far as how many bytes it has" until 8 August 2026**, and
- * the emitter is what said so: the byte accounting counted it because the frame states its own
- * length, and no field inside it had ever been read. What opened it was a sample whose first node
- * is not called `Root`, which showed that `Root` was never a prologue but simply the first node.
+ * **`Root` is not a prologue but simply the first node**, which a sample whose first node is not
+ * called `Root` shows.
  *
  * The closure is that the nodes tile the frame exactly on all fifteen framed containers, that
  * level 0's indices are a permutation of `0..n-1` on every one, and that every level 1 index is
- * inside base slot 13's state variable count. `docs/findings.md` section 77.
+ * inside base slot 13's state variable count.
  */
 export function nameNodes(c: Container): NameNode[] | undefined {
   if (c.frameLength === undefined || c.frameLength === 0) return undefined;
@@ -249,7 +239,7 @@ export interface LogArea {
  * ```
  *
  * The writer refuses an address outside `[0x040000, 0x400000)` by zeroing the remaining count
- * rather than erroring, which is a rail rather than a curiosity. `docs/findings.md` section 47.
+ * rather than erroring, which is a rail rather than a curiosity.
  */
 export function logArea(c: Container): LogArea | undefined {
   const off = sectionStart(c, LOG_AREA_SLOT);
@@ -300,7 +290,7 @@ export function modeTable(c: Container): CountedSection | undefined {
  * Base slot 9: the address of each tagged handler set, `u8 count` then `u24 address[count]`.
  *
  * Each address is a tagged list in the encoding base slot 6's mode entries use, so `taggedList`
- * reads both. `docs/findings.md` section 39.
+ * reads both.
  */
 export function handlerSets(c: Container): CountedSection | undefined {
   const off = sectionStart(c, HANDLER_TABLE_SLOT);
@@ -320,8 +310,8 @@ export interface StateTable {
   /**
    * Variables stored as two bytes, indices `narrow` to `count - 1`.
    *
-   * **`narrow + 2 * wide` is the storage the firmware allocates, and `count` plays no part in it**,
-   * section 276. So this word is load bearing rather than redundant: a variable above the storage is
+   * **`narrow + 2 * wide` is the storage the firmware allocates, and `count` plays no part in it**.
+   * So this word is load bearing rather than redundant: a variable above the storage is
    * seeded and then painted over with `0xFE` at every boot, silently.
    * `assertStateTableConsistent` below is the refusal.
    */
@@ -330,7 +320,7 @@ export interface StateTable {
    * The header repeats `narrow`.
    *
    * Arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) fetch this word and store it nowhere,
-   * section 276, so nothing on those remotes uses it; arch 9 (Harmony 525) reads it, section 274.
+   * so nothing on those remotes uses it; arch 9 (Harmony 525) reads it.
    * `count` is kept only in a scratch byte on both, so nothing compares an index against it either.
    * Whether the host software used it is unknown, and it equals `narrow` on 19 of 19 containers.
    */
@@ -366,7 +356,7 @@ export class StateTableError extends Error {}
  *
  * A separate bound check does exist, `0x2A694` and `0x17DCA`, and it is **not** what fires here:
  * its callers are host command handlers, and a configuration's own state write reaches the store
- * with no bound check at all. The first version of this rail had that backwards.
+ * with no bound check at all.
  *
  * Arch 9 (Harmony 525) reads all four words and guards per variable, so none of this
  * is its rule.
@@ -379,8 +369,6 @@ export class StateTableError extends Error {}
  *
  * A rail rather than a warning, for the reason every rail in `writing-a-config` is: the failure is
  * silent on the remote, so the last place it can be caught is before the bytes leave here.
- *
- * section 274; section 276.
  */
 export function assertStateTableConsistent(c: Container): void {
   const t = stateTable(c);
@@ -440,8 +428,6 @@ export const STATE_VALUE_LENGTH = 8;
  * +0x05  u16  operand   the three bytes are one action list instruction
  * +0x07  u8   opcode
  * ```
- *
- * `docs/findings.md` section 86.
  */
 export interface StateValue {
   /** Where the value sits, as a blob offset. */
@@ -460,7 +446,7 @@ export interface StateRecord {
   count: number;
   length: number;
   /**
-   * The `u16` at +0x02: the **highest value** the variable takes, section 86.
+   * The `u16` at +0x02: the **highest value** the variable takes.
    *
    * The name base slot 0 gives the variable ends in the number of values it has, and that number
    * is this one plus one in all 250 named variables of the corpus. Every non negative `from` and
@@ -468,13 +454,12 @@ export interface StateRecord {
    */
   second: number;
   /**
-   * The `u16` at +0x00: the value the variable holds **when the config is generated**, section 130.
+   * The `u16` at +0x00: the value the variable holds **when the config is generated**.
    *
-   * At most `second` in all 735 records and zero in most, which is what it looked like before it had
-   * a reading, and section 60 marked it unconfirmed on exactly that basis. Two findings closed it
-   * from different directions: for `CurrentActivityState` it is the idle value, the one no binding
-   * writes, section 120, and for the first seven records it is the corresponding field of base slot
-   * 3's build timestamp in every container, section 130. The generated value and the idle value
+   * At most `second` in all 735 records and zero in most, and two readings settle it from different
+   * directions: for `CurrentActivityState` it is the idle value, the one no binding
+   * writes, and for the first seven records it is the corresponding field of base slot
+   * 3's build timestamp in every container. The generated value and the idle value
    * coincide for the activity variable because nothing is running when a config is compiled.
    */
   first: number;
@@ -483,7 +468,7 @@ export interface StateRecord {
 }
 
 /**
- * The maxima of base slot 13's first six records, which are the firmware's clock, section 130.
+ * The maxima of base slot 13's first six records, which are the firmware's clock.
  *
  * Fixed, and the same in every container: they describe a second, a minute, an hour, a day of the
  * month, a day of the week and a zero based month. The **seventh** is not here because it is not
@@ -492,17 +477,15 @@ export interface StateRecord {
  * both to write those maxima and to refuse a base slot 13 whose others disagree, since whatever that
  * is, it is not the clock.
  *
- * **The day's maximum is fixed too**, section 322. `first` is the day of the month counted from 0, so
+ * **The day's maximum is fixed too**. `first` is the day of the month counted from 0, so
  * the 30 every container declares is the 31st, which is also the last index the firmware's month end
- * routine allows. This said the day was one based and that a config built on a 31st would declare a
- * value outside its own range<!--superseded-->, and a save raised the maximum to 31 on such a day. Both
- * rested on the misreading: `h700_config` was built on 31 July 2021 and stores 30 against a maximum of
- * 30, which is what Logitech's generator does on a 31st.
+ * routine allows: `h700_config`, built on a 31st, stores 30 against a maximum of 30, which is what
+ * Logitech's generator does on a 31st.
  */
 export const CLOCK_STATE_MAXIMA = [59, 59, 23, 30, 6, 11] as const;
 /**
- * The day of the month, the one clock field whose stored maximum a save may have to put back: a save of
- * ours on a 31st raised it to 31 until section 322, and `clockStateEdits` accepts that 31 and writes 30.
+ * The day of the month, the one clock field whose stored maximum a save may have to put back: a
+ * configuration may declare 31, and `clockStateEdits` accepts that 31 and writes 30.
  */
 export const CLOCK_DAY_INDEX = 3;
 
@@ -511,11 +494,10 @@ export const CLOCK_DAY_INDEX = 3;
  *
  * Nothing in the container declares the length, so `7 + 8 * count` is the reader. The evidence is
  * a config whose contents were chosen deliberately plus a corpus wide check that no record
- * overruns the next: `docs/findings.md` section 60.
+ * overruns the next.
  *
  * The eight byte values are **transitions**, `u8 zero; i16 from; i16 to; u16 operand; u8 opcode`,
- * where the last three are an action list instruction, section 86. This docstring said they are not
- * decoded until section 139, which they have been since section 86: `stateTransitions` reads them.
+ * where the last three are an action list instruction. `stateTransitions` reads them.
  */
 export function stateRecords(c: Container): StateRecord[] | undefined {
   const table = stateTable(c);
@@ -595,12 +577,10 @@ export interface ModeRecord {
  *
  * Reading it at the pointer instead is what made every mode look like the wide form with counts
  * running to 255: the byte there is usually zero, and so is the wide form's marker.
- * `docs/findings.md` section 52.
  *
  * The entry does not stop at that back pointer. Four bytes further sit a `u16` page count and an
  * array of that many page addresses, which is how the consumer at `0x16816` reads it: it loads a
  * literal 6 into the stride helper's offset register and indexes from there with stride 3.
- * `docs/findings.md` section 66.
  */
 export function modeRecords(c: Container): ModeRecord[] | undefined {
   const table = modeTable(c);
@@ -667,10 +647,9 @@ export interface TaggedListPool {
  * above that start which any other reader already names, so the walk is bounded by structures
  * rather than by the byte accounting, which would be circular.
  *
- * Section 67 first concluded these were not claimable, on the grounds that section 55's
- * derivation for the picture bank gives 35 to 1275 candidate starts here rather than one. That
- * was measuring the wrong thing: the start does not have to be searched for, because a mode entry
- * states it. The exact landing is then a check on the reading and not the way it was found.
+ * Searched for the way the picture bank's start is, these give 35 to 1275 candidate starts rather than one; but the
+ * start does not have to be searched for, because a mode entry states it. The exact landing is then a check on the
+ * reading and not the way it was found.
  *
  * A pool run has to contain at least one base slot 9 set, on a list boundary. Without that the
  * rule accepts spans that tile by accident, since a tagged list walk is permissive: two of seven
@@ -751,11 +730,9 @@ export function taggedListPools(c: Container): TaggedListPool[] {
  * Named here rather than in the opcode inventory because it is the one field a page list and its
  * copy are allowed to disagree on, and a test that hard codes `0x7f` reads like a magic number.
  *
- * **This is the only name for that opcode and the others are gone.** On 6 September 2026 it had
- * three: this, `ACTION_LIST_INDEX` in `inventory.ts` and `RUN_ACTION_LIST` in `compose.ts`, all
- * `0x7f`, all correct, and none of them able to see the others. Three right copies is the state
- * that precedes three disagreeing ones and no test can catch it, which is `isa.py`'s rule applied
- * to a constant. Import this one.
+ * **This is the only name for that opcode.** Three right copies of a constant are the state that
+ * precedes three disagreeing ones and no test can catch it, which is `isa.py`'s rule applied to a
+ * constant. Import this one.
  */
 export const ACTION_LIST_INDEX_OPCODE = 0x7f;
 
@@ -765,13 +742,12 @@ export const ACTION_LIST_INDEX_OPCODE = 0x7f;
  * The pools of `taggedListPools` hold two kinds of list: base slot 9's sets, which that section's
  * table names, and one list per mode page, which nothing names at all. Strip the sets and what is
  * left is a **copy of each page's own list**, the k-th copy belonging to the k-th page in mode
- * table order. Section 69.
+ * table order.
  *
  * The copy is a copy in meaning rather than in bytes. Form, entry count, tags, flags and opcodes
  * all agree, and so does every operand except opcode `0x7F`'s, which is an index into base slot
  * 10: there the two copies name **different table entries holding identical action lists**. So
- * comparing the two runs byte for byte says they differ, which is what section 67 did and why it
- * concluded they were not copies.
+ * comparing the two runs byte for byte says they differ.
  *
  * No firmware path reads them. Both call sites of the tagged list runner that concern a mode read
  * a pointer taken from the current page record or from the mode record, and an exhaustive scan
@@ -797,9 +773,8 @@ export function pageListCopies(c: Container): number[] {
  * The screen program each base slot 6 record carries after its tagged list, or nothing off
  * `MODE_PROGRAM_ARCHITECTURES`.
  *
- * The third source of screen programs section 40 suspected and could not place. The address is the
- * record's own start plus the length of its list, so it needs section 52's correction to the
- * record start before it can be computed at all.
+ * The third source of screen programs. The address is the record's own start plus the length of its
+ * list, so it needs the record start read at the back pointer, `modeRecords`.
  */
 export function modeProgramRoots(c: Container): number[] {
   if (c.architecture === undefined || !MODE_PROGRAM_ARCHITECTURES.has(c.architecture)) return [];
@@ -856,8 +831,8 @@ export function taggedListExtent(
  * narrow form, a count and four bytes an entry, the tag, the operand low byte first and the opcode; and
  * an empty list as the wide form's two zero bytes, since a narrow count of zero would read as the wide
  * form's marker. Every empty list of a mode record or a page in the corpus is those two bytes. The one
- * encoder of the form since section 357; the mode records of sections 356 and 357 and mode 0's list
- * after the end marker, section 315, all spell through it.
+ * encoder of the form: the mode records of `screenrecords.ts` and `firmwarescreens.ts` and mode 0's list
+ * after the end marker all spell through it.
  */
 export function taggedListBytes(entries: readonly { tag: number; operand: number; opcode: number }[]): Uint8Array {
   if (entries.length === 0) return new Uint8Array([0, 0]);

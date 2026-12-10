@@ -27,9 +27,6 @@
  *
  * **Which architectures**: arch 12, the Harmony One, build 3.4 alone. The Harmony 600, 650 and 700 keep their settings
  * in a store of their own, read by the sync, and no other model's data memory is read for its settings.
- *
- * @privateRemarks
- * R47.
  */
 import {
   ONE_SENSITIVITY_LEVELS,
@@ -136,9 +133,6 @@ function levelOf(value: number): number | undefined {
  * per value, at the addresses of its build, `ONE_LIVE_ADDRESSES`. `configuration` is the configuration the remote
  * holds, which states the Assistant's variable. Refused with `LiveSettingsRefusal` after the version alone: a remote
  * that is not a Harmony One, and a build whose addresses nobody read.
- *
- * @privateRemarks
- * R47.
  */
 export async function readOneLiveSettings(
   reader: LiveSettingsReader,

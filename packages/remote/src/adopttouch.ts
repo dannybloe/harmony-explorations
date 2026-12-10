@@ -37,9 +37,6 @@
  * `touchUnitIdentity` gives, and read again by the session, which refuses any other unit. The two reads stand in for
  * the two reads of a configuration the other models take: one sync is run, since a second would answer the same
  * requests against the tags the first left.
- *
- * @privateRemarks
- * Decisions 47 and 51, requirements R6 and R58.
  */
 import { randomUUID } from 'node:crypto';
 
@@ -482,7 +479,7 @@ export async function adoptTouch(run: TouchAdoption | PretendRemote): Promise<To
     const favourites = (outcome.favouritesAsked ?? []).map((uri) => ({ key: touchReadBackDocumentOf(uri) ?? 'favourites', uri }));
 
     // Each document the sync did not have in hand read back, the six and then the favourites, so the record is a
-    // backup, decision 51.
+    // backup.
     const read = await readTheRestBack(session, powerSource, outcome.held, favourites, {
       ...(options.report === undefined ? {} : { report: options.report }),
     });

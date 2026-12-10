@@ -55,7 +55,7 @@
  * since their copy carries none; a hold sent by a start, a sequence or a screen entry; how long the finger was on each
  * key, which nothing records; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes; `tuned-commands-runs.test.ts`, `tuned-commands-600-665-700-runs.test.ts`
+ * **Sources checked first**: `tuned-commands-runs.test.ts`, `tuned-commands-600-665-700-runs.test.ts`
  * and `subscreens-runs.test.ts`, whose readings this follows; `reference/infrared/sending.md`;
  * `reference/config-format/infrared-records.md`; the bench test's description, every prediction of which was read out of
  * the build before the run. Logitech's client was not consulted: the question is what a configuration of ours does on a

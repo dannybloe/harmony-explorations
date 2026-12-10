@@ -9,7 +9,7 @@
  * `@freeharmony-sdk/config` to make sense of what came back. Read only: the reader interface this module works against
  * has no write method on it at all.
  *
- * **Explicit names**, decision 31 and plan 013 decision 6, held by `test/package/surface.test.ts`. The rest is under
+ * **Explicit names**, held by `test/package/surface.test.ts`. The rest is under
  * named subpaths: `./read`, the reader module whole, which loads without the transport and which a window loads
  * on its own; `./adopt`, adopting a user's own remote, which reads the transport's identity and file commands and
  * hashes what it reads, so it stays off this entry; and `./file`, filing a read in the lab corpus, which is this

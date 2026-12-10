@@ -48,7 +48,7 @@
  * a count on an activity's step, a favourite or an input. **Which architectures**: the Harmony 350 on build 1.4.0, one
  * unit, one run; the Harmony 300 runs the same build.
  *
- * **Sources checked first**: the unit's test notes; `tuned-commands-300-runs.test.ts` and `learned-channel-up-runs.test.ts`,
+ * **Sources checked first**: `tuned-commands-300-runs.test.ts` and `learned-channel-up-runs.test.ts`,
  * whose readings this follows; `reference/infrared/sending.md`; `reference/config-format/infrared-records.md`;
  * `reference/remotes/harmony-350/keys.md` for the scan codes. Logitech's client was not consulted: the question is what
  * a configuration of ours does on a remote.

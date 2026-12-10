@@ -51,10 +51,10 @@ export interface Transport {
 /**
  * A transport that refuses an unauthorised mutating report.
  *
- * **It carries no way to authorise one**, and that is the whole point since section 224: the method
- * that did was on this object, and `openHarmony` hands this object to its caller, so the guard's
- * escape hatch was public and two lines went around every rail in the package. Authorising now lives
- * in `authorise.ts`, which the barrel does not re-export.
+ * **It carries no way to authorise one**, and that is the whole point: `openHarmony` hands this
+ * object to its caller, so a method here that authorised would be a public escape hatch, two lines
+ * around every rail in the package. Authorising lives in `authorise.ts`, which the barrel does not
+ * re-export.
  */
 export type GuardedTransport = Transport;
 
@@ -145,7 +145,7 @@ export function isFileBasedRemote(vendorId: number, productId: number): boolean 
  * with an error before any protocol runs.
  *
  * **`0xC11F` is inside the Harmony range and is listed here rather than left out**, so the range is
- * partitioned by three predicates and not by two with a gap. `docs/findings.md` section 207.
+ * partitioned by three predicates and not by two with a gap.
  *
  * Like `isFileBasedRemote` this is a second predicate rather than a hole nothing reports: a caller
  * asking whether a Harmony is attached should get a truthful yes, and only `openHarmony` refuses.
@@ -171,15 +171,12 @@ export function isTunnelledRemote(vendorId: number, productId: number): boolean 
  * @privateRemarks
  * The range is Logitech's Harmony allocation and the exclusion is the file based family, which sits
  * **inside** it: `0xC124` and `0xC12B` are both between `0xC110` and `0xC14F`, so a plain range
- * check claimed a Harmony Touch as a flash protocol remote. Found on 27 August 2026 with a Touch
- * and a Harmony 350 on the bench, before either had been opened.
+ * check would claim a Harmony Touch as a flash protocol remote.
  *
- * **The tunnelled family is excluded too since section 207**, and this docstring argued the opposite
- * for a fortnight. It said `0xC112` to `0xC115` must stay claimable because excluding it "would make a
- * Harmony 890 unopenable, and arch 10 is an architecture this project reads", and that a concordance
- * macro called `ZWAVE` was upstream's unverifiable label. The premise was wrong: **a Harmony 890 was
- * never openable by this library**, because it does not speak the command protocol at all. Its configs
- * reached the corpus through concordance, which implements the tunnel this package does not.
+ * **The tunnelled family is excluded too.** Excluding `0xC112` to `0xC115` does not make a Harmony
+ * 890 unopenable: **a Harmony 890 is not openable by this library** in any case, because it does not
+ * speak the command protocol at all. Its configs reached the corpus through concordance, which
+ * implements the tunnel this package does not.
  *
  * Two sources with nothing in common say so. Logitech's own classic client hands those product ids to
  * a different unit factory, which wraps the USB channel in a datagram transport and registers named
@@ -187,8 +184,8 @@ export function isTunnelledRemote(vendorId: number, productId: number): boolean 
  * `CRemoteZ_HID`, whose first command is literally "initiate a TCP channel". `0xC11F` is one further
  * step out, a third transport again, and concordance refuses it outright.
  *
- * So the rule in the previous wording is unchanged and it now points the other way: **exclude where we
- * provably have no protocol, and not where we might have one and cannot verify the reason to refuse.**
+ * So the rule is: **exclude where we provably have no protocol, and not where we might have one and
+ * cannot verify the reason to refuse.**
  * We provably have none here.
  */
 export function isHarmony(vendorId: number, productId: number): boolean {
@@ -201,7 +198,7 @@ export function isHarmony(vendorId: number, productId: number): boolean {
   );
 }
 
-/** Microchip, and the product id both bench bootloaders present. `docs/findings.md` section 189. */
+/** Microchip, and the product id both bench bootloaders present. */
 export const MICROCHIP_VENDOR = 0x04d8;
 export const MICROCHIP_BOOTLOADER_PRODUCT = 0x000b;
 
@@ -224,7 +221,7 @@ export const MICROCHIP_BOOTLOADER_PRODUCT = 0x000b;
  *
  * **Deliberately not part of `isHarmony`.** That predicate gates `openHarmony`, and a bootloader
  * speaks an entirely different protocol from the application: a different command layer, no length
- * nibble, no state machine, section 189. Widening `isHarmony` would let this library open a device
+ * nibble, no state machine. Widening `isHarmony` would let this library open a device
  * and start sending it commands it cannot answer. So this is a separate question with a separate
  * answer, and no code that opens a device consults it.
  */
@@ -250,13 +247,13 @@ export function isMicrochipBootloader(vendorId: number, productId: number): bool
  *
  * @privateRemarks
  * Kept in step with `harmony.usbdesc.skin_id` by `packages/usb/test/transport/remote.test.ts`, which asserts
- * the same table. `docs/findings.md` section 113.
+ * the same table.
  */
 export function skinId(bcdDevice: number): number | undefined {
   const high = bcdDevice >> 8;
   const low = bcdDevice & 0xff;
-  // **The whole word is BCD of `1000 + skin`**, section 195, so what section 113 read as a constant
-  // 0x10 is the carry. Measured on a Harmony 350: it enumerates `0x1104`, which is 1104, and the
+  // **The whole word is BCD of `1000 + skin`**, so what looks like a constant 0x10 in the high byte is
+  // the carry. Measured on a Harmony 350: it enumerates `0x1104`, which is 1104, and the
   // remote's own `/sys/sysinfo` says skin 104. That is the one word of the ten known here that
   // separates this reading from the low byte one, which refuses it outright.
   const digits = [12, 8, 4, 0].map((shift) => (bcdDevice >> shift) & 0x0f);
@@ -346,7 +343,7 @@ export interface FoundRemote {
  * `openHarmony` does not open, and for a remote that enumerates as its bootloader.
  *
  * @privateRemarks
- * R69. The product strings per model are in each `reference/remotes/<model>/usb.md`.
+ * The product strings per model are in each `reference/remotes/<model>/usb.md`.
  */
 export function firmwareStateOfProduct(found: Pick<FoundRemote, 'product' | 'release'>): FirmwareState | undefined {
 

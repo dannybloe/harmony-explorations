@@ -10,12 +10,10 @@
  *     const t = await openHarmony({ productId: 0xc121 });
  *     t.authoriseReport(report); await t.write(report);
  *
- * No flag, no architecture check, no permission object, no block alignment, no ceiling. Section 224,
- * and it is the **third** occurrence of one shape: 13 August 2026 hid the four named write encoders
- * and left the generic one, 27 August closed the generic one by adding this guard, and both times the
- * fix addressed the instance while the class stayed open. The guard's own docstring said that
- * reaching it at all meant a rail had said yes, which was a comment asserting a property the code did
- * not enforce.
+ * No flag, no architecture check, no permission object, no block alignment, no ceiling. Hiding the
+ * named write encoders and guarding the generic one each fixes an instance while the class stays
+ * open, and a guard whose docstring says that reaching it at all means a rail has said yes is a
+ * comment asserting a property the code does not enforce.
  *
  * So the hatch is a module boundary now, which is the protection level this package already chose for
  * `writes.ts`: `index.ts` does not re-export either file, so a consumer of `@freeharmony-sdk/usb` has no way

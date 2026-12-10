@@ -1,5 +1,5 @@
 /**
- * The emitter, milestone M2's third part: rebuild what is accounted and copy the rest.
+ * The emitter: rebuild what is accounted and copy the rest.
  *
  * **The shape is deliberate and it is what makes progress measurable.** An emitter that rebuilds
  * everything is untestable until the day it works. This one copies the payload it cannot yet
@@ -17,18 +17,16 @@
  * typed fields, so a wrong field shows up as a wrong byte. `carried` bytes came out of a reader as
  * an opaque run, which is honest for pixels and duration streams and dishonest to count as
  * understanding. `copied` is the residue. Reporting them as one number is how an emitter that
- * memcpys a config claims to rebuild it, and the first draft of the reading table made exactly
- * that mistake with its own numbers.
+ * memcpys a config claims to rebuild it.
  *
  * **What it is not.** Nothing here goes near a remote. It produces bytes; writing them to hardware
- * is a later milestone behind `packages/usb/src/rails.ts`, and version 1 of the application is
- * read only. `docs/plans/002-the-roadmap.md`, milestone M2.
+ * goes through `packages/usb/src/rails.ts`.
  *
  * **And it is not a save path**, which is worth saying in code rather than leaving to be inferred.
  * This rebuilds a container to be **byte identical to its input**, which is the whole measurement:
  * anything that differs is a reader that does not understand its own structure. A save is the
  * opposite operation on one field, because base slot 3's timestamp is what an arch 12 remote sets
- * its clock from, section 111, so reproducing it faithfully reproduces a stale clock. Editing goes
+ * its clock from, so reproducing it faithfully reproduces a stale clock. Editing goes
  * through `edit.ts`, whose `FIELD_RULES` says which fields are carried and which are recomputed, and
  * whose `saveEdits` stamps. If a caller ever wants these bytes written to a remote, that is the
  * route, not this one.
@@ -219,12 +217,10 @@ export function rebuilds(c: Container): Rebuild[] {
   // own reader does. Both write the same bytes, so the round trip never noticed and the byte count
   // came out four too high. First come rather than last, since the general loop runs first.
   //
-  // **And the second one is now compared rather than dropped.** This kept a set of offsets and
-  // returned on a repeat, so two rebuilders at one offset writing **different** bytes would have had
-  // the first silently win, and the round trip would then fail somewhere with no indication which
-  // rebuilder was wrong. That is the same blind spot the byte accounting's overlap detector had until
-  // it compared claims instead of owner names, in the mirror of this file. Agreeing is legitimate;
-  // disagreeing is a defect in one of the two and now says so.
+  // **And the second one is compared rather than dropped.** Dropping it would let two rebuilders at
+  // one offset writing **different** bytes have the first silently win, and the round trip would then
+  // fail somewhere with no indication which rebuilder was wrong. Agreeing is legitimate; disagreeing
+  // is a defect in one of the two and says so.
   const seen = new Map<number, Rebuild>();
 
   /** A rebuild where some of the bytes came through as an opaque run rather than as fields. */
@@ -266,10 +262,9 @@ export function rebuilds(c: Container): Rebuild[] {
     .u32(c.endAddr)
     .u24(c.formatRaw));
 
-  // The section table. An item is `{ u8 spare; u24 address }`, and the spare byte is written back
-  // from the parse rather than assumed zero for the reason section 20 gives: reading the item as
-  // a `u32` pointer is what cost a whole section, and an emitter that assumed the byte away would
-  // reintroduce the same error from the other side.
+  // The section table. An item is `{ u8 spare; u24 address }`, and the spare byte is written back from the parse rather
+  // than assumed zero: reading the item as a `u32` pointer costs a whole section, and an emitter that assumed the byte
+  // away would reintroduce the same error from the other side.
   const table = new Writer(SECTION_ITEM_SIZE * c.pointerCount);
   for (const section of c.sections) table.u8(section.spare).u24(section.address);
   framed(SECTION_TABLE_OFFSET, 'section-table', table);
@@ -278,7 +273,7 @@ export function rebuilds(c: Container): Rebuild[] {
 
   // The key table, where the family carries one. Also base slot 6's first mode record, byte for
   // byte, which is why the mode loop skips whichever record starts here; it is rebuilt once,
-  // under the name it had first. Section 52.
+  // under the name it had first.
   if (c.family.keyTableAtMarker && c.keys.length > 0) {
     const keys = new Writer(1 + 4 * c.keys.length).u8(c.keys.length);
     for (const key of c.keys) keys.u8(key.eventCode).u16(key.index).u8(key.flags);
@@ -310,28 +305,24 @@ export function rebuilds(c: Container): Rebuild[] {
 
   // Section slot 3's timestamp, and the day of week byte is the interesting one: it is derived
   // rather than stored back, so emitting it recomputes the weekday from the date and the round trip
-  // is a second confirmation of section 21's field assignment, on every container that has one.
-  // Since section 322 that is the Sunday based weekday of the stored day plus one, which is the same
-  // byte the Saturday based reading gave on every date both could read.
+  // is a second confirmation of the field assignment, on every container that has one. That is the
+  // Sunday based weekday of the stored day plus one.
   //
   // **`c.builtAt` on purpose, which is the round trip and not a save.** The remote sets its clock
-  // from this record, section 111, so writing a config back with the timestamp it came in with is
+  // from this record, so writing a config back with the timestamp it came in with is
   // reproducing a stale clock. That is correct here and wrong for a save, and the distinction lives
   // in `edit.ts` as `FIELD_RULES`: this emitter is the instrument that proves the readers are
   // complete, and it is not the write path. See the note at the top of this file.
   //
-  // The fields come from `clockRecordFields`, which is also what `edit.ts` stamps with. Each of them
-  // derived the weekday itself until 10 August 2026, with a different spelling of the same epoch.
-  //
-  // A stamp made on the 1st of a month, a stored day of 0, used to be carried through unread here,
-  // because the reader refused it. Section 322 is what made it a date like any other, so nothing is
-  // carried now.
+  // The fields come from `clockRecordFields`, which is also what `edit.ts` stamps with, so the
+  // weekday is derived in one place. A stamp made on the 1st of a month, a stored day of 0, is a
+  // date like any other.
   const clockAt = sectionStart(3);
   if (clockAt !== undefined && c.builtAt !== undefined) {
     const fields = clockRecordFields(c.builtAt);
     if (fields === undefined) throw new GspmError(`slot 3 holds an unencodable ${c.builtAt}`);
     // Fourteen bytes: the record, then the three zeros the section carries past it. Written as
-    // zeros rather than copied, so a tail that is not zero fails the round trip. Section 84.
+    // zeros rather than copied, so a tail that is not zero fails the round trip.
     framed(clockAt, 'slot-3-clock', new Writer(CLOCK_SECTION_LENGTH)
       .raw(CLOCK_COOKIE)
       .raw(fields)
@@ -339,24 +330,23 @@ export function rebuilds(c: Container): Rebuild[] {
       .u8(0).u8(0).u8(0));
   }
 
-  // Base slot 0, the `0xFEED` frame and its named nodes. **This was the one owner the emitter
-  // could not touch**, and it is what the exercise found: the accounting counted the section
-  // because the frame states its own length, and no field inside it had ever been read. Section 77
-  // read it, so it is framed here down to the last byte of every name.
+  // Base slot 0, the `0xFEED` frame and its named nodes, framed here down to the last byte of every
+  // name: the accounting counts the section because the frame states its own length, and the emitter
+  // is what shows every field inside it is read.
   const tree = c.sections[0];
   const treeAt = tree === undefined || tree.isNull ? undefined : c.blobOffsetOf(tree.address);
   const nodes = nameNodes(c);
   if (treeAt !== undefined && c.frameLength === 0) {
     // An empty frame, which the arch 12 safe mode containers carry: cookie, a zero length and the
     // terminator, with no node to read. `nameNodes` returns nothing for it, so without this the
-    // accounting would claim seven bytes the emitter never wrote. Section 83.
+    // accounting would claim seven bytes the emitter never wrote.
     framed(treeAt, 'slot-0-tree', new Writer(EMPTY_FRAME_LENGTH + FRAME_END_LENGTH)
       .raw(FRAME_COOKIE)
       .u24(0)
       .raw(FRAME_END));
   } else if (treeAt !== undefined && nodes !== undefined && c.frameLength !== undefined) {
-    // The length is three bytes, so what used to be copied through from `+0x04` is written from
-    // the field now. See `frameLength` in gspm.ts for why the width changed.
+    // The length is three bytes, so `+0x04` is written from the field too. See `frameLength` in
+    // gspm.ts for the width.
     const w = new Writer(c.frameLength + FRAME_END_LENGTH)
       .raw(FRAME_COOKIE)
       .u24(c.frameLength);
@@ -374,7 +364,7 @@ export function rebuilds(c: Container): Rebuild[] {
 
   // Base slot 2, the log area: a capacity and the bounds of a region above the config. The
   // capacity is a `u24` on arch 12 and a `u16` elsewhere, which is why the section is nine bytes
-  // there and eight everywhere else. Section 47.
+  // there and eight everywhere else.
   const log = logArea(c);
   if (log !== undefined && c.architecture !== undefined) {
     const wide = LOG_AREA_WIDE_ARCHITECTURES.has(c.architecture);
@@ -469,7 +459,7 @@ export function rebuilds(c: Container): Rebuild[] {
   //
   // No found config reaches this, since the slot is NULL in all twenty one of them; the one made
   // config does. It is here rather than left to the residue copy because `rebuilds` is the mirror of
-  // `claims` owner for owner, and the accounting claims these three, section 154.
+  // `claims` owner for owner, and the accounting claims these three.
   const senderTable = numberSenders(c);
   if (senderTable !== undefined) {
     const w = new Writer(senderTable.length).u8(senderTable.records.length);
@@ -499,7 +489,7 @@ export function rebuilds(c: Container): Rebuild[] {
   }
 
   // Base slot 15's groups. The firmware demands each group's length and silently substitutes a
-  // compiled in default for one that differs, section 44, so the count byte here is load bearing
+  // compiled in default for one that differs, so the count byte here is load bearing
   // in a way most of this file's counts are not.
   for (const group of parameterGroups(c) ?? []) {
     const w = new Writer(group.length).u8(group.values.length);
@@ -513,7 +503,7 @@ export function rebuilds(c: Container): Rebuild[] {
   // Which section base slot 17 is comes from the architecture, mirroring `coverage.ts`: on arch 12
   // (Harmony One) a touch map, elsewhere the two bytes in front of the picture bank. Both are zero
   // in all thirteen containers that do this and both are written as zeros, so a nonzero second byte
-  // fails the round trip rather than being carried past unnoticed. Section 84.
+  // fails the round trip rather than being carried past unnoticed.
   const touch = touchPages(c);
   const slot17 = touchMapStart(c);
   if (touch === undefined && slot17 !== undefined && pictureBankStart(c) !== undefined) {
@@ -554,7 +544,7 @@ export function rebuilds(c: Container): Rebuild[] {
     }
   }
 
-  // Base slot 8's leading action list, the same shape one slot 10 entry down. Section 83.
+  // Base slot 8's leading action list, the same shape one slot 10 entry down.
   const bindingSlot = slot(BINDING_SLOT);
   if (bindingSlot !== undefined) {
     const address = (c.sections[bindingSlot] as { address: number }).address;
@@ -569,12 +559,10 @@ export function rebuilds(c: Container): Rebuild[] {
   // A counted array whose count is zero, which `coverage` claims and nothing else here would: the
   // section is the count field and, on arch 12's base slot 16, two zero bytes after it.
   //
-  // This said the zeros are "written rather than copied, so a section that is not actually empty
-  // fails the round trip"<!--superseded-->, and the `continue` below is what withdraws that: a run
-  // with a nonzero byte in it is skipped here and reproduced byte for byte by the residue copy, so
-  // the round trip passes and says nothing. The claim it can make is the narrower one, that a
-  // section this **does** frame is written from zeros rather than carried, and the skip is now what
-  // it is, a reader declining a run it has not read.
+  // A run with a nonzero byte in it is skipped here, the `continue` below, and reproduced byte for
+  // byte by the residue copy, so the round trip passes and says nothing about it. The claim this
+  // makes is the narrower one, that a section this **does** frame is written from zeros rather than
+  // carried, and the skip is a reader declining a run it has not read.
   for (const claim of claims(c)) {
     if (!claim.owner.endsWith('-table')) continue;
     if (claim.length > EMPTY_ARRAY_LIMIT) continue;
@@ -584,12 +572,10 @@ export function rebuilds(c: Container): Rebuild[] {
     framed(claim.start, claim.owner, w);
   }
 
-  // The twelve bytes past base slot 15 group 9, which only arch 12 (Harmony One) carries. **Framed
-  // now, where the spare run they used to be was carried**: that run was written back raw with a
-  // framed count of zero, on the reasoning that whose the bytes were was settled by position and
-  // what they said was not. Section 103 read both halves out of the firmware, so the pair goes back
-  // through `u16` fields and the field table through its own bytes, and a byte either reader has
-  // wrong now fails the round trip instead of being copied past.
+  // The twelve bytes past base slot 15 group 9, which only arch 12 (Harmony One) carries, framed:
+  // both halves are read out of the firmware, so the pair goes back through `u16` fields and the
+  // field table through its own bytes, and a byte either reader has wrong fails the round trip
+  // instead of being copied past.
   const extras = lightBandExtras(c);
   if (extras !== undefined) {
     const pair = new Writer(extras.pair.length);
@@ -608,11 +594,8 @@ export function rebuilds(c: Container): Rebuild[] {
   // when the data could tell you and something else does tell you, believe the something else.
   const taggedBytes = (list: TaggedList): Writer => {
     const count = list.entries.length;
-    // **The reader's answer, not a second derivation of it.** This computed the form from the length,
-    // `count === 0 ? list.length === 2 : list.length - 2 === 5 * count`, where `sections.ts` reads it
-    // from the first byte the way the firmware does and `edit.ts` took it from whether an entry
-    // carries flags. Three spellings of one property, all agreeing, which is the state before two
-    // diverge. `taggedList` carries it now.
+    // **The reader's answer, not a second derivation of it**: `taggedList` carries the form, read
+    // from the first byte the way the firmware does, so there is one spelling of the property.
     const wide = list.wide;
     const w = new Writer(list.length);
     if (wide) w.u8(0).u8(count);
@@ -634,15 +617,11 @@ export function rebuilds(c: Container): Rebuild[] {
   for (const record of modeRecords(c) ?? []) {
     // The record that is the key table is rebuilt above under the name it had first, so this skips
     // it, on the same test `coverage.ts` uses. Only where there is a key table: arch 9 (Harmony 525)
-    // has none, and there it is an ordinary mode record. Sections 52 and 84.
+    // has none, and there it is an ordinary mode record.
     //
-    // **This used to lean on the dedup instead**, saying so in as many words, and that made the dedup
-    // load bearing: two rebuilders wrote the same offset and whichever ran first won. It is not
-    // hypothetical that they can differ, because they read through different readers, and a test in
-    // this file demonstrates it by changing `c.keys[0]` in the parse and watching the output. Under
-    // first come that test passed because the key table happened to run first; under a dedup that
-    // compares it threw. Skipping here is what makes both true at once, and it is what `claims`
-    // already did, which is the mirror this file is supposed to hold.
+    // **Skipped here rather than left to the dedup**: the two rebuilders read through different
+    // readers and can differ, which a test shows by changing `c.keys[0]` in the parse, so a dedup that
+    // compares would throw. `claims` skips it the same way, which is the mirror this file holds.
     if (!c.hasKeyTable || c.blobOffsetOf(record.start) !== c.markerOffset + 4) {
       taggedAt(record.start, 'slot-6-mode');
     }
@@ -662,7 +641,7 @@ export function rebuilds(c: Container): Rebuild[] {
   }
 
   // Base slot 9's sets, and then the copies: one per mode page, read by nothing and emitted anyway
-  // because the file has them. Section 69.
+  // because the file has them.
   for (const address of handlerSets(c)?.addresses ?? []) taggedAt(address, 'slot-9-list');
   for (const pool of taggedListPools(c)) {
     for (const list of pool.lists) taggedAt(list.start + c.flashBase, 'slot-6-page-list-copy');
@@ -682,7 +661,7 @@ export function rebuilds(c: Container): Rebuild[] {
       partly(instruction.start, 'slot-11-program', w, fields);
     }
     // The terminator after a program that ended by transferring. Its value is known rather than
-    // carried, since a terminator is the one opcode with nothing in it. Section 84.
+    // carried, since a terminator is the one opcode with nothing in it.
     framed(deadTerminator(c, program), 'slot-11-program', new Writer(1).u8(SCREEN_END));
   }
 
@@ -697,7 +676,7 @@ export function rebuilds(c: Container): Rebuild[] {
     const off = c.blobOffsetOf(font.address);
     if (off === undefined) continue;
     // Three header bytes: the height, the first code and the count, in whichever of the two
-    // orders this set uses. `spare` is the byte the count did not come from, section 78.
+    // orders this set uses. `spare` is the byte the count did not come from.
     const w = new Writer(font.length).u8(font.height);
     if (font.countAt === 1) w.u8(font.count).u8(font.spare);
     else w.u8(font.first).u8(font.count);
@@ -730,7 +709,7 @@ export function rebuilds(c: Container): Rebuild[] {
   }
 
   // Base slot 13's records: three `u16` of the seven byte header, then the values, which are
-  // transitions and are written from their fields since section 86 read them. One header byte is
+  // transitions and are written from their fields. One header byte is
   // still carried, the `u8` at +0x06, which nothing has a reading for.
   for (const record of stateRecords(c) ?? []) {
     const off = c.blobOffsetOf(record.address);
@@ -746,10 +725,9 @@ export function rebuilds(c: Container): Rebuild[] {
     partly(off, 'slot-13-record', w, record.length - 1);
   }
 
-  // Base slot 5. The group arrays and the whole of a record header are typed now: section 92 read
-  // the carrier out of the seven bytes below the class byte, which used to be copied. One byte of a
-  // header is still unread, the zero at +0. A duration block is a stream this codec walks to its
-  // terminator without decoding.
+  // Base slot 5. The group arrays and the whole of a record header are typed, the carrier read out of the seven bytes
+  // below the class byte. One byte of a header is still unread, the zero at +0. A duration block is a stream this codec
+  // walks to its terminator without decoding.
   for (const group of irGroups(c) ?? []) {
     const w = new Writer(group.length).u8(0).u16(group.addresses.length);
     for (const address of group.addresses) w.u24(address);
@@ -779,14 +757,14 @@ export function rebuilds(c: Container): Rebuild[] {
       for (const pointer of irHeaderPointers(c, address)) w.u24(pointer);
       partly(off, 'slot-5-header', w, irHeaderLength(c, address) - IR_CARRIER_AT);
       // The same two pointers, a different thing behind them: class 1 a duration stream, class 5 a
-      // body naming a shared symbol table. Section 82.
+      // body naming a shared symbol table.
       for (const block of irRecordBlocks(c, address)) {
         (encoding === IR_CLASS_STREAM ? blocks : bodies).add(block);
       }
     }
   }
   // Deduplicated, because a block can be named by two records, which is also why an editor cannot
-  // change one in place without checking who else points at it. Section 61.
+  // change one in place without checking who else points at it.
   for (const block of blocks) {
     const words = irBlockWords(c, block);
     if (words === undefined) continue;
@@ -797,7 +775,7 @@ export function rebuilds(c: Container): Rebuild[] {
   // Class 5, all three levels of it, and every one of them is fully typed: a body is a pointer, a
   // count and a byte per index, a symbol table is a count and a pointer each, and a symbol block
   // is a count, its words and its terminator. Nothing here is an encoder's choice the way a glyph
-  // or a picture body is, so all of it rebuilds rather than being carried. Section 82.
+  // or a picture body is, so all of it rebuilds rather than being carried.
   const tables = new Set<number>();
   for (const address of bodies) {
     const body = irClass5Body(c, address);
@@ -832,8 +810,7 @@ export function rebuilds(c: Container): Rebuild[] {
   // bounds it and a shortened record falls back to carrying what is left.
   const maps = valueMaps(c);
   if (maps !== undefined && c.architecture !== undefined) {
-    // **The width table, not a third copy of it.** This was `c.architecture === 14 ? 2 : 1`, which is
-    // `VALUE_MAP_COUNT_WIDTH` written out again, in the file whose job is to mirror the readers.
+    // **The width table, not a third copy of it**, in the file whose job is to mirror the readers.
     const counter = VALUE_MAP_COUNT_WIDTH[c.architecture] ?? 1;
     const starts = maps.map((m) => c.blobOffsetOf(m.address)).filter((o) => o !== undefined);
     for (const record of maps) {
@@ -913,7 +890,7 @@ export function emit(c: Container): EmitReport {
   }
 
   // The residue, copied by name: exactly the bytes no rebuilder claimed. This is the number the
-  // milestone drives to zero, and it is the only route by which a source byte reaches the output
+  // reading drives to zero, and it is the only route by which a source byte reaches the output
   // without passing through a reader.
   let copied = 0;
   for (let i = 0; i < out.length; i += 1) {
@@ -964,7 +941,7 @@ export interface RoundTrip {
 }
 
 /**
- * Emit and compare, which is milestone M2's test.
+ * Emit and compare, the test of the whole reading.
  *
  * Reported rather than asserted, so a caller can measure the whole corpus and see which samples
  * fail instead of stopping at the first.

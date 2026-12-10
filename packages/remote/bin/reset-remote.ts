@@ -35,7 +35,7 @@
  * never through `openHarmony`, which refuses it. There is no firmware step, since their firmware install is not built
  * and needs a decision of its own, so `--firmware` is refused; no saved delays step, since nothing a person does writes
  * their settings store, `reference/architectures/harmony-300-350/memory.md`; and `--repair` is refused, since a repair
- * there is an install from a firmware file, decision 62, and that install is not built. The dry run reads only.
+ * there is an install from a firmware file, and that install is not built. The dry run reads only.
  *
  * **Ctrl-C asks the run to stop**, which the library honours only before anything changes the remote or between whole
  * steps, never between the firmware and the configuration after it, `RemoteReset.stop`; a second Ctrl-C ends the

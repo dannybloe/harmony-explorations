@@ -6,7 +6,7 @@
  * nothing exercising it on a machine without the lab. These pin the loop itself: a window that fails
  * once comes back whole with the retry counted and reported, and a window that fails once more than the
  * budget fails the read with the transport's own error, after exactly `MAX_WINDOW_RETRIES + 1` attempts.
- * What the bound is for, and why a retry is safe at all, is section 223 and the module's docstring.
+ * What the bound is for, and why a retry is safe at all, is the module's docstring.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -96,7 +96,7 @@ test('a window that fails once more than the budget fails the read with the tran
       'every retry was reported, and the final failure is thrown rather than reported as one');
   });
 
-test('the budget is two retries, the figure section 223 argues', () => {
+test('the budget is two retries', () => {
   // Pinned as a number so that changing it is a decision somebody sees in a test, not a constant edit.
   assert.equal(MAX_WINDOW_RETRIES, 2);
 });

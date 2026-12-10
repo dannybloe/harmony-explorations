@@ -4,7 +4,7 @@
  * events and ending with the capture `recipe.codeOfCapture` makes the code of a device's command.
  *
  * **What it adds to the library's learn, and what it does not.** The learn itself is `learnAgreedCode` on
- * `@freeharmony-sdk/usb/write`, decision 61: one session after another until two presses agree, every session behind
+ * `@freeharmony-sdk/usb/write`: one session after another until two presses agree, every session behind
  * the learn rail, `assertLearnAllowed` for the command protocol, `assertFileLearnAllowed` for the Harmony 300 and 350
  * and `assertTouchLearnAllowed` for the Harmony Touch, each needing `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`,
  * the unit's identity block and a build the session was read in. This module calls it and nothing under it, so every
@@ -14,8 +14,8 @@
  * for the Harmony 300, 350 and Touch, as `LEARN_UNITS` says each unit's model is learned on; the dialect a session
  * speaks is then the library's choice by that same unit, as it is for the bench.
  *
- * **Which remotes**: a unit of `LEARN_UNITS`, by its record's name and its identity block, as decision 61 permits a
- * learn on the bench units alone. A user's own remote is not among them: learning on it is not built yet, since it
+ * **Which remotes**: a unit of `LEARN_UNITS`, by its record's name and its identity block, since a learn is permitted
+ * on the bench units alone. A user's own remote is not among them: learning on it is not built yet, since it
  * needs a decision of its own as the adoption record was for a write, and nothing here opens a door for it.
  *
  * **A pretend remote answers a learn with nothing attached and no switch**, by a route of its own that sends nothing to
@@ -24,9 +24,6 @@
  * and the pretend route imports nothing that opens or sends; a pretend remote put together by hand is refused with a
  * `TypeError` before anything, as a sync refuses one, so no object can reach the pretend route without having been
  * made by `pretendRemote`, and none can reach a remote on the cable through it.
- *
- * @privateRemarks
- * Decision 61; R80 for the pretend remote.
  */
 import {
   isFileBasedRemote,

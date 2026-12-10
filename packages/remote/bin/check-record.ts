@@ -5,7 +5,7 @@
  *   HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/check-record.ts --adopted touch
  *
  * A thin script over `holdsWhatItsRecordSays`, the call an application makes before a sync to decide whether a new
- * backup is worth offering, decision 47 as amended on 4 December 2026. The record is the lab's `adopted/<unit>.json`,
+ * backup is worth offering. The record is the lab's `adopted/<unit>.json`,
  * the one a bench sync through `--adopted` goes through. It prints each line of what the check read and found, then
  * the answer and the sentence a screen would show, which the journal's last line carries.
  *

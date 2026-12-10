@@ -17,7 +17,7 @@
  * * An **implied** position is not written down anywhere. It is the byte after something else, or
  *   the landing place of a walk, so nothing has to be rewritten and nothing can be checked either:
  *   a relocation that gets it wrong produces a file that parses and means something different.
- *   Section 55's picture bank is the canonical one and section 69's page list copy is the nastiest.
+ *   The picture bank is the canonical one and base slot 6's page list copy is the nastiest.
  *
  * **The implied set is derived rather than listed**, which is what makes it exhaustive. Every claim
  * `coverage.ts` makes is a structure this codec can see; every pointer below is an address this
@@ -125,10 +125,10 @@ export interface Pointer {
  * * `frame`: the container's own arithmetic decides, so a growth cannot move it wrongly. The
  *   cheapest kind and the only one a writer can ignore.
  * * `packed`: it sits immediately after a structure of a different kind, so whatever produced that
- *   structure has to produce this one in the same pass. Section 69's page list copy is the one with
+ *   structure has to produce this one in the same pass. Base slot 6's page list copy is the one with
  *   teeth, since nothing reads it and every check passes without it.
  * * `chain`: it is the byte after the previous element of the same run, so one element growing moves
- *   every later element and there is no field anywhere to correct. Section 55's picture bank, and
+ *   every later element and there is no field anywhere to correct. The picture bank, and
  *   every instruction of a screen program after the first.
  */
 export type ImpliedKind = 'frame' | 'packed' | 'chain';
@@ -162,7 +162,7 @@ export const IMPLIED_BY: Readonly<Record<string, { kind: ImpliedKind; because: s
   trailer: { kind: 'frame', because: 'the end of the container, six bytes back' },
   // **The key table is not here, and that was measured rather than reasoned.** Nothing points at
   // the four bytes after the end marker, so it looked like a fourth frame position, and it is not:
-  // it **is** base slot 6's first mode record, section 52, so the mode table names it like any
+  // it **is** base slot 6's first mode record, so the mode table names it like any
   // other mode. `test/edit/growth.test.ts` demands every row be used, which is what caught the row.
 
   // Packed after something else, with nothing naming them.
@@ -222,7 +222,7 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
   const sectionStart = (base: number): number | undefined => sectionStartOf(c, base);
 
   // The section table. Twenty to twenty three items of `{ u8 spare; u24 address }`, so the address
-  // sits one byte into the item, which is section 20's correction and the reason `spare` is parsed.
+  // sits one byte into the item, which is the reason `spare` is parsed.
   for (const section of c.sections) {
     if (section.isNull) continue;
     add(SECTION_TABLE_OFFSET + SECTION_ITEM_SIZE * section.slot + 1, section.address,
@@ -250,7 +250,7 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
   // `u24` width: its fallback and its thirty entries are mode indices, the operand opcode 0x7E
   // takes, and all 589 values across the corpus are between 0 and 48 with not one of them landing
   // inside a container. A census that took a `u24` for a pointer would have invented 31 of them per
-  // sample. Section 36 and section 39.
+  // sample.
 
   // Base slot 6's mode table, a `u24` count then that many mode addresses.
   const modes = modeTable(c);
@@ -277,7 +277,7 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
   }
 
   // A mode: the back pointer to its own start, then its page array, then two pointers per page.
-  // The entry's pointer lands on a discriminator byte with the back pointer after it, section 52,
+  // The entry's pointer lands on a discriminator byte with the back pointer after it,
   // so the record's start is stated rather than computed from the entry.
   for (const record of modeRecords(c) ?? []) {
     const entry = c.blobOffsetOf(record.address);
@@ -394,7 +394,7 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
 
   // Base slot 16, the number sender: a count and a pointer array followed by its own records, so
   // `pointerArrayAt` refuses it the way it refuses slots 14 and 17, and a record then states its
-  // three digit tables, which may be shared, section 154. **Populated only by made configs**, so
+  // three digit tables, which may be shared. **Populated only by made configs**, so
   // no corpus container could show the census missing it: it was found by relocating
   // `calibration_favchannels`, which is why that fixture is in the relocation check.
   const senders = numberSenders(c);
@@ -484,8 +484,8 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
   }
 
   // Base slot 2's log area, whose two addresses are the only ones in the format that deliberately
-  // name flash **outside** the container. Section 47, and section 111 for what the remote does with
-  // them: on arch 12 both One configs declare the top sixteen bytes of flash and the writer
+  // name flash **outside** the container. What the remote does with
+  // them: on the Harmony One both configs declare the top sixteen bytes of flash and the writer
   // disarms itself. They are in the census so that a relocation can be told not to touch them.
   const area = logArea(c);
   const areaAt = sectionStart(2);
@@ -620,7 +620,7 @@ export interface GrowthReport {
   restamps: Restamp[];
   /**
    * Where the container states its picture bank begins, minus the two byte bias, or undefined on
-   * arch 12 (Harmony One), which names the bank nowhere at all. Section 62.
+   * arch 12 (Harmony One), which names the bank nowhere at all.
    */
   bankStart: number | undefined;
   /**

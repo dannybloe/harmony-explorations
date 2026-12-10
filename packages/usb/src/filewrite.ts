@@ -1,6 +1,6 @@
 /**
  * Writing a configuration to a remote of the **file based** family, the Harmony 300 and the Harmony
- * 350, under decision 26.
+ * 350, the bench units of which are permitted write targets.
  *
  * **Deliberately not in the barrel.** `index.ts` does not re-export this file, the same protection
  * `writes.ts` and `blockwrite.ts` have: a consumer of `@freeharmony-sdk/usb` gets the read path, and a caller
@@ -18,7 +18,8 @@
  *   check, the flush only when the check answered `m`, close, and the reboot only when a package asks.
  *   One sequence counter for the whole operation, 0 to 63 and wrapping, shared by commands and data
  *   packets. Stated by Logitech, in their client.
- * * **The 1.4 firmware**, `tests/harmony_300_350/test_harmony_350_file_write.py`, which is the authority, decision 2.
+ * * **The 1.4 firmware**, `tests/harmony_300_350/test_harmony_350_file_write.py`, which is the authority, since the
+ *   firmware is the spec.
  *   What it adds is what each step does, and three things this file is shaped by: opening
  *   `/cfg/usercfg` for writing erases it before the open is answered; nothing in the firmware bounds the
  *   write to the file's size, so the bound is `assertFileFamilyContainer`'s; and the check compares
@@ -396,9 +397,6 @@ export function judgeCurrentContent(
  * `AdoptedFileFamilyWrite.whenTheRemoteDiffers`. Nothing was sent that changes the remote. A `RailError`, so a caller
  * that handles every refusal handles this one; a class of its own, so a caller that offers a backup and the choice to
  * write anyway can tell it apart.
- *
- * @privateRemarks
- * Decision 47 as amended on 4 December 2026.
  */
 export class RecordNotHeld extends RailError {}
 
@@ -537,7 +535,7 @@ async function awaitReply(transport: Transport, command: number, timeoutMs: numb
  * as the remote's identity file states it in `fw_ver`: the Harmony 350's skin and the Harmony 300's two.
  *
  * @privateRemarks
- * Decisions 48 and 52. A build of ours puts a record naming the document it was built from into base slot 0, and the codec's
+ * A build of ours puts a record naming the document it was built from into base slot 0, and the codec's
  * family lists the builds whose firmware was read and found never to look there, `NO_SCREEN_RECORD_READ_ON`. Only
  * the write knows which build the remote on the cable runs, so the write is where an unread build is refused.
  *
@@ -822,7 +820,7 @@ async function writeFileConfigAs(
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * **The units of this family that may be written, and no others**, decision 26: each by the label of its record,
+ * **The units of this family that may be written, and no others**: each by the label of its record,
  * with its model and the skin its identity file states, `0x68` for a Harmony 350 and `0x4f` for a Harmony 300, a
  * second reading that costs nothing beside `/sys/guid`, which is the only thing on the cable that tells two units
  * apart, since both models enumerate as `0xC124`. This was `write-file-config.ts`'s table until the run moved into
@@ -863,7 +861,7 @@ export interface FileFamilyWrite {
   /**
    * Each line of the account, without its newline, as it happens, so a caller can journal it first. **Required**:
    * the open for writing erases the configuration before it answers, so a killed run's account of itself is the
-   * only record of what it sent, section 243, and a write that keeps none is not one this offers.
+   * only record of what it sent, and a write that keeps none is not one this offers.
    */
   readonly say: (line: string) => void;
   /** Called once a commit has been judged and immediately before its first command, where a caller arms its interrupt. */
@@ -883,7 +881,7 @@ export interface FileFamilyWrite {
  * second door beside `FILE_FAMILY_UNITS`: `AdoptedFileFamilyWrite`.
  *
  * @privateRemarks
- * Decision 47, which names the Harmony 300 and 350 among the models whose write path a demonstration was performed on.
+ * The Harmony 300 and 350 are among the models whose write path a demonstration was performed on.
  * A model added here is a line beside the demonstration that earns it, as a unit is a line in `FILE_FAMILY_UNITS`.
  */
 export const ADOPTED_FILE_WRITE_MODELS = ['Harmony 300', 'Harmony 350'] as const;
@@ -894,7 +892,7 @@ export const ADOPTED_FILE_WRITE_MODELS = ['Harmony 300', 'Harmony 350'] as const
  * is the write's `backup`, the record's backup or what the last write through the record left.
  *
  * @privateRemarks
- * Decision 47. Plain values rather than the record itself, because the record's reader is in a package above this
+ * Plain values rather than the record itself, because the record's reader is in a package above this
  * one; the same shape the configuration write takes for a user's own remote, with the skin beside it, since the skin
  * is the second reading this write takes of which unit it is.
  */
@@ -914,7 +912,7 @@ export interface AdoptedFileUnit {
  * `FILE_FAMILY_UNITS`: what a write to a unit of the list is given but the unit and its identity, and the adopted unit
  * in their place. `backup` is what the record says the remote holds.
  *
- * **What it adds to every rail of the write, none of which moves**, decision 47: the model has to be one of
+ * **What it adds to every rail of the write, none of which moves**: the model has to be one of
  * `ADOPTED_FILE_WRITE_MODELS`, the skin one whose builds were read, the build the record states one of those, and the
  * identity one that tells a unit apart, each refused before anything is opened; on the cable the remote has to state
  * the record's skin and a build that was read, in a dry run as in a commit, and its `/sys/guid` has to match the
@@ -928,9 +926,6 @@ export interface AdoptedFileFamilyWrite extends Omit<FileFamilyWrite, 'unit' | '
    * changes it. `write`: written over all the same, with no copy kept, since the backup is the adoption's and whether to
    * write a remote that differs is the application's choice. Every other judgement stands: the unit, the skin, the
    * build and our record.
-   *
-   * @privateRemarks
-   * Decision 47 as amended on 4 December 2026.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
 }
@@ -1029,7 +1024,7 @@ export async function writeFileFamilyConfiguration(
     : undefined;
 
   // The unit, from the library's list and from nothing the caller says but its label, before anything else; or the
-  // adopted unit, judged on everything its record says before anything else, decision 47.
+  // adopted unit, judged on everything its record says before anything else.
   let unit: { readonly label: string; readonly record: string; readonly model: string; readonly skin: number };
   let permittedUnit: Uint8Array;
   if ('adopted' in request) {

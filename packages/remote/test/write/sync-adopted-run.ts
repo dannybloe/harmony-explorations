@@ -1,5 +1,5 @@
 /**
- * One sync of a document to a user's own remote through its adoption record, decision 47, against the pretend remote
+ * One sync of a document to a user's own remote through its adoption record, against the pretend remote
  * of the compiled families, for `sync-adopted.test.ts`.
  *
  * **What it sets up, with no lab and no remote.** The flash of a Harmony One, 600, 650 or 700 holding the model's
@@ -215,7 +215,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const blockSize = ERASE_BLOCK_SIZE[on.architecture]!;
   const plain = recipe.create(on.model);
   const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup(scenario.model ?? 'Harmony One') : plain);
-  // Built as a sync builds it, stating the number the remote reports, decision 23.
+  // Built as a sync builds it, stating the number the remote reports.
   const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, {
     builtAt,
     skin: on.model.skin,

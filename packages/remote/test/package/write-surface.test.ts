@@ -3,7 +3,7 @@
  * functions an application calls. A new name on the write subpath is a line in this file's diff, the rule
  * `packages/usb/test/package/surface.test.ts` keeps for `@freeharmony-sdk/usb/write`, and so is one taken away.
  *
- * **And the write is on no other entry.** Plan 013 settled that a write function is never on a main entry, so an
+ * **And the write is on no other entry.** A write function is never on a main entry, so an
  * application that only reads imports `@freeharmony-sdk/remote` and never meets one; this asks every entry
  * `package.json` exports, read from the manifest rather than listed here, so a subpath added there is checked
  * without an edit here.

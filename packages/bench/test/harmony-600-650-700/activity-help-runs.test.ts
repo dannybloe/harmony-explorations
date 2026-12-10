@@ -23,7 +23,7 @@
  *    stepping, and its first question sends nothing on entering, so both presses of Help send nothing.
  * 3. **The questions are the build's, in the document's words**, read off the help screens, and ask about the
  *    activity's own devices alone, Smart help: the devices the questions of TV kijken name are the document's devices
- *    of that activity. Which screen showed was checked by eye at the bench, test notes.
+ *    of that activity. Which screen showed was checked by eye at the bench.
  * 4. **Named by the document**, every press of the Help steps, `documentcodes.ts`.
  *
  * **The control** reads the same answers with the three questions in another order: it disagrees at the four answers
@@ -36,7 +36,7 @@
  * bumps in Logitech's compiles, which ours do not carry; whether the help's sends wait for each device's delay between
  * devices, which no step here could tell; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the codec's test of the help,
+ * **Sources checked first**: the codec's test of the help,
  * `packages/config/test/families/harmony-600-650-700/help.test.ts`, and the reading it holds,
  * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help"; the bench test's own description.
  * Logitech's client was not consulted: the question is what a configuration of ours does on a remote. **Which

@@ -1,6 +1,6 @@
 /**
  * The arch 14 settings store as it sits in a dump of internal program memory, so a read over USB can
- * be compared with what the lab already holds. Sections 282 and 303.
+ * be compared with what the lab already holds.
  *
  * Two 1 KiB blocks from `0x01EC00`, used one at a time, each a four byte header and then two byte
  * records, setting then value, appended; the latest record for a setting wins. The saved delays are two
@@ -9,7 +9,7 @@
  * 2.8, from `0x00` and `0x20`, `reference/architectures/harmony-600-650-700/memory.md`. So a reader of the
  * slots is handed the build's tables, `delayTablesOf`, and a build whose bounds nobody read is refused
  * rather than read at a guessed offset. A slot is empty when its key's high byte is `0xFF`,
- * which is the test the firmware's save makes, `0xE0D0`, section 305; an empty slot normally reads
+ * which is the test the firmware's save makes, `0xE0D0`; an empty slot normally reads
  * `0xFFFF`, and a clear interrupted after its first write leaves `0xFFxx`, which is empty all the same.
  *
  * Nothing here talks to a remote. `HarmonyRemote.readSetting` is the other half.
@@ -122,7 +122,7 @@ export function delaySettingsOf(
  *
  * @privateRemarks
  * A read where both carry one is refused: which of the two the firmware is using is decided by header bits nobody here has
- * re-derived, section 282, and guessing would compare a read against the wrong block.
+ * re-derived, and guessing would compare a read against the wrong block.
  */
 export function latestSettings(page: Uint8Array): Map<number, number> {
   const base = page.length === 2 * STORE_BLOCK_BYTES ? 0 : STORE_OFFSET_IN_PAGE;
@@ -166,7 +166,7 @@ export function delaySlots(
   for (const [table, first] of [['power on', tables.powerOn], ['inter device', tables.interDevice]] as const) {
     for (let slot = 0; slot < tables.slots; slot += 1) {
       const s = first + 4 * slot;
-      // Empty by the firmware's own test, the key's high byte alone, section 305.
+      // Empty by the firmware's own test, the key's high byte alone.
       if (at(s) === ERASED) continue;
       const key = (at(s) << 8) | at(s + 1);
       out.push({ table, slot, key, value: (at(s + 2) << 8) | at(s + 3) });
@@ -188,7 +188,7 @@ export const ACTIVE_BLOCK_HEADER: readonly number[] = [0xfc, 0xff, 0x00, 0x00];
 
 /**
  * What the store's two blocks will hold after `writes`, computed the way the 0.2 firmware appends,
- * section 304, plus how many records that takes. `store` is the two blocks exactly, 2048 bytes.
+ * plus how many records that takes. `store` is the two blocks exactly, 2048 bytes.
  *
  * The firmware's append, `0xDB60`, looks the setting up first and **writes nothing** when it already
  * holds the value; otherwise it programs the setting and the value at the first record from offset 4

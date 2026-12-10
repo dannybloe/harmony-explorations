@@ -19,15 +19,14 @@ import { indexOf, matchesAt, u8 } from '../support/bytes.ts';
  * +0x09  u16  0xEFBF
  * ```
  *
- * The field assignment was a search result, section 21: of the 48 permutations of the four date
+ * The field assignment was a search result: of the 48 permutations of the four date
  * bytes times two month bases times seven weekday offsets, exactly one is consistent with every
- * sample. **The search could not see how the day is counted**, section 322, because a day counted from
+ * sample. **The search could not see how the day is counted**, because a day counted from
  * 0 with a Sunday based weekday and a day counted from 1 with a Saturday based one accept the same
  * bytes, a day apart, on every stamp except one made on the 1st of a month, which stores a day of 0.
- * No container held one until 1 October 2026. The firmware settles it: every image read carries a
- * month end routine whose last valid day is 30 for a 31 day month and 29 for a 30 day one, and
- * Logitech's classic client writes the day minus one. So the day and the weekday both count from 0,
- * Sunday for the weekday, and this project read every date one day early until 3 October 2026.
+ * The firmware settles it: every image read carries a month end routine whose last valid day is 30
+ * for a 31 day month and 29 for a 30 day one, and Logitech's classic client writes the day minus one.
+ * So the day and the weekday both count from 0, Sunday for the weekday.
  */
 export const CLOCK_RECORD_SLOT = 3;
 export const CLOCK_COOKIE = new Uint8Array([0xdf, 0xad]);
@@ -36,7 +35,7 @@ export const CLOCK_RECORD_LENGTH = 11;
 /**
  * The section is three bytes longer than the record, and those three are zero in all nineteen
  * containers of the corpus. The record closes at `CLOCK_END`, so the tail is the section's own and
- * not part of the framing. `docs/findings.md` section 84.
+ * not part of the framing.
  */
 export const CLOCK_SECTION_LENGTH = 14;
 /** The seven fields of the slot 3 record sit here, after the `0xADDF` cookie. */
@@ -49,7 +48,7 @@ export const CLOCK_LAST_YEAR = CLOCK_FIRST_YEAR + 0xff;
 /**
  * The last valid **stored** day of `month` (0 = January) in year `2000 + yearOffset`, as the firmware
  * states it: 30 for a 31 day month, 29 for a 30 day one, and for February 28 when `yearOffset & 3` is
- * zero and 27 otherwise. Section 322.
+ * zero and 27 otherwise.
  *
  * Read out of the month end routine, which is the same code on all nine firmware images in the lab,
  * five architectures: the Harmony One 3.4 at `0x28072`, the Harmony 600 0.2 and the bench 650's 0.2
@@ -77,11 +76,9 @@ export function clockLastDayIndex(month: number, yearOffset: number): number {
  * the value carries no timezone: it is whatever clock wrote it. Going through `Date` would attach
  * one and then the golden vectors would depend on where the tests run.
  *
- * **The stored day is counted from 0 and the weekday from Sunday**, section 322, so the date is the
- * stored day plus one. This read the stored day as the date and the weekday as days since 1 January
- * 2000, which is the same bytes on every date the corpus held, so every date this project reported
- * was one day early and a stamp made on the 1st of a month, a stored 0, was refused outright. That
- * refusal is what exposed it.
+ * **The stored day is counted from 0 and the weekday from Sunday**, so the date is the
+ * stored day plus one. Reading the stored day as the date and the weekday as counted from a Saturday
+ * gives the same bytes a day early on every date but the 1st of a month, a stored 0.
  *
  * Undefined rather than an error for anything that does not fit: a stored day past the firmware's own
  * last index for its month, `clockLastDayIndex`, a date the calendar does not have, or a stored day of
@@ -158,13 +155,12 @@ export const FLASH_BASE_ALIGNMENT = 0x1000;
 /**
  * The flash address the container was linked for, anchored on the clock record.
  *
- * **This used to be `endAddr - (offsetOfEndMarker - offsetOfMagic)`, and that reading is
- * circular.** The base came out of the marker's position, and the check meant to validate it
- * asked whether `endAddr` lands on the marker, which it then always did. A check that cannot fail
- * is not a check, and this one hid a real error for as long as it existed: `H890-Bedroom-2` has
- * 864 bytes between the end its header declares and its end marker, so the subtraction returned a
- * base 864 too low and every pointer resolved 864 bytes late. That file is a damaged read rather than
- * a generator error, section 122, and `0x030000` is the base its repaired container verifies under.
+ * **Not `endAddr - (offsetOfEndMarker - offsetOfMagic)`, which is circular.** A base taken from the
+ * marker's position makes the check that `endAddr` lands on the marker always pass, and a check
+ * that cannot fail hides a real error: `H890-Bedroom-2` has 864 bytes between the end its header
+ * declares and its end marker, so the subtraction gives a base 864 too low and every pointer
+ * resolves 864 bytes late. That file is a damaged read rather than
+ * a generator error, and `0x030000` is the base its repaired container verifies under.
  * A wrong base does not fail, it
  * reads the neighbouring bytes.
  *
@@ -174,20 +170,15 @@ export const FLASH_BASE_ALIGNMENT = 0x1000;
  * 24 of the 27 containers it was measured over, the three misses being the damaged Harmony 890
  * reads below. Of those 24: 23 where the base was already established, spanning five architectures and
  * six bases, plus the one where the two readings disagree and this one agrees with the
- * independent fact that its trailer checksum fails. `docs/findings.md` section 117.
+ * independent fact that its trailer checksum fails.
  *
- * Undefined when the anchor is unavailable or ambiguous, so the caller falls back rather than
- * this guessing. This said "nothing in the corpus reaches that path"<!--superseded--> and **three
- * lab samples do**: `h890_config_2_rescan`, `h890_config_2_redump_2` and `h890_config_2_redump_3`,
- * all reads of one Harmony 890 whose clock record sits 54 bytes off the pointer that names it, so
- * no candidate is aligned and none survives. The fallback then returns `0x02FF94`, `0x02FEF2` and
- * `0x02FD78`, **none of them block aligned**, and `end_addr_points_at_end_marker` reports true for
- * each because the base came from the marker's own position. That is section 117's circularity,
- * still live inside the second arm of the `??`, which is why `flash_base_is_block_aligned` is a
- * check now: it is the one thing about a fallback base that can fail.
- *
- * `src/harmony/gspm.py` has carried the corrected sentence since section 122 and this copy did not,
- * which is the two copies rule caught in its documentation rather than in its arithmetic.
+ * Undefined when the anchor is unavailable or ambiguous, so the caller falls back rather than this guessing. **Three
+ * lab samples reach that path**: `h890_config_2_rescan`, `h890_config_2_redump_2` and `h890_config_2_redump_3`, all
+ * reads of one Harmony 890 whose clock record sits 54 bytes off the pointer that names it, so no candidate is aligned
+ * and none survives. The fallback then returns `0x02FF94`, `0x02FEF2` and `0x02FD78`, **none of them block aligned**,
+ * and `end_addr_points_at_end_marker` reports true for each because the base came from the marker's own position: a
+ * check that re-derives its own premise, live inside the second arm of the `??`. That is why
+ * `flash_base_is_block_aligned` is a check: it is the one thing about a fallback base that can fail.
  */
 export function recoverFlashBase(blob: Uint8Array, addresses: number[]): number | undefined {
   const clocks = findClockRecords(blob);
@@ -217,15 +208,13 @@ const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/;
  * bans for the opcode table: two copies of one derivation, both plausible, diverging quietly. So
  * there is one encoder, one decoder, and a test that walks the corpus asserting they are inverses.
  *
- * **The day is written counted from 0 and the weekday from Sunday**, section 322, which is how the
- * remote counts both. This wrote the day of the month itself until 3 October 2026, so every
- * configuration this project stamped set the remote's clock one day ahead: on the spare Harmony One
- * every save from section 242 on, and on the Harmony 650 every save from section 285 on. A round trip
- * never showed it, because the decoder made the same mistake in the other direction.
+ * **The day is written counted from 0 and the weekday from Sunday**, which is how the
+ * remote counts both. Writing the day of the month itself sets the remote's clock one day ahead, and
+ * a round trip does not show it if the decoder makes the same mistake in the other direction.
  *
  * The day of week is **computed** rather than taken from the caller, because `clockRecord` refuses a
  * record whose weekday disagrees with its date and that refusal is the reason to trust the whole
- * reading, section 21. So nothing here can produce a record our own reader would reject.
+ * reading. So nothing here can produce a record our own reader would reject.
  *
  * Undefined rather than an error, mirroring the decoder, so each caller can raise the error its own
  * layer promises. `edit.ts` turns it into an `EditError`.

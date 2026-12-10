@@ -4,7 +4,7 @@
  * remote that learns measures how long the lamp is lit and dark in turn; two hearings of one code never come out to the
  * microsecond, so a comparison needs a room, and this is the one room this project uses.
  *
- * **Two questions take it, and they are one question.** A learn keeps a code only once two presses agree, decision 61,
+ * **Two questions take it, and they are one question.** A learn keeps a code only once two presses agree,
  * `capturesAgree` in `@freeharmony-sdk/usb`; and the codec takes the part of a learned code a held key repeats from the
  * last two frames of one capture once they agree, `codeOfCapture` in `@freeharmony-sdk/config`. Both ask whether two
  * hearings of the same flashes and pauses are the same flashes and pauses, at the receiver's own resolution, so a

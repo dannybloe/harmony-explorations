@@ -73,16 +73,15 @@ const remote = new HarmonyRemote(
 
 try {
   // The wake up, retried, because a remote that has been idle loses the first command sent to it
-  // and here that loss would look like a byte reading zero. Section 88.
+  // and here that loss would look like a byte reading zero.
   let awake = false;
   for (let attempt = 1; attempt <= 4 && !awake; attempt += 1) {
     try {
-      // **Adopted rather than discarded, since section 139.** This called `getVersion` only to learn
-      // whether the remote was answering and threw the block away, so `readRam` never learned which
+      // **Adopted rather than discarded.** Calling `getVersion` only to learn whether the remote is
+      // answering and throwing the block away would leave `readRam` not knowing which
       // architecture it was talking to and its arch 9 refusal could not fire on a connected Harmony
       // 525: the tool would print zeros with nothing to say they are the window's rather than the
-      // memory's. Same shape as the bug section 118 records in `read-window.ts`, where the answer was
-      // already sitting in a reply the tool had received.
+      // memory's, while the answer sits in a reply the tool has received.
       // `getVersion` narrows the handle itself now, so this pair is belt and braces rather than the
       // mechanism: the fix moved into the library once it turned out the bench and the probe had the
       // same omission and no reason to know about it.
@@ -99,7 +98,7 @@ try {
   // is not known. Arch 14's is `0x07`, derived from the firmware, where libconcord and Logitech's
   // own client both name `0x06` as the RAM one and `0x07` as something else. On arch 12 and arch
   // 14 that naming is simply wrong about behaviour, but it is a reason to try `0x06` on an
-  // architecture where `0x07` answers nothing. `docs/findings.md` section 90.
+  // architecture where `0x07` answers nothing.
   const selector = number(cli.value('selector'), 'the selector') ?? MISC_RAM;
   const readOne = async (at: number): Promise<number> => {
     if (selector === MISC_RAM) return remote.readRam(at);

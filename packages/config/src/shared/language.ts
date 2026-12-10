@@ -21,9 +21,6 @@
  *
  * The same on every screen family, the Harmony One's and the Harmony 600, 650 and 700's, which is why it is here and
  * not in a family: which words a family has, and in which languages, is the family's.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 import type { Recipe } from '../recipe/recipe.ts';
 
@@ -33,9 +30,6 @@ const ENGLISH = 'en';
 /**
  * **A word a build drew in English because the language it builds in has no such word**: the family's words it was
  * asked of, the language, and the word by its key in the family's file, `OneWords` or `FourSlotWords`.
- *
- * @privateRemarks
- * R94.
  */
 export interface Untranslated {
   readonly family: string;

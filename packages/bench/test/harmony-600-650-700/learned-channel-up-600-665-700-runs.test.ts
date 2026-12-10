@@ -1,6 +1,6 @@
 /**
- * A code the Harmony 600, the Harmony 665 and the Harmony 700 each learned, built into a device and sent by the unit,
- * R55: the KPN box's Channel Up, learned by each unit off the box's own remote, given to the KPN's ChannelUp of each
+ * A code the Harmony 600, the Harmony 665 and the Harmony 700 each learned, built into a device and sent by the unit:
+ * the KPN box's Channel Up, learned by each unit off the box's own remote, given to the KPN's ChannelUp of each
  * unit's activity keys setup through the toolkit, written to the unit through its adoption record and run on the
  * infrared monitor with the remote pointed at the receiver. The Harmony 650's run of the same key is
  * `learned-channel-up-runs.test.ts` beside this file; the spare Harmony One, run in the same bench test, is
@@ -39,7 +39,7 @@
  * a learned code on a screen button or as an input's step, which this run did not send. **Which architectures**: the
  * Harmony 600 on application 0.2, the 665 on 0.5 and the 700 on 2.8, one unit and one run each.
  *
- * **Sources checked first**: the units' test notes, "A learned code sent by the 600", "by the 665" and "by the 700";
+ * **Sources checked first**: "by the 700";
  * the 650's run of the same key beside this file. Logitech's client was not consulted: the question is what a
  * configuration of ours does on a remote.
  *

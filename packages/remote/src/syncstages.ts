@@ -151,7 +151,7 @@ export interface Reporter {
    */
   readonly leftOut: (activities: readonly LeftOutActivity[]) => void;
   /**
-   * The names the build cut short, said once in the journal by the build and on every outcome after it, decision 54, in
+   * The names the build cut short, said once in the journal by the build and on every outcome after it, in
    * the one place every path says it, as the activities left out are.
    */
   readonly cutNames: (names: readonly CutName[]) => void;
@@ -280,7 +280,7 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
  * The curve is the new configuration's because that is what the remote judges itself by once the sync is done, and a
  * person deciding whether to sync wants to know whether the remote will then run. It is also the curve the remote
  * holds now wherever its configuration is Logitech's or ours: every compile of Logitech's carries its model's one, on
- * 13 of 13 compiles of the Harmony 600, 650 and 700 (findings section 347) and 19 of 19 of the One (section 407), and
+ * 13 of 13 compiles of the Harmony 600, 650 and 700 and 19 of 19 of the One, and
  * the 665's compile the 650's wiring byte for byte (`config/test/families/harmony-600-650-700/harmony665.test.ts`),
  * and every build of ours carries the same, `test/read/battery.test.ts`.
  */
@@ -354,7 +354,7 @@ export function savedDelaysReport(
  *
  * **The models are compared, not the printings**, `sameModel`. A document of either printing of a Harmony One, 600,
  * 650 or 700 is for a remote of either, since the two are one remote whose keys carry other words, and the
- * configuration written states the number the remote reports, decision 23, `BuildSources.skin`. **For a file the
+ * configuration written states the number the remote reports, `BuildSources.skin`. **For a file the
  * enumeration names the model and not the printing**: a Harmony 300 of either printing enumerates with the family's
  * base skin, 78, and states its own in its identity file, `reference/remotes/harmony-300/usb.md`. So the printing is
  * the write's to compare, against the skin the remote's identity file states, once it is opened.
@@ -400,9 +400,9 @@ interface CheckAndBuildOptions {
 /**
  * The `check` and `build` phases, the same for every path: the document's check, refused on its first error with the
  * count of the rest, and the build from the request's sources, stating the remote's skin where `options` gives it, which leaves out the activities the document switches
- * off, R92, and those that use no device, decision 44, and says which and why, in the journal and on the outcome. A
- * note of the check, such as an activity with no device, stops nothing. `inject` lets the pretend remote stand in for a
- * document that fails either; an attached sync passes none.
+ * off, and those that use no device, since an activity is never invalid, and says which and why, in the journal and on
+ * the outcome. A note of the check, such as an activity with no device, stops nothing. `inject` lets the pretend remote
+ * stand in for a document that fails either; an attached sync passes none.
  */
 export function checkAndBuild(
   r: Reporter,
@@ -432,7 +432,7 @@ export function checkAndBuild(
   if (buildFails !== undefined) return { outcome: r.refused(buildFails) };
   let built: Built;
   try {
-    // The number the configuration states is the remote's where the path gives it, decision 23, so a document of the
+    // The number the configuration states is the remote's where the path gives it, so a document of the
     // other printing builds as the remote's printing, `BuildSources.skin`.
     built = buildFromRecipe(document, skin === undefined ? request.sources : { ...request.sources, skin });
   } catch (error) {

@@ -33,11 +33,10 @@
  * the file differing from the function's edit anywhere but the stamp.
  *
  * **What this does not show**: that the television switches off, since no television was at the bench; any model but the
- * 650. The Harmony 650 had sent a long press version of a power off before, from a build of ours, in a run no test holds,
- * `docs/test-notes/harmony-650.md`, "The Plasma's power keys send the long press version"; this is the first time the
- * function's edit of a Logitech compile went to a remote.
+ * 650. The Harmony 650 had sent a long press version of a power off before, from a build of ours, in a run no test
+ *      holds; this is the first time the function's edit of a Logitech compile went to a remote.
  *
- * **Sources checked first**: the unit's test notes; `longpress.test.ts` and `src/edit/longpress.ts`; the 650's run tests
+ * **Sources checked first**: `longpress.test.ts` and `src/edit/longpress.ts`; the 650's run tests
  * beside this file, whose readers of a run and the log this uses, `runs650.ts`. Logitech's client was not consulted: the
  * edit is ours and the compile is Logitech's as their service built it. **Which architectures**: the Harmony 650 on
  * application 0.2, one unit, one run.

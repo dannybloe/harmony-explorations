@@ -30,7 +30,7 @@ export interface AllOffList {
 }
 
 /**
- * The list that switches every device off when no activity is left running, section 280.
+ * The list that switches every device off when no activity is left running.
  *
  * **It is reached from the idle key map**, the one base slot 9 entry `handlerSetRoles` calls
  * `idle`, which the remote installs when an activity ends: its enter list maps `CurrentLocation`
@@ -95,13 +95,13 @@ export function allOffList(c: Container): AllOffList | undefined {
  * The values an inter device delay table has a case for, 0 to 20 tenths of a second, **in the order
  * the compiler stores them**, which is `compilerCaseOrder`'s: 0 to 15, 17, 16, 19, 18, 20, on every
  * table of the kind, and each case's program sits in the same order. A variable holding more than 20
- * matches no case and queues nothing. This was a literal list until section 319 generated it.
+ * matches no case and queues nothing. Generated rather than written as a literal list.
  */
 export const INTER_DEVICE_DELAY_VALUES: readonly number[] =
   compilerCaseOrder(Array.from({ length: 21 }, (_, value) => value));
 
 /**
- * What an arch 14 command does before it sends, read whole, section 287.
+ * What an arch 14 command does before it sends, read whole.
  *
  * ```
  * send list    [0x7F load, 0x7D (group << 8) | record, 0x7C (group << 8) | amount]
@@ -115,7 +115,7 @@ export const INTER_DEVICE_DELAY_VALUES: readonly number[] =
  * `condition` named by a second list and one `delay` per device. `start` is one variable per
  * configuration, which every list that writes it sets to 1 and back to 0 inside itself. Those lists
  * are an activity's handler lists, the Off key map's two, which are All Off, and the Help screens'
- * enter handlers, and no device mode record names one, section 335; so the delay is queued in an
+ * enter handlers, and no device mode record names one; so the delay is queued in an
  * activity's start, in All Off and in Help and not for a device's own command pressed in device mode,
  * and the bench Harmony 650 waits it in a start and in All Off. `variable` is the device's `InterDeviceDelay_<identifier>`, and `table` a base slot 14
  * record whose case for each value queues that many tenths for the device's group through
@@ -189,20 +189,20 @@ export function sendPreludes(c: Container): SendPrelude[] {
  */
 const SEND_PRELUDE_LOADED = 1;
 /**
- * A prelude's `load` operand, built rather than copied, section 319: `0x1F` sub opcode `0xFB`, load
+ * A prelude's `load` operand, built rather than copied: `0x1F` sub opcode `0xFB`, load
  * the byte register, with 1. `0xFB01` on 6100 preludes of 6100 send lists over the thirteen arch 14
  * compiles, where each configuration's own lists are counted and the Harmony 700 pair twice.
  */
 export const SEND_PRELUDE_LOAD = (BYTE_REGISTER_LOAD << 8) | SEND_PRELUDE_LOADED;
-/** `0x71`'s comparison field, operand bits 8 to 11, for equality with the byte register; section 34. */
+/** `0x71`'s comparison field, operand bits 8 to 11, for equality with the byte register. */
 const CONDITION_EQUAL = 0;
 /**
- * A prelude's `condition` operand for a configuration whose start sequence variable is `start`,
- * section 319: compare `start` for equality with what `load` put in the byte register, one arm, so
+ * A prelude's `condition` operand for a configuration whose start sequence variable is `start`:
+ * compare `start` for equality with what `load` put in the byte register, one arm, so
  * the delay list runs only while a list raising that variable runs, which is an activity's start, All
- * Off or a Help screen, section 335. Every bit but the variable's is a constant: the high byte is 0 on
+ * Off or a Help screen. Every bit but the variable's is a constant: the high byte is 0 on
  * 6100 of 6100, and the low byte is the variable each configuration's activities set to 1 at the head
- * of their start and back to 0 at its foot, section 289.
+ * of their start and back to 0 at its foot.
  */
 export function sendPreludeCondition(start: number): number {
   if (!Number.isInteger(start) || start < 0 || start > 0xff) {
@@ -244,8 +244,8 @@ export function interDeviceDelayCases(c: Container, table: number): InterDeviceD
 
 /**
  * The most a single `0x7C` quantity carries in a power on delay table, in tenths: a larger value is
- * spelled as that many hundreds and a remainder, on every case of every such table here, section
- * 288. Section 70's queue folds a quantity into the entry before it only while that entry is below
+ * spelled as that many hundreds and a remainder, on every case of every such table here. The
+ * firmware's queue folds a quantity into the entry before it only while that entry is below
  * 100, which is the same number seen from the firmware's side; that the compiler splits because of
  * it is an inference.
  */
@@ -257,8 +257,8 @@ export const POWER_ON_DELAY_CHUNK = 100;
 export const POWER_ON_DELAY_CASES = 451;
 /**
  * The values a power on delay table has a case for, in the order the compiler stores them, which is
- * `compilerCaseOrder`'s, section 319: one order on all 71 power on tables of the thirteen arch 14
- * compiles. The composer copied it off the configuration's own tables until then.
+ * `compilerCaseOrder`'s: one order on all 71 power on tables of the thirteen arch 14
+ * compiles.
  */
 export const POWER_ON_DELAY_VALUES: readonly number[] =
   compilerCaseOrder(Array.from({ length: POWER_ON_DELAY_CASES }, (_, value) => value));
@@ -274,7 +274,7 @@ export const POWER_ON_DELAY_VALUES: readonly number[] =
  * which `powerOnInstructions` reads.
  *
  * @privateRemarks
- * section 288. Measured on the four distinct arch 14 configurations of the corpus, the second Harmony 700
+ * Measured on the four distinct arch 14 configurations of the corpus, the second Harmony 700
  * configuration repeating the first: the on list runs a send list of the device and then the delay list on 15 of
  * the 15 devices with a `Power` variable; two televisions carry one more instruction between them and one video
  * recorder a third call after; the off transition sends the same code as the on list on 5 of the 15. Arch 8, 9 and
@@ -423,9 +423,6 @@ export interface DeviceDelays {
    * `variable` is the Harmony 600, 650 and 700's: a state variable in base slot 13 whose name carries
    * Logitech's device identifier. `instruction` is the Harmony 880 and 885's, the Harmony 525's and the
    * Harmony One's: a `0x7C` inline in the action list that switches the device on.
-   *
-   * @privateRemarks
-   * Section 235.
    */
   source: 'variable' | 'instruction';
   /** Tenths of a second between switching the device on and sending it anything. */
@@ -457,7 +454,7 @@ export const POWER_PROPERTY = 'Power';
 
 /**
  * The base slot 13 property whose value is the input a device is set to, the same split as
- * `POWER_PROPERTY`. Section 313's rule for tag 5, picking the running activity again, is stated in
+ * `POWER_PROPERTY`. The rule for tag 5, picking the running activity again, is stated in
  * these two words: every input write of the start stays and every power write goes.
  */
 export const INPUT_PROPERTY = 'Input';
@@ -491,7 +488,7 @@ const POWER_ON = 1;
  *    own separator: `A/V_Switch` is drawn `A/V Switch`.
  *
  * 19 of 19 devices across the four arch 14 containers that carry delay variables, ids distinct, and
- * three of those devices were chosen by us before the config was compiled. Section 234.
+ * three of those devices were chosen by us before the config was compiled.
  */
 export function deviceIdOfGroup(c: Container): Map<number, number> {
   const out = new Map<number, number>();
@@ -564,11 +561,9 @@ export function deviceIdOfGroup(c: Container): Map<number, number> {
  * group is left out rather than reported with a guessed name.
  *
  * @privateRemarks
- * **This is the answer to a question that was asked the wrong way round for weeks.** The roadmap
- * carried "which base slot 15 group holds a device's delays" as the last reading before the first<!--superseded-->
- * write that changes something, and base slot 15 holds no such group: its shape and its values are
+ * **Base slot 15 holds no group of a device's delays**: its shape and its values are
  * per **model**, identical across containers with 0, 1, 3, 4, 6 and 7 devices, and the two
- * containers that share a device count are the two that share a model. Section 234.
+ * containers that share a device count are the two that share a model.
  *
  * The delays are ordinary state variables in base slot 13, eight per device, and the value is the
  * record's `first`, which is both what the generator wrote and what the firmware seeds the running
@@ -581,9 +576,6 @@ export function deviceIdOfGroup(c: Container): Map<number, number> {
  *
  * A device with no join to a group is left out rather than reported with a guessed name, because
  * the caller wants a device and half of one is worse than none.
- *
- * @privateRemarks
- * section 138.
  */
 export function deviceDelays(c: Container): DeviceDelays[] {
   const byId = new Map<number, Map<string, number>>();
@@ -646,9 +638,9 @@ export interface PowerOnInstruction {
  *
  * **Arch 8, 9 and 12 keep a device's power on delay in the action list rather than in a variable**,
  * and this is where. A device's `Power` variable has a transition from 0 to 1 carrying one action
- * list instruction, section 86; that list sends the power code through a nested list and then, at
- * its own top level, carries exactly one `0x7C` naming the same infrared group. Section 70 read
- * `0x7C` as a per device quantity and left its unit open; it is tenths of a second, section 235.
+ * list instruction; that list sends the power code through a nested list and then, at
+ * its own top level, carries exactly one `0x7C` naming the same infrared group. `0x7C` is a
+ * per device quantity, and its unit is tenths of a second.
  *
  * **Top level only, and that is the whole rule.** The nested list that sends the code carries a
  * `0x7C` of its own with the value 1, one per send, and a reader that walked into it would sum the
@@ -693,9 +685,6 @@ export function powerOnInstructions(c: Container): Map<number, PowerOnInstructio
  * that reads one way, and absent otherwise, `deviceTimings`. What a build from a document writes where the catalogue's
  * or a person's delay goes, `Family.buildsTiming`, read back, so a configuration of Logitech's and a build of ours are
  * read alike.
- *
- * @privateRemarks
- * R16.
  */
 export interface DeviceTimingRead {
   /**
@@ -775,9 +764,6 @@ export function deviceIdentifiers(c: Container): Map<number, number> {
  * as `deviceDelays` leaves it out. Read alike on every architecture a document family builds for, the variables being
  * the Harmony 600, 650 and 700's alone, so a build of ours and Logitech's compile it was taken over from can be held
  * side by side and a takeover can state where the two differ.
- *
- * @privateRemarks
- * R16.
  */
 export function deviceTimings(c: Container): Map<number, DeviceTimingRead> {
 
@@ -860,7 +846,7 @@ export interface DelayReach {
   /**
    * How many further commands this activity sends to that same device after queueing the delay.
    *
-   * **Zero means the delay is never felt**, section 236: the queue holds back a command only when an
+   * **Zero means the delay is never felt**: the queue holds back a command only when an
    * earlier entry names the same group, so a quantity with nothing behind it runs down in the
    * background while other devices carry on.
    */
@@ -870,12 +856,11 @@ export interface DelayReach {
 /**
  * Every activity's power on delay per device, with the thing that decides whether it does anything.
  *
- * **This is section 236's claim in executable form.** The number in the config is not a pause in the
+ * **This is the send queue's rule in executable form.** The number in the config is not a pause in the
  * start sequence: the firmware's send queue tags every entry with a device and emits a command only
  * when no earlier entry names the same device, so a delay stalls exactly one thing, the next command
  * to its own device. An activity that sends a device its power code and nothing else therefore
- * cannot show that device's delay, however large it is, which is what the hardware measurement of
- * 1 September 2026 found the hard way.
+ * cannot show that device's delay, however large it is, which a measurement on a remote showed.
  *
  * Arch 14 (Harmony 600 and 700) keeps a power on delay in a state variable rather than inline, so
  * `powerOnInstructions` is empty there and so is this.

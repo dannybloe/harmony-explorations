@@ -86,21 +86,19 @@ const ROCKERS: readonly Rocker[] = [
 /**
  * The keys.
  *
- * `scan` is present on 41 keys and stated nowhere else, with `scanFrom` naming the archive section behind
- * each. 36 were decoded from the calibration configuration and named by Logitech's button maps for it,
- * section 133, and until plan 009's step 3.3 they were a table in `reference/button-maps.md` that this
- * file had to agree with. **The four arrow keys were two pairs of candidates**: the drawing says which is
+ * `scan` is present on 41 keys and stated nowhere else, with `scanFrom` naming the source behind
+ * each. 36 were decoded from the calibration configuration and named by Logitech's button maps for it.
+ * **The four arrow keys are two pairs**: the drawing says which is
  * `DirectionUp` and which is `UpArrow`, and no decoding says which scan is which, because both send one
- * command in every activity of both calibration configs. The devices' own maps decide them, section 323:
+ * command in every activity of both calibration configs. The devices' own maps decide them:
  * they state `DirectionUp` and `DirectionDown` and no arrows, and each device's own record binds 50 and
  * 42 and leaves 26 and 27 unbound, so 26 is `UpArrow`, 27 `DownArrow`, 50 `DirectionUp` and 42
  * `DirectionDown`, the pairing the four slot family's activity key rules use. **Help is scan 3**: every
- * activity of Logitech's arch 14 compiles binds its release there and no device map binds it, section 333,
- * and the firmware gives scan 3 a repeat timer of its own, section 340.
+ * activity of the Harmony 600, 650 and 700 that Logitech compiles binds its release there and no device
+ * map binds it, and the firmware gives scan 3 a repeat timer of its own.
  *
- * Not carried, though measured: the four screen corners and the centre key below the screen, sections
- * 285 and 311, and the activity keys, section 314. Plan 009 settled the arrow pairs and Help here and
- * left those for a change of their own, which `reference/remotes/harmony-600/keys.md` lists.
+ * Not carried, though measured: the four screen corners and the centre key below the screen, and the
+ * activity keys, which `reference/remotes/harmony-600/keys.md` lists.
  *
  * `marks` are the document's own symbols, at the document's own places. A key with marks has no `icon`,
  * and the only keys that have one are the four teletext keys, where the mark is a colour a line drawing

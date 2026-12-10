@@ -35,8 +35,7 @@
  * **What this does not show**: a count on a device whose codes' family states a count of its own, which the build refuses
  * (`cataloguePressRepeats`); a count of 1, 2 or 0; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`, "Keys chosen, steps of their own, a
- * repeat count and an activity switched off"; `reference/config-format/infrared-records.md`, "Once, held and tail"; the
+ * **Sources checked first**: `reference/config-format/infrared-records.md`, "Once, held and tail"; the
  * codec's rule for a device's count, `cataloguePressRepeats` in `packages/config/src/compose/cataloguecodes.ts`;
  * `tuned-commands-runs.test.ts`, whose reading of the log this follows. Logitech's client was not consulted: the
  * question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.2,

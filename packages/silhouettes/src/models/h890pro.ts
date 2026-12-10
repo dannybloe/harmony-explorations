@@ -11,8 +11,7 @@
  * Pro's, and so do the 880 Pro's six keys: `MUTE`, a down triangle, an up triangle and `PREV` at the bottom of
  * the band, `SOUND` on the left edge key and `PICTURE` on the right. That word, read upwards, runs from 334 up
  * to about 309 in the 885 frame, the last three letters faint in the photograph's highlight, and is centred on
- * the key; the 880 Pro's is placed by this reading. This said the 880 Pro prints `PIC` there<!--superseded-->
- * until somebody who knows that remote corrected it. What differs:
+ * the key; the 880 Pro's is placed by this reading. What differs:
  *
  * * **The nameplate reads `HARMONY 890 PRO`**, at the 880 Pro's place and width.
  * * The direction pad is dark on this photograph where the 880 Pro's is silver. A colour, which a drawing does

@@ -1,5 +1,5 @@
 /**
- * **A key given a sequence and a device mode key given nothing, heard on a Harmony 650**, R31 and R32 for the 650, and
+ * **A key given a sequence and a device mode key given nothing, heard on a Harmony 650**, and
  * two delays a document states, a delay after an input change and a delay between commands, as the build holds them and
  * as far as the run's timings show them: the removals setup with four changes, synced to the bench unit through its
  * adoption record and run on the infrared monitor.
@@ -26,13 +26,13 @@
  *    after, as the learned key run's All Off of the same activity heard it too. The walk reads the build's delays, and
  *    the unit holds saved delays of its own, the KPN's delay between devices of 1.0 second among them by the bench
  *    test's description; whether that is why is not settled here.
- * 3. **A key given a sequence, R31**: the walk sends the LG TV's code 65 twice from TV kijken's Channel Up, the copy of
+ * 3. **A key given a sequence**: the walk sends the LG TV's code 65 twice from TV kijken's Channel Up, the copy of
  *    its Mute the build keeps for the sequence's step, stored alike with the Mute's own code 38. The run heard two
  *    presses of two frames each, both named as codes 38 and 65 alike, 324 ms apart start to start by the host's clock,
  *    the silence the receiver read between them 214 ms. With the run of keys chosen in an activity before it,
  *    `key-choices-runs.test.ts`, where TV kijken's Channel Up given the Denon's Mute sent it and its Channel Down given
  *    nothing sent nothing, a key in an activity has now been heard given each of the three a person can give it.
- * 4. **A device mode key given nothing, R32**: the walk sends nothing from the KPN's Channel Up in device mode, and the
+ * 4. **A device mode key given nothing**: the walk sends nothing from the KPN's Channel Up in device mode, and the
  *    run holds no press in that step and the monitor's log, a second file written by another path, no frame; the KPN's
  *    Channel Down beside it, which nobody chose, sent its own code, one press of four frames. With the run of keys
  *    chosen before it, where the KPN's own Volume Up given the Denon's VolumeUp sent it, a device mode key has been
@@ -49,7 +49,7 @@
  *    removals run, whose build held the definition's 1.0 second, had 4556 and 3181 ms: within a tenth of a second of
  *    each other, with 3.0 seconds more stated. The walk sends the Denon's input as its last code of that start. The two
  *    Mutes of the sequence came 324 ms apart, against 1.5 seconds stated for the LG TV, at the quantity of 1 their list
- *    carries. So neither delay showed where this run listened. Why, by the 0.2 build's reading, is the test notes' and
+ *    carries. So neither delay showed where this run listened. Why, by the 0.2 build's reading, is
  *    `reference/architectures/harmony-600-650-700/compiler.md`'s: a send's quantity is waited after its code and holds
  *    back only that device's next code. No test here asserts that reading.
  *
@@ -64,14 +64,11 @@
  * document differing from the one before in anything but the four changes; a delay the document states missing from the
  * build's quantities, or another device's quantity moving; the run holding whole against the build before.
  *
- * **What this does not show**: that either delay is waited where a person would notice it, which the test notes leave
- * open and later runs pursue; a key given a sequence in device mode; a delay put back to its default heard after one
- * stated. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and 700 build
- * the same and have not run it.
+ * **What this does not show**: that either delay is waited where a person would notice it, which later runs pursue; a
+ * key given a sequence in device mode; a delay put back to its default heard after one stated. **Which architectures**:
+ * the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and 700 build the same and have not run it.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`, "A delay after an input change, a
- * delay between commands, a key given a sequence and a device key given nothing", and "Keys chosen, steps of their own,
- * a repeat count and an activity switched off"; `reference/config-format/actions.md` for the quantity beside a send;
+ * **Sources checked first**: `reference/config-format/actions.md` for the quantity beside a send;
  * `reference/how-a-harmony-works.md` for the two maps; the codec's tests of a key choice's build,
  * `packages/config/test/families/harmony-600-650-700/recipekeys.test.ts`; the runs tests beside this one, whose helpers
  * it uses. Logitech's client was not consulted: the question is what a configuration of ours does on a remote.

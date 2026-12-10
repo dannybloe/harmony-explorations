@@ -1,21 +1,18 @@
 /**
- * **What our record says of a document, and a document held against a record**, decision 52. A configuration of ours
+ * **What our record says of a document, and a document held against a record**. A configuration of ours
  * carries a record of the document it was built from, `container/ourrecord.ts`: the document's id and a checksum of it,
  * and per device and activity what a takeover needs to start from. The document stays with the application; this is how
  * the application finds it again, `matchRecord`, and what the build writes into the record, `recordContentOf`.
  *
  * **The checksum is of the document as the application holds it**, SHA-256 over its canonical JSON, `canonicalJson`:
  * the same document gives the same checksum whatever order its members were written in and after a save to a file and a
- * read again. It is no rail and names no unit, decision 47: it says whether a document is the one a configuration was
+ * read again. It is no rail and names no unit: it says whether a document is the one a configuration was
  * built from, and nothing about the remote. **One thing of the document is left out of it**: the note on each device of
  * the library entry it was copied from, `RecipeDevice.copiedFrom`, which no build reads and which changes when a device
  * is put on the shelf, its entry renamed or the same content taken under another note, none of which changes what a
  * remote does. Everything else of the document is in it.
  *
  * Loads anywhere and asks the host for nothing: the digest is the codec's own, `sha256Hex`.
- *
- * @privateRemarks
- * Decision 52; R3.
  */
 import { canonicalJson, type OurRecord, type OurRecordContent } from '../container/ourrecord.ts';
 import { sha256Hex } from '../support/bytes.ts';
@@ -27,9 +24,6 @@ import { CODE_LEARNED } from './learning.ts';
  * left out, `withoutLibraryNotes`, as 64 hex digits. The one place a document is held against what a remote was built
  * from: the build writes it into our record and `matchRecord` compares with it, so a sync that compares what it built
  * with what the remote holds compares it too. Refuses, with `OurRecordError`, a value JSON cannot write.
- *
- * @privateRemarks
- * Decision 52; decision 58.
  */
 export function documentChecksum(document: unknown): string {
   return sha256Hex(new TextEncoder().encode(canonicalJson(withoutLibraryNotes(document))));
@@ -113,9 +107,6 @@ export function recordContentOf(document: Recipe, held: unknown): OurRecordConte
  * checksum is not, so it is that document edited after the build; `another-document` otherwise, a document without an
  * id among them unless its checksum is the record's. An application holding several documents asks of each and opens the
  * one that is the same, or the one changed since, before it offers to take the remote over.
- *
- * @privateRemarks
- * Decision 52; R3.
  */
 export function matchRecord(
   record: OurRecord,

@@ -1,7 +1,7 @@
 /**
- * The settings store over USB and in a lab dump, sections 303 and 304.
+ * The settings store over USB and in a lab dump.
  *
- * The read and the write were both sent to the Harmony 600, sections 304 and 305. The
+ * The read and the write were both sent to the Harmony 600. The
  * scripted tests pin what this library sends and what it accepts, the lab tests pin the reader that a
  * read over USB is compared against and the prediction a write's read back is compared against, and
  * the subprocess tests pin the write's rail with its two flags on.
@@ -19,10 +19,10 @@
  * **The settings write's rail takes the build's tables too.** On the Harmony 650's 0.4, the Harmony 665's 0.5
  * and the Harmony 700's 2.8 the write's path is the 0.2 builds' with its data moved, read in
  * `tests/harmony_600_650_700/test_arch14_write_target.py`, so the rail names those builds beside 0.2, and a
- * write may name the first five slots of each of a 0.2 build's two tables, the slots section 303 read the
- * meaning of, and all eight of each of a later build's, `SETTINGS_WRITE_SLOTS`. Setting `0x20` is a 0.2
- * build's third inter device slot and a later build's first, so the set is judged in the build's shape, and a
- * setting past a build's tables is refused on every build.
+ * write may name the first five slots of each of a 0.2 build's two tables, the slots whose meaning is read, and
+ * all eight of each of a later build's, `SETTINGS_WRITE_SLOTS`. Setting `0x20` is a 0.2 build's third inter device
+ * slot and a later build's first, so the set is judged in the build's shape, and a setting past a build's tables
+ * is refused on every build.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -213,7 +213,7 @@ test('a settings read is refused off arch 14 and on an unpinned remote, and send
   }
 });
 
-test('the Harmony 600\'s store in the lab holds the two saved delays section 303 found',
+test('the Harmony 600\'s store in the lab holds the two saved delays the bench found',
      skipUnless('h600_internal_ff_region'), () => {
   // The 600 runs a 0.2 build.
   const latest = latestSettings(require_('h600_internal_ff_region'));
@@ -221,8 +221,7 @@ test('the Harmony 600\'s store in the lab holds the two saved delays section 303
     { table: 'power on', slot: 2, key: 0x0edc, value: 10 },
     { table: 'inter device', slot: 2, key: 0x0e26, value: 15 },
   ]);
-  // Every other delay setting is erased, the sixth slots' too, and setting 0x80's latest value is 0xFE,
-  // section 282.
+  // Every other delay setting is erased, the sixth slots' too, and setting 0x80's latest value is 0xFE.
   const erased = delaySettingsOf(SIX).filter((s) => (latest.get(s) ?? 0xff) === 0xff);
   assert.equal(erased.length, 40);
   assert.equal(latest.get(0x80), 0xfe);
@@ -408,7 +407,7 @@ test('with both flags, each condition of the settings write refuses by itself an
 
 test('the Harmony 600\'s store read back after the clear is the prediction, byte for byte',
      skipUnless('h600_settings_before_clear', 'h600_settings_after_clear'), () => {
-  // Section 305: four writes sent, and the two blocks read back afterwards. The same comparison the
+  // Four writes sent, and the two blocks read back afterwards. The same comparison the
   // script made on the bench, made again here out of the filed bytes rather than its journal.
   const before = require_('h600_settings_before_clear');
   const after = require_('h600_settings_after_clear');

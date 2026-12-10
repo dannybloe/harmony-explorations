@@ -44,7 +44,7 @@
  * model but the 650; and where the firmware fires a move from any value on the 650's application 0.4, which is read on
  * the 0.2 builds and the Harmony One's alone. The run shows that such a move is sent again on this unit.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the codec's test of the build,
+ * **Sources checked first**: the codec's test of the build,
  * `packages/config/test/compose/alwayssend.test.ts`; `reference/config-format/state.md` for which moves a write fires;
  * `takeover650.test.ts`, whose walk this uses. Logitech's client was not consulted: the question is what a configuration
  * of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run each way.

@@ -1,21 +1,18 @@
 /**
- * The metadata archive a configuration carries, section 260.
+ * The metadata archive a configuration carries.
  *
- * **A config can name its own devices and commands, and two architectures do it.** Everywhere else in
- * this repository a command is a number: a record in base slot 5 with no name anywhere, which is why
- * section 229 had to identify a device by the numbers its records decode to and then look the name up
- * in a 2.2 GB catalogue. Arch 16 (Harmony 300 and 350) does not need any of that. It carries a **ZIP
- * archive** holding one file, `MetaData.xml`, and that file lists every device by name and
+ * **A config can name its own devices and commands, and two architectures do it.** Everywhere else in this repository a
+ * command is a number: a record in base slot 5 with no name anywhere, so a device is identified by the numbers its
+ * records decode to and its name looked up in a 2.2 GB catalogue. Arch 16 (Harmony 300 and 350) does not need any of
+ * that. It carries a **ZIP archive** holding one file, `MetaData.xml`, and that file lists every device by name and
  * every command by index and name.
  *
  * The framing is a `u32` length and then the archive, and it is the same on both architectures that
  * have one. **Each gives it a slot of its own and neither slot is a base slot**: raw 13 on arch 16 and
- * raw **3** on arch 10 (Harmony 890 and 895), which is one of the eight raw slots sections 178 to 184
- * placed no base slot on and left unexplained. This file said arch 10 parked it in implied space for
- * about an hour, on the strength of comparing a slot's offset against the ZIP signature rather than
- * against the length word four bytes before it.
+ * raw **3** on arch 10 (Harmony 890 and 895), one of the eight raw slots no base slot is placed
+ * on. A slot's offset lands on the length word, four bytes before the ZIP signature.
  *
- * **The names are not a drop in replacement for section 229's catalogue matching**, which is the
+ * **The names are not a drop in replacement for matching against the catalogue**, which is the
  * limit to keep in view: the archive names more commands than the container holds records, 61 against
  * 52 on the one device where both can be counted, and its device order is not the group order, since
  * its third device is group 3 and group 2 is empty. So it says what a command is **called** and not
@@ -234,7 +231,7 @@ function escaped(text: string): string {
 
 /**
  * The time a ZIP entry states, in the MS-DOS form a ZIP header holds: two seconds' resolution, years from 1980 to
- * 2107. Which time an archive should state is a choice, plan 011 step 4; this is only its spelling.
+ * 2107. Which time an archive should state is a choice; this is only its spelling.
  */
 export interface ZipTime {
   readonly year: number;
@@ -314,8 +311,8 @@ export function metadataZipTime(zip: Uint8Array): ZipTimeWords {
  * One `Device` element as the Harmony 300 and 350's archives spell it: the name, the `Index`, the `DeviceId`, and
  * the commands sorted by character code, numbered from 0, or `<Commands/>` where there are none. Measured over the
  * seven Logitech files of the family, 32 devices, whose command names are sorted and distinct in every one, and two of
- * whose devices name no command, `metadatabuild.test.ts`; this wrote an open and a close tag for a device with no
- * command until the archive was built whole and those two were met.
+ * whose devices name no command, `metadatabuild.test.ts`, which take the empty
+ * element rather than an open and a close tag.
  */
 export function metadataDeviceElement(name: string, index: number, deviceId: number, commands: readonly string[]): string {
   const names = [...new Set(commands)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -357,7 +354,7 @@ const FIRST_DEVICE_ID = 1;
  * that order, numbered from 0, and the archive is the configuration's last section. In all seven Logitech files of
  * the family read, five Harmony 350 and two Harmony 300, 32 devices: `Index` is the device's position in the
  * archive, and `DeviceId` ascends strictly along it; in the one account whose replies are in the lab, the test
- * setup's, `DeviceId` is the account's number for the device, 8 of 8, section 260. A composed device has no account,
+ * setup's, `DeviceId` is the account's number for the device, 8 of 8. A composed device has no account,
  * so it is given the next number above the archive's highest, which keeps the order every file shows,
  * `FIRST_DEVICE_ID`; this once omitted `DeviceId`, a file Logitech never produced.
  *

@@ -49,7 +49,7 @@
  * press; a lead in; the hold of the plasma's Mute, which the bench test's plan named and the run did not hold; any
  * model but the 650; how long a person held each key, which nothing records.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; `reference/infrared/sending.md`,
+ * **Sources checked first**: `reference/infrared/sending.md`,
  * "How many times a press sends a code" and the stated hold; `reference/config-format/infrared-records.md`, "Once, held
  * and tail"; the codec's reader of a record's count, `irSendsPerPress`. Logitech's client was not consulted: the
  * question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on application

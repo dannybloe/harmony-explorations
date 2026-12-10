@@ -10,7 +10,7 @@
  *
  * **So every background gets its own copy of a set.** A set is appended to base slot 7 per pair of a set
  * and a colour, its glyphs blended for that colour, and the `SCREEN_SELECT_FONT` that chose the set is
- * pointed at the copy. On all 13 Harmony 650 compiles no select governs strings on two colours, section 370,
+ * pointed at the copy. On all 13 Harmony 650 compiles no select governs strings on two colours,
  * so the select is the only byte that changes, and no program is copied.
  *
  * **Which colour a text is drawn on is read off the rendering**, `render.ts`'s `TextDrawn`: every page of
@@ -28,9 +28,8 @@
  * The font table's per family facts are the families' own, `Family.fonts`, and this module holds none of them,
  * the weight of a copy being the caller's, `WeightFor`.
  * Whether a configuration's letters are blended is its builder's choice, `FourSlotChoices.blendLetters` on the
- * Harmony 600, 650 and 700; this said the step was gated on the Harmony 650 until 16 October 2026, when the
- * Harmony One's configuration came to be blended too, and the gate moved to
- * the callers, where the choice already was. The firmware takes a select's operand as one byte, read on the
+ * Harmony 600, 650 and 700, and the Harmony One's configuration is blended too, so the gate is the callers', where
+ * the choice is. The firmware takes a select's operand as one byte, read on the
  * Harmony 650 0.2 and the Harmony One 3.4, so at most 256 sets; a configuration that would need more is refused.
  *
  * A select already pointing at a set smoothed for one background, one a font step added, `ExtraFontSet`, is

@@ -47,9 +47,6 @@ export interface ProntoCode {
    * A Pronto word is a 16 bit field. The value is read anyway, since it is unambiguous and refusing it
    * loses a comparison over somebody else's overflow, and this flag is what keeps that visible rather
    * than quietly widening the format.
-   *
-   * @privateRemarks
-   * Section 233.
    */
   readonly overlong: boolean;
 }
@@ -68,7 +65,7 @@ export function prontoCarrier(hz: number): number {
  */
 export function readPronto(text: string): ProntoCode | undefined {
   const words: number[] = [];
-  // **A word wider than four hexadecimal digits is accepted and reported**, section 233. A Pronto word
+  // **A word wider than four hexadecimal digits is accepted and reported**. A Pronto word
   // is a 16 bit field, so five digits is not the format; the archive's renderer writes one anyway on
   // 119 commands over three families, `5C3F2` being 378354 units of gap where 65535 is the ceiling. The
   // number is still unambiguous, and refusing the string threw away a comparison of our own encoder
@@ -105,18 +102,17 @@ export function readPronto(text: string): ProntoCode | undefined {
  * the same level are **merged**, because a block states a trailer and a gap as separate words where the
  * wire carries one space. Then each duration is rounded to the nearest unit, which is what their
  * renderer does, so a disagreement is a disagreement about the signal rather than about rounding. A
- * zero length interval is **kept**, section 233, and this said it was dropped.
+ * zero length interval is **kept**.
  */
 export function prontoUnits(
   pulses: readonly { readonly mark: boolean; readonly us: number }[], unitUs: number,
 ): number[] {
   const merged: number[] = [];
   // **A zero length interval is kept, and the merge keys on the pulse's own polarity rather than on the
-  // sign of its duration**, section 233. Both halves were wrong and each hid the other. A zero was
-  // skipped outright, which contradicted the floor twenty lines below: that floor exists precisely so a
-  // word of zero cannot silently merge its two neighbours, and skipping the interval performed the merge
-  // the floor was there to prevent. And a zero duration has no sign, so once it was kept it merged with
-  // whatever came before it regardless of which side of the carrier it was on. The archive's renderer
+  // sign of its duration**. Skipping a zero would contradict the floor twenty lines below: that floor exists
+  // precisely so a word of zero cannot silently merge its two neighbours, and skipping the interval performs
+  // the merge. And a zero duration has no sign, so keyed on the sign it would merge with whatever came
+  // before it regardless of which side of the carrier it was on. The archive's renderer
   // answers both cases and the nine `QE` test patterns are where it says so: a zero mark between two
   // spaces cannot merge and is rendered `1`, and a zero space before another space merges and adds
   // nothing to it.
@@ -139,7 +135,7 @@ export function prontoUnits(
   // carrier cycles, and a count of zero states no interval at all, which would silently merge the two
   // neighbours around it. So a duration shorter than half a unit still costs one: `Nokia 11 Bit` carries
   // a 20 microsecond mark at a 15.3 kHz carrier, where one unit is 65 microseconds, and Logitech's own
-  // renderer writes 1 for it on all 149 of its commands. Section 230.
+  // renderer writes 1 for it on all 149 of its commands.
   return merged.map((us, at) => (marks[at]! ? 1 : -1) * Math.max(1, Math.round(us / unitUs)));
 }
 

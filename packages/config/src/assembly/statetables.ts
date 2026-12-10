@@ -2,7 +2,7 @@
  * The state variables built from a description: base slot 13's table and records, base slot 14's
  * value maps and base slot 0's name tree.
  *
- * Section 318's frame lays a container out from pieces, and until this module the pieces of these
+ * The frame, `frame.ts`, lays a container out from pieces, and without this module the pieces of these
  * three slots could only come out of a Logitech compile. Here they are built: a caller describes the
  * configuration's own variables and value maps, and everything the format or the firmware decides is
  * generated rather than carried.
@@ -10,7 +10,7 @@
  * **The builder is generic and a family brings what differs**: the values
  * a family's tables hold that another's do not are its `StateTableFacts`, `Family.stateTables`, and the
  * builder and reader here take them as an argument. The four slot family's, the Harmony 600, 650 and 700's,
- * are measured over the thirteen compiles section 312 lists, `families/harmony-600-650-700/statetables.ts`; the One
+ * are measured over the thirteen compiles, `families/harmony-600-650-700/statetables.ts`; the One
  * family's, the Harmony One's, over its 19 distinct compiles,
  * `families/harmony-one/statetables.ts`, where they differ in records 13 and 14, the width line, a one byte case
  * count and a second transition on the minute. What is written below about the thirteen is that
@@ -22,7 +22,7 @@
  * **What is generated**, each measured on the thirteen and each a place a carried copy could have
  * hidden a stale byte:
  *
- * * **The firmware's block, variables 0 to 17**, section 284. Records 7 to 17 are constants on arch
+ * * **The firmware's block, variables 0 to 17**. Records 7 to 17 are constants on arch
  *   14 and are written from the family's `firmwareRecords`. Records 0 to 6 are the clock, section
  *   130: their values and maxima are the caller's, since stamping them is `edit.ts`'s rule and two
  *   copies of that rule would be two copies until one moved, and their **transitions** are generated:
@@ -34,20 +34,20 @@
  *   and sits straight after record 17 in the file on all thirteen. What it is for is unread.
  * * **Every variable's width**, from its maximum: on the thirteen, every one byte variable above the
  *   firmware's block has a maximum of at most 100 and every two byte one at least 254, so the width
- *   is generated and `narrow`, `wide`, `count` and the repeated `narrow` follow from it, section 276.
+ *   is generated and `narrow`, `wide`, `count` and the repeated `narrow` follow from it.
  *   **Where between 100 and 254 the line falls is not pinned**, and a maximum in that gap is refused; the
  *   two ends are the family's, `narrowMax` and `wideMin`. On the Harmony One's 19 one byte maxima reach 121
  *   and no variable but the compiler's first is two bytes, so a maximum past 121 is refused there.
  * * **The name of a named variable**, which is its stem plus `_` plus the number of values, its
- *   maximum plus one, section 86; and the two level 0 nodes, `Root` and `State`, which open every
+ *   maximum plus one; and the two level 0 nodes, `Root` and `State`, which open every
  *   name tree of the thirteen in that order.
  * * **The order of the name tree's level 1 nodes**: the bucket order of a Java 6 hash map keyed by
- *   the variable's index, the rule section 315 found for the key list after the end marker, with the
+ *   the variable's index, the rule the key list after the end marker follows as well, with the
  *   capacity grown from 16 at three quarters full. **The capacity is pinned here and was not
  *   there**: the two Harmony 600 compiles, 32 and 41 named variables, fit 64 buckets and fail at 128;
  *   the eleven others, 51 to 90, fit 128 and fail at 64. A tie in a bucket is refused, since its
  *   order is the insertion order of a compiler nobody here has read, and none of the thirteen has one.
- * * **A value map's case order**, `compilerCaseOrder`, section 319, and its leading byte, 2 on every
+ * * **A value map's case order**, `compilerCaseOrder`, and its leading byte, 2 on every
  *   record; arch 14 states its case count in two bytes and the Harmony One in one, the family's
  *   `caseCountWidth`.
  * * **The minute's call**, on the Harmony One: a second transition on the minute calling a list on every
@@ -58,7 +58,7 @@
  * indices run within each width; each one's stem if it is named, its value when the configuration is
  * generated, its maximum and its transitions in stored order; and the value maps in table order, each
  * a set of cases naming a piece of the container. The transitions are the composers' business, a
- * device's power and inputs among them, sections 288 and 321, and so is the order of the variables,
+ * device's power and inputs among them, and so is the order of the variables,
  * which is no hash order of their names: the thirteen were scored against Java's string hash of five
  * spellings of the name at six capacities and none fits better than chance.
  *
@@ -109,9 +109,6 @@ export interface StateTableFacts {
   readonly measuredOn: string;
   /**
    * How many variables the firmware owns, the clock's seven and the records after them.
-   *
-   * @privateRemarks
-   * section 284.
    */
   readonly firmwareVariables: number;
   /** The firmware's records after the clock, 7 upward, as `[first, max]`, none with a transition. */
@@ -154,14 +151,14 @@ export interface StateTableFacts {
  * byte index, holding 0 with a maximum of 65277 and no transitions, unnamed, on all thirteen arch 14
  * compiles and on all 19 of the Harmony One's. On the Harmony One it is the
  * clock pickers' variable, the one their tag `0x29` handlers and the `grid` and `column` value maps read,
- * on the sixteen English compiles of skin 54, section 432; what reads it on the Harmony 600, 650 and 700
+ * on the sixteen English compiles of skin 54; what reads it on the Harmony 600, 650 and 700
  * is not read.
  */
 export const FIRST_WIDE_VARIABLE = { first: 0, max: 65277 } as const;
 
-/** `0x1F` sub opcode `0xF2` increments the state variable its operand's low byte names, section 73. */
+/** `0x1F` sub opcode `0xF2` increments the state variable its operand's low byte names. */
 const INCREMENT = 0xf2;
-/** `0x7F` calls the action list its operand names, section 238. */
+/** `0x7F` calls the action list its operand names. */
 const CALL = ACTION_LIST_INDEX_OPCODE;
 /** The sentinel a transition's `from` holds when it fires on reaching `to` from any value. */
 const FROM_ANY = -2;
@@ -169,8 +166,8 @@ const FROM_ANY = -2;
 const TO_ANY = -2;
 
 /**
- * The clock's indices, section 130. The second, the minute and the hour are exported for the Harmony One's
- * clock header, which switches on them, `families/harmony-one/clockheader.ts`, section 414.
+ * The clock's indices. The second, the minute and the hour are exported for the Harmony One's
+ * clock header, which switches on them, `families/harmony-one/clockheader.ts`.
  */
 export const CLOCK_SECOND = 0;
 export const CLOCK_MINUTE = 1;
@@ -201,7 +198,7 @@ export interface StateTransitionSpec {
 export interface StateVariableSpec {
   /** Base slot 0's name less its value count, `TV_Power` for `TV_Power_2`; absent when unnamed. */
   stem?: string;
-  /** The value it holds when the configuration is generated, section 130. */
+  /** The value it holds when the configuration is generated. */
   first: number;
   /** The highest value it takes, which decides its width. */
   max: number;
@@ -271,7 +268,7 @@ export function isWideVariable(max: number, facts: StateTableFacts): boolean {
       + `and ${facts.wideMin}, the narrowest two byte one, so its width is not established`);
 }
 
-/** The name base slot 0 gives a variable: its stem and its number of values, section 86. */
+/** The name base slot 0 gives a variable: its stem and its number of values. */
 export function stateVariableName(stem: string, max: number): string {
   return `${stem}_${max + 1}`;
 }
@@ -304,15 +301,15 @@ export function nameTreeOrder(indices: readonly number[]): number[] {
 
 /**
  * The order a **composer** puts a name tree's level 1 nodes in: `nameTreeOrder`'s, and within a shared
- * bucket the larger index first rather than a refusal, section 331.
+ * bucket the larger index first rather than a refusal.
  *
  * **Why a composer needs what the generator refuses.** `nameTreeOrder` builds a tree from a description
  * and refuses a tie, because no arch 14 compile holds one and so the arch 14 compiler's order there is
  * unread. A composer extends a tree that already exists, one node at a time, and cannot decline the
  * indices it is given: a device composed onto a Harmony 600's tree of 32 nodes, in 64 buckets, can land
  * two variables in one. What it can do is follow every tie Logitech's compilers did write: 15
- * occurrences over the Harmony One's and the Harmony 880's and 885's trees, every one larger first,
- * section 324. Sorted that way, every one of the 48 trees Logitech built that the lab holds, on arch 8,
+ * occurrences over the Harmony One's and the Harmony 880's and 885's trees, every one larger first.
+ * Sorted that way, every one of the 48 trees Logitech built that the lab holds, on arch 8,
  * 9, 12, 14 and 16, comes back in its stored order, 34 distinct ones, ties included. So the tie order is
  * observed on arch 8 and 12 and inferred for arch 14, where it only arises on trees of 48 nodes or
  * fewer, the Harmony 600's; at 128 buckets or more no two indices below 128 share one.
@@ -367,7 +364,7 @@ export function buildNameTree(named: readonly { index: number; name: string }[])
     // A shared bucket in the composers' order, larger index first, since a configuration of ours rebuilds a
     // tree composers extended: an empty configuration's tree is small, so a composed device's variables can
     // share a bucket, where no Logitech arch 14 tree does. The order is the one observed on every tie
-    // Logitech's compilers wrote, `composedNameTreeOrder`, and only the host reads it. Section 378.
+    // Logitech's compilers wrote, `composedNameTreeOrder`, and only the host reads it.
     ...composedNameTreeOrder([...byIndex.keys()]).map((index) => nameNode(NAME_LEVEL_STATE_VARIABLE, index, byIndex.get(index)!)),
   ];
   const body = nodes.reduce((sum, node) => sum + node.length, 0);
@@ -392,7 +389,7 @@ export function buildStateRecord(first: number, max: number, transitions: readon
     for (const end of [t.from, t.to]) {
       if (!Number.isInteger(end) || end < -0x8000 || end > 0x7fff) throw new StateTablesError(`a transition's end is an i16, not ${end}`);
     }
-    // The transition's own leading byte is zero in 569 of 569 and is not an enable bit, section 277.
+    // The transition's own leading byte is zero in 569 of 569 and is not an enable bit.
     out.u8(0).u16(t.from & 0xffff).u16(t.to & 0xffff).u16(t.operand).u8(t.opcode);
   }
   return out.bytes;
@@ -414,7 +411,7 @@ export function hourListBytes(): Uint8Array {
  * The seven clock records stamped from the moment of building: each field its `first`, its maximum
  * `CLOCK_STATE_MAXIMA`'s and the year's one above it, `edit.ts`' stamping rule for a configuration built
  * from nothing. The same on every family a configuration is built from nothing for, the Harmony 600, 650
- * and 700's and the Harmony One's, since the maxima are the same in every container, section 130; kept
+ * and 700's and the Harmony One's, since the maxima are the same in every container; kept
  * here rather than in a family, so the two families stamp through one copy.
  */
 export function clockSpec(builtAt: string): StateTablesSpec['clock'] {
@@ -426,7 +423,7 @@ export function clockSpec(builtAt: string): StateTablesSpec['clock'] {
 }
 
 /**
- * The clock's transitions, section 130: the three rollovers that increment, and the hour's call; and with
+ * The clock's transitions: the three rollovers that increment, and the hour's call; and with
  * `minuteList`, the minute's call of it on every change after its increment, `StateTablesSpec.minuteList`,
  * which the One family's tables have and the four slot family's do not, `StateTableFacts.minuteCall`.
  */
@@ -444,11 +441,11 @@ export function clockTransitions(index: number, hourList: number, minuteList?: n
 }
 
 /**
- * The variable every menu row writes last, section 329: 1 by a device list row and 0 by an activity
- * row, section 275. It holds 0 with a maximum of 3, no name and no transition, on every configuration
- * of those models in the lab that has a menu row, the 27 of section 329, although no list writes it
+ * The variable every menu row writes last: 1 by a device list row and 0 by an activity
+ * row. It holds 0 with a maximum of 3, no name and no transition, on every configuration
+ * of those models in the lab that has a menu row, 27 of them, although no list writes it
  * anything but 0 or 1 and none reads it. Which index it takes is per configuration, ten different
- * ones over the eighteen of the marker census, sections 239 and 285, and fifteen over the 27, so it
+ * ones over the eighteen of the marker census, and fifteen over the 27, so it
  * is the description's, like the two above.
  */
 export function menuMarkerVariable(): StateVariableSpec {
@@ -514,7 +511,7 @@ export function buildStateTables(spec: StateTablesSpec, facts: StateTableFacts):
   spec.variables.forEach((v, k) => { recordBytes[indexOf[k]!] = buildStateRecord(v.first, v.max, v.transitions); });
   const records = recordBytes.map((bytes) => piece(bytes, 'slot-13-record'));
 
-  // The table: count, narrow, wide, narrow again, and a pointer per record, section 276.
+  // The table: count, narrow, wide, narrow again, and a pointer per record.
   const table = new Writer(STATE_TABLE_HEADER + 3 * count).u16(count).u16(narrow).u16(wide).u16(narrow);
   const tableRefs: PieceRef[] = records.map((to, index) => ({ at: STATE_TABLE_HEADER + 3 * index, to, offset: 0 }));
   for (let index = 0; index < count; index += 1) table.u24(0);
@@ -738,7 +735,7 @@ export function describeStateTables(layout: ContainerLayout, facts: StateTableFa
  *
  * Each record built takes the place of the record of the same index in the body, or of the same
  * value map, which keeps the caller's emission order: where a record sits is the frame's carried
- * order, section 318, and not this module's. A built record with no counterpart goes at the end of
+ * order, and not this module's. A built record with no counterpart goes at the end of
  * the body; a counterpart with no built record is dropped. Content `takeApart` left inside the old state table's
  * piece past the table's own length, the Harmony 300 and 350's parameter groups, is kept behind the built table.
  * A piece other than the tables that names a replaced piece is refused.

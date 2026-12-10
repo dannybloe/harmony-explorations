@@ -3,8 +3,9 @@
  *
  *   HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts
  *
- * `docs/findings.md` sections 95, 97 and 99, and the prediction is written down in section 99's
- * "the experiment, prepared" before this script was committed, which is the point of preparing it.
+ * A remote stays in USB mode when its cable goes, and its exit from USB mode is gated on the command
+ * state being zero, which `0xE0 0x01` clears. The prediction is that the remote then leaves USB
+ * mode.
  *
  * **This is the only script in the repository that sends a command which is not a read.** It sends
  * exactly one, `0xE0 0x01`, whose whole effect is to zero one variable in a running remote. It
@@ -53,7 +54,7 @@ if (!WRITES_ENABLED) {
 }
 
 /**
- * The unit is identified by its **own identity block**, section 226, not by what it holds.
+ * The unit is identified by its **own identity block**, not by what it holds.
  *
  * This compared the first 32 bytes of the config region against the spare's dump, which proves
  * content and not identity: any unit whose configuration happened to start the same way would have

@@ -3,15 +3,15 @@
  *
  * Open `/sys/sysinfo` for reading, read it, close it. That path and the eleven field names it
  * returns are strings in the Harmony 300 and 350 firmware, so the format is firmware derived; the
- * packet layout is Logitech's own specification, `docs/findings.md` section 198.
+ * packet layout is Logitech's own specification.
  *
  * **This opens the device**, unlike `list-remotes.ts`, so reach for it deliberately. It goes through
  * `openFileBasedRemote`, whose transport refuses everything except open for reading, read and close,
  * so nothing this script can be made to do will change a byte on the remote.
  *
  * The first thing worth reading in the output is `arch`. Logitech's own specification says a Harmony
- * Touch is architecture 18 and concordance, reading the remote, reported 17, section 197. This read was
- * taken on a Touch and the remote states 17 itself, section 200, which settles what the remote reports
+ * Touch is architecture 18 and concordance, reading the remote, reported 17. This read was
+ * taken on a Touch and the remote states 17 itself, which settles what the remote reports
  * and not which number is right: both sources read what they read, and nothing here depends on the
  * choice. This said the USB descriptor implied 17 and that this read would settle the disagreement
  * until 10 October 2026.

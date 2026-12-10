@@ -3,12 +3,11 @@
  * read answers, set against the remote's own level by the curve its configuration carries and against its firmware's
  * own cut off. No remote is opened here.
  *
- * **Sources checked before any of this was derived**, decision 2: MyHarmony's client as C# source, which holds no
+ * **Sources checked before any of this was derived**: MyHarmony's client as C# source, which holds no
  * battery code at all, only strings ("Tap to toggle between battery and clock", "Longer glow times will reduce battery
  * life"); the classic client, whose `getBatteryLevel` sends the hardware feature read's detail 1 on architecture 12
  * alone, throws on every other, and is called by nothing in its source, so neither client applies a threshold before a
- * sync; the reference's USB, state, parameter block and Harmony One firmware pages; findings sections 44, 105, 212 and
- * 340; and the six firmware images below.
+ * sync; the reference's USB, state, parameter block and Harmony One firmware pages; and the six firmware images below.
  *
  * **What was traced.**
  *
@@ -52,9 +51,9 @@
  *   `0x1AB56` on 2.8, at `0x1AB84`), where the ordinary sleep at `0x1936A` on 0.2 keeps timer 1's on. On the One the
  *   compare runs only where `PORTB` bit 1 reads set (`0x2386C` to `0x23870`), the opposite sense to arch 14's. The One's
  *   flag sends its sleep state to `0x2C9A4`, which sleeps until `PORTB` bit 1 reads clear, its charger, and only then
- *   restarts: section 105's open question, what the 3400 flag is for. The One's level is clamped by direction after
- *   the walk, `0x2391A` to `0x23936`: with `PORTB` bit 1 clear, its charger present, a lower answer is replaced by the
- *   level it had, and with the bit set a higher one is; with the bit set and `0x119` not 0 the routine returns the
+ *   restarts, which answers the open question of what the 3400 flag is for. The One's level is clamped by direction
+ *   after the walk, `0x2391A` to `0x23936`: with `PORTB` bit 1 clear, its charger present, a lower answer is replaced by
+ *   the level it had, and with the bit set a higher one is; with the bit set and `0x119` not 0 the routine returns the
  *   level without measuring (`0x23882` to `0x2388E`).
  * * **On the cable, arch 14**: the USB poll tests `PORTB` bit 1 with `BTFSS` at `0x155F8` on 0.2, `0x16D20` on 0.4
  *   and 0.5 and `0x16F36` on 2.8; with it clear it clears the host flag and, where `UCON`'s enable bit is set, calls

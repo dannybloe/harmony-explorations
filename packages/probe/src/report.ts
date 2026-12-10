@@ -1,7 +1,7 @@
 /**
  * The structural report: everything about a config's shape and nothing about its contents.
  *
- * This is roadmap step 8, and the reason it exists is coverage. Two architectures are read here out
+ * The reason it exists is coverage. Two architectures are read here out
  * of at least eleven that shipped, and there is no way to learn anything about the other nine
  * without hardware nobody involved owns. A full dump answers every question and cannot be
  * published, because it records what equipment somebody owns and carries their remote's GUIDs. A
@@ -18,15 +18,14 @@
  * twelve bytes measured to be identical on two different Harmony Ones, so it describes the model
  * and its images rather than the unit. `reference/usb-protocol/version-block.md`.
  *
- * **That argument is per architecture and the probe exists for the ones it does not cover**, which
- * this said as if it were general. The measurement is two Harmony Ones, arch 12; fields 7, 10 and
- * 11 have no reading at all on any architecture, section 87, and a byte with no reading on a model
+ * **That argument is per architecture and the probe exists for the ones it does not cover.** The
+ * measurement is two Harmony Ones, arch 12; fields 7, 10 and
+ * 11 have no reading at all on any architecture, and a byte with no reading on a model
  * nobody here owns is a byte nobody can say is not per unit. It stays in, because it is the field
  * that identifies which firmware a contributed report describes and a report of unknown provenance
  * is worth much less, and because every field has been the same on every unit of one model this
  * project has ever read. But the safety of this one field is an **argument** where everything else
- * in the report is a structure, and it is the field to drop first if a contributor asks. Stated
- * rather than left implicit, section 139.
+ * in the report is a structure, and it is the field to drop first if a contributor asks.
  *
  * The report is built by two layers. `containerReport` works on bytes and works on architectures
  * the codec has never seen, which is the point: an unknown magic still yields the header shape, the
@@ -69,8 +68,8 @@ export interface UsbReport {
  * words, about the same kind of information. The line between them is **consent**: a probe report is
  * produced by the config's owner, on their own machine, from their own remote, and they decide
  * whether to send it, where a golden vector would be this project publishing a contributor's
- * structural map on their behalf without asking. Reconciled with that docstring in one commit,
- * section 139, because two stated policies and no way to tell which was meant is worse than either.
+ * structural map on their behalf without asking. The two docstrings say the same, because two
+ * stated policies and no way to tell which was meant is worse than either.
  *
  * What is still never here is **contents**: no name, no infrared code, no byte of a section.
  */
@@ -78,7 +77,10 @@ export interface SectionReport {
   readonly slot: number;
   readonly spare: number;
   readonly address: number;
-  /** To the next non NULL pointer, or to the end marker. An upper bound, see findings 36. */
+  /**
+   * To the next non NULL pointer, or to the end marker. An upper bound: a section's own data can end
+   * long before the next pointer, with another section's structures in the space between.
+   */
   readonly lengthUpperBound: number | undefined;
 }
 
@@ -87,11 +89,10 @@ export interface ContainerReport {
   /**
    * The architectures the family carrying this magic covers, or null when no known family claims it.
    *
-   * **It was called `family` and its value is `FAMILIES[n].architectures`**, so a published report
-   * carried a field named family holding `"12 (One), 14 (600, 700)"`. Harmless to read and wrong in
-   * the schema a contributor's report is read against, which is the one document a contributor has.
-   * Renamed rather than re-derived: the family itself has no name in `FAMILIES`, only a magic, and
-   * inventing one here would be a second naming of something the codec does not name. Section 139.
+   * **Its value is `FAMILIES[n].architectures`, so it is named for that and not called `family`**:
+   * the schema a contributor's report is read against is the one document a contributor has. The
+   * family itself has no name in `FAMILIES`, only a magic, and inventing one here would be a second
+   * naming of something the codec does not name.
    */
   readonly familyArchitectures: string | null;
   readonly endAddr: number;
@@ -102,7 +103,7 @@ export interface ContainerReport {
   readonly markerOffset: number;
   readonly marker: string;
   readonly pointerCount: number;
-  /** What the header states its pointer count is, section 194. */
+  /** What the header states its pointer count is: the high byte of its second word. */
   readonly statedPointerCount: number;
   /** Whether that agrees with the count the marker's position implies. */
   readonly formatStatesThePointerCount: boolean;
@@ -114,7 +115,7 @@ export interface ContainerReport {
   /**
    * Whether `flashBase` came from the clock record anchor or from the marker subtraction fallback.
    *
-   * False means the anchor **refused**, which section 122 says is the finding rather than a nuisance:
+   * False means the anchor **refused**, which is the finding rather than a nuisance:
    * every arch 10 (Harmony 890) read here came back with duplicated 54 byte chunks, and on the one
    * where they landed inside the container no candidate base is `0x1000` aligned. A base from the
    * fallback is not wrong by a little, it reads the neighbouring bytes.
@@ -141,13 +142,8 @@ export interface StructuralReport {
 }
 
 /**
- * The legacy label, and this was a **third** copy of the arithmetic behind it.
- *
- * `Container.formatVersion` and its Python twin were the other two, all three splitting one byte
- * into nibbles, with a test asserting this one agrees with the codec's. A test that two copies agree
- * is not the same as one copy: it catches them diverging and not the fact that there are two. Since
- * section 194 the byte's meaning is `statedPointerCount`, which is imported rather than rewritten,
- * and the label is derived from that single reading.
+ * The legacy label. The byte's meaning is `statedPointerCount`, the number of pointer slots, which
+ * is imported rather than rewritten, and the label is derived from that single reading.
  */
 function formatVersionOf(format: number): string {
   return `${format >>> 12}.${(format >>> 8) & 0xf}`;
@@ -162,22 +158,20 @@ function formatVersionOf(format: number): string {
  * and `checks` need the magic to be one this project knows, and both are allowed to come back
  * empty.
  *
- * **The base derivation is the codec's and not a copy of it.** This file carried its own
- * `endAddr - (blob.length - 4)` until section 117, which is the reading the codec had abandoned as
- * circular, so for one commit two derivations of the same number disagreed on one sample. That is
- * the state `CLAUDE.md` warns about for the opcode table, and nothing in either suite could see it,
- * because both copies were right on everything the tests loaded.
+ * **The base derivation is the codec's and not a copy of it.** The reading
+ * `endAddr - (blob.length - 4)` is circular, and a second derivation of the same number disagrees
+ * with the codec's on one sample while both are right on everything else the tests load.
  */
 export function containerReport(data: Uint8Array): ContainerReport {
-  // **The container's own extent, not the file's**, since section 139: this worked on whatever bytes it
-  // was handed, so on a raw flash read with fill past the end marker it took the stored trailer `u16`
-  // out of the fill and reported a checksum failure for a container that is fine. Two of the four
-  // Harmony 890 reads here. `containerExtent` is the codec's own slicing, the same call `parse` makes,
-  // rather than a second copy of it.
+  // **The container's own extent, not the file's**: on a raw flash read with fill past the end marker,
+  // the stored trailer `u16` of the whole bytes would come out of the fill and report a checksum
+  // failure for a container that is fine, as on two of the four Harmony 890 reads here.
+  // `containerExtent` is the codec's own slicing, the same call `parse` makes, rather than a second
+  // copy of it.
   //
   // A file whose magic has no end marker after it has no extent, so there is nothing to checksum and
-  // the report says so with a null rather than computing something. That is the one case where the
-  // report is thinner than before, and a null a reader can see beats a boolean nobody can trust.
+  // the report says so with a null rather than computing something: a null a reader can see beats a
+  // boolean nobody can trust.
   let blob = data;
   let extentKnown = true;
   try {
@@ -207,12 +201,11 @@ export function containerReport(data: Uint8Array): ContainerReport {
   // One derivation, the codec's, with the same fallback it uses. A probe of an unknown model is
   // exactly where a wrong base would go unnoticed, since there is nothing to compare its numbers
   // against.
-  // **And whether the anchor produced it, which the report did not say**, section 139. On a damaged
-  // read the anchor refuses and the fallback returns an unaligned base: `h890_config_2_rescan` reports
-  // 0x2FEBC where every other container here is 0x1000 aligned. That number was published looking
-  // exactly like a derived one, which is section 122's warning arriving in the one package meant to be
-  // read by somebody who has none of this. `flashBaseAnchored` is the flag; a consumer that ignores it
-  // is at least ignoring something.
+  // **And whether the anchor produced it.** On a damaged read the anchor refuses and the fallback
+  // returns an unaligned base: `h890_config_2_rescan` reports 0x2FEBC where every other container here
+  // is 0x1000 aligned. Without a flag that number looks exactly like a derived one, in the one package
+  // meant to be read by somebody who has none of this. `flashBaseAnchored` is the flag; a consumer
+  // that ignores it is at least ignoring something.
   const anchored = recoverFlashBase(blob, raw.map((s) => s.address));
   const flashBase = anchored ?? endAddr - (blob.length - END_MARKER_LENGTH);
   const sections: SectionReport[] = raw.map((s, i) => {

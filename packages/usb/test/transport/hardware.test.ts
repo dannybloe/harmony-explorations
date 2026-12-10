@@ -53,9 +53,8 @@ async function present(productId: number): Promise<boolean> {
  * The Harmony One sometimes drops the first command after the device is opened. Observed twice: a
  * `readFlash` returning "0 of 256 bytes", and a `GET_VERSION` answered with no reply at all, each
  * followed immediately by a run that worked end to end. The 600 has not done it. A third
- * occurrence, `docs/findings.md` section 155, narrowed what the cases share to **idleness**, and why
- * idleness does it is still open, so this stays a workaround. The occurrences are in
- * `docs/test-notes/harmony-one.md`, "The first command dropped after idling".
+ * occurrence narrowed what the cases share to **idleness**, and why idleness does it is still open,
+ * so this stays a workaround.
  *
  * **Two message shapes**, because the layers word silence differently: `exchange` says "no reply to
  * command 0x10", `readFlash` says "returned 0 of 256 bytes". The first version of this helper
@@ -209,8 +208,8 @@ test('the version block is twelve bytes and the flash id in it matches concordan
     // Fields 2 and 3 are the flash id, which concordance prints for this unit as 15:1C. Asserted
     // rather than printed, because the block also carries values that identify the remote.
     //
-    // **They are not a manufacturer and a device id**, which is concordance's split and was this
-    // project's too until section 109. They are the JEDEC id the firmware reads with `0x9F` at the
+    // **They are not a manufacturer and a device id**, which is concordance's split. They are the
+    // JEDEC id the firmware reads with `0x9F` at the
     // moment it builds the block: field 3 is the **capacity code**, which it compares against 0x13,
     // 0x14 and 0x15 to choose 512 KiB, 1 MiB or 2 MiB, and field 2 is the **manufacturer**, EON.
     assert.equal(fields[3], 0x15, 'capacity code, 16 Mbit');
@@ -229,9 +228,9 @@ test('a 600 on USB has not loaded its config, but it has read its flash id', asy
   const { HarmonyRemote, openHarmony } = await import('../../src/index.ts');
   const remote = new HarmonyRemote(await openHarmony({ productId: HARMONY_600 }), { timeoutMs: 500 });
   try {
-    // Section 110. The JEDEC pair the firmware read with `0x9F`, at the two addresses section 108
-    // derived: `0x686` is the capacity code and `0x687` the manufacturer, which is section 109's
-    // correction to concordance's naming, measured in RAM this time. It doubles as the proof that
+    // The JEDEC pair the firmware read with `0x9F`, at the two addresses its flash sizing uses:
+    // `0x686` is the capacity code and `0x687` the manufacturer, not concordance's naming, measured
+    // in RAM this time. It doubles as the proof that
     // the RAM read's address numbering is the firmware's, since these two have a known value.
     assert.equal(await remote.readRam(0x686), 0x15, 'capacity code, 16 Mbit');
     assert.equal(await remote.readRam(0x687), 0x1c, 'manufacturer, EON');
@@ -257,7 +256,7 @@ test('the flash journal has never been written on this 600', async (t) => {
   const { HarmonyRemote, openHarmony } = await import('../../src/index.ts');
   const remote = new HarmonyRemote(await openHarmony({ productId: HARMONY_600 }), { timeoutMs: 500 });
   try {
-    // Section 109. `0x180000` is where section 108's allocator would put the journal on this unit,
+    // `0x180000` is where the diagnostic channel's allocator would put the journal on this unit,
     // eight blocks below the top of a 2 MiB part; `0x1E0000` is where base slot 2 declares it. Both
     // erased, because the appender is reached only from `0x0F`'s `0xE0` band and from `0x65` and
     // `0x66`, and no config in the corpus emits any of the three.
@@ -284,11 +283,10 @@ test('a Harmony One on USB is executing, which its clock says and its timer conf
   const { HarmonyRemote, openHarmony } = await import('../../src/index.ts');
   const remote = new HarmonyRemote(await openHarmony({ productId: HARMONY_ONE }), { timeoutMs: 500 });
   try {
-    // Section 111, and it is the test that refutes "a remote on USB never runs its
-    // application"<!--superseded-->.
+    // A remote on USB runs its application, and this is the test that shows it.
     // `UCON` first as the positive control: a part actively driving USB cannot have it zero, so a
     // zero here would mean the SFR reads are not landing rather than that the remote is idle. That
-    // distinction decided a measurement on arch 9, where every SFR reads back zero, section 90.
+    // distinction decided a measurement on arch 9, where every SFR reads back zero.
     assert.notEqual(await retryingEmptyReply(() => remote.readRam(0xf65)), 0, 'UCON, USBEN set');
 
     // Timer 1 running, from base slot 3's own configuration: `0x1E` plus `TMR1ON`.
@@ -319,10 +317,11 @@ test('a Harmony One on USB holds a display light state, not zeros', async (t) =>
   const { HarmonyRemote, openHarmony } = await import('../../src/index.ts');
   const remote = new HarmonyRemote(await openHarmony({ productId: HARMONY_ONE }), { timeoutMs: 500 });
   try {
-    // Section 111, the half that needs no config: the three bytes have to agree with each other
-    // through section 103's band to state map, and the level has to be inside the range the setter
-    // accepts. Whether the level is the attached unit's own config's is asserted in
-    // `packages/remote`, which has the codec to hand; this package deliberately does not depend on it.
+    // The half that needs no config: the three bytes have to agree with each other
+    // through the display light's band to state map, and the level has to be inside the range the
+    // setter accepts. Whether the level is the attached unit's own config's is asserted in
+    // `packages/remote`, which has the codec to hand; this package deliberately does not depend on
+    // it.
     const band = await retryingEmptyReply(() => remote.readRam(0x110));
     const state = await remote.readRam(0x112);
     const level = await remote.readRam(0x113);
@@ -330,7 +329,7 @@ test('a Harmony One on USB holds a display light state, not zeros', async (t) =>
     assert.equal(state, band + 2, 'state 6 maps band 0 to 3 onto states 2 to 5');
     assert.ok(level > 0 && level <= 0x1b, `the level is 1 to 27, got ${level}`);
     // And the battery gauge, whose eight levels come from groups 5 and 6. Nonzero on a remote that
-    // is by definition on the charger, which is the prediction section 111 got wrong the other way.
+    // is by definition on the charger, against a prediction of zero.
     assert.ok((await remote.readRam(0x111)) > 0, 'the battery gauge is zero while on the charger');
   } finally {
     await remote.close();
@@ -345,7 +344,7 @@ test('the arch 12 log region is not erased, so the appender is disarmed', async 
   const { HarmonyRemote, openHarmony } = await import('../../src/index.ts');
   const remote = new HarmonyRemote(await openHarmony({ productId: HARMONY_ONE }), { timeoutMs: 500 });
   try {
-    // Sections 47 and 111. Base slot 2 declares `[0x3FFFF0, 0x400000)` on both Ones, which is the
+    // Base slot 2 declares `[0x3FFFF0, 0x400000)` on both Ones, which is the
     // top sixteen bytes of the block that carries the `00 FF` pattern. The last byte is what matters:
     // it is not `0xFF`, so the boot scan recovers `0x400000` and the append's own bound refuses it.
     const region = await retryingEmptyReply(() => remote.readFlash(0x3ffff0, 16));
@@ -391,14 +390,14 @@ test('the RAM read is dead on arch 9: every address on the 525 answers zero', as
   });
   try {
     // The wake up first, because a remote that has been idle loses the first command and here that
-    // loss would look exactly like the result being asserted. Section 88.
+    // loss would look exactly like the result being asserted.
     await retryingEmptyReply(() => remote.getVersion());
 
     // A spread across general purpose banks and the special function register page. `0xF81` is
     // PORTB and `0xF82` is PORTC, and PORTC carries the USB data lines of a part that is at this
     // moment answering this very command: a zero there cannot be a reading of the port, which is
     // what turns "nothing changed while keys were pressed" from a keypad result into an instrument
-    // failure. `0x2DE` is the arch 9 scan code variable, section 89.
+    // failure. `0x2DE` is the arch 9 scan code variable.
     const spread = [0x000, 0x0a0, 0x100, 0x2de, 0x300, 0x3c8, 0x700, 0x7ff, 0xe00, 0xf81, 0xf82];
     const seen = new Map<number, number>();
     for (const address of spread) seen.set(address, await remote.readRam(address));
@@ -411,7 +410,7 @@ test('the RAM read is dead on arch 9: every address on the 525 answers zero', as
     // that it refuses. A refusal arrives as a thrown RemoteError from the lines above.
     assert.equal(new Set(seen.values()).size, 1,
       'some address returned a nonzero byte, so arch 9 does serve the RAM read after all and ' +
-      'docs/findings.md section 90 needs revisiting');
+      'the reading that it answers zero for every address needs revisiting');
   } finally {
     await remote.close();
   }
@@ -434,7 +433,7 @@ test('the arch 9 data memory window answers zero about the bytes it is using', a
     assert.equal(architectureFromVersion(version), 9, 'the remote states architecture 9');
     remote.useArchitecture(9);
 
-    // Section 137. The other route into the same 2048 bytes: `READ_FLASH` with top byte 0x40, whose
+    // The other route into the same 2048 bytes: `READ_FLASH` with top byte 0x40, whose
     // read arm at 0x033BE walks data memory through FSR0 and sends every byte. It answers zeros, and
     // zeros on their own would only say the memory is boring. Bank 2 is what makes it a statement
     // about the window: 0x279 and 0x27a are the offset of this very read, reloaded into FSR0 on each
@@ -445,8 +444,8 @@ test('the arch 9 data memory window answers zero about the bytes it is using', a
       const window = await remote.readFlash(Number(address), 16);
       assert.equal(window.length, 16, `${what}: short reply`);
       assert.ok(window.every((b) => b === 0),
-        `${what} at ${address} answered content, so the window works after all and section 137 ` +
-        'needs revisiting: the zeros elsewhere would then be real memory');
+        `${what} at ${address} answered content, so the window works after all and the reading that it ` +
+        'answers zeros needs revisiting: the zeros elsewhere would then be real memory');
     }
 
     // The whole window, in one read and in the largest one this tool will do, so that the claim is

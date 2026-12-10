@@ -1,6 +1,6 @@
 /**
  * A sync says which names its build cut short: on its outcome, `SyncOutcome.cutNames`, and in its journal, as it says
- * the activities its build left out, decision 54.
+ * the activities its build left out.
  *
  * **What is claimed.** A Harmony 650 document whose first device is called Television, 71 pixels in the label font
  * where a corner of a device list holds 59, is synced to a pretend Harmony 650 and written; its outcome names the cut,

@@ -1,26 +1,25 @@
 /**
- * Three screens' whole mode records built from a description, section 356.
+ * Three screens' whole mode records built from a description.
  *
- * Since sections 334 and 336 the composers build a menu page's inside and a start up screen's, but the
- * record around them, the mode's own key map, its entry, its page records, each page's tagged list, that
- * list's second copy and the lists the rows run, still came out of a Logitech compile for the three
- * screens every arch 14 configuration has once:
+ * The composers build a menu page's inside and a start up screen's; this builds the record around them,
+ * the mode's own key map, its entry, its page records, each page's tagged list, that list's second copy
+ * and the lists the rows run, for the three screens every arch 14 configuration has once:
  *
  * * **the idle device list**, the corner list the key under the display's centre opens while no activity
- *   runs, `idleDeviceList`, section 334;
- * * **the activity menu**, its two row pages, section 316;
+ *   runs, `idleDeviceList`;
+ * * **the activity menu**, its two row pages;
  * * **Off**, All Off's working screen, "Turning system off" over the three lines every start up screen
- *   draws. The Off key map's enter list calls, first thing, a list that enters it, section 329's `idle`
- *   entry and section 347's `idleEnter.first`, so it is to All Off what an activity's start up screen is
+ *   draws. The Off key map's enter list calls, first thing, a list that enters it, the `idle`
+ *   entry and `idleEnter.first`, so it is to All Off what an activity's start up screen is
  *   to that activity, and it is built as one, `fixedLineScreenParts`.
  *
- * The pattern is section 347's: `describeScreenRecords` reads off a configuration only what a composer
+ * The pattern: `describeScreenRecords` reads off a configuration only what a composer
  * would supply, `buildScreenRecords` generates the rest as pieces, and `withScreenRecords` puts them where
  * Logitech's sat in a `takeApart` layout, so `layOutContainer` can lay the container out again.
  *
  * **What the description carries**, and so what is still read off a configuration:
  *
- * * which mode each screen is, which is the description's numbering, section 324;
+ * * which mode each screen is, which is the description's numbering;
  * * per row, in the order the menu shows them, the device mode it enters or the base slot 9 entry it
  *   selects, and its label: the font and the lines of glyph codes;
  * * per row, the base slot 10 lists its buttons run on the page and on the copy, which is base slot 10's
@@ -36,7 +35,7 @@
  * position, the words "Devices", "Activities", "Turning system off", the counters and the three fixed
  * lines, spelled from the configuration's fonts, which text is drawn inline and which by reference, the
  * page records, the entry, each copy, and each row's list. A row's list runs the same two instructions on
- * the page and on the copy, section 352.
+ * the page and on the copy.
  *
  * **How the reading is kept honest.** `describeScreenRecords` reads every value through a `ValueReader`
  * and records the offsets it reads; it finds its way, which opcode is where, how long a text is, which
@@ -47,10 +46,10 @@
  * control `test/families/harmony-600-650-700/screenrecords.test.ts` makes. Where it would read a value it can also build, it checks
  * the two agree instead, the corner program against `fourSlotMenuChrome`'s by content route.
  *
- * **The machinery is shared since section 357**: `recordReading` reads a mode record's frame and accounts
+ * **The machinery is shared**: `recordReading` reads a mode record's frame and accounts
  * for its bytes, `recordBuilding` makes a record's pieces, `withModeRecords` puts built records in a layout
  * and `assertRebuilt` compares the result, and `firmwarescreens.ts` builds the firmware's own screens
- * through the same four rather than a copy of them. Since section 411 a reading also takes the program pieces a
+ * through the same four rather than a copy of them. A reading also takes the program pieces a
  * page reaches by a switch or a jump, `RecordReading.program`, which `withModeRecords` places as a record's
  * `extras`: the Harmony One's Options page draws its rows that way.
  *
@@ -74,12 +73,12 @@ import { ComposeError } from '../support/refusal.ts';
 export class ScreenRecordError extends ComposeError {}
 
 /**
- * A page record is two pointers, the list then the program, section 66, and on the Harmony One a lead byte
- * in front naming the page's hit page, section 275, which the reader reports as `ModePage.lead`.
+ * A page record is two pointers, the list then the program, and on the Harmony One a lead byte
+ * in front naming the page's hit page, which the reader reports as `ModePage.lead`.
  */
 const PAGE_RECORD_LENGTH = MODE_PAGE_POINTERS;
 const pageRecordLength = (page: ModePage): number => MODE_PAGE_POINTERS + (page.lead === undefined ? 0 : 1);
-/** A mode entry: kind, the back pointer, the page count, then three bytes per page, section 52. */
+/** A mode entry: kind, the back pointer, the page count, then three bytes per page. */
 const ENTRY_HEAD = 6;
 
 
@@ -130,8 +129,8 @@ export interface RecordPlace {
 }
 
 /**
- * The bookkeeping of a description read off a configuration's mode records, shared by section 356's
- * three screen records and section 357's firmware screens so that both read a record, a page, a copy
+ * The bookkeeping of a description read off a configuration's mode records, shared by these
+ * three screen records and the firmware screens of `firmwarescreens.ts` so that both read a record, a page, a copy
  * and a list the same way and account for every byte alike.
  *
  * `value`, `value16` and `value24` read a value through the caller's reader and record the offset in
@@ -390,7 +389,7 @@ export interface BuiltScreen {
   programs: ContainerPiece[];
   records: ContainerPiece[];
   lists: ContainerPiece[];
-  /** Each page list's second copy, section 69, as bytes, since nothing names it. */
+  /** Each page list's second copy, as bytes, since nothing names it. */
   copies: Uint8Array[];
   entry: ContainerPiece;
   /** The programs the pages call, paired by position with `RecordPlace.chromes`; the Harmony One's chrome. */
@@ -401,12 +400,12 @@ export interface BuiltScreen {
 
 /**
  * The builder's half of `RecordReading`: pieces for a record's programs and for the record around them,
- * shared by section 356's three screen records and section 357's firmware screens.
+ * shared by these three screen records and the firmware screens of `firmwarescreens.ts`.
  *
  * `programOf` spells a program's parts through `menuPartsBytes`, a picture as a reference to
  * `pictures[handle]` and a text by reference to its home in `homes`, else inline the first time any
  * program this builder makes draws it and by reference to that copy afterwards, which is the compiler's
- * one inline copy, section 334, as long as the caller builds in layout order. `inline` collects where
+ * one inline copy, as long as the caller builds in layout order. `inline` collects where
  * each text was drawn inline. `recordOf` makes the page lists, the page records, the own key map and the
  * entry: kind 0, the back pointer, the page count, one page record per program.
  */
@@ -501,7 +500,7 @@ export interface ModeRecordsPlace {
 
 /**
  * A layout with mode records swapped for built ones, where the configuration's sat, the one placing
- * routine section 356's three screen records and section 357's firmware screens share.
+ * routine these three screen records and the firmware screens of `firmwarescreens.ts` share.
  *
  * Each built piece takes the place of the piece it replaces, which keeps the layout's emission order,
  * and carries whatever followed the structure in the replaced piece, the copy pool behind an entry
@@ -658,7 +657,7 @@ export function withModeRecords(
 /**
  * Refuse a rebuild that is not the configuration byte for byte, naming the first difference and the
  * region of `regions` it falls in, or that it is outside them, where something they name moved. The
- * comparison `checkScreenRecords` and section 357's `checkFirmwareScreens` share.
+ * comparison `checkScreenRecords` and `checkFirmwareScreens` share.
  */
 export function assertRebuilt(out: Uint8Array, c: Container, regions: readonly { from: number; to: number; what: string }[]): void {
   let at = -1;

@@ -56,7 +56,7 @@ import {
   readFlashRequest,
 } from '../../src/internal.ts';
 import type { Transport } from '../../src/index.ts';
-// Deep import on purpose: this is the hatch the barrel deliberately does not offer, section 224.
+// Deep import on purpose: this is the hatch the barrel deliberately does not offer.
 import { authoriseReport } from '../../src/authorise.ts';
 import { packageEntries } from '../package/entries.ts';
 
@@ -111,9 +111,8 @@ const ONE_STATED = {
 /**
  * Everything a caller could possibly have in order, on the architecture that has a target.
  *
- * **The version fields are inputs and not a boolean since section 225.** This carried
- * `intendedVersionMatches: true`, which is what every caller of the rails passed and what made the
- * compatibility gate a comment: the config and the remote here now genuinely agree on five fields
+ * **The version fields are inputs and not a boolean.** A boolean every caller passes as true makes
+ * the compatibility gate a comment: the config and the remote here genuinely agree on five fields
  * and the rail is the thing that finds that out.
  */
 const IDEAL = {
@@ -122,9 +121,9 @@ const IDEAL = {
   originalDumpVerified: true,
   intendedVersion: ONE_STATED,
   versionBlock: ONE_BLOCK,
-  // **A comparison and not a boolean since section 226.** This carried `targetIsTheSpareRemote:
-  // true`, which is what every caller passed and what made the question unanswerable: two Harmony
-  // Ones enumerate identically, so nothing the library could see told them apart. It compares the
+  // **A comparison and not a boolean.** A boolean every caller passes as true makes the question
+  // unanswerable: two Harmony Ones enumerate identically, so nothing else the library can see tells
+  // them apart. It compares the
   // unit's own identity block against the one the caller recorded, and the same block on both sides
   // is a permission for the remote actually on the cable.
   identityBlock: THIS_UNIT,
@@ -171,7 +170,7 @@ function blockFor(architecture: number): Uint8Array {
 }
 
 test('the package offers no way to build a request that changes a remote', async () => {
-  // **The bypass this closes, measured on 13 August 2026.** `rails.ts` opens by saying a rail here is
+  // **The bypass this closes, measured.** `rails.ts` opens by saying a rail here is
   // enforced for every caller. It was enforced for every caller of `HarmonyRemote`: the barrel
   // star-exported `protocol.ts`, so `eraseFlashRequest` came with it, and `openHarmony` returns a
   // `Transport` whose `write` is public. Two lines reached `ERASE_FLASH` on a live remote with no
@@ -197,7 +196,7 @@ test('the package offers no way to build a request that changes a remote', async
   );
   assert.deepEqual(offered, [], 'an entry of the package offers a request builder for a command that writes');
 
-  // **What this test cannot see, found by an independent review on 27 August 2026.** Its rule is a
+  // **What this test cannot see.** Its rule is a
   // name shape, so it catches a builder called `eraseFlashRequest` and not the **generic** encoder
   // called `encodeRequest`, which ends in `Request` and mentions none of write, erase or escape. That
   // encoder plus `ERASE_FLASH` and `address24` are all still exported, and together they rebuild the
@@ -226,18 +225,17 @@ test('the package offers no way to build a request that changes a remote', async
     assert.equal(barrel[name], undefined, `${name} is on no entry`);
   }
 
-  // **And the same hole a third time, found on 30 August 2026, section 224.** The guard below refuses
-  // an unauthorised mutating report, and the way to authorise one was a **public method on the very
-  // transport `openHarmony` hands back**, so `t.authoriseReport(r); await t.write(r)` reached the
-  // device with writing disabled and an address outside the region. Hiding a builder and then leaving
-  // the permission itself in the caller's hand is the same mistake at one remove, so the rule now
-  // covers both: the barrel offers no way to send a mutating report **and** no way to permit one.
-  // **A rail is excluded, and the exclusion is stated rather than assumed.** Everything in
-  // `rails.ts` is named `assert...` and its contract is to throw, so `assertUnitIsPermitted` reads
-  // like a permission and grants nothing: it is the refusal that a remote is not the recorded unit.
-  // Narrowing the pattern this way rather than dropping `permit` from it keeps the rule aimed at
-  // what hands an authorisation out. The control below is that the exclusion is visible: the rail is
-  // exported, deliberately, and a test says so.
+  // **And the permission itself.** The guard below refuses an unauthorised mutating report, and a
+  // **public method on the very transport `openHarmony` hands back** that authorised one would let
+  // `t.authoriseReport(r); await t.write(r)` reach the device with writing disabled and an address
+  // outside the region. Hiding a builder and then leaving the permission itself in the caller's hand
+  // is the same mistake at one remove, so the rule covers both: the barrel offers no way to send a mutating report
+  // **and** no way to permit one. **A rail is excluded, and the exclusion is stated rather than assumed.**
+  // Everything in `rails.ts` is named `assert...` and its contract is to throw, so `assertUnitIsPermitted` reads
+  // like a permission and grants nothing: it is the refusal that a remote is not the recorded unit. Narrowing the
+  // pattern this way rather than dropping `permit` from it keeps the rule aimed at what hands an authorisation
+  // out. The control below is that the exclusion is visible: the rail is exported, deliberately, and a test says
+  // so.
   const permits = Object.keys(barrel)
     .filter((name) => /authoris|permit|allowReport/i.test(name))
     .filter((name) => !name.startsWith('assert'));
@@ -263,7 +261,7 @@ test('with writing disabled, every write path refuses even with everything else 
   assert.throws(() => assertFlashWriteAllowed(IDEAL, base, 16), RailError);
   assert.throws(() => assertEraseAllowed(IDEAL, base), RailError);
   assert.throws(() => assertRamWriteAllowed(IDEAL, 0x100), RailError);
-  // The two steps a working config write has and ours did not, sections 245 and 246. They are here
+  // The two steps of a working config write beyond the erase and the write. They are here
   // rather than trusted to the shared gate they call, because this test is the list of everything
   // the flag stops and a path missing from it is a path nobody notices is ungated.
   assert.throws(() => assertInvalidateAllowed(IDEAL), RailError);
@@ -271,34 +269,22 @@ test('with writing disabled, every write path refuses even with everything else 
 });
 
 test('a write target is refused the reboot unless its escape is traced and it is on the reset list', () => {
-  // `assertResetAllowed` used to check this at runtime and could never fire, since the shared gate
-  // refused every architecture outside the list below. The claim is real all the same and this was
-  // the shape that can fail: two tables that nobody compares drift apart, and widening the write
-  // target list to an architecture whose escape is unread would make the writer send a reboot nobody
-  // has traced. Section 246.
+  // Two tables that nobody compares drift apart, and widening the write target list to an
+  // architecture whose escape is unread would make the writer send a reboot nobody has traced. So
+  // this states the pair: an architecture may be written to and refused a reboot, and which arm it is
+  // in is asserted for each one rather than assumed. Arch 9 (Harmony 525) is a write target with no
+  // escape row at all, and `assertResetAllowed` checks it at runtime.
   //
-  // **It fired on 6 September 2026, which is what it was for.** Arch 9 (Harmony 525) joined the write
-  // target list for the block rehearsal and has no escape row at all, so the old title, "the only
-  // architecture with a write target is one whose reset escape has been read"<!--superseded-->, became
-  // false in the same commit. The response was to put the runtime check back into
-  // `assertResetAllowed` rather than to widen the claim, so this now states the pair: an architecture
-  // may be written to and refused a reboot, and which arm it is in is asserted for each one rather
-  // than assumed.
+  // **Arch 14 (Harmony 600, 650 and 700) dispatches the escape**, so the dispatch check alone would
+  // let a writer reboot a remote of it with nothing ever sent to that architecture. The reboot has its
+  // own list, and this asserts it is exactly the architectures where the escape is traced and was sent.
   //
-  // **Arch 14 (Harmony 600, 650 and 700) joined on 27 September 2026 and lands in a third arm**,
-  // section 281: it dispatches the escape, so the dispatch check alone would have let a writer reboot
-  // the Harmony 650 with nothing ever sent to that architecture. The reboot has its own list since
-  // then, and this asserts it is exactly the architectures where the escape is traced and was sent.
-  // The title was "a write target either dispatches the reset escape or is refused one" until then,
-  // an either or that arch 14 made false by doing both.
-  //
-  // **Arch 8 (Harmony 880 and 885) joined under decision 30 and landed in the refused arm**,
-  // beside arch 9, with no `ESCAPE_SUB_COMMANDS` row and no place on the reset list. **It moved to the
-  // traced arm with its write end**: the row states what the 885's application dispatches,
-  // `tests/harmony_880_885/test_harmony_885_write_end.py`, and the reset list took it for the restart a write ends with.
+  // **Arch 8 (Harmony 880 and 885) is in the traced arm with its write end**: the row states what the
+  // 885's application dispatches, `tests/harmony_880_885/test_harmony_885_write_end.py`, and the reset
+  // list holds it for the restart a write ends with.
   assert.deepEqual([...ARCHITECTURES_WITH_A_WRITE_TARGET], [8, 9, 12, 14]);
-  // **Arch 14 joined on 27 September 2026, section 282**, once its path was read on the Harmony 650's
-  // own build, and arch 8 with its write end, so traced and permitted are the same three architectures now.
+  // Arch 14's path is read on the Harmony 650's own build, and arch 8's with its write end, so traced
+  // and permitted are the same three architectures.
   assert.deepEqual([...ARCHITECTURES_WITH_A_RESET_TARGET], [8, 12, 14]);
   for (const architecture of ARCHITECTURES_WITH_A_RESET_TARGET) {
     assert.ok(ESCAPE_SUB_COMMANDS[architecture]?.includes(ESCAPE_RESET), `architecture ${architecture}`);
@@ -310,7 +296,7 @@ test('a write target is refused the reboot unless its escape is traced and it is
     if (dispatched !== undefined && dispatched.includes(ESCAPE_RESET)) traced.push(architecture);
     else refused.push(architecture);
   }
-  // The populations, stated rather than bounded: 12 has section 97's reading behind it and 9 has
+  // The populations, stated rather than bounded: 12 has its escape read behind it and 9 has
   // nothing behind it, so a third architecture arriving on the write target list lands in neither
   // and fails here.
   assert.deepEqual(traced, [8, 12, 14]);
@@ -322,11 +308,10 @@ test('the reset escape is refused on a write target whose escape is unread, and 
   // `assertResetAllowed` throws at its first line for every architecture, so asserting a throw here
   // would say nothing about which condition fired. The message is what distinguishes them.
   //
-  // Arch 9 (Harmony 525) may have a flash block written to it since 6 September 2026 and its escape
-  // dispatcher is unread, so it is refused by the dispatch check. Arch 12 (Harmony One) is the control:
-  // same call, same shape of permission, and it returns. Arch 14 (Harmony 650) was refused by the
-  // reset list from section 281 and is allowed since section 282, when its path was read on its own
-  // build; the list's refusal is dormant now, since no write target is traced and off it.
+  // Arch 9 (Harmony 525) may have a flash block written to it and its escape dispatcher is unread,
+  // so it is refused by the dispatch check. Arch 12 (Harmony One) is the control: same call, same
+  // shape of permission, and it returns. Arch 14 (Harmony 650) is allowed, its path read on its own
+  // build; the list's refusal is dormant, since no write target is traced and off it.
   const output = withWritesEnabled(`
     ${IDEAL_SOURCE}
     const say = (name, permission) => {
@@ -335,8 +320,8 @@ test('the reset escape is refused on a write target whose escape is unread, and 
         return name + ': allowed';
       } catch (error) {
         // Two refusals, told apart by their own wording: the first is the dispatch check, the second
-        // the reset list. The pattern used to be /reset escape/, which both messages contain once
-        // the list existed, so it could not say which one fired.
+        // the reset list. A pattern of /reset escape/ matches both messages, so it could not say
+        // which one fired.
         const which = /no reset escape read/.test(error.message) ? ' for the unread escape'
           : /not restarted over USB/.test(error.message) ? ' for no reboot ever sent'
           : ' for something else';
@@ -346,7 +331,7 @@ test('the reset escape is refused on a write target whose escape is unread, and 
     console.log(JSON.stringify([
       say('arch 12', IDEAL),
       // An empty intendedVersion because a config read off a remote states none of the six fields,
-      // which is the rehearsal's own case: section 225's gate reports nothing to compare rather than
+      // which is the rehearsal's own case: the compatibility gate reports nothing to compare rather than
       // a match, so this reaches the escape check instead of stopping at a skin that disagrees.
       say('arch 9', {
         ...IDEAL,
@@ -354,15 +339,14 @@ test('the reset escape is refused on a write target whose escape is unread, and 
         intendedVersion: {},
         versionBlock: rails.encodeVersionBlock({architecture: 9}),
       }),
-      // Arch 14 (Harmony 650): a write target whose escape **is** traced. The reset list refused it
-      // from section 281 and admits it since section 282, which is what this now asserts.
+      // Arch 14 (Harmony 650): a write target whose escape **is** traced, and the reset list admits it.
       say('arch 14', {
         ...IDEAL,
         architecture: 14,
         intendedVersion: {},
         versionBlock: rails.encodeVersionBlock({architecture: 14}),
       }),
-      // Arch 8 (Harmony 885), traced in its application 4.4 and on the list for its write end, decision 30.
+      // Arch 8 (Harmony 885), traced in its application 4.4 and on the list for its write end.
       say('arch 8', {
         ...IDEAL,
         architecture: 8,
@@ -380,10 +364,10 @@ test('the reset escape is refused on a write target whose escape is unread, and 
 });
 
 test('the invalidate is allowed on every write target, arch 14 and arch 8 since their executors were read', () => {
-  // Section 281. The invalidate took the write permission and nothing more, so putting the Harmony 650
-  // on the write list handed it a command whose arch 14 executor nobody had read, and this asserted
-  // arch 14 was refused. Section 282 read the executor on the Harmony 650's own build and Danny
-  // added arch 14, so all three answer now and the list's refusal is dormant.
+  // The invalidate takes the write permission and nothing more, so a write target whose executor
+  // nobody has read would be handed it with the write list alone; the list of its own refuses that.
+  // The arch 14 executor is read on the Harmony 650's own build, so all answer and the list's
+  // refusal is dormant.
   const output = withWritesEnabled(`
     ${IDEAL_SOURCE}
     const say = (name, architecture) => {
@@ -402,7 +386,7 @@ test('the invalidate is allowed on every write target, arch 14 and arch 8 since 
     };
     console.log(JSON.stringify([say('arch 12', 12), say('arch 9', 9), say('arch 14', 14), say('arch 8', 8)]));
   `);
-  // Arch 8 (Harmony 885) for its write end, decision 30, its selector 2 executor read in the 885's
+  // Arch 8 (Harmony 885) for its write end, its selector 2 executor read in the 885's
   // application 4.4, `tests/harmony_880_885/test_harmony_885_write_end.py`.
   assert.deepEqual(JSON.parse(output), [
     'arch 12: allowed',
@@ -421,11 +405,10 @@ test('the SFR page is where the RAM write bound comes from, and it is the docume
   // the provenance for both. It is 0xF60 on the PIC18F4550 that arch 9 is, and the lower of the two is
   // what to bound against.
   assert.equal(SFR_PAGE_START, 0xf40);
-  // **And the RAM write is on its own list since 6 September 2026**, which is why the paragraph above
-  // can go on treating this as an arch 12 and arch 14 number: arch 9 joined the flash write target
-  // list that day and did not join this one, so no call can reach the bound with a PIC18F4550's
-  // memory map in mind. The gap that would otherwise be open is `0x800` to `0xF40`, which on that
-  // part is neither data memory nor a register.
+  // **And the RAM write is on its own list**, which is why the paragraph above can go on treating
+  // this as an arch 12 and arch 14 number: arch 9 is on the flash write target list and not on this one, so no
+  // call can reach the bound with a PIC18F4550's memory map in mind. The gap that would otherwise be open is
+  // `0x800` to `0xF40`, which on that part is neither data memory nor a register.
   assert.deepEqual([...ARCHITECTURES_WITH_A_RAM_WRITE_TARGET], [12]);
   assert.ok(ARCHITECTURES_WITH_A_WRITE_TARGET.includes(9));
   assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(9));
@@ -441,60 +424,40 @@ test('firmware is never written, and there is no argument that changes that', ()
 });
 
 test("arch 14's write target is the Harmony 650, for the block path, the invalidate and the reboot, and not RAM", () => {
-  // **This was "arch 14 has no write target on the bench"<!--superseded--> until 27 September 2026**, section 281,
-  // when a Harmony 650 arrived and Danny made it the write target. The paragraph below is what was
-  // true before and stays as the record of why the list held 14 out.
+  // The population is stated rather than the one member, so a commit that changes it fails here
+  // rather than passing a `!includes` that has drifted. Which unit of an architecture may be written
+  // is the unit check's, since units of one architecture enumerate alike; what this asserts is which
+  // of the paths with lists of their own each architecture has.
   //
-  // The two permitted units are a Harmony One and a Harmony 525, so there is nothing on arch 14 that
-  // a mistake could be made on: the Harmony 600 here is the only arch 14 remote in existence<!--superseded--> on this
-  // bench and Danny excluded it by name on 5 September 2026. Reading arch 14 is unaffected, which is
-  // why this lives in the rails and not in the transport.
-  //
-  // The list moved from `[12]` to `[9, 12]` on 6 September 2026 and this test's own claim did not,
-  // which is the point of stating the population rather than the one member: 14 is absent either way
-  // and a commit that added it would fail here rather than passing a `!includes` that had drifted.
-  // **It did fail, on 27 September 2026, which is the decision showing up in the diff.** What holds
-  // the Harmony 600 out now is the unit check, since both are arch 14; what this asserts is that the
-  // arrival bought one path, the flash block, and not the three that have lists of their own.
-  //
-  // **It moved again under decision 30**: arch 8 (Harmony 880 and 885), the flash block path
-  // only, so it was on none of the three lists below. **Its write end put it on two of them**, the reboot and the
-  // invalidate, each for the one command an 885's write ends with; the RAM write stays shut, since selector
-  // 7 reaches the unlock and the install status on that platform with no bound.
+  // Arch 8 (Harmony 880 and 885) is on two of the three lists below, the reboot and the invalidate,
+  // each for the one command an 885's write ends with; the RAM write stays shut, since selector 7
+  // reaches the unlock and the install status on that platform with no bound.
   assert.deepEqual([...ARCHITECTURES_WITH_A_WRITE_TARGET], [8, 9, 12, 14]);
   assert.ok(ARCHITECTURES_WITH_A_RESET_TARGET.includes(8), 'the reboot, arch 8, for its write end');
   assert.ok(ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(8), 'the invalidate, arch 8, for its write end');
   assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(8), 'the RAM write, arch 8');
-  // The reboot and the invalidate followed in section 282, each on its own evidence: the escape path
-  // and the selector 2 executor read on the Harmony 650's own build. The RAM write did not.
-  assert.ok(ARCHITECTURES_WITH_A_RESET_TARGET.includes(14), 'the reboot, section 282');
-  assert.ok(ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(14), 'the invalidate, section 282');
+  // Arch 14 has the reboot and the invalidate, each on its own evidence: the escape path and the
+  // selector 2 executor read on the Harmony 650's own build. The RAM write it does not.
+  assert.ok(ARCHITECTURES_WITH_A_RESET_TARGET.includes(14), 'the reboot');
+  assert.ok(ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(14), 'the invalidate');
   assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(14), 'the RAM write');
   assert.deepEqual([...ARCHITECTURES_WITH_AN_INVALIDATE_TARGET], [8, 9, 12, 14]);
 });
 
 test('the writable range needs both a region and a ceiling, and a hole in either refuses', () => {
-  // **Arch 12 (Harmony One) was the only architecture with both until section 267**, and that
-  // sentence used to end "which is not a coincidence: the tables are what a write target means".
-  // It is arch 12 and arch 9 (Harmony 525) now, and the write target list is still `[12]`, so the
-  // tables are emphatically **not** what a write target means: they say where a write would be
+  // The tables are **not** what a write target means: they say where a write would be
   // bounded and the list says whether anything may write. Keeping the two separate is what lets a
   // region be recorded before a remote has ever been written to.
   assert.deepEqual(writableRange({ ...IDEAL, architecture: 12, versionBlock: blockFor(12) }), {
     start: 0x040000,
     end: 0x041000,
   });
-  // **This asserted a range for arch 14 (Harmony 600 and 700) until section 139**, because
-  // `writableRange` read a missing `WRITABLE_CEILING` entry as "no ceiling" while
-  // `assertEraseAllowed` read the identical hole as a refusal. Section 88's rule is that a table
-  // with a hole refuses, and arch 14 (Harmony 600 and 700) has a config region and no ceiling, so
-  // the old answer was an unbounded write range for an architecture nothing has measured a ceiling
-  // for. It has no write target either, so nothing could reach it; adding one would have.
-  // **Arch 14 has both since section 281**, the part's top at `0x200000` and the region from
-  // `0x030000`, so it answers now, and no architecture is left with a region and no ceiling. So the
-  // hole is tested through `writableRangeFrom`, the rule without the lookups; an architecture with
-  // neither, arch 10 (Harmony 890 and 895), is the region half. This was arch 8 (Harmony 880 and 885)
-  // until it became a write target under decision 30, which gave it both rows.
+  // A table with a hole refuses: reading a missing `WRITABLE_CEILING` entry as "no ceiling" would give
+  // an unbounded write range for an architecture nothing has measured a ceiling for.
+  // **Arch 14 has both**, the part's top at `0x200000` and the region from `0x030000`, so it answers,
+  // and no architecture is left with a region and no ceiling. So the hole is tested through
+  // `writableRangeFrom`, the rule without the lookups; an architecture with neither, arch 10 (Harmony
+  // 890 and 895), is the region half.
   assert.deepEqual(writableRange({ ...IDEAL, architecture: 14, versionBlock: blockFor(14) }), {
     start: 0x030000,
     end: 0x031000,
@@ -502,13 +465,13 @@ test('the writable range needs both a region and a ceiling, and a hole in either
   assert.throws(() => writableRangeFrom(14, 0x030000, undefined, 0x1000), /no writable ceiling/);
   assert.throws(() => writableRangeFrom(14, undefined, 0x200000, 0x1000), /no config region/);
   assert.throws(() => writableRange({ ...IDEAL, architecture: 10, versionBlock: blockFor(10) }), /no config region/);
-  // Arch 8 (Harmony 880 and 885) answers since then: the user configuration from `0x020000`, with the
+  // Arch 8 (Harmony 880 and 885) answers: the user configuration from `0x020000`, with the
   // running application in the 64 KiB below it and nothing in the firmware between the two.
   assert.deepEqual(writableRange({ ...IDEAL, architecture: 8, versionBlock: blockFor(8) }), {
     start: 0x020000,
     end: 0x021000,
   });
-  // And arch 9 (Harmony 525) has both since section 267, so it answers. The configuration sits at
+  // And arch 9 (Harmony 525) has both, so it answers. The configuration sits at
   // `0x820000` with the safe mode image and the application firmware in the two blocks below it,
   // which is why the floor matters here more than it does on arch 12: the firmware bounds an erase
   // to the flash part and nowhere finer, so both images are inside what the remote accepts.
@@ -544,18 +507,17 @@ test('the two rails read the same table hole the same way', () => {
 
 test('an erase refuses an architecture with no recorded block size', () => {
   // Unreachable through `assertEraseAllowed`, because `assertPermissionIsUsable` refuses everything
-  // outside `ARCHITECTURES_WITH_A_WRITE_TARGET` first and that list was `[12]`, which has both
-  // entries, and is `[8, 9, 12, 14]` now, all four with both. The rail nobody can trigger is the rail nobody has tested, and `rails.test.ts` was
-  // checking the table's shape in its place. The lookup is exported now so the refusal has a caller.
+  // outside `ARCHITECTURES_WITH_A_WRITE_TARGET` first, and that list is `[8, 9, 12, 14]`, all four with
+  // both entries. The rail nobody can trigger is the rail nobody has tested, so the lookup is exported
+  // and the refusal has a caller.
   assert.deepEqual(eraseBoundsFor(12), { block: 0x10000, ceiling: 0x3d0000 });
-  // **Arch 9 (Harmony 525) moved out of the refusing list in section 267** and into the answering
-  // one, because its block size is read now. It answered and was still not a write target for a
-  // day, which is the point: the gate for that is `ARCHITECTURES_WITH_A_WRITE_TARGET`, which this bounds lookup deliberately does
+  // **Arch 9 (Harmony 525) answers**, because its block size is read. Answering is not being a write
+  // target: the gate for that is `ARCHITECTURES_WITH_A_WRITE_TARGET`, which this bounds lookup deliberately does
   // not consult, so a bound here is arithmetic about a region and never a permission.
   assert.deepEqual(eraseBoundsFor(9), { block: 0x10000, ceiling: 0x870000 });
-  // Arch 14 answers since section 281, off three firmware images' eraser.
+  // Arch 14 answers, off three firmware images' eraser.
   assert.deepEqual(eraseBoundsFor(14), { block: 0x10000, ceiling: 0x200000 });
-  // Arch 8 answers since decision 30, the ceiling the staging region below the log area.
+  // Arch 8 answers, the ceiling the staging region below the log area.
   assert.deepEqual(eraseBoundsFor(8), { block: 0x10000, ceiling: 0x1d0000 });
   for (const architecture of [10, 16]) {
     assert.throws(() => eraseBoundsFor(architecture), RailError, `architecture ${architecture}`);
@@ -612,10 +574,10 @@ test('with writing enabled, the remaining conditions still each refuse on their 
     check('flag on and everything in order', IDEAL, base, 16);
     check('another unit on the cable', {...IDEAL, identityBlock: IDEAL.another}, base, 16);
     // An identity carrying nothing per unit, which is what the field named the serial looks like on
-    // every remote here: refused rather than matched, section 226.
+    // every remote here: refused rather than matched.
     check('an unidentifiable unit', {...IDEAL, identityBlock: IDEAL.noIdentity}, base, 16);
     check('no verified dump', {...IDEAL, originalDumpVerified: false}, base, 16);
-    // **Now a real comparison rather than a boolean**, section 225: the config claims skin 99 and
+    // **A real comparison rather than a boolean**: the config claims skin 99 and
     // the remote reports 54, so the rail is the thing that notices. The row below it is the second
     // half of the same gate, two readings of one remote disagreeing about its architecture.
     check('intended version mismatch', {...IDEAL, intendedVersion: {...IDEAL.intendedVersion, SKIN: '99'}}, base, 16);
@@ -647,10 +609,10 @@ test('with writing enabled, the remaining conditions still each refuse on their 
 });
 
 test('with writing enabled, the invalidate and the reset each still refuse on their own', () => {
-  // The two steps sections 245 and 246 added. They take the **full** permission rather than the
-  // lighter one the session end takes, deliberately, so every condition that guards an erase guards
-  // these too and a write sequence cannot be half authorised. This is the check that the sharing is
-  // real rather than intended.
+  // The two steps of a working write beyond the erase and the write. They take the **full** permission rather than
+  // the lighter one the session end takes, deliberately, so every condition that guards an erase guards these too
+  // and a write sequence cannot be half authorised. This is the check that the sharing is real rather than
+  // intended.
   const output = withWritesEnabled(`
     ${IDEAL_SOURCE}
     const refusals = [];
@@ -688,7 +650,7 @@ test('with writing enabled, the invalidate and the reset each still refuse on th
 });
 
 test('with writing enabled, a RAM write still refuses an SFR address and a wrong architecture', () => {
-  // **`writeRam` called itself volatile and that was an assumption about the address**, section 139.
+  // **That `writeRam` is volatile is an assumption about the address.**
   // The request carries a sixteen bit data address, and on the PIC18F87J50 bank 15 from `0xF40` up is
   // the special function registers: `EECON1` at `0xFA6`, `EECON2` at `0xFA7`, `TABLAT` at `0xFF5` and
   // `TBLPTR` at `0xFF6` to `0xFF8`, which together are a PIC18's self programming path. Whether the
@@ -786,26 +748,17 @@ test('an architecture with no recorded block size is refused rather than loosely
   // The failure mode worth naming: adding a read profile for a new architecture must not quietly
   // hand it the old address-only erase check. There is no fallback.
   //
-  // Arch 14 (Harmony 600 and 700) is the subject and stays the subject. **The key list was `['12']`
-  // until section 267** and is `['9', '12']` now, because the Harmony 525's block size was read out
-  // of its firmware; that is a row landing, not this claim weakening, and arch 14 still has neither
-  // entry. Pinning the whole key list is deliberate even so: it is what makes adding a row a
-  // decision somebody takes on purpose rather than a side effect, and the arch 9 row proved it
-  // works by failing here first.
-  //
-  // **The subject moved to arch 8 (Harmony 880 and 885) on 27 September 2026**, when arch 14 gained
-  // its rows off its own firmware, section 281, which is the second row landing through this test.
-  //
-  // **And to arch 10 (Harmony 890 and 895)**, when arch 8 gained its rows
-  // off two outside sources under decision 30, the third row landing here. Arch 10 has no firmware image
-  // anywhere, so nothing can give it one.
+  // The subject is arch 10 (Harmony 890 and 895), the one architecture read here with no rows: arch 9,
+  // 12 and 14 have theirs off their own firmware and arch 8 off two outside sources. Arch 10 has no
+  // firmware image anywhere, so nothing can give it one. Pinning the whole key list is deliberate: it
+  // is what makes adding a row a decision somebody takes on purpose rather than a side effect.
   assert.equal(ERASE_BLOCK_SIZE[10], undefined);
   assert.equal(WRITABLE_CEILING[10], undefined);
   assert.deepEqual(Object.keys(ERASE_BLOCK_SIZE), ['8', '9', '12', '14']);
 });
 
 test('the session end escape is refused in the shipped state, and only for the right reason', () => {
-  // Sections 97 and 99. This command writes no storage at all, which is exactly why it needs its
+  // This command writes no storage at all, which is exactly why it needs its
   // own rail rather than a share of the flash one: none of the flash conditions mean anything for
   // it, so reusing them would be a rail that reads strict and checks nothing relevant.
   assert.throws(
@@ -867,8 +820,9 @@ test('with writing enabled, the session end escape refuses everything but itself
 });
 
 test('the deliberate hang door is shut in the shipped state', () => {
-  // Sections 94 and 96. The ordinary refusal is not what this checks: this is the named door, which
-  // exists because the refusal was bypassed twice by editing the source and editing it back.
+  // An odd count read never terminates and overwrites data memory. The ordinary refusal is not what this checks:
+  // this is the named door, which exists because the refusal was bypassed twice by editing the source and editing
+  // it back.
   assert.throws(() => assertDeliberateHangAllowed(63), /HARMONY_ODD_READ_EXPERIMENT/);
 });
 
@@ -957,8 +911,8 @@ test('with both flags set it allows, so the door is a door and not a wall', () =
 
 test('the door does not stand in for the rails, which still refuse everything else', () => {
   // The rule this checks is that the door is not a second copy of a rail: opening it must not make
-  // an arch 14 write, an unaligned erase or a firmware address allowable. Section 175 and the
-  // docstring on FIRST_WRITE both say so, and a test is what keeps it true.
+  // an arch 14 write, an unaligned erase or a firmware address allowable. The docstring on
+  // FIRST_WRITE says so, and a test is what keeps it true.
   const output = withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRST_WRITE: '1' }, `
     const refusals = [];
     const permission = { architecture: 14, configLength: 1024, originalDumpVerified: true,
@@ -996,9 +950,9 @@ test('a mutating report cannot reach a remote without a rail behind it', async (
   const guarded = guardMutations(inner);
 
   // **The surface of the returned object is the rail, and this is the assertion the barrel check
-  // cannot make.** The bypass of 30 August 2026 was a public `authoriseReport` **method** on this very
-  // object, so it was reachable by every caller of `openHarmony` while every exported name looked
-  // innocent. A name check on the barrel would not have seen it; enumerating what the object offers
+  // cannot make.** A public `authoriseReport` **method** on this very object would be reachable by
+  // every caller of `openHarmony` while every exported name looked innocent. A name check on the
+  // barrel would not see it; enumerating what the object offers
   // does. Three methods, and a fourth is a hole until somebody proves otherwise.
   const surface = new Set<string>();
   for (let o: object | null = guarded; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
@@ -1031,9 +985,9 @@ test('a mutating report cannot reach a remote without a rail behind it', async (
   await assert.rejects(() => guarded.write(encodeRequest(0x20)), TransportError,
     'an unclassified command was sent');
 
-  // **A version request with a payload is not a read**, section 304: on arch 14 its first byte is a
-  // sub-command, `0xB3` appends a settings record and `0xB1` writes data memory. Both keyed on the
-  // high nibble and went through as reads until then. The bare request still passes, below.
+  // **A version request with a payload is not a read**: on arch 14 its first byte is a
+  // sub-command, `0xB3` appends a settings record and `0xB1` writes data memory, so a check keyed on
+  // the high nibble alone would pass both as reads. The bare request still passes, below.
   await assert.rejects(() => guarded.write(Uint8Array.of(0x14, 0xb3, 0x00, 0x08, 0x0a)), TransportError,
     'a settings write went through as a version request');
   await assert.rejects(() => guarded.write(Uint8Array.of(0x14, 0xb1, 0x0e, 0x5f, 0x2d)), TransportError,
@@ -1075,18 +1029,13 @@ test('the only function returning a path to real hardware returns a guarded tran
 });
 
 test('arch 9 has every constant a write needs, and the constants were never what let it write', () => {
-  // Section 267 read the Harmony 525's flash erase and write out of its own application image, so
-  // the three tables gained a row each. `CONFIG_REGION_BASE`'s comment had asked for exactly that,
-  // having refused a floor without a block size on the ground that a half filled table invites a
-  // caller to think an architecture is writable.
+  // The Harmony 525's flash erase and write are read out of its own application image, so the three
+  // tables have a row each; a floor without a block size is refused, since a half filled table
+  // invites a caller to think an architecture is writable.
   //
-  // **This test's title was "and is still not a write target"<!--superseded--> until 6 September
-  // 2026**, when Danny authorised the block rehearsal on the Harmony 525 and arch 9 joined the list.
-  // What it tested is unchanged and is the distinction the whole module rests on: a number says where
-  // a write would be allowed to go, and the list says whether anything may write at all. The three
-  // rows sat here complete and refused for a day, which is the evidence that the two are separate,
-  // and this now asserts the second half from the other side: the constants did not move when the
-  // permission did.
+  // The distinction the whole module rests on: a number says where a write would be allowed to go,
+  // and the list says whether anything may write at all. This asserts the second half: the constants
+  // are what they are whether or not the permission is there.
   assert.equal(CONFIG_REGION_BASE[9], 0x820000);
   assert.equal(WRITABLE_CEILING[9], 0x870000);
   assert.equal(ERASE_BLOCK_SIZE[9], 0x10000);
@@ -1110,7 +1059,7 @@ test('the arch 9 ceiling stops below the log area, and the region is five of the
   assert.equal((ceiling - start) % block, 0, 'the region is a whole number of erase blocks');
   assert.equal((ceiling - start) / block, 5);
   // And the neighbours the rail is protecting, which is why arch 9's is tighter than arch 12's:
-  // the firmware bounds an erase to the part and nowhere finer, section 267, so the safe mode image
+  // the firmware bounds an erase to the part and nowhere finer, so the safe mode image
   // and the application firmware are inside what the remote will accept and outside what this
   // module permits.
   for (const firmware of [0x800000, 0x810000]) {
@@ -1119,15 +1068,15 @@ test('the arch 9 ceiling stops below the log area, and the region is five of the
 });
 
 test('with writing enabled a Harmony 525 is still refused, and it is the architecture that refuses', () => {
-  // **The control for 6 September 2026's dry run, and it is here rather than on the remote.** The
+  // **The control for the Harmony 525's dry run, and it is here rather than on the remote.** The
   // rehearsal read a 525's block and compared it, which is what `originalDumpVerified` needed. The
   // obvious next check is whether `--commit` on one is refused, and running that on the remote
   // would mean turning the write flags on against an architecture no write has ever been
   // demonstrated on: if the gate held, nothing happens, and if it did not, an undemonstrated write
   // path erases a block of an irreplaceable remote. A subprocess answers the same question for free.
   //
-  // Arch 9 (Harmony 525) is a **permitted** unit, Danny's decision of 5 September, and it has every
-  // constant a write needs since section 267. Neither is capability, and this is where that is
+  // Arch 9 (Harmony 525) is a **permitted** unit, and it has every
+  // constant a write needs. Neither is capability, and this is where that is
   // asserted with the flag actually on.
   const output = withWritesEnabled(`
     ${IDEAL_SOURCE}
@@ -1172,7 +1121,7 @@ test('with writing enabled a Harmony 525 is still refused, and it is the archite
 /**
  * Every door this package has, open at once: what the Harmony 885's write end must still never reach.
  *
- * Decision 30's write end put arch 8 (Harmony 880 and 885) on the reset and invalidate lists, so that
+ * The write end puts arch 8 (Harmony 880 and 885) on the reset and invalidate lists, so that
  * `write-config.ts` can end a write the 885's way, `reference/architectures/harmony-880-885/usb.md` "How a
  * write ends". Two steps of the other Harmonys' sequence must not reach an 885 and two commands reach the
  * guards of its flash, `tests/harmony_880_885/test_harmony_885_write_end.py` and `_erase_and_write.py`:
@@ -1322,7 +1271,7 @@ test('writes.ts, remote.ts and protocol.ts build write misc selector 0x0A, the s
   // Harmony 880 and 885, where it gets no reply at all, `tests/harmony_880_885/test_harmony_885_write_end.py`. So the
   // claim is about the sources: every `WRITE_MISC` request this package can build names one of three selectors, the
   // drop, the update status and the RAM write, each behind a rail the test above holds for arch 8, or the restart
-  // command itself in exactly two builders, start learn and stop learn. Those two, decision 61, are sent by the learn
+  // command itself in exactly two builders, start learn and stop learn. Those two are sent by the learn
   // session alone, which reaches a remote only through `HarmonyRemote.learnCode` and `assertLearnAllowed`, whose list of
   // architectures is the Harmony 600 series' and not the 885's. A further builder fails here and has to say which
   // architectures may get it.

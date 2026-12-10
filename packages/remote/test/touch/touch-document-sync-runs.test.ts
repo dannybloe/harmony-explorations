@@ -24,10 +24,10 @@
  * 1. **The document and the set.** The lab's document is the repository's recipe byte for byte, and the set the run kept
  *    is the from-nothing set byte for byte, six documents and two pictures, every tag ours. **Built again here from the
  *    document**, a setup file of the earlier form, through that form's own route, `earlierTouchSetupFile`, and
- *    `touchSetOf` at the account's addresses with the lab's fixed sample of the infrared archive (decision 42: no test
+ *    `touchSetOf` at the account's addresses with the lab's fixed sample of the infrared archive (no test
  *    reads the checkout), it gives that set answer for answer and tag for tag. The tags are digests of each answer's
  *    content, `ourTag`, so equal tags are equal documents. **The one build an application calls refuses that document**,
- *    as the earlier form, naming the converter, decision 43: an application syncs a document of version 2.
+ *    as the earlier form, naming the converter: an application syncs a document of version 2.
  * 2. **The phases.** The commit's journal reports `identify`, `check`, `build`, `hand-over` and `write`, in that order,
  *    and ends `written, the remote new-configuration`; the dry run's reports the first three and ends as a dry run. The
  *    two attention events a screen gets, not to unplug and safe to unplug, go to the script's terminal and never to the
@@ -69,7 +69,7 @@
  * kept set; a phase missing, out of order or extra; a 304 for any of the six or a 200 for a favourites document; a
  * picture answered with content where its tag was asked; a hash after the run other than the set's four tags.
  *
- * **Sources checked first**: `docs/test-notes/harmony-touch.md`, `syncAttachedTouch` and `syncDocument` in
+ * **Sources checked first**: `syncAttachedTouch` and `syncDocument` in
  * `packages/remote/src/sync.ts` for what the journal records and what goes only to events, `touch-sync.ts` for what is
  * kept where, `touch-from-nothing-runs.test.ts` and `touch-settings-runs.test.ts`, whose shape this follows,
  * `touch-nothing-set.test.ts` for building with the archive's sample, and `touch-nothing-run.test.ts`. Logitech's client
@@ -174,7 +174,7 @@ const accountOf = (): { readonly addresses: Readonly<Record<string, string>> } &
 /**
  * The set the run sent, rebuilt from its document with the lab's sample of the archive. **The document is a setup file
  * of the earlier form**, with a block of the Touch's own, which the one build an application calls refuses, naming the
- * converter, decision 43; so the set is built here by that form's reader and builder, `earlierTouchSetupFile` on
+ * converter; so the set is built here by that form's reader and builder, `earlierTouchSetupFile` on
  * `@freeharmony-sdk/config/internal`,
  * and the pictures every set of ours carries, `HARMONY_TOUCH_FAMILY.buildPictures`, into the same shape the one build
  * gave, so the closure below holds what was sent byte for byte.

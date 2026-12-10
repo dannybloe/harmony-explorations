@@ -4,9 +4,8 @@
  * flash, not by the first frame of the session.
  *
  * **Why the pairing is by that moment.** The bench Harmony 650 misses presses during a learn, and within a session
- * every press it missed came before the one it heard, which ends the session, `docs/test-notes/harmony-650.md`,
- * "Learning a code from two presses that agree". The bench paired a session with the monitor's first frame in it,
- * which is a missed press whenever one came first; the numbers agreed in every run so far only because every press
+ * every press it missed came before the one it heard, which ends the session. Pairing a session with the monitor's
+ * first frame in it pairs a missed press whenever one came first, and the numbers agree then only because every press
  * of a learn is the same key. The fake here places a missed press of another code first, so a pairing by the first
  * frame names the wrong number and fails.
  *

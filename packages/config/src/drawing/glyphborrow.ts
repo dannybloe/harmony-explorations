@@ -1,7 +1,7 @@
 /**
  * Borrowing the letters a configuration's fonts lack from another configuration of the same remotes,
  * which is how a setup composed onto a Harmony 880 or 885 compile is lettered while those two are not lettered in our
- * own, R42.
+ * own.
  *
  * **Why borrowing is needed at all.** A configuration gives a glyph to a character only where its own strings
  * draw it, `reference/config-format/screens.md` "Base slot 7: the font table": a set holds the glyphs its own
@@ -49,15 +49,15 @@
  *
  * **What the firmware does with it, and where that was read.** The text routine finds a glyph from the set's
  * address and the pointer at `3 + 3 * (code - first)` and decodes it to its own end byte, using neither the height
- * nor the count: read on the Harmony 880 and 885's application, `reference/config-format/screens.md` (the
- * `[^t-885-screens]` footnote), and on the Harmony 650 and 700, archive section 368. So a glyph anywhere in the
+ * nor the count: read on the Harmony 880 and 885's application, `reference/config-format/screens.md`, and on
+ * the Harmony 650 and 700. So a glyph anywhere in the
  * container is drawn, and a set's count is not what bounds a code. **Where the borrow is allowed is the table below
  * and nothing else**: the Harmony 880 and 885 alone, the only remotes on which the proof was measured. Once a family
  * serves them this permission belongs with that family's fonts rather than in a table here.
  *
  * **Not a font of ours.** A borrowed glyph is Logitech's, carried from one of their compiles to another of the same
  * remote. The Harmony 880 and 885 still borrow Logitech's letters this way; lettering them in our own, as
- * `withOxaniumFonts` does on the 650, is open, R42.
+ * `withOxaniumFonts` does on the 650, is open.
  * Read only towards hardware: the result is bytes in memory.
  */
 import { Container, GspmError, parse, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '../container/gspm.ts';
@@ -265,7 +265,7 @@ export function glyphDonors(target: Container, donors: readonly GlyphDonor[], wa
 }
 
 /**
- * The code each character the map settles stands for. One code per character is the generator's rule, section 112;
+ * The code each character the map settles stands for. One code per character is the generator's rule;
  * where a configuration breaks it, two blank codes of different widths on the Harmony One, the lowest is kept.
  */
 function codesByCharacter(map: CharacterMap): Map<string, number> {
@@ -319,7 +319,7 @@ export function borrowGlyphs(target: Container, donors: readonly GlyphDonor[], w
   const own = readSets(target);
   // **A new code only where every code the target draws a glyph for is settled.** A code the map cannot name may
   // be the very character wanted, and giving that character a second code breaks the generator's rule of one code
-  // per character, section 112: a text spelled with the new code would then find nothing in the sets that hold the
+  // per character: a text spelled with the new code would then find nothing in the sets that hold the
   // old one. Unit A's `J` was such a code, drawn in `Ja` and `Jaar` and named by no shape until its configuration
   // was added to the arch 8 alphabet's seeds, `bin/alphabets.ts`.
   if (chosen.some(({ supply }) => supply.code === undefined)) {

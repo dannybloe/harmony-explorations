@@ -57,12 +57,10 @@ export interface BenchDeps {
 /**
  * The version block's field names, from the library.
  *
- * **This was a table here and it moved on 21 August 2026.** It was the only place the block was
- * labelled anywhere, which was fine while the bench was the only thing showing one; FreeHarmony
- * needing a firmware version and a flash id is what made a second copy imminent, and this project's
- * oldest rule is that two copies of a derivation are two copies until one of them moves. It had
- * already drifted: it called field 6 a constant `0x0C` for a month after the bench Harmony 525
- * reported `0x09`, section 76, because `make facts` cannot see prose inside code.
+ * **The library holds the table, not the bench**, since FreeHarmony needs a firmware version and a
+ * flash id as well, and this project's oldest rule is that two copies of a derivation are two copies
+ * until one of them moves. A copy here drifts unseen, because `make facts` cannot see prose inside
+ * code.
  *
  * Re-exported rather than imported at the call site so that the page's own shape does not change.
  */
@@ -70,13 +68,13 @@ export const VERSION_FIELDS = VERSION_FIELD_NAMES;
 
 /** A device as the page shows it: what it is called, and how it behaves when a key is held. */
 export interface DeviceView {
-  /** Its infrared group, or none for a device that sends nothing, section 240. */
+  /** Its infrared group, or none for a device that sends nothing. */
   readonly group: number | undefined;
   readonly name: string | undefined;
-  /** Which route named it, since `names` is stated and `screen` is a last resort. Section 126. */
+  /** Which route named it, since `names` is stated and `screen` is a last resort. */
   readonly source: string | undefined;
   readonly codes: number;
-  /** How many of its codes carry a held block, so how many can repeat at all. Section 127. */
+  /** How many of its codes carry a held block, so how many can repeat at all. */
   readonly repeating: number;
   /** The distinct repeat periods of those codes, in milliseconds, ascending. */
   readonly repeatMs: number[];
@@ -105,7 +103,7 @@ export interface KeyView {
   /** The repeat period of the first code, milliseconds, or undefined where it does not repeat. */
   readonly repeatMs: number | undefined;
   /**
-   * The label the screen draws for this key, where it has one. Section 128.
+   * The label the screen draws for this key, where it has one.
    *
    * Only a page binding can have one, since a set binding is a key on the keypad and the screen does not
    * label it. `labelSource` says how it was attributed, and the page shows it, because a label read off
@@ -126,7 +124,7 @@ export interface KeyView {
  */
 export interface PageKeyView {
   readonly scan: number;
-  /** What the screen draws beside it, section 128, and how that was attributed. */
+  /** What the screen draws beside it, and how that was attributed. */
   readonly label: string | undefined;
   readonly labelSource: string | undefined;
   /** The activity this key starts, where it starts one. */
@@ -143,7 +141,7 @@ export interface PageView {
 export interface InventoryView {
   readonly name: string;
   readonly architecture: number | undefined;
-  /** The skin its slot 1 states, which is per config rather than per model. Section 81. */
+  /** The skin its slot 1 states, which is per config rather than per model. */
   readonly skin: number | undefined;
   /**
    * The model that skin number names, where this project knows one.
@@ -151,7 +149,7 @@ export interface InventoryView {
    * **Often it does not, and that is the config's doing rather than a gap in the table.** A Harmony
    * One's config here says 59 where the remote itself reports 54, and a Harmony 600's says 73 against
    * 71; the two arch 8 and arch 9 samples say 15 and 22, which are the numbers those remotes report.
-   * Section 81 read why: an editor copies the word rather than computing it.
+   * An editor copies the word rather than computing it.
    */
   readonly model: string | undefined;
   readonly builtAt: string | undefined;
@@ -163,7 +161,7 @@ export interface InventoryView {
 }
 
 /**
- * The skin the config's own slot 1 states: the low byte of its version word, section 81.
+ * The skin the config's own slot 1 states: the low byte of its version word.
  *
  * **Per config and not per model**, which is why this is not the same question as which remote is
  * attached: an editor copies the word rather than computing it, and one Harmony One carries two
@@ -250,13 +248,13 @@ export class Bench {
   /**
    * What a config is for: its devices, its activities, and what each button sends.
    *
-   * This is the composed view of sections 120 to 127, and it is deliberately the same call the
-   * application will make: `inventory` in the codec is what orders the readers, and a screen that
+   * This is the composed view of the codec's inventory readers, and it is deliberately the same call
+   * the application will make: `inventory` in the codec is what orders the readers, and a screen that
    * assembled them itself would be a second copy of that order.
    *
    * The repeat column is the one that is not obvious. Holding a key replays the record's second
-   * duration block for as long as it is down, so its length **is** the interval between two sends,
-   * section 127. It is shown per device as the distinct periods and per key as its own, because that
+   * duration block for as long as it is down, so its length **is** the interval between two sends.
+   * It is shown per device as the distinct periods and per key as its own, because that
    * is the number somebody trying to work out why a volume key overshoots is looking for.
    */
   inventory(name: string): InventoryView {
@@ -265,10 +263,10 @@ export class Bench {
     const c = parse(blob);
     const groups = irGroups(c) ?? [];
     const labels = keyLabels(c);
-    // **Once, and indexed by the page it starts from.** `activities` is a four hop chain, section 121,
-    // and calling it inside the per page loop below made this whole view take up to sixteen seconds on
-    // a Harmony 700 config: 289 pages times the whole chain. A click that takes that long looks like a
-    // click that did nothing, which is how it was found. The map is the fix and the hoist is the point.
+    // **Once, and indexed by the page it starts from.** `activities` is a four hop chain, and calling
+    // it inside the per page loop below makes this whole view take up to sixteen seconds on a Harmony
+    // 700 config: 289 pages times the whole chain. A click that takes that long looks like a click that
+    // did nothing.
     const starting = new Map<number, ActivityView[]>();
     for (const one of activities(c)) {
       const list = starting.get(one.page) ?? [];
@@ -359,7 +357,7 @@ export class Bench {
    * That is the point of it living in the codec rather than in a script that writes PNG files.
    *
    * `branches` is what the caller must not hide: a page whose program switches on a state variable has
-   * more than one appearance and this is the first, section 129.
+   * more than one appearance and this is the first.
    */
   screen(name: string, page: number, variant = 0): { png: Uint8Array; width: number; height: number;
     pictures: number; strings: number; branches: number } {
@@ -388,7 +386,7 @@ export class Bench {
    * The appearances a page has, with the condition of each in words.
    *
    * A page whose program switches on the state of the remote looks different depending on that state,
-   * section 129, and an interface that shows one of them without saying so is lying by omission. So the
+   * and an interface that shows one of them without saying so is lying by omission. So the
    * conditions are named from base slot 0 where the variable has a name, and by index where it does
    * not. `truncated` means the list is capped rather than complete.
    */
@@ -502,7 +500,7 @@ export async function liveDeps(): Promise<BenchDeps> {
     // Every named image the lab actually has that **is** a config, rather than a file with one inside
     // it. Filtering by what parses rather than by a second hand written list is what stops this
     // drifting from the corpus, but parsing alone is too loose: an arch 8 firmware image carries a
-    // safe mode container, section 116, and so does an arch 12 internal page. The measured gap is
+    // safe mode container, and so does an arch 12 internal page. The measured gap is
     // wide enough to be safe. A real config file is 0.869 to 1.000 of its own length and those four
     // embedded ones are 0.108 to 0.234.
     configNames() {

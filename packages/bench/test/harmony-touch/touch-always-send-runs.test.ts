@@ -42,7 +42,7 @@
  * **What this does not show**: a stated state other than `Screen`, power or inputs stated in a document, which the
  * Touch's build takes from the catalogue alone, and any model but the Touch.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-touch.md`; the codec's test of the build,
+ * **Sources checked first**: the codec's test of the build,
  * `alwayssend.test.ts`; `touch-device-runs.test.ts`, whose way of naming a press by a set this follows. Logitech's client
  * was not consulted: the remote runs its own engine and the documents are ours. **Which architectures**: the Harmony
  * Touch on firmware 4.15.330, one unit, one run each way; its firmware reports 17 and Logitech's templates file it

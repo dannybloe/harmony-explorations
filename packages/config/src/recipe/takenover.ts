@@ -27,7 +27,7 @@
  *   none is given the configuration's is taken, and where it states none it is assumed from the roles found and
  *   reported as assumed, Custom among the kinds a person may have meant.
  *
- * **A code the device chosen does not send is kept**, decision 51: every code of the device whose number the device
+ * **A code the device chosen does not send is kept**: every code of the device whose number the device
  * chosen spells by none of its commands, or that spells no number, is a command of the device's own, the runs its
  * record holds, `TakeoverCode.kept`, named from what the configuration shows of it, `keptNames`. **A device with no
  * device chosen is kept on its own codes**, a definition of the configuration's, `keptDevice`, its power and inputs
@@ -64,9 +64,6 @@
  * entry's label of its own, `Family.buildsActivityScreenLabels`.
  *
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
- *
- * @privateRemarks
- * R83; decision 50; decision 51.
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import { DISPLAY_KINDS } from '../catalogue/catalogue.ts';
@@ -328,9 +325,6 @@ export interface TakenOver {
    * kept under. An application keeps it beside the document and hands it to a sync, `SyncRequest.formerIdentifiers`, so
    * a delay the remote saved before the takeover is reported by the document's device before the new configuration's
    * first start sweeps it. Never built into a configuration. Empty where no device states one.
-   *
-   * @privateRemarks
-   * R44, R16; decision 60.
    */
   readonly formerIdentifiers: readonly { readonly device: DeviceId; readonly identifier: number }[];
 }
@@ -340,9 +334,6 @@ export interface TakenOver {
  * `TakeoverDevice.stored`: those the device chosen sends, those kept as the remote had them, and those neither, each of
  * which is a `code-not-kept`. Where a device was chosen the three add up to the codes stored; where none was,
  * `fromChosen` is `none-chosen` and `kept` and `notKept` add up to them.
- *
- * @privateRemarks
- * R83; decision 51.
  */
 export interface TakenOverDevice {
   /** The remote's device, by its `TakeoverDevice.index`. */
@@ -701,7 +692,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   }
 
   // Which activity key starts each activity, stated where a build would put it on another, now that every activity is
-  // in place, since which key an activity takes by its type depends on the others, R29.
+  // in place, since which key an activity takes by its type depends on the others.
   document = withActivityKeys(document, taken, left);
 
   // Each device's own map and screen in device mode, which no activity's says anything of: read as the remote held them
@@ -752,9 +743,6 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
  * to the same settings: a Harmony One's screen light of 30 seconds is stated, one of 10, the default, is not. A value
  * the document cannot state is reported, `setting-not-stated`: a setting the model does not have, and a value its build
  * does not write yet, judged by the one judgement the build and the check take, `settingVerdict`.
- *
- * @privateRemarks
- * R47; R83.
  */
 function withSettings(
   document: Recipe,
@@ -792,9 +780,6 @@ function withSettings(
  * the places they hold among themselves in the order it switched them, so a build switches them as the remote did.
  * Every other device keeps its place. The Harmony 300's and 350's: Logitech's compiles switch in the order of their
  * metadata archive, which is not the order of the device keys the remote lists its devices by.
- *
- * @privateRemarks
- * R83.
  */
 function documentOrder(takeover: Takeover, model: RecipeModel): readonly TakeoverDevice[] {
 
@@ -819,9 +804,6 @@ function documentOrder(takeover: Takeover, model: RecipeModel): readonly Takeove
  * activity the remote started from two keys is put on the first in its family's order, and the second is reported,
  * `second-activity-key`. Nothing is stated on a model whose build puts no activity on a key a document states, nor where
  * the remote's keys were not read.
- *
- * @privateRemarks
- * R29.
  */
 function withActivityKeys(
   document: Recipe,
@@ -834,7 +816,7 @@ function withActivityKeys(
   if (taken.some((one) => one.activity.activityKeys === undefined)) return document;
 
   const keys = family.activityKeyEditor!.keys;
-  // A type a document's choices give no key is written `null` there, plan 014.
+  // A type a document's choices give no key is written `null` there.
   const own = (document.choices?.activityKeys ?? {}) as Readonly<Record<string, string | null>>;
   const byType = {
     ...family.choices.activityKeys,
@@ -930,9 +912,6 @@ function wordsOfCodes(activities: readonly TakeoverActivity[]): Map<number, Code
  * differs; `stated` where a key can be stated, `setKey`, and not asked, a model whose family's builder takes a device's
  * key and carries no maps, the Harmony 300's and 350's; `none` where neither, and then a code kept is laid back on its
  * key by its name alone, `TakeoverKey.command`.
- *
- * @privateRemarks
- * R32; R77.
  */
 type DeviceKeysCarried = 'asked' | 'stated' | 'none';
 
@@ -1144,9 +1123,6 @@ const KEPT_ENTRY = CODE_FROM_A_CONFIGURATION;
  * compiles, and their software states it per device and not per start, `IsPoweredOnBetweenActivities`, the document's
  * `poweredOnBetweenActivities`. Over the 46 compiles of Logitech's for the Harmony One, 600, 650 and 700 measured, no device is switched off by one start and
  * left alone by another. A device no start switches at all is not one, since nothing says it has power to keep.
- *
- * @privateRemarks
- * R14.
  */
 function keptOnBetween(activities: readonly TakeoverActivity[], device: number): boolean {
 
@@ -1161,7 +1137,7 @@ function keptOnBetween(activities: readonly TakeoverActivity[], device: number):
 /**
  * **A device kept on the codes the remote stored**, as a definition the document carries: no command of a codeset, the
  * codes being the document's own commands, `keptNames`, and a record stating only what the configuration shows, its
- * source `CODE_FROM_A_CONFIGURATION`, never an archive's, decision 11.
+ * source `CODE_FROM_A_CONFIGURATION`, never an archive's.
  *
  * * **Its power** is the codes its power sends, `TakeoverDevice.power`, by their names: a toggle where the same codes
  *   switch it on and off, both lists otherwise, a code that also puts it on an input left out of them where any other
@@ -1256,9 +1232,6 @@ const MS_PER_TENTH = 100;
  * member a build of it refuses, `timingHeldToBuild`. Not reported apart, since no list of what a takeover leaves names
  * a delay yet. A repeat count is not read: how many times a press sends a code is the code's own
  * record, compared as the code is.
- *
- * @privateRemarks
- * R16; R83.
  */
 function statedTiming(device: TakeoverDevice, driving: DeviceDriving, model: RecipeModel): Partial<DeviceTiming> {
 
@@ -1542,9 +1515,6 @@ function keptInputs(device: TakeoverDevice, names: ReadonlyMap<number, string>):
  * build leaves the remembered value where the device was before it went off, and a start that asks for that value
  * after switching it on sends nothing while the device has come on elsewhere. A variable `keptInputs` states nothing of
  * is left out, since a build composes no variable for it.
- *
- * @privateRemarks
- * R14; R15.
  */
 function keptResets(device: TakeoverDevice, driven: { inputs?: object; states?: object }): object[] {
 
@@ -1563,7 +1533,7 @@ function keptResets(device: TakeoverDevice, driven: { inputs?: object; states?: 
 
 /**
  * **How the configuration switches a chosen device and moves it between its inputs, stated where the device chosen
- * states otherwise**, R14 and R15: what a configuration says about how a person's devices are switched is the person's
+ * states otherwise**: what a configuration says about how a person's devices are switched is the person's
  * setup, and it stands over the catalogue's defaults wherever the document can say it.
  *
  * * **Its power**, `TakeoverDevice.power`: none where the configuration switches it neither way, a toggle where the same
@@ -1588,9 +1558,6 @@ function keptResets(device: TakeoverDevice, driven: { inputs?: object; states?: 
  * What differs and cannot be stated is reported, `power-not-stated` and `inputs-not-stated`, and the document's device
  * is driven as the catalogue states; a model whose build does not take a person's power, `buildsStatedPower`, is one.
  * The inputs are held on a model whose build takes a person's, `buildsStatedInputs`, alone.
- *
- * @privateRemarks
- * R14; R15; R83; decision 55.
  */
 function statedDriving(
   device: TakeoverDevice,
@@ -1721,9 +1688,6 @@ function statedDriving(
  * the input's own steps, and the mark is left out. Undefined where a move sets a mark after anything but waits, or a
  * state's move sets one, which is no shape measured; `waitLeftOut` where a wait was taken out. A state no move moves and
  * no move sets is kept, for `statedInputs` to judge.
- *
- * @privateRemarks
- * R15.
  */
 function withoutAppWait(variables: readonly TakeoverVariable[]):
     { readonly variables: readonly TakeoverVariable[]; readonly waitLeftOut: boolean } | undefined {
@@ -1791,9 +1755,6 @@ interface KeptState {
  * otherwise, as the configuration names none. A state the catalogue's plan moves as the configuration does is not stated. The states
  * alone are tried first, where the catalogue's inputs move the device as the configuration does, and then the inputs
  * with them.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 function statedInputs(
   device: TakeoverDevice,
@@ -2051,7 +2012,7 @@ function variableMovesAsConfigured(
 }
 
 /**
- * **The extra steps of an activity's start and end, stated in the document**, R30: each read off the remote,
+ * **The extra steps of an activity's start and end, stated in the document**: each read off the remote,
  * `TakeoverActivity.start` and `end`, made the document's as a sequence's steps are, `statedSteps`, each code the
  * first command of its chosen device that spells it and each pause as it is, and stated whole, `setActivity`.
  *
@@ -2404,9 +2365,6 @@ function withEachDeviceKey(walk: DeviceKeyWalk): Recipe {
  * out and reported, `device-key-left-out`, as is a key the model's device map has no place for. What is not carried is
  * reported and never guessed; a model whose keys cannot be asked for before a build, or a map not read, has none
  * compared, `device-keys-not-compared`.
- *
- * @privateRemarks
- * R32; R83.
  */
 function withDeviceKeys(
   document: Recipe,
@@ -2487,9 +2445,6 @@ function withDeviceKeys(
  * A key of a device's map runs one code: a key the remote has run several codes is left out and reported,
  * `device-key-left-out`, as is one with no word on the configuration's printing and one the model's builder refuses. A
  * favourite key holding a channel is no key of these but the channel, `withFavourites`.
- *
- * @privateRemarks
- * R32; R83.
  */
 function withDeviceKeysStated(
   document: Recipe,
@@ -2577,9 +2532,6 @@ function withDeviceKeysStated(
  * Left out whole and reported, `favourites-left-out`, where they cannot be stated where they are: a favourite key
  * before the last one holding a channel holds none, since a document states the channels in order and a build lays the
  * first on the first key; or the toolkit refuses them, more than the model holds or a model whose build writes none.
- *
- * @privateRemarks
- * R45; R83.
  */
 function withFavourites(document: Recipe, device: TakeoverDevice, id: DeviceId, left: TakeoverLeft[]): Recipe {
 
@@ -2621,9 +2573,6 @@ function toggleCommands(driving: DeviceDriving): ReadonlySet<string> {
  * none, is left out and reported, `device-screen-entry-left-out`, and the rest of the screen is stated without it. The
  * screen whole where the model refuses it, `device-screen-left-out`; not compared where it was not read or the model's
  * screens cannot be asked for, `device-screen-not-compared`.
- *
- * @privateRemarks
- * R35; R83.
  */
 function withDeviceScreen(
   document: Recipe,
@@ -2851,16 +2800,13 @@ function withChosenScreen(
 }
 
 /**
- * **What an entry shows and what stands behind it, stated where a build would draw it otherwise**, decision 53: the
+ * **What an entry shows and what stands behind it, stated where a build would draw it otherwise**: the
  * label of its own where `own` says it has one, and what the remote's picture shows beside it, where its family reads
  * pictures, `TakeoverScreenEntry.circle` and `icon`, held against the look a build gives the command by default,
  * `screenEntryLook`. A symbol recognised is stated as its icon where the default is another; a colour circle where the
  * default has another or none, and `false` where the remote draws none behind a colour key; and **a picture not
  * recognised is a text**: a symbol key the remote draws no symbol on that the reader knows is stated with its label, the
  * remote's or the command's name, so a build draws a word and not the default symbol.
- *
- * @privateRemarks
- * R34; R35; decision 53.
  */
 function lookStated(
   entry: TakeoverScreenEntry,

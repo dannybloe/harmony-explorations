@@ -6,7 +6,7 @@
  * path on `INERT_PATHS` and prints it both as text and as bytes, because a file on this protocol may
  * be either and the only way to find out is to look. Anything off that list needs
  * `HARMONY_FILE_PATH_EXPERIMENT=1`, which is the named door in front of a path that may be an
- * action rather than a file, `docs/findings.md` section 200.
+ * action rather than a file: a Harmony Touch has a file that is one.
  *
  * **This opens the device.** It goes through `openFileBasedRemote`, whose transport permits open for
  * reading, read, close and ping and refuses everything else, so nothing this script can be made to

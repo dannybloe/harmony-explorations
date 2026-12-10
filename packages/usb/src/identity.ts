@@ -1,23 +1,19 @@
 /**
  * Which unit is on the cable, from the identity block in its own program memory.
  *
- * **Why this exists.** `WritePermission` asked the caller `targetIsTheSpareRemote`, a boolean, and
- * the answer was always `true`. Two Harmony Ones enumerate identically, so nothing the library could
- * see distinguished the spare from the programmed unit whose configuration is this project's most
- * used sample, and section 188 recorded that as a caller assertion the library cannot check. It can.
+ * **Why this exists.** Two Harmony Ones enumerate identically, so nothing else the library can see
+ * distinguishes the spare from the programmed unit whose configuration is this project's most used
+ * sample, and a boolean the caller asserts is a check the library cannot make. This one it can.
  *
- * The route was already read and needs no new protocol: `docs/findings.md` section 22 found a 64 byte
- * identity block at internal page `0xFF` offset `0xF400`, confirmed on three remotes across two
- * architectures, and the closure is strong. `concordance -i` prints three GUIDs for a connected
- * remote, the lab holds that output for one exact unit from months earlier, and all three appear in
- * this block in the same order. So an address predicted in advance returned three values obtained
- * without this code.
+ * The route needs no new protocol: a 64 byte identity block sits at internal page `0xFF` offset `0xF400`, confirmed
+ * on three remotes across two architectures, and the closure is strong. `concordance -i` prints three GUIDs for a
+ * connected remote, the lab holds that output for one exact unit from months earlier, and all three appear in this
+ * block in the same order. So an address predicted in advance returned three values obtained without this code.
  *
  * **This is what Logitech identifies a unit by.** Their service takes those three GUIDs as a serial
- * and `ValidateRemote` refuses a synthetic one, section 136, which is how a remote is bound to an
- * account. The decision on 30 August 2026 was to do the same rather than invent a fingerprint
- * out of configuration bytes, which was this project's own earlier proposal and was reinventing a
- * serial check the hard way.
+ * and `ValidateRemote` refuses a synthetic one, which is how a remote is bound to an
+ * account. This library does the same rather than invent a fingerprint out of configuration bytes,
+ * which would be reinventing a serial check the hard way.
  *
  * ## Where a serial is kept, which is the caller's business and not this module's
  *
@@ -71,11 +67,11 @@ export const IDENTITY_OFFSET = 0xf400;
  * `SERIAL_LOCATION_FLASH` at `0xFFF400`, which is exactly what this module already did, so the arch
  * 12 row is a second source for an address predicted here and confirmed on three remotes. Arch 9 is
  * `SERIAL_LOCATION_FLASH` at `0x200010`, and the interesting part is the top byte: `0x20` is the
- * **on chip EEPROM** window in arch 9's address map, section 119, so a 525 keeps its identity in
+ * **on chip EEPROM** window in arch 9's address map, so a 525 keeps its identity in
  * EEPROM where a Harmony One keeps it in program memory. Both are reached by the same `READ_FLASH`
  * command, which is why concordance calls both locations "flash" and why one address table is enough.
  *
- * **The EEPROM is 256 bytes and byte 0 is the bootloader's image selector**, section 119, so the
+ * **The EEPROM is 256 bytes and byte 0 is the bootloader's image selector**, so the
  * identity shares a page with the thing that decides which firmware image boots. Reading it is a
  * read; nothing here goes near writing it.
  *
@@ -123,7 +119,7 @@ export function identityAddress(architecture: number | undefined): number {
 /**
  * Four 16 byte fields, and the count is even, which matters.
  *
- * An internal read of an **odd** count never terminates and hangs the remote, section 94, so a
+ * An internal read of an **odd** count never terminates and hangs the remote, so a
  * length is not a free choice here. 64 is the block and is even.
  */
 export const IDENTITY_BYTES = 64;
@@ -279,8 +275,8 @@ const SERIAL_DOMAIN = 'harmony unit serial, /sys/sysinfo serial_number\0';
  * **Why a remote needs this.** A Harmony Touch refuses `/sys/guid` at open, so it has no identity block
  * to read; what tells one Touch from another on the cable is the `serial_number` line of its identity
  * file, which its native program fills from the unit's manufacturing record, the `unitid` key of the
- * `mfg` partition. That is the vendor's own serial, the same choice section 226 made for the identity
- * block over a fingerprint of the configuration.
+ * `mfg` partition. That is the vendor's own serial, the same choice as the identity block over a
+ * fingerprint of the configuration.
  *
  * **Why a digest rather than the characters.** The record format is 32 bytes, two 16 byte halves that
  * each have to carry a per unit value, and the serial is up to 63 characters. Laid in as text, a serial

@@ -471,8 +471,8 @@ test('the bench codeset table is what the whole archive pass identifies for ever
   });
 
 /**
- * A frame of the KPN box's 56 kHz family whose start the receiver ran together, as section 303 of
- * `docs/findings.md` met it: the first three durations, a flash, a pause and a flash, heard as one flash `by`
+ * A frame of the KPN box's 56 kHz family whose start the receiver ran together, as the Harmony 600's bench test of
+ * the box's power on delay met it: the first three durations, a flash, a pause and a flash, heard as one flash `by`
  * microseconds longer than the three, and the pause after them `by` shorter, so the start lasts as long as the
  * record's; every duration after it heard with the family's median bias. Two durations short of the record.
  */
@@ -653,13 +653,13 @@ test('a run together frame whose tail is another code\'s, or whose start lasts o
 });
 
 /**
- * The two runs of section 303 of `docs/findings.md`, the Harmony 600's bench test of the KPN box's power on delay,
+ * The two runs of the Harmony 600's bench test of the KPN box's power on delay,
  * as the monitor heard them: each run's frames fed again, line by line, to a monitor whose book is the configuration
  * the 600 held, `h600_config`, and each run's step judged again with the frames the monitor names now.
  *
- * In each run one of the two frames the section measured came with its start run together, the box's next command,
+ * In each run one of the two frames measured came with its start run together, the box's next command,
  * code 41, in the run before the raise and its power code, code 35, in the run after it, and the run file judged
- * that code "heard 0 of 1". Named by its tail, each is the code the section identified by its place in the run, and
+ * that code "heard 0 of 1". Named by its tail, each is the code identified by its place in the run, and
  * the step's three expectations hold, the one so named marked as matched by its tail. The frames that follow the
  * power code within the repeat window, run together as well, are named its trailing frame and attached to it.
  *
@@ -667,7 +667,7 @@ test('a run together frame whose tail is another code\'s, or whose start lasts o
  * is whole and whose flashes fade towards the end, or which are broken through, stay unnamed. **What it does not
  * show**: why the receiver runs a start together, which the Flirc's firmware holds.
  */
-test('the frames of section 303 whose start the receiver ran together are named by their tail, and the runs\' steps hold',
+test('the frames whose start the receiver ran together are named by their tail, and the runs\' steps hold',
   skipUnless('h600_config', 'h600_delay_ir_before', 'h600_delay_ir_after', 'h600_delay_ir_monitor_before', 'h600_delay_ir_monitor_after'),
   () => {
 
@@ -729,7 +729,7 @@ test('the frames of section 303 whose start the receiver ran together are named 
     assert.deepEqual(seqs(before.frames, (frame) => frame.unreadable), [14, 15]);
     assert.deepEqual(seqs(after.frames, (frame) => frame.unreadable), [28, 29]);
 
-    // The frames section 303 measured: code 41's in the run before, by its tail, as code 3 too, whose frames are the
+    // The frames measured: code 41's in the run before, by its tail, as code 3 too, whose frames are the
     // same; code 35's in the run after, by its tail, and the three after it its repeats, code 35's trailing frame.
     const at = (frames: HeardFrame[], seq: number): HeardFrame => frames.find((frame) => frame.seq === seq)!;
 

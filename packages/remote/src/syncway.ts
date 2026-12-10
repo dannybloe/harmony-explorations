@@ -172,7 +172,8 @@ function wayOfKeeper(keeper: KeeperKind): SyncWay {
 
 /**
  * The models a sync answers through `answerTouchSync`: the Harmony Touch, which the request rail serves for a sync,
- * skin 99. The Harmony Elite runs the same image and its request channel carries reads alone, decision 36, so it is
+ * skin 99. The Harmony Elite runs the same image and its request channel carries reads alone, since nothing may be
+ * written to it, so it is
  * not here, and is refused by its skin besides.
  */
 const TOUCH_SYNC_MODELS = ['Harmony Touch'] as const;

@@ -44,8 +44,8 @@ export const ESCAPE = 0xe0;
  *
  * Stated this way round on purpose. A list of mutating commands has to be complete to be safe, and
  * the one thing this repository has learned twice is that a missing table entry gets treated as
- * permission: `WRITABLE_CEILING`'s hole read as "no ceiling" until section 139, and `0x0F`'s band
- * table answered for an architecture it had never been measured on. An allow list fails the other
+ * permission: a hole in a ceiling table reads as "no ceiling", and a band table answers for an
+ * architecture it was never measured on. An allow list fails the other
  * way, so a command nobody has classified is refused rather than sent.
  *
  * `START_IRCAP` and `STOP_IRCAP` are deliberately absent: `0x70` changes a remote's state rather
@@ -64,7 +64,7 @@ export const READ_ONLY_COMMANDS: ReadonlySet<number> = new Set([
 
 /**
  * The one `GET_VERSION` sub-command classified as a read: `0x13 0xB2 hi lo`, read one setting of the
- * settings store, section 304. Its executor calls the store's lookup and answers; the lookup marks and
+ * settings store. Its executor calls the store's lookup and answers; the lookup marks and
  * erases nothing, which is the start up read at `0xE1DE` and a different routine. Exactly three payload
  * bytes, so no longer report riding on `0xB2` is admitted.
  */
@@ -73,7 +73,7 @@ export const SETTINGS_READ = 0xb2;
 /** The highest setting the store will look up: both of its routines refuse `0xFF` and above. */
 export const SETTING_MAX = 0xfe;
 
-/** `0x13 0xB2 0x00 setting`: read one setting of the arch 14 settings store. Section 304. */
+/** `0x13 0xB2 0x00 setting`: read one setting of the arch 14 settings store. */
 export function settingsReadRequest(setting: number): Uint8Array {
   if (!Number.isInteger(setting) || setting < 0 || setting > SETTING_MAX) {
     // Refused rather than sent, because the remote answers a refused lookup with `0xFF`, which is
@@ -84,8 +84,8 @@ export function settingsReadRequest(setting: number): Uint8Array {
 }
 
 /**
- * The reply to a settings read, section 304: `0xF0 0x11 0xB2 0x01 0x01 0x01 value`. Read off the 0.2
- * firmware and **seen on the Harmony 600** on 1 October 2026. Strict on purpose: a reply that differs
+ * The reply to a settings read: `0xF0 0x11 0xB2 0x01 0x01 0x01 value`. Read off the 0.2
+ * firmware and **seen on the Harmony 600**. Strict on purpose: a reply that differs
  * anywhere in its frame is an error carrying the bytes, rather than a value taken from whichever
  * position looked plausible. `decodeReply` would read it as a bare acknowledgement of a command
  * `0x11` and drop the rest, which is why it has its own reader.
@@ -120,7 +120,7 @@ export function decodeSettingsReply(report: Uint8Array): number {
 }
 
 /**
- * The settings write, `0x14 0xB3 0x00 setting value`, section 304. **Not a read**, and nothing in
+ * The settings write, `0x14 0xB3 0x00 setting value`. **Not a read**, and nothing in
  * `isReadOnlyReport` lets it through: it reaches a remote only through `HarmonyRemote.writeSettings`,
  * behind `assertSettingsWriteAllowed`, and its encoder is `settingsWriteRequest` in `writes.ts`, which
  * the barrel does not export.
@@ -134,7 +134,7 @@ export function decodeSettingsReply(report: Uint8Array): number {
  * `0xDD16` answers by copying the latest values to the other block, `0xD442`, and trying again, and
  * when that is still 4 by erasing both blocks and formatting block 0, which loses every saved setting,
  * and trying once more. **A write landing on the block's last record also starts the copy**, at
- * `0xDCF8`, so an erase of internal program memory can follow a write that answers success. Section 305.
+ * `0xDCF8`, so an erase of internal program memory can follow a write that answers success.
  */
 export const SETTINGS_WRITE = 0xb3;
 
@@ -166,7 +166,7 @@ export function decodeSettingsWriteReply(report: Uint8Array): void {
 /**
  * Whether a whole report only reads, which is narrower than its command being on the list above.
  *
- * **`GET_VERSION` reads only when it carries no payload**, section 304. On arch 14 (Harmony 600, 650
+ * **`GET_VERSION` reads only when it carries no payload.** On arch 14 (Harmony 600, 650
  * and 700) a `0x1N` report with a nonzero length nibble is not a version request at all: its first
  * payload byte becomes the command state, from `0x10` to `0x35` or `0xA0` to `0xC5`, among them
  * `0xB1`, which writes any byte of data memory while the report is still being parsed, `0xB3`, which
@@ -322,7 +322,7 @@ export function readMiscRequest(selector: number, parameter: number): Uint8Array
  * faith would have read the wrong thing and still returned a plausible byte. `0x03`, which
  * upstream calls `MISC_QUEUE_ACTION`, is not in the chain at all, and `0x09`,
  * `MISC_QUEUE_EVENT`, is accepted and does nothing. So there is no event injection. An action can be
- * queued all the same, by command state `0x34` of a version request with a payload, section 326,
+ * queued all the same, by command state `0x34` of a version request with a payload,
  * which `isReadOnlyReport` refuses like every other payload state.
  */
 export const MISC_RAM = 0x07;
@@ -330,7 +330,7 @@ export const MISC_RAM = 0x07;
 /**
  * `WRITE_MISC` and `READ_MISC` selector `0x06` on arch 14: the **firmware update status byte**, data
  * memory `0x100`, which the safe mode image reads at start up to decide whether to install the
- * application staged in external flash. Section 295.
+ * application staged in external flash.
  *
  * Its **address is one byte and its value is one byte**, which is not the shape `writeMiscRequest`
  * sends. The safe mode image's `WRITE_MISC` parser reads the packet's bytes in order into
@@ -360,7 +360,7 @@ export function updateStatusReadRequest(): Uint8Array {
  * `WRITE_MISC` selector `0x02`, which concordance calls `invalidate_flash` and which touches no
  * flash at all on a Harmony One.
  *
- * **Read from the image before it was ever sent**, `docs/findings.md` section 246, because the
+ * **Read from the image before it was ever sent**, because the
  * comment above about `MISC_RAM` is the standing warning that upstream's selector names have already
  * been wrong for one architecture. Arch 12's `WRITE_MISC` selector chain is at `0x26626` and
  * `chains.py` puts `0x02` at `0x266B2`, which calls `0x2A05E` and then clears bits 2 and 3 of the
@@ -397,7 +397,7 @@ export const MISC_INVALIDATE = 0x02;
  *
  * The client offers the battery reading on arch 12 (Harmony One) alone. Both arch 14 images
  * implement it identically, so that is a product decision of theirs rather than a capability. First
- * sent to a Harmony 650, section 340: detail 1 answered 2860 against 2.92 V on a multimeter across the
+ * sent to a Harmony 650: detail 1 answered 2860 against 2.92 V on a multimeter across the
  * cells, so the battery level is millivolts, sent high byte first.
  */
 export const MISC_HARDWARE_FEATURE = 0x0c;
@@ -442,7 +442,7 @@ export const RESTART_STOP_LEARN = 0x08;
 
 /** Read one byte of the data memory of a running remote. Volatile, and read only. */
 /**
- * The escape's sub-commands, `docs/findings.md` section 97, read from both bench architectures.
+ * The escape's sub-commands, read from both bench architectures.
  *
  * `0x01` clears the command state variable and invalidates whatever address a half finished
  * command had parsed. It is **not** a reset, and it sends no reply at all: the arch 12 path returns
@@ -453,12 +453,10 @@ export const RESTART_STOP_LEARN = 0x08;
  * `0x02` and `0x03` set a flag whose single reader drives the top level mode to 3, and mode 3 waits
  * and then executes the PIC18 `RESET` instruction.
  *
- * **`0x02` is implemented since 3 September 2026**, as the last step of a config write: this said the
- * library implemented neither, which was true for as long as nothing here had read what a working
- * write actually does. concordance ends a config write with exactly this report and then waits for
- * the remote to come back on the bus, sections 245 and 246. It goes through `assertResetAllowed`, not
- * `assertSessionEndAllowed`, which still refuses both by number because it takes a lighter
- * permission. `0x03` remains unimplemented and has no caller.
+ * **`0x02` is implemented**, as the last step of a config write: concordance ends a config write
+ * with exactly this report and then waits for the remote to come back on the bus. It goes through
+ * `assertResetAllowed`, not `assertSessionEndAllowed`, which still refuses both by number because it takes a
+ * lighter permission. `0x03` remains unimplemented and has no caller.
  */
 export const ESCAPE_END_SESSION = 0x01;
 export const ESCAPE_RESET = 0x02;
@@ -467,7 +465,7 @@ export const ESCAPE_RESET_ALT = 0x03;
 /**
  * The sub-commands each architecture's escape dispatches. Arch 9 has not been read.
  *
- * **Arch 8 (Harmony 880 and 885) since its write end, decision 30**, read in the 885's application 4.4
+ * **Arch 8 (Harmony 880 and 885)**, read in the 885's application 4.4
  * before anything was sent, `tests/harmony_880_885/test_harmony_885_write_end.py`: the packet parser at `0x157D4` takes
  * the escape before the command switch, `0x01` clears the command state and `0x02` and `0x03` set the
  * flag the main loop turns into a wait and a `RESET`; none replies and any other sub code does nothing.
@@ -500,21 +498,20 @@ export function readRamRequest(dataAddress: number): Uint8Array {
  * image and its bound is `0x40`, so a One accepts addresses up to `0x400000` and a 600 stops at
  * `0x200000`. Each bound is exactly the capacity of that model's flash part, which is what makes
  * the pair a measurement of the flash size rather than only of the protocol.
- * `docs/findings.md` section 88.
  *
  * The mistake never bit because a Harmony One config is 1.6 MB and ends below `0x200000`, so
  * nothing this project has ever read needed the range it was refusing.
  *
- * **The rule is per architecture, which cost a session's first config read.** A Harmony 525 is
+ * **The rule is per architecture.** A Harmony 525 is
  * silent at `0x010000`, `0x020000` and `0x030000` and answers at `0x820000`, so external flash
  * sits a whole megabyte up and the arch 12 rule refuses every address that works. Measured on the
- * bench on 8 August 2026; `docs/findings.md` section 76. The device says no by saying nothing,
+ * bench. The device says no by saying nothing,
  * which is why a wrong base looks like a broken cable rather than a rejected address.
  */
 export type Region =
   | 'config-flash'
   | 'internal-program-memory'
-  // The three arch 9 regions below the flash window. All read from its own firmware, section 119,
+  // The three arch 9 regions below the flash window. All read from its own firmware,
   // and none of them is flash: the address space the protocol calls "flash" is a set of tagged
   // windows onto different memories, and only one of them is the serial chip.
   | 'eeprom'
@@ -536,15 +533,14 @@ export const DEFAULT_REGION_ARCHITECTURE = 12;
  *
  * So the bound is the program memory space itself: a PIC18's table pointer reaches 2 MiB of program
  * memory below `0x200000` and the configuration words above it. The log area every configuration
- * declares ends at `0x1FE000`, section 47, which fits a 2 MiB part; which part the flash id the remote
+ * declares ends at `0x1FE000`, which fits a 2 MiB part; which part the flash id the remote
  * reports, `0x01:0x49`, names is not checked. Nothing in the firmware refuses a read above the bound
  * either, and what it returns there is not checked, which is why the bound is a refusal of a question
  * with no known answer rather than a safety rail.
  *
- * **Reads only.** `ARCHITECTURES_WITH_A_WRITE_TARGET` in `rails.ts` is the write gate. Arch 8 joined it
- * under decision 30 with rows of its own in the erase tables, which is where a write is
- * bounded; this read bound grants nothing, and adding it added no write target. This said arch 8 "is not
- * in it" and that the erase tables "still have no row"<!--superseded--> until then.
+ * **Reads only.** `ARCHITECTURES_WITH_A_WRITE_TARGET` in `rails.ts` is the write gate. Arch 8 is in it
+ * with rows of its own in the erase tables, which is where a write is bounded; this read bound grants
+ * nothing, and adding it added no write target.
  */
 export const ARCH8_FLASH_TOP = 0x20;
 
@@ -566,14 +562,14 @@ export const FLASH_TOP_BYTE_BOUND: Readonly<Record<number, number>> = {
  * Arch 9 addresses its serial flash from here, one megabyte up, and it is the one architecture
  * whose rule is a window rather than a ceiling.
  *
- * Measured on a live 525 by trying addresses until one answered, section 76, and **confirmed from
- * its own firmware since**: the validator refuses below `0x80` and at or above `0x88`, which is
- * eight 64 KiB blocks and exactly the 512 KiB the part holds. Section 88.
+ * Measured on a live 525 by trying addresses until one answered, and **confirmed from
+ * its own firmware**: the validator refuses below `0x80` and at or above `0x88`, which is
+ * eight 64 KiB blocks and exactly the 512 KiB the part holds.
  */
 /**
  * The architecture whose `READ_MISC` executor has a body for selector `0x01` and for nothing else.
  *
- * Sections 90 and 137. Every other selector emits two bytes the firmware has just cleared, so a RAM
+ * Every other selector emits two bytes the firmware has just cleared, so a RAM
  * read there returns a zero indistinguishable from a real one. Named rather than written inline
  * because it is a property of the firmware and the refusal that uses it should say which.
  */
@@ -583,13 +579,12 @@ export const ARCH9_FLASH_TOP_MAX = 0x87;
 
 /**
  * The four windows arch 9's validator accepts before it reaches the flash range test, with the
- * offset bound each one carries. Read out of the validator's own `XORLW` chain, section 119.
+ * offset bound each one carries. Read out of the validator's own `XORLW` chain.
  *
- * **This table is why section 88's reading was incomplete rather than wrong.** That section read
- * from `0x02E30`, which is the *default arm*: four cases are tested above it at `0x02E14`, and the
- * bound test only applies to a top byte that matched none of them. So "arch 9's flash is 0x80 to
- * 0x87" describes what a top byte outside these four gets, and this library refused three regions
- * the firmware serves.
+ * **The flash bound is only the default arm.** The bound test at `0x02E30` applies to a top byte
+ * that matched none of the four cases tested above it at `0x02E14`, so "arch 9's flash is 0x80 to
+ * 0x87" describes what a top byte outside these four gets, and a rule built on it alone would refuse
+ * three regions the firmware serves.
  *
  * Each bound is the literal the validator subtracts against, and each is exactly a documented size
  * of the PIC18F4550, which is the independent closure: 256 bytes of EEPROM, 2048 of RAM, 32 KiB of
@@ -607,10 +602,9 @@ export const ARCH9_WINDOWS: Readonly<Record<number, { region: Region; bound: num
 /**
  * The architectures whose address rule has been read, so whose flash this library can address.
  *
- * `models.ts` carries 2, 3, 7, 8 and 10 as well, and none of them is here, so a skin's architecture
+ * `models.ts` carries 2, 3, 7 and 10 as well, and none of them is here, so a skin's architecture
  * is not necessarily one a caller can pass to `RemoteOptions`. Stated as a list rather than left as
- * "the keys of two tables" because a docstring in `models.ts` claimed the opposite and nothing could
- * contradict it. Section 139.
+ * "the keys of two tables", so that a docstring claiming otherwise has something to contradict it.
  */
 export const ADDRESSABLE_ARCHITECTURES: readonly number[] = [
   ARCH_WITHOUT_A_RAM_READ,
@@ -626,9 +620,8 @@ export function validateRegionByte(
     // Internal program memory is at plain low addresses on this part, a PIC18LF4550 with 32 KiB
     // of it, so the top byte is `0x00` and there is no `0xFE` window. It is still reported as
     // internal, which is what keeps the **odd count** refusal over it: on arch 12 (Harmony One) an
-    // odd internal read never terminates, section 94, and nothing establishes that arch 9 (Harmony
-    // 525) does not. Called a one chunk cap here and in two other places, which was the bound tried
-    // before the mechanism was read: 124 bytes is two chunks and is fine.
+    // odd internal read never terminates, and nothing establishes that arch 9 (Harmony
+    // 525) does not. It is not a one chunk cap: 124 bytes is two chunks and is fine.
     const window = ARCH9_WINDOWS[topByte];
     if (window) {
       // The bound is the firmware's, so enforcing it here only ever agrees with the device. Checked
@@ -737,10 +730,9 @@ export const VERSION_REPLY = 0x28;
  * The twelve fields of an arch 12 or arch 14 version block. Ten of them are not named yet.
  *
  * **Twelve is not universal and the nibble is what says so.** A Harmony 525 answers `0x27` and
- * seven fields, measured on the bench on 8 August 2026. On the two MyHarmony era remotes the byte
+ * seven fields, measured on the bench. On the two MyHarmony era remotes the byte
  * is `0x28` while the firmware copies twelve, so the nibble is a floor there rather than a count,
  * and concordance reads it the same way: it accepts 5, 7 or 8 and branches on which.
- * `docs/findings.md` section 76.
  */
 export const VERSION_FIELD_COUNT = 12;
 /** The nibble the MyHarmony era answers, where the block is longer than the nibble states. */
@@ -757,23 +749,22 @@ export const VERSION_FIELD_COUNT_MIN = 7;
 /**
  * Field 4 carries the architecture in its high nibble and the software type in its low one.
  *
- * `docs/findings.md` sections 87 and 116. The software type is Logitech's own word and their own
+ * The software type is Logitech's own word and their own
  * values: 0 application, 1 test mode, 3 boot mode, 4 safe mode.
  */
 export const VERSION_FIELD_ARCH_AND_TYPE = 4;
-/** Software type 4, which a remote in safe mode reports. Measured on a 525, section 118. */
+/** Software type 4, which a remote in safe mode reports. Measured on a 525. */
 export const SOFTWARE_TYPE_SAFE_MODE = 4;
 
 /**
  * The architecture a remote states in its own version block, or undefined if the block is too short.
  *
  * @privateRemarks
- * **This exists because the tools were reading the version block, printing the architecture, and
- * then throwing it away.** `read-window.ts` defaulted the region validator to arch 12 while holding
- * a reply that said 9, so a legitimate read of a 525's flash was refused with a message naming the
- * wrong architecture, and the only way through was to repeat by hand what the remote had just said.
- * Found on a Harmony 525 in safe mode, section 118. The refusal was in the safe direction, which is
- * why nothing caught it sooner.
+ * **This exists so that a tool reading the version block keeps the architecture it prints.** A tool
+ * that defaults the region validator to arch 12 while holding a reply that says 9 refuses a
+ * legitimate read of a 525's flash with a message naming the wrong architecture, and the only way
+ * through is to repeat by hand what the remote has just said. The refusal is in the safe direction,
+ * which is why nothing would catch it.
  */
 export function architectureFromVersion(fields: Uint8Array): number | undefined {
   const byte = fields[VERSION_FIELD_ARCH_AND_TYPE];
@@ -836,15 +827,15 @@ export interface VersionReading {
    * the Harmony 525 and `0x08` on the Harmony 880 and 885.
    *
    * @privateRemarks
-   * **What a remote in a recovery role answers is per architecture**, and this said `0x00` for any
-   * bootloader or remote in safe mode until section 190. It is zero from an arch 9 safe mode image
+   * **What a remote in a recovery role answers is per architecture**, not `0x00` for any
+   * bootloader or remote in safe mode. It is zero from an arch 9 safe mode image
    * and from the arch 8 bootloaders, and a live Harmony One in safe mode answers `0x0C`, the same as
    * running normally. Arch 14 is unmeasured on hardware. So a caller must not read zero here as
    * meaning safe mode, nor a platform value as meaning a normal boot: field 4's low nibble is the
    * software type and is the field that actually says which, and on a Harmony One it is the **only**
    * one of the twelve that moves between the two states.
    *
-   * The mechanism, section 189: arch 9 copies its safe mode image over the application so a
+   * The mechanism: arch 9 copies its safe mode image over the application so a
    * different firmware generation is answering, where arch 12 hands control to an image resident
    * beside the application and of the same generation.
    */
@@ -855,10 +846,9 @@ export interface VersionReading {
  * The names of the fields, for a caller showing the block as it came.
  *
  * @privateRemarks
- * **Moved here from `packages/bench` on 21 August 2026**, where it had been the only place the block
- * was labelled at all. A second consumer arriving is what made that a problem rather than a location:
- * two tables of names drift, and this one had already carried a wrong claim for a month, that field 6
- * is a constant `0x0C`, which the bench Harmony 525 had contradicted since 8 August 2026.
+ * **Here and not in `packages/bench`**, since more than one consumer labels the block, and two tables
+ * of names drift: a copy can carry a wrong claim, such as field 6 being a constant `0x0C`, which the
+ * bench Harmony 525 contradicts.
  *
  * `undefined` where nothing is placed. Showing "field 7" is the honest rendering, and inventing a
  * label for a byte nobody has placed is what `reference/config-format/README.md` marks as unconfirmed elsewhere.
@@ -887,7 +877,7 @@ export const VERSION_FIELD_NAMES: readonly (string | undefined)[] = [
  * Logitech's own names for the software type, from their firmware packages and their client.
  *
  * Both sources name all five and they agree: 0 application, 1 test, 2 minimal, 3 bootloader, 4 safe
- * mode. Only 0 and 4 have been seen on a remote here, sections 87 and 118.
+ * mode. Only 0 and 4 have been seen on a remote here.
  */
 export const SOFTWARE_TYPE_NAMES: Readonly<Record<number, string>> = {
   0: 'application',
@@ -955,9 +945,6 @@ export interface FirmwareState {
  * answering, which on the Harmony 525 is the safe mode image's own generation, so it says nothing of the application.
  * A remote in its bootloader is not reached by this at all: the Harmony 880, 885 and 785 enumerate as another device
  * there, which `listHarmony` names and `openHarmony` refuses.
- *
- * @privateRemarks
- * R69.
  */
 export function firmwareState(reading: VersionReading): FirmwareState {
 
@@ -1013,8 +1000,8 @@ export function firmwareStateOfIdentity(sysinfo: ReadonlyMap<string, string>): F
 /**
  * The inverse of `readVersion`: a version block stating these six values.
  *
- * **Written because the alternative was a second copy of the layout.** The compatibility gate,
- * section 225, made a version block an input to a write rail, so tests and the bench need to build
+ * **Written because the alternative was a second copy of the layout.** The compatibility gate
+ * makes a version block an input to a write rail, so tests and the bench need to build
  * one, and every place that built its own would be encoding field 4's two nibbles and fields 3 and
  * 2 in flash order again. A field's encoder belongs beside its decoder, once, which is this
  * repository's oldest rule and the reason `clockRecordFields` sits beside `clockRecord`.
@@ -1058,7 +1045,7 @@ export type Reply =
       /**
        * The byte directly after the selector, which is the value on arch 12 and arch 14.
        *
-       * **It is the wrong byte on arch 9**, section 90: that firmware emits its result as two bytes,
+       * **It is the wrong byte on arch 9**: that firmware emits its result as two bytes,
        * high first, so this is the high half of a sixteen bit word. Read `word` or `low` there.
        */
       value: number;
@@ -1107,15 +1094,15 @@ export function decodeReply(report: Uint8Array): Reply {
     // Read one byte past the declared payload, the way the acknowledgement above does. The header
     // nibble claims two bytes on every architecture, and arch 9 (Harmony 525) sends **three**: the
     // selector it echoes and then a sixteen bit result, high byte first. libconcord has carried a
-    // comment about exactly this since 2007; the firmware reading is section 90.
+    // comment about exactly this, and the firmware's `READ_MISC` executor agrees.
     //
     // **The `?? 0` stays, and it is worth saying why rather than leaving it to be read as sloppiness.**
     // The review called it a default that makes an absent third byte indistinguishable from a zero
     // one, which is true of the expression and false of anything the transport produces: a HID report
     // is fixed length and zero filled, so `report[3]` is always there and the default is unreachable
-    // outside a hand built array in a test. Refusing a short report instead was tried on 13 August
-    // 2026 and reverted, because it would have overturned a decision two tests state outright, that a
-    // remote answering in two bytes leaves `word` defined on every architecture and meaningful on one.
+    // outside a hand built array in a test. Refusing a short report instead would overturn what two
+    // tests state outright, that a remote answering in two bytes leaves `word` defined on every
+    // architecture and meaningful on one.
     // A remote that sent only two leaves this byte at whatever the report was zero filled with, which
     // is why `value` stays the arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) answer and
     // nothing here guesses between them.

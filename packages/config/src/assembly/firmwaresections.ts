@@ -1,20 +1,20 @@
 /**
  * Two sections whose content no configuration chooses, built: base slot 2, the log area, and base slot
  * 15, the parameter block. Built here rather than in a family's wiring, so that the Harmony 600, 650 and 700's
- * and the Harmony One's are built by the same code, plan 007.
+ * and the Harmony One's are built by the same code.
  *
  * **What differs between architectures is data read in one place**, as the frame's is:
  *
  * * the log area's region is the architecture's, `LOG_AREAS`, the same on every compile of it: on arch 14
  *   (Harmony 600, 650 and 700) sixteen thousand eight byte records from `0x1E0000` to `0x200000` on the
- *   thirteen compiles section 312 lists, on arch 12 (Harmony One) sixteen records from `0x3FFFF0` to
+ *   thirteen compiles, on arch 12 (Harmony One) sixteen records from `0x3FFFF0` to
  *   `0x400000` on its 19 distinct compiles, and on arch 16 (Harmony 300 and 350)
  *   8192 records from `0x070000` to `0x080000` on its 13 compiles,
  *   `test/families/harmony-300-350/noscreenconstants.test.ts`. Its capacity is a `u24` on arch 12 and a `u16` on arch 14 and 16, the
  *   readers' own `LOG_AREA_WIDE_ARCHITECTURES`;
  * * the parameter block's group lengths the firmware demands are the readers' `PARAMETER_GROUP_COUNTS`,
  *   and the twelve bytes the Harmony One's firmware reads past group 9's declared entries are the
- *   readers' `LIGHT_BAND_ARCHITECTURES` and offsets, section 103.
+ *   readers' `LIGHT_BAND_ARCHITECTURES` and offsets.
  *
  * **The parameter block's values are the model's**, not the architecture's, `reference/config-format/state.md` under
  * base slot 15: one set per model on the thirteen arch 14 compiles, the Harmony 600 and the 650 differing
@@ -47,8 +47,8 @@ export interface LogAreaRegion {
 /**
  * The log area every user configuration of an architecture states, measured on that architecture's
  * compiles. Logitech's client declares `0x0E0000` to `0x100000` for arch 14 instead, which is the safe
- * mode image's, section 206; every configuration here states the region below. Only the Harmony One's
- * firmware writes to its log area, section 47; no arch 14 image here has been found to.
+ * mode image's; every configuration here states the region below. Only the Harmony One's
+ * firmware writes to its log area; no arch 14 image here has been found to.
  */
 export const LOG_AREAS: Readonly<Record<number, LogAreaRegion>> = {
   12: { capacity: 16, start: 0x3ffff0, limit: 0x400000 },
@@ -75,7 +75,7 @@ export function buildLogArea(architecture: number): ContainerPiece {
 /**
  * The parameter block's content: every group's `u16` values in table order, and where the architecture's
  * firmware reads past group 9, `LIGHT_BAND_ARCHITECTURES`, what it reads there: band 3's two device
- * levels and the eight bytes of two bit fields, section 103.
+ * levels and the eight bytes of two bit fields.
  */
 export interface ParameterBlockSpec {
   readonly groups: readonly (readonly number[])[];

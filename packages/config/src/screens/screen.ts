@@ -1,17 +1,15 @@
 /**
  * The screen language: the config's second interpreter, ported from `src/harmony/gspm.py`.
  *
- * A one byte opcode language that draws the screen, found at `0x1879C` on the Harmony 700, and
- * documented in `docs/findings.md` section 40. Its programs live in base slot 11, in base slot
- * 14's lookups and in mode entries.
+ * A one byte opcode language that draws the screen, found at `0x1879C` on the Harmony 700. Its programs live in base
+ * slot 11, in base slot 14's lookups and in mode entries.
  *
  * **Instructions are variable length with no length field anywhere**, so a walk either stays in
  * step or falls off a cliff, and `undefined` is the cliff. That is also what makes this worth
  * porting first for M2: every program in the corpus decodes with nothing left over, which is a real
  * check precisely because a misread length would desynchronise rather than mis-render. The count is
- * `screen_programs` in `tools/facts.py`, recomputed rather than quoted here: this comment said 18252
- * across ten configs until section 139, where section 53 had taken it past twenty thousand and
- * section 121 past twenty one, and a number in a comment is the one copy nothing recomputes.
+ * `screen_programs` in `tools/facts.py`, recomputed rather than quoted here: a number in a comment is
+ * the one copy nothing recomputes.
  *
  * Every instruction carries `start` and `length`, which the Python original does not. The byte
  * accounting needs the extent, and the only place that can produce it without a second copy of
@@ -43,23 +41,23 @@ export const SCREEN_FIXED_OPERANDS: Readonly<Record<number, number>> = {
   21: 4,
   // Arch 12 only and takes **no** operand: its handler at `0x29640` on the Harmony One 3.4 image
   // makes no read call at all, where every other handler calls its own reader. That one entry is
-  // what unblocked arch 12's mode programs. `docs/findings.md` section 54.
+  // what lets arch 12's mode programs walk.
   23: 0,
 };
 
 export const SCREEN_END = 0;
 /**
  * A filled rectangle: six operand bytes, `x`, `y`, `width`, `height` and a colour, the colour high byte first as a
- * picture's pixel is, findings section 425. Read in the firmware: the Harmony One 3.4's handler at `0x290AA` reads
+ * picture's pixel is. Read in the firmware: the Harmony One 3.4's handler at `0x290AA` reads
  * the four bytes and the colour and calls the routine at `0x2294C` once a row, from `y` while the row is below
  * `y + height` taken in eight bits, and that routine clips the row to the display, `width` to the columns left of
  * `x` and nothing drawn at a row or column past the screen, and writes the colour to every pixel of it. The same
- * row loop on the Harmony 600 and 650 0.2 at `0x16A28` and the Harmony 700 2.8 at `0x1838C`. Section 40 read the
- * handler as repeating a primitive `count` times, which is the row loop seen without its callee.
+ * row loop on the Harmony 600 and 650 0.2 at `0x16A28` and the Harmony 700 2.8 at `0x1838C`. Seen without its callee,
+ * the row loop looks like a primitive repeated `count` times.
  */
 export const SCREEN_FILL = 1;
 /**
- * Two position bytes then a `u24` naming a glyph run that lives **somewhere else**, section 121.
+ * Two position bytes then a `u24` naming a glyph run that lives **somewhere else**.
  *
  * The out of line twin of `SCREEN_TEXT_INLINE`, and the more common of the two by four to one. Its
  * target is never a place of its own: in all 12052 instances across the corpus it is the glyph
@@ -79,20 +77,18 @@ export const SCREEN_SWITCH_WIDE = 19;
 export const SCREEN_JUMP = 20;
 /**
  * The one opcode whose width is **not** the same on every architecture, so it cannot live in
- * `SCREEN_FIXED_OPERANDS`. Section 64.
+ * `SCREEN_FIXED_OPERANDS`.
  *
  * On arch 12 it is a call, from its handler at `0x2966E` on the Harmony One 3.4 image: it saves the
  * stream position plus three, then reads a `u24` and seeks there. Three operand bytes and a return
  * address, and opcode 23 is the matching return. No config uses it, so the width is firmware and
  * the semantics are untested.
  *
- * On arch 9 it takes **one**, and that operand is a row index. This said eleven until section 85,
- * on the strength of the trailing `u24` naming a picture. It does name one, but the picture belongs
- * to the **opcode 3** that follows it, which is nine operands ending in a flash address, and the
- * two readings consume the same twelve bytes whenever opcode 22 is followed by opcode 3. That is
- * 1856 times out of 1856 in the two arch 9 user configs, which is why the corpus could not tell
- * them apart; the safe mode container has four where it is not, and there the eleven byte reading
- * walks a program off the end.
+ * On arch 9 it takes **one**, and that operand is a row index, not eleven: the trailing `u24` does name a picture, but
+ * the picture belongs to the **opcode 3** that follows it, which is nine operands ending in a flash address, and the
+ * two readings consume the same twelve bytes whenever opcode 22 is followed by opcode 3. That is 1856 times out of 1856
+ * in the two arch 9 user configs, which is why the corpus could not tell them apart; the safe mode container has four
+ * where it is not, and there the eleven byte reading walks a program off the end.
  *
  * The closure is that the operand runs 0 to 7 uniformly, eight per mode page and `8 * pages` per
  * config, and that the opcode 3 after it draws at `y = 8 * operand`, 96 wide and 8 high. Eight rows
@@ -103,7 +99,7 @@ export const SCREEN_CALL = 22;
 export const SCREEN_RETURN = 23;
 export const SCREEN_OPERANDS_BY_ARCHITECTURE: Readonly<Record<number, Record<number, number>>> = {
   9: { 22: 1 },
-  // Arch 10 (Harmony 890 and 895) takes three, like arch 12, section 185. **Measured per program and
+  // Arch 10 (Harmony 890 and 895) takes three, like arch 12. **Measured per program and
   // not off the coverage percentage**, which prefers the wrong answer: every unclaimed run that a mode
   // page's `program` field points at decodes and lands exactly on the run's own end under three, 49 of
   // 49 on the Harmony 890 and 34 of 34 on the Harmony 895, where one and two manage 0 and 1 between
@@ -125,7 +121,7 @@ export interface ScreenInstruction {
   /**
    * Set only by `SCREEN_TEXT_INLINE`. Glyph indices and **not characters**: the renderer indexes a
    * font by the code minus one, and the assignment is per config rather than an encoding. `text.ts`
-   * turns them back into characters by matching the glyph's pixels. Sections 46 and 112.
+   * turns them back into characters by matching the glyph's pixels.
    */
   glyphs?: Uint8Array;
   /** Where the stream continues, for the opcodes that transfer control. */
@@ -328,7 +324,7 @@ export function screenSwitch(
  * positional and comes from the same containers: at that exact position, between a program and
  * the page record after it, every other program in the file ends with a `SCREEN_END` the walk
  * **does** reach, 91 to 140 of them per config. Same place, same value, and the only difference is
- * whether the last instruction fell into it. `docs/findings.md` section 84.
+ * whether the last instruction fell into it.
  *
  * Returns nothing when the byte is not zero, which is what a program abutting the next structure
  * looks like, and 36 arch 12 programs do that.
@@ -365,7 +361,7 @@ export function screenProgramRoots(c: Container): number[] {
   out.push(...modeProgramRoots(c));
   // A mode's pages each name a program outright, which is a stronger source than the computed
   // root above: on arch 12 the two never coincide, because the stated one begins with a call to
-  // the fragment that sits after the tagged list. `docs/findings.md` section 66.
+  // the fragment that sits after the tagged list.
   for (const page of modePages(c)) out.push(page.program);
   return out;
 }
@@ -413,19 +409,17 @@ function walkPrograms(c: Container, roots: readonly number[]): Map<number, Scree
 }
 
 /**
- * Opcode 2 draws a picture that lives at an address rather than inline. `docs/findings.md` section 50.
+ * Opcode 2 draws a picture that lives at an address rather than inline.
  *
- * This used to add "which makes it the only screen instruction naming a place outside its own<!--superseded-->
- * program", and `SCREEN_TEXT_AT` is the counterexample: it names a glyph run in another program and
- * is four times more common. The wrong half of that sentence is why nothing followed opcode 4's
- * pointer for as long as the picture pointer had been followed.
+ * It is not the only screen instruction naming a place outside its own program: `SCREEN_TEXT_AT` names
+ * a glyph run in another program and is four times more common.
  */
 export const SCREEN_DRAW_IMAGE = 2;
 /** `u8 kind` then two `u16`, so the pixels start five bytes in. */
 export const BITMAP_HEADER = 5;
 /** `rows` rows of `stride` bytes, straight through. */
 export const BITMAP_RAW = 0;
-/** The skip and literal encoding a base slot 7 glyph uses, section 46. */
+/** The skip and literal encoding a base slot 7 glyph uses. */
 export const BITMAP_ENCODED = 1;
 /** A bare RETURN in the firmware: a valid byte that draws nothing. */
 export const BITMAP_NOTHING = 2;
@@ -440,7 +434,7 @@ export const PIXEL_BYTES = 2;
 /**
  * `kind` selects the pixel depth and the depths are per architecture. Arch 9's remote has a
  * monochrome LCD and its kind 2 is one bit a pixel, where the same kind on the other three
- * architectures is a handler that draws nothing. `docs/findings.md` section 62.
+ * architectures is a handler that draws nothing.
  */
 export const BITMAP_MONOCHROME_ARCHITECTURES = new Set([9]);
 export const PIXEL_BITS = 8;
@@ -452,9 +446,9 @@ export interface Bitmap {
   address: number;
   kind: number;
   /**
-   * Pixels per row. A pixel is two bytes, as it is in a glyph, so a raw row occupies `2 * stride`
-   * bytes. Section 50 first read this as a byte count and halved every raw extent; the corpus
-   * settles it, because consecutive pictures then sit exactly `5 + 2 * stride * rows` apart.
+   * Pixels per row. A pixel is two bytes, as it is in a glyph, so a raw row occupies `2 * stride` bytes, not `stride`,
+   * which would halve every raw extent; the corpus settles it, because consecutive pictures then sit exactly `5 + 2 *
+   * stride * rows` apart.
    */
   stride: number;
   rows: number;
@@ -480,10 +474,8 @@ export function bitmapReference(instruction: ScreenInstruction): number | undefi
 /**
  * The second opcode that names a picture, nine operands ending in a flash address.
  *
- * Section 55 read this opcode's width from the firmware and section 85 read the address as a
- * picture, in the course of settling opcode 22's operand count on arch 9 (Harmony 525): "nine
- * operands ending in a flash address". Nothing followed it for a month, because `bitmaps` was
- * written from opcode 2 alone.
+ * The width is read from the firmware, and the address as a picture in settling opcode 22's operand
+ * count on arch 9 (Harmony 525). `bitmaps` follows it as well as opcode 2.
  */
 export const SCREEN_DRAW_IMAGE_AT = 3;
 
@@ -496,7 +488,6 @@ export const SCREEN_DRAW_IMAGE_AT = 3;
  * records the consequence: its second search constraint was empty there, so two or three offsets
  * satisfied it and the function had to refuse. Every one of those pictures is named by an opcode 3,
  * 4548 of 4548 across the corpus landing inside the container and decoding as a picture header.
- * Section 146.
  *
  * Two opcodes and one reader, rather than a caller testing both: they name the same kind of thing
  * and every caller wants both.
@@ -523,7 +514,7 @@ export function pictureReference(instruction: ScreenInstruction): number | undef
  * which is why data cannot tell the two readings apart and the firmware has to settle it.
  *
  * **The same three forms are walked again by `bitmapPixels` in `render.ts`**, which produces pixels
- * where this produces a length. `render.test.ts` ties the two, since nothing else can. Section 139.
+ * where this produces a length. `render.test.ts` ties the two, since nothing else can.
  */
 export function bitmapAt(c: Container, address: number): Bitmap | undefined {
   const off = c.blobOffsetOf(address);
@@ -541,7 +532,7 @@ export function bitmapAt(c: Container, address: number): Bitmap | undefined {
     // **A row is padded to a whole byte.** Every picture in both arch 9 user configs is 96 pixels
     // wide, where padding changes nothing, so `stride * rows / 8` fitted them exactly; the safe
     // mode container's 19 pixel picture is what tells the two apart, and at three bytes a row its
-    // bank walks onto the trailer exactly. Section 85.
+    // bank walks onto the trailer exactly.
     length = BITMAP_HEADER + Math.ceil(stride / PIXEL_BITS) * rows;
     if (off + length > c.blob.length) return undefined;
   } else if (kind === BITMAP_ENCODED) {
@@ -576,28 +567,27 @@ function encodedExtent(
 
 /** The longest run one control byte of the encoded kind states, skip or literal: its low seven bits. */
 export const BITMAP_RUN_LIMIT = 0x7f;
-/** The firmware loads only the low byte of the stride and of the row count, section 50. */
+/** The firmware loads only the low byte of the stride and of the row count. */
 export const BITMAP_DIMENSION_LIMIT = 0xff;
 
 /**
  * A picture's whole object, header included, from its pixels: `undefined` is a pixel nothing draws.
  *
  * **The inverse of `bitmapPixels` in `render.ts`**, for the two kinds arch 8, 10, 12 and 14 store, and
- * it is the encoder our pictures needed, section 363. Two choices are the encoder's and
+ * it is the encoder our pictures needed. Two choices are the encoder's and
  * neither is stated in the stream, so both were measured rather than chosen:
  *
  * * **The kind follows from the pixels.** A picture with a pixel nothing draws can only be the encoded
  *   kind; one with none is raw. No encoded picture in the corpus draws every one of its pixels.
- * * **The control stream is the greedy one**: each row, left to right, is cut into maximal runs of drawn
- *   and undrawn pixels, each run taken `BITMAP_RUN_LIMIT` at a time, a skip byte for an undrawn run and
- *   a literal byte and its pixels for a drawn one, a trailing undrawn run included; rows are separated by
- *   `BITMAP_ROW_BREAK`, so there are `rows - 1` of them, and `BITMAP_END` follows the last. The format
- *   admits other streams for the same pixels, a trailing skip left out or a run cut elsewhere, which is
- *   what `CLAUDE.md`'s rail "a glyph and an encoded picture cannot be re-encoded"<!--superseded--> rested on; Logitech's
- *   compiler emits this one for every encoded picture of the 32 containers on arch 8, 10, 12 and 14 measured,
- *   and `encodeGlyph` in `font.ts` is the same rule for a glyph. A skip over 127 is cut 127 and the rest, on
- *   four pictures; no drawn run in the corpus is longer than 122, so cutting a longer one at 127 is this
- *   encoder's assumption and not a measurement.
+ * * **The control stream is the greedy one**: each row, left to right, is cut into maximal runs of drawn and undrawn
+ *   pixels, each run taken `BITMAP_RUN_LIMIT` at a time, a skip byte for an undrawn run and a literal byte and its
+ *   pixels for a drawn one, a trailing undrawn run included; rows are separated by `BITMAP_ROW_BREAK`, so there are
+ *   `rows - 1` of them, and `BITMAP_END` follows the last. The format admits other streams for the same pixels, a
+ *   trailing skip left out or a run cut elsewhere, which is would make a glyph and an encoded picture impossible to
+ *   re-encode; Logitech's compiler emits this one for every encoded picture of the 32 containers on arch 8, 10, 12 and
+ *   14 measured, and `encodeGlyph` in `font.ts` is the same rule for a glyph. A skip over 127 is cut 127 and the rest,
+ *   on four pictures; no drawn run in the corpus is longer than 122, so cutting a longer one at 127 is this encoder's
+ *   assumption and not a measurement.
  *
  * A pixel is stored high byte first, like every pixel `bitmapPixels` reads; the header's two `u16` are
  * little endian, like every other count in the container. Refused: a row that is not `stride` pixels, a
@@ -649,7 +639,6 @@ export const TRAILER_LENGTH = 6;
  * **Self verifying, which is the whole point.** Pictures are variable length and state their own
  * size, so a walk starting one byte out reads a header out of pixel data and either stops early or
  * overshoots. Landing exactly on the trailer after dozens of records is the check.
- * `docs/findings.md` section 55.
  */
 export function pictureRun(c: Container, from: number): Bitmap[] | undefined {
   const end = c.blob.length - TRAILER_LENGTH;
@@ -673,21 +662,18 @@ export function pictureRun(c: Container, from: number): Bitmap[] | undefined {
  * appears in it at its own address. The first alone leaves up to 30 candidates on an arch 8
  * (Harmony 880 or 885) config.
  *
- * **"Exactly one start satisfies both in every container that has a bank" was false**, and it was
- * the sentence justifying a 1024 byte search. On the three arch 9 (Harmony 525) containers the
- * second constraint is **empty**, because no Harmony 525 program names a picture with opcode 2 at
- * all, so 2, 2 and 3 offsets satisfy both and the function returned whichever came first. It was
- * masked because `pictureBankStart` answers before the search on every architecture that states the
- * bank, and arch 9 (Harmony 525) is one of them. The search refuses an ambiguous answer now rather
- * than taking the lowest, which is the same rule as the container base anchor in section 117: a
- * unique survivor or nothing. Section 139.
+ * **Not exactly one start satisfies both in every container that has a bank.** On the three arch 9
+ * (Harmony 525) containers the second constraint is **empty**, because no Harmony 525 program names a
+ * picture with opcode 2 at all, so 2, 2 and 3 offsets satisfy both; `pictureBankStart` answers before
+ * the search there, since arch 9 states the bank. The search refuses an ambiguous answer rather than
+ * taking the lowest, as the container base anchor does: a unique survivor or nothing.
  */
 /**
  * Where the picture array begins when the container says so, as a blob offset.
  *
  * Base slot 17 points two bytes in front of it on arch 8, 9 and 14, exact on all seven samples.
  * Arch 12 uses that slot for the touch screen hit map and names the bank nowhere, which is why
- * `pictureBank` still searches. `docs/findings.md` section 62.
+ * `pictureBank` still searches.
  */
 export function pictureBankStart(c: Container): number | undefined {
   if (c.architecture === undefined || PICTURE_BANK_UNADDRESSED.has(c.architecture)) return undefined;
@@ -708,10 +694,10 @@ export function pictureBankStart(c: Container): number | undefined {
  *
  * **A plateau rather than a fitted number, which is the control that matters.** Every display in
  * `SCREEN_SIZES` is at most 176 by 220, and a picture is never larger than the display it is drawn
- * on, which is how those sizes were measured in the first place, section 129. So any ceiling with
+ * on, which is how those sizes were measured in the first place. So any ceiling with
  * room above 220 and well below a bogus walk's dimensions does the same job: 180, 224, 256, 400 and
  * 1024 all return the identical bank on every container in the corpus. It is 256 because that is the
- * middle of that plateau, not because anything was tuned to it. Section 179.
+ * middle of that plateau, not because anything was tuned to it.
  *
  * 180 is the one value in that list that is **not** in the plateau, and deliberately kept in the
  * test: it is below the Harmony One's 220 pixel height, so it rejects that remote's own backgrounds
@@ -723,7 +709,7 @@ export const PICTURE_CEILING = 256;
  * Where the picture array begins, found from the container's framing alone and no pointer slot.
  *
  * **This is the reader free route, and it exists for arch 10 (Harmony 890 and 895)**, where the slot
- * mapping is refuted, section 178, so `pictureBankStart` has no slot to read and `pictureBank`'s
+ * mapping is refuted, so `pictureBankStart` has no slot to read and `pictureBank`'s
  * search has no `namedContentEnd` to start from and no opcode 2 references to constrain it. What is
  * still available is the trailer, whose position the framing states, and `pictureRun`'s own closure.
  *
@@ -782,7 +768,7 @@ export function pictureBank(c: Container, from: number, search = 1024): Bitmap[]
     only = run;
   }
   // The reader free route is last, so a container that states or constrains its bank is believed
-  // over a whole blob search. It is what answers on arch 10, where the two above cannot. Section 179.
+  // over a whole blob search. It is what answers on arch 10, where the two above cannot.
   return only ?? pictureBankByClosure(c);
 }
 

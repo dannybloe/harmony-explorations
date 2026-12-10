@@ -1,5 +1,5 @@
 /**
- * `readBackTouchDocument`, one stored document read back off a Harmony Touch, decision 51, against a pretend engine.
+ * `readBackTouchDocument`, one stored document read back off a Harmony Touch, against a pretend engine.
  *
  * **What this holds.** The run in the order `touchreadback.ts` gives, read off what the pretend engine was asked
  * and what it holds afterwards rather than off the function's own words:

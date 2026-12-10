@@ -120,7 +120,7 @@ function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): Devi
  */
 function knownDevicePageLabels(device: RecipeDevice, sources: DrawnTextSources): DevicePageLabel[] | undefined {
 
-  // A stated screen draws its entries, and so do the subscreens its entries open, R36: a command its label or its name, an
+  // A stated screen draws its entries, and so do the subscreens its entries open: a command its label or its name, an
   // entry opening a subscreen the subscreen's name.
   if (device.screen !== undefined) {
     return screenAndSubscreenEntries(device).map((one): DevicePageLabel => {
@@ -238,9 +238,6 @@ export function lettersRefusal(recipe: Recipe, sources: DrawnTextSources): Build
  *
  * Asked by each screen family's judgement of its screens' labels, which `Family.buildRefusals` and `fromRecipe` both
  * ask.
- *
- * @privateRemarks
- * decision 49.
  */
 export function devicePageLabelRefusals(
   recipe: Recipe,

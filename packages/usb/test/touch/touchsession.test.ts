@@ -1,5 +1,5 @@
 /**
- * The Harmony Touch's request channel, decision 29: the unit record a session checks, the
+ * The Harmony Touch's request channel: the unit record a session checks, the
  * rail in `rails.ts`, the route on the transport, and the session in `touchsession.ts`.
  *
  * **Nothing here touches a device.** `fake-touch-remote.ts` answers as the recorded syncs show the remote
@@ -56,7 +56,7 @@
  *    step, an unknown step, and a delete commit without a backup that is a folder in the lab holding a
  *    file, refused before the flags are asked; a commit without the three flags. The commit itself is
  *    never run by a test.
- * 10. **The read back tier**, decision 51: the resource put, in the one shape that names a stored document and
+ * 10. **The read back tier**: the resource put, in the one shape that names a stored document and
  *    carries none. The rail takes the line `touchReadBackLine` writes for each of the nine address forms and refuses
  *    every other shape by a case of its own, each a variant of a line it takes, so a check removed fails its case:
  *    a document, `deviceId`, `parameters`, `resourceName`, `hetag` and `forceUpdate` carried, two entries and none,

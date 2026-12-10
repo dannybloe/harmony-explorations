@@ -75,9 +75,6 @@ export function contrastOf(one: string, other: string): number | undefined {
  * first of them where two are as high. What a build asks where it draws a word or an icon over a colour a person
  * chose, so no colour needs an ink stated beside it: on a yellow a dark ink wins, on a deep blue a light one. Undefined
  * where no ink is offered or a colour is no `#rrggbb`.
- *
- * @privateRemarks
- * decision 53.
  */
 export function inkOn(background: string, inks: readonly string[]): string | undefined {
 

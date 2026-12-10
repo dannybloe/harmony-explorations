@@ -15,7 +15,7 @@
  * the file written in its stamp. The bench test `irtests/done/650-assistant-variable.json`: on the cable, read the
  * variable; off it, Watch TV; Turn off Assistant; on the cable, read; off it, All Off; on the cable, read. **The reads'
  * values are in no file**: they were taken by hand with `read-ram.ts`, a read only, and reported afterwards, so they
- * are the unit's test notes' and this file asserts none of them.
+ * are in no file here and this file asserts none of them.
  *
  * **What it measured.**
  *
@@ -30,9 +30,9 @@
  * All Off other than the walk's.
  *
  * **What this does not show**: the variable's values, above; why an earlier run saw the Assistant after All Off,
- * which this run did not reproduce by the test notes; any model but the 650.
+ * which this run did not reproduce; any model but the 650.
  *
- * **Sources checked first**: the unit's test notes, the earlier Remote Assistant runs; `assistant.test.ts` for the
+ * **Sources checked first**: the earlier Remote Assistant runs; `assistant.test.ts` for the
  * reader; the reference's memory map for the address. Logitech's client was not consulted: the build is ours and the
  * question is what the remote does with it. **Which architectures**: the Harmony 650 on application 0.2, one unit, one
  * run.

@@ -56,7 +56,7 @@
  * twice, 5393 ms apart and the second with its toggle bit flipped, which RC6 does on a new press, so it is walked as
  * two presses of Off; the run does not record how many times the person pressed it.
  *
- * **Sources checked first**: the unit's test notes; `heldinput300.test.ts` and `heldkey350.test.ts`, whose readings
+ * **Sources checked first**: `heldinput300.test.ts` and `heldkey350.test.ts`, whose readings
  * this follows; `reference/infrared/sending.md`; `reference/config-format/infrared-records.md`;
  * `reference/remotes/harmony-300/keys.md` for the scan codes. Logitech's client was not consulted: the question is what
  * a configuration of ours does on a remote. **Which architectures**: the Harmony 300 on build 1.4.0, one unit, two runs.

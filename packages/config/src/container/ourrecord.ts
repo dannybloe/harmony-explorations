@@ -1,5 +1,5 @@
 /**
- * **Our record**, decision 52: what every configuration we build carries to say that it is ours, which version of the
+ * **Our record**: what every configuration we build carries to say that it is ours, which version of the
  * FHSDK built it, and which document it was built from, by the document's id and a checksum of it, so that an
  * application finds the document it keeps on its own computer again, `matchRecord`. Beside them, per device of the
  * document its name and the catalogue device it names, and per activity its name and its type: what a takeover offers as
@@ -14,7 +14,7 @@
  * the trailer checksum, which sums every word and interprets none, and the build computes it over the record like every
  * other byte.
  *
- * **What it never is: a rail, or a unit's identity**, decision 47. The same file can sit on two remotes, so the record
+ * **What it never is: a rail, or a unit's identity**. The same file can sit on two remotes, so the record
  * says who built a configuration and from what, and nothing about which remote holds it; whether a remote still holds
  * what was written is a comparison of its bytes.
  *
@@ -77,8 +77,7 @@ import { archSlot } from './slots.ts';
  * `0.0.0` until the first numbered release.
  *
  * @privateRemarks
- * Held to `packages/config/package.json` by `test/container/ourrecord.test.ts`. Decision 39 for the
- * release; decisions 48 and 52 for the record.
+ * Held to `packages/config/package.json` by `test/container/ourrecord.test.ts`.
  */
 export const SDK_VERSION = '0.0.0';
 
@@ -118,9 +117,6 @@ export class OurRecordError extends Error {}
  *   Logitech's number for its kind, for a device made of learned commands, `learned/<n>`, whose entry names no catalogue
  *   device to look its kind up in; no `catalogue` for a device kept on the codes a remote stored, which names none.
  * * `activities`: in the document's order, each its name and its type, Logitech's word, `WatchTV`.
- *
- * @privateRemarks
- * Decision 52; R3.
  */
 export interface OurRecord {
   readonly kind: 'record';
@@ -148,7 +144,7 @@ export interface OurRecord {
  * read: an application treats the configuration as one of ours whose document it cannot find, as for a document lost.
  *
  * @privateRemarks
- * Decision 52; no code reads an earlier shape, since nothing was released with one.
+ * No code reads an earlier shape, since nothing was released with one.
  */
 export interface OurRecordOfAnotherVersion {
   readonly kind: 'another-version';
@@ -386,9 +382,6 @@ export function retiringOurRecord(c: Container): { readonly start: number; reado
  * never thrown: an earlier build's record on a remote is an ordinary thing to meet. A record of this version that is
  * marked as ours and does not read, damaged, is refused with `OurRecordError` rather than read as none, since what an
  * application finds its document by has to be what was built.
- *
- * @privateRemarks
- * Decision 52; R3.
  */
 export function ourRecord(c: Container): OurRecord | OurRecordOfAnotherVersion | undefined {
 

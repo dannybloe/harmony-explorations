@@ -2,7 +2,7 @@
  * The golden vector shape, which is a contract between this package and the Python parser.
  *
  * It lives in its own module because it is the one function here that has to reach every reader: the
- * container, the key table and, since section 139, the infrared header. `gspm.ts` cannot import
+ * container, the key table and the infrared header. `gspm.ts` cannot import
  * `ir.ts`, which imports it, so a summary that grows a second subsystem belongs above both rather
  * than inside one of them.
  */
@@ -130,16 +130,11 @@ function irSummary(c: Container): Record<string, unknown> | null {
     distinct_blocks: blocks.size,
     block_bytes: blockBytes,
     header_bytes: headerBytes,
-    // Both ends of the record area. **Added because the two implementations had diverged here and
-    // nothing compared them**: `ir_region` in Python has used `ir_header_length` since the flat 21 was
-    // corrected, and this one still added the constant, so its top was nine bytes short wherever the
-    // highest header declared two groups. Section 139 entry 15.
+    // Both ends of the record area, so the two implementations are compared here: the top comes
+    // from each header's own length, `ir_header_length` in Python, and a flat constant would make it
+    // nine bytes short wherever the highest header declares two groups.
     region: irRegion(c) ?? null,
-    // **No frame count here, and that is the finding rather than an omission.** The frame was in this
-    // object for an hour and the vector immediately caught the two implementations disagreeing about
-    // 37 records of one arch 8 (Harmony 880) config, because Python had grown a second decoder that
-    // assumed pulse distance where `irframe.ts` tries both conventions and refuses a record reading as
-    // neither. The Python one is gone, so there is one decoder and nothing to compare it against.
-    // Section 139.
+    // **No frame count here, deliberately**: there is one frame decoder, `irframe.ts`, and nothing to
+    // compare it against.
   };
 }

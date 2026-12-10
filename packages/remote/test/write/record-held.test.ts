@@ -1,7 +1,6 @@
 /**
- * **Whether a remote still holds what its adoption record says**, `holdsWhatItsRecordSays`, decision 47 as amended on
- * 4 December 2026, against the stand ins the sync's tests use: no remote is touched by any of this, and every identity
- * is made up.
+ * **Whether a remote still holds what its adoption record says**, `holdsWhatItsRecordSays`, against the stand ins the
+ * sync's tests use: no remote is touched by any of this, and every identity is made up.
  *
  * **What is claimed**, each answer with a control that gives another on the same stand in:
  *

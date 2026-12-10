@@ -24,8 +24,7 @@
  * What each sync asked and was answered, and the configuration hash around each, are held where the functions
  * deciding them are, `packages/remote/test/touch/touch-answer-rule-runs.test.ts` and `touch-confighash.test.ts`
  * there. The delay as it was heard at the infrared monitor is held against the engine's model in
- * `packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts`, and the figures of every run are in
- * `docs/test-notes/harmony-touch.md`.
+ * `packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts`.
  *
  * **Which architectures.** One Harmony Touch on firmware 4.15.330. A hub running the same engine is not
  * checked.

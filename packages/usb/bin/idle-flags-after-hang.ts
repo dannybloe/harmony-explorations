@@ -3,7 +3,9 @@
  *
  *   HARMONY_ODD_READ_EXPERIMENT=1 node packages/usb/bin/idle-flags-after-hang.ts
  *
- * `docs/findings.md` sections 96 and 99, and the prediction is committed before this runs.
+ * The response sender has no bound, so an odd count loop overwrites data memory with flash content,
+ * and the exit from USB mode is gated on the command state. The prediction is committed before this
+ * runs.
  *
  * **Everything here is a read.** The one write-shaped thing is the hang itself, which is a `READ_FLASH`
  * with an odd count: it sends no data and changes no storage, and what it does is make the firmware's
@@ -25,7 +27,7 @@
  * Step 4 is the one that can fail sharply. Steps 1 to 3 could be explained by a dozen things; a
  * window of data memory that reproduces a known stretch of flash cannot.
  *
- * **Run on 10 August 2026, and it answered a different question, section 100.** The hang ends in a
+ * **It answers a different question.** The hang ends in a
  * genuine device reset, which the remote's reset clock proves, so data memory is reinitialised before
  * step 3 can read anything and step 4 is unreachable by this route. That refutes the hypothesis by
  * mechanism, so the script is kept for two lesser reasons rather than repaired: it is the only thing

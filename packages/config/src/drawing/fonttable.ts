@@ -1,10 +1,10 @@
 /**
- * A configuration's font table in our own letters, decisions 19 and 20, built for the
+ * A configuration's font table in our own letters, built for the
  * Harmony 650 first and for the Harmony One as well.
  *
  * Base slot 7 is a table of font sets, a set a list of glyphs by code, and a code the configuration's own
  * number for a character, the same in every set (`text.ts`). A configuration gives a code only to a
- * character its own strings use, section 112, so no set of Logitech's holds a character beyond those, which
+ * character its own strings use, so no set of Logitech's holds a character beyond those, which
  * is why the composers had to borrow a letter from another set or refuse a name.
  *
  * **What this does is re-letter each set in place.** Each set keeps its place in the table, its height and
@@ -19,7 +19,7 @@
  * row a capital starts on. `measureSet` takes the measurements, which are the same on every family, and the
  * configuration's family names the face, `Family.fonts`: the four slot family's nine faces by the table in
  * `families/harmony-600-650-700/fonts.ts`, derived on the 13 Harmony 650 compiles, and the One family's five by the
- * one in `families/harmony-one/fonts.ts`, section 396. The faces themselves are `lettering.ts`'s, sized to land on
+ * one in `families/harmony-one/fonts.ts`. The faces themselves are `lettering.ts`'s, sized to land on
  * Logitech's rows. This module names no architecture: what differs is the family's.
  *
  * **How a set is coloured is read off it as well**, `lettering.ts`: a set Logitech draws with a shadow gets
@@ -29,7 +29,7 @@
  * colouring points at it, where Logitech carries a copy per set: the table changes by -2.9 to +7.4 percent
  * on 12 of the 13 compiles while every set holds every character, and grows 36 percent on another owner's,
  * whose sets are few and small. No Logitech configuration shares a glyph, so this was
- * read in the firmware before it was relied on, section 368: on the Harmony 650 0.2 and the Harmony 700 2.8
+ * read in the firmware before it was relied on: on the Harmony 650 0.2 and the Harmony 700 2.8
  * the text routine finds a glyph from scratch for every character, the set's address and then the pointer
  * at `3 + 3 * (code - 1)`, and decodes it to its own end byte, consulting no neighbour, no count and no
  * cache. So whether sets share a glyph is the family's to say, `FamilyFonts.sharesGlyphs`, and the One
@@ -307,7 +307,7 @@ export function withOxaniumFonts(
     return { ...measured, inks: setInks, weight: weights[measured.face] ?? defaultWeight(measured.face) };
   });
   const glyphPieces = new Map<string, ContainerPiece>();
-  // A glyph is shared between sets only where the firmware's text routine was read to allow it, section 368,
+  // A glyph is shared between sets only where the firmware's text routine was read to allow it,
   // which is the family's to say: otherwise each set gets glyphs of its own.
   const shared = fonts.sharesGlyphs;
   // `again` is the code of a second code in one set that stands for a character an earlier code already does:
@@ -415,7 +415,7 @@ export function withOxaniumFonts(
 /**
  * **A copy of a lettered set in other inks**, added after the configuration's sets: set `like`'s face, height, lettering
  * and weight, every code it spells spelled again, its letters one bit in `inks`. What a family asks for where a text
- * sits on a colour its set's own ink does not read on, decision 53: the copy is one bit, as every set the blending
+ * sits on a colour its set's own ink does not read on: the copy is one bit, as every set the blending
  * starts from is, so the blending smooths it against the colour under it as it smooths any set, and its ink is a set's
  * ink the character map reads a blended letter with. `faces` is one per set in table order, as the blending takes them;
  * the copy's face is appended. Refuses a set the configuration does not carry or `faces` does not letter.

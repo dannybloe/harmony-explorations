@@ -9,12 +9,11 @@
  * `reference/logitech/data-model/model.md`.
  *
  * **What it compiles to, read off the four compiles that hold one**, the spare Harmony One's account after
- * two were authored on 23 August 2026, `one_spare_20260830` and the three protocol campaign compiles,
- * against a capture of the same two sequences' steps taken that evening from a second account record.
- * Section 327:
+ * two were authored, `one_spare_20260830` and the three protocol campaign compiles, against a capture of
+ * the same two sequences' steps taken from a second account record:
  *
  * * **one action list**, each command step a `0x7F` call of that command's send list and each pause step
- *   a `0x7C` per device of the activity, carrying the wait in tenths of a second, section 235;
+ *   a `0x7C` per device of the activity, carrying the wait in tenths of a second;
  * * every distinct command gets **one** send list, shared by every step and every copy that sends it,
  *   `{0x7D, 0x7C}` with the device's **inter key delay** as the quantity: the 16 set top box lists a
  *   step calls are all 2 where the same box's device mode keys carry 1, and the account states its
@@ -28,43 +27,40 @@
  *   shape rather than to the sequence. The single block lists are not uniform: the receiver's carry 10
  *   on 19 and 1 on 10, so they do not all carry the inter key delay either. **On the Harmony One this
  *   composer makes no record**: it sends the record the caller names, since a One's copy opens with the
- *   device's delay between devices, section 337, which nothing here composes. On the Harmony 600, 650
- *   and 700 it makes the copy Logitech makes, `ComposeSequence.records`, section 349;
+ *   device's delay between devices, which nothing here composes. On the Harmony 600, 650
+ *   and 700 it makes the copy Logitech makes, `ComposeSequence.records`;
  * * the pause names **the activity's devices**, not the device the neighbouring step sends to: the
  *   Netflix sequence sends to the set top box alone and its one pause names all three devices;
  * * a pause is never merged with the next one, and a pause at the end is kept;
  * * one list **per binding**: a screen item's list opens with the beeper every Harmony One screen item
- *   opens with, plus that page's second copy, section 69; a key's list does not.
+ *   opens with, plus that page's second copy; a key's list does not.
  *
- * **On a Harmony 600, 650 or 700 none of that had been seen until section 343**, which is the honest scope
- * and the reason this module names its inferences rather than hiding them. No Logitech compile in the lab for those
- * models holds a sequence: none of the thirteen has a run of `0x7C` instructions sharing one wait across
- * several devices, which is what every pause on the Harmony One is. So on arch 14 five things here are
- * **carried over from the Harmony One and unconfirmed**, and `ARCH14_INFERRED` lists them for a caller
- * and a report to quote: the list shape, the pause's devices and their order, the screen copy having no
- * beeper, a long pause written as one instruction rather than in runs of a hundred tenths, and the send
- * carrying the inter key delay.
+ * **On a Harmony 600, 650 or 700 one thing here is carried over from the Harmony One and unconfirmed**,
+ * and this module names it rather than hiding it: `ARCH14_INFERRED` lists it for a caller and a report to
+ * quote. The rest is seen in Logitech's compile of a sequence on the Harmony 650, `h650_sequence_config`, and
+ * in its compile of the 650's test setup.
  *
- * **The remote runs that form**, section 342: on a Harmony 650, one sequence on Red sent its three codes
+ * **The remote runs that form**: on a Harmony 650, one sequence on Red sent its three codes
  * with the 2 and 20 second pauses between them, and a key pressed during the pause was held until the
  * pause ended, since a pause holds every device of the activity. That is the firmware executing the form;
- * **Logitech's compiler writes the same form**, section 343, with one difference the Harmony One already
- * showed: each command goes out as a single block record of its own, where this composer sent the record
- * the key sends, which carries a held block too. **Since section 349 it sends the same record**: the
+ * **Logitech's compiler writes the same form**, with one difference the Harmony One already
+ * showed: each command goes out as a single block record of its own, not the record the key sends, which
+ * carries a held block too. **This composer sends the same record**: the
  * command's one block copy, the first block with its opening silence dropped, the group's own where the
  * compile already holds one and a record appended to the group where it does not. Composed again that
  * way, the Radio item of the 650's test setup stores what Logitech's compile of the same setup stores,
- * block for block, and section 343's sequence stores what theirs does, with the one copy it lacked made.
+ * block for block, and the sequence of `h650_sequence_config` stores what theirs does, with the one copy it
+ * lacked made.
  *
  * **What does not depend on any of that is the refusal.** Every list composed here, and every list in
- * the configuration that results, goes through `assertQueueFits`, section 238: a sequence is spooled
+ * the configuration that results, goes through `assertQueueFits`: a sequence is spooled
  * into the remote's forty instruction action queue whole, so a long one with many pauses on a three
  * device activity fills the ring and the remote silently drops the rest. Logitech's own editor allows
  * 25 steps, and a 25 step sequence of 11 commands and 14 pauses on a three device activity is
  * 11 + 14 * 3 = 53 instructions in one list, within the step limit their editor states; no such
  * sequence has been compiled, and the remote would drop what does not fit. So this composer refuses by the queue and never by a step count. The one sequence that hung a Harmony One
  * peaked at 35 of the 40, under the ceiling, so passing this rail is not a promise the remote copes:
- * the softer bound is a decision nobody has taken, section 238.
+ * the softer bound is a decision nobody has taken.
  */
 import { SCREEN_ITEM_BEEP } from '../inventory/inventory.ts';
 import { familyOf, sendsOf, traitsOf } from '../families/registry.ts';
@@ -107,13 +103,13 @@ export const PAUSE_TENTHS_MAX = 0xff;
 /**
  * What a caller and a report should know is carried over from the Harmony One rather than seen.
  *
- * **Five until section 343, two until section 349, one since.** Logitech's compile of one sequence on a
+ * **One is left.** Logitech's compile of one sequence on a
  * Harmony 650, `h650_sequence_config`, has the list shape, the pause's devices in the activity's order, and a
  * 20 second wait as one `0x7C` of 200 per device, exactly as this composes them, so those three left the
  * list. Their compile of the test setup, `h650_test_config_clean`, binds Radio to a screen item, and its list
  * is the key copy's body with no beeper, so the screen copy left too. Still unseen: the send's quantity,
  * since the one device both sequences send to, the KPN box, states an inter key delay of 100 ms on the
- * account, section 343, and so carries 1 either way.
+ * account, and so carries 1 either way.
  */
 export const ARCH14_INFERRED: readonly string[] = [
   "a command's send carries the device's inter key delay, as on the Harmony One; on arch 14 Logitech gives that "
@@ -150,25 +146,25 @@ export interface ComposeSequence {
    * quantity a sequence's send carries. Logitech's catalogue and account state it per device, in
    * milliseconds, and it varies, 100 to 500 on the one account measured, so there is no default: a
    * group a step sends to and this does not name is refused. For a device composed from the catalogue
-   * it is `interKeyDelay` of `catalogueDevicePower`'s answer, already in tenths, section 320, which is the
+   * it is `interKeyDelay` of `catalogueDevicePower`'s answer, already in tenths, which is the
    * amount Logitech's arch 14 compiles give every power step of such a device.
    */
   readonly interKeyDelays: Readonly<Record<number, number>>;
   /**
    * One list per binding, Logitech's convention on the Harmony One: a key's copy is the body and a
    * screen item's opens with the beeper there. A screen binding also needs its page's second copy,
-   * section 69, which is a second `'screen'` here. One key copy when omitted.
+   * which is a second `'screen'` here. One key copy when omitted.
    */
   readonly copies?: readonly SequenceCopy[];
   /**
    * Which record a command step sends. `'copy'`, Logitech's way on the Harmony 600, 650 and 700 and the
-   * default there, section 349: the named record's **one block copy**, its first block with the opening
+   * default there: the named record's **one block copy**, its first block with the opening
    * silence dropped and no held block, the group's own where it has one and a new record where it does
-   * not. `'named'` sends the record the caller names, which is what this composer did until then and
-   * what the sequence written to the bench 650 for section 342 sent.
+   * not. `'named'` sends the record the caller names, which is
+   * what the sequence written to the bench 650 sent.
    *
    * On the Harmony One only `'named'`: its copies open with the device's delay between devices rather
-   * than with nothing, section 337, which this does not compose, so `'copy'` is refused there.
+   * than with nothing, which this does not compose, so `'copy'` is refused there.
    */
   readonly records?: SequenceRecords;
 }
@@ -213,14 +209,14 @@ function blockBytes(c: Container, address: number): Uint8Array | undefined {
  * The record a sequence sends for one command on the Harmony 600, 650 and 700: the code of its one
  * block copy in the same group where there is one, or what a new copy would hold where there is not.
  *
- * **The copy is the first block with its opening silence dropped and nothing else**, section 337 for the
- * copies a configuration already carries and section 349 for the ones a compile adds for a sequence: on
+ * **The copy is the first block with its opening silence dropped and nothing else**, for the copies a
+ * configuration already carries and for the ones a compile adds for a sequence: on
  * the KPN box of the Harmony 650's test setup, 11 of 38 two block records have one, each the record's
  * first block less its two words of 50 ms silence, at the same carrier, no held block and no tail, and
  * none has two. A named record that already has no held block is sent as it is: it is a copy, or a power
  * step's own record, and nothing here makes a copy of a copy.
  *
- * **A record of two pointer groups gets a copy of two**, section 365: a toggling code's
+ * **A record of two pointer groups gets a copy of two**: a toggling code's
  * record holds the code as stated and with its toggle bit flipped, and Logitech's copy of one holds each
  * group's first block less its silence, no held block and no tail, in both groups. Measured on the Harmony
  * 700's power hold compiles, 32 copies, and another owner's Harmony 650 configuration, 12; every one of
@@ -420,7 +416,7 @@ export function sequenceBody(
     if (pauseGroups.length === 0) throw new ComposeError('a pause names the activity\'s devices and none were given');
     // One per device, in the caller's order, never merged with a neighbour: the Harmony One compile
     // wrote its 3 and 20 second pauses as two runs back to back. Interleaving the devices is also what
-    // keeps the firmware's fold rule, section 70, from collapsing the two into the larger: the fold
+    // keeps the firmware's fold rule from collapsing the two into the larger: the fold
     // compares a new quantity only with the queue's last entry, which here names another device.
     for (const group of pauseGroups) body.push({ opcode: DEVICE_QUANTITY, operand: (group << 8) | tenths });
   }
@@ -546,7 +542,7 @@ export function activityPauseGroups(c: Container, set: number): number[] {
   const enter = taggedList(c, address)?.entries.find((one) => one.tag === HANDLER_TAG_ENTER);
   if (enter?.opcode !== ACTION_LIST_INDEX_OPCODE) throw new ComposeError(`entry ${set} has no enter list`);
 
-  // Power variable to group, through what its switch on transition sends, section 86: the list a
+  // Power variable to group, through what its switch on transition sends: the list a
   // `Power` variable's move to 1 runs sends that device's code and no other device's. Not through the
   // device's label, which `devices` pairs with a group by several routes and which on the spare Harmony
   // One after the sequences were authored leaves the set top box's power variable unnamed.
@@ -605,7 +601,7 @@ export function composeSequence(given: Container, sequence: ComposeSequence): Co
   for (const copy of copies) {
     // The beeper on the Harmony One's screen copy only: no screen item on the 600, 650 or 700 opens
     // with one, and Logitech's compile of the Harmony 650's test setup gives its Radio item the key
-    // copy's body with none, section 349.
+    // copy's body with none.
     const opened = copy === 'screen' && traits.screenItemsBeep ? [SCREEN_ITEM_BEEP, ...body] : body;
     if (opened.length > 0xff) throw new ComposeError(`a list states its count in a byte and this is ${opened.length}`);
     bodies.push(opened.map((one) => [one.operand, one.opcode] as const));
@@ -785,7 +781,7 @@ function sequenceSends(given: Container, sequence: Omit<ComposeSequence, 'copies
     sendLists.set(key, next);
     // The family's send, its own list first: the send and its quantity alone, or on the Harmony 600, 650 and
     // 700 the send behind a delay step of a private load and condition calling the device's one delay list,
-    // section 287, with the operands its other commands' pairs carry.
+    // with the operands its other commands' pairs carry.
     const made = shape.newSendLists(existing, group, code, quantity, next);
     bodies.push(...made.map((one) => [...one]));
     next += made.length;

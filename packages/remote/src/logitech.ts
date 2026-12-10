@@ -32,7 +32,7 @@
  * names, is not asked, since the input feature holds both.
  *
  * @privateRemarks
- * R82 and R72; decisions 11 and 58.
+ * The service is an optional import, and a device taken from it is a copy that says where it came from.
  */
 import {
   ArchiveError,
@@ -125,9 +125,6 @@ interface ServiceVersion {
  * A query naming neither a manufacturer nor a model is refused before anything is asked, and so is one naming the
  * model alone, which the service's search was measured to answer with nothing. A reply that is not the
  * search's or the commands' fails the source in plain words, naming the status, and never quoting the reply.
- *
- * @privateRemarks
- * R82.
  */
 export function logitechServiceSource(options: LogitechServiceOptions): DeviceSource {
 

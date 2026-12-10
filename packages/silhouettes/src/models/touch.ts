@@ -1,10 +1,10 @@
 /**
  * The Harmony Touch, skin 99, architecture 17.
  *
- * **Architecture 17 is what the remote states and Logitech's specification says 18**, `docs/findings.md`
- * sections 197 and 200: `/sys/sysinfo` on the bench unit reports `arch 0x11`, and the per skin protocol
- * template in the mirrored client gives 18. The drawing takes the remote's word, since it is the one
- * read off hardware, and the disagreement stays open. Skin 99 is the remote's own too, section 195.
+ * **Architecture 17 is what the remote states and Logitech's specification says 18**: `/sys/sysinfo`
+ * on the bench unit reports `arch 0x11`, and the per skin protocol template in the mirrored client
+ * gives 18. The drawing takes the remote's word, since it is the one read off hardware, and the
+ * disagreement stays open. Skin 99 is the remote's own too.
  *
  * **Geometry from Logitech's own drawing, read by a person**, the way the Harmony 350's was. The source
  * is the "Know your product" drawing in the Harmony Touch setup guide, printed page 4, which is page 52
@@ -19,7 +19,7 @@
  * seventeen numbered leader lines; the three square brackets; and the two leader lines that run into
  * the direction pad and onto the OK key. None of them is a key and none appears below.
  *
- * **The symbols and the words are ours**, per the decision of 21 August 2026, drawn from
+ * **The symbols and the words are ours**, so every model's face reads alike, drawn from
  * `src/icons.ts` and typeset here, and read off the photograph in the lab at
  * `reference/forum-images/touch-full.jpg`, which shows the whole face. Drawing and photograph agree
  * mark for mark: the direction pad and both rockers print nothing but `Vol` and `Ch`, the colour keys
@@ -27,14 +27,14 @@
  * is the word Logitech, as on the Harmony 300. A position and a
  * size come from the drawing's own printed mark, which the extraction reports per key.
  *
- * **No scan code appears anywhere in here, and that is the drawing's choice now rather than a gap.**
- * Before the Touch's firmware was read for its keys, no key of a Touch could be numbered here. The firmware
- * numbers every keypad key, twice: a bit of the key microcontroller and a Linux key code, each with the firmware's
- * name, `tests/harmony_touch/test_harmony_touch_keys.py` and `reference/remotes/harmony-touch/keys.md`. Those
- * numbers are the firmware's and not a configuration's: a Touch's configuration binds keys by name, its
- * configuration is not reachable as a file and Logitech's service will not compile one, section 202. So
- * every key here stays `printed`, carries no code and keeps the drawing's own spelling; the two
- * spellings that differ from the firmware's names, `Off` and `Dvr`, are pinned by that test.
+ * **No scan code appears anywhere in here, and that is the drawing's choice rather than a gap.**
+ * The firmware numbers every keypad key, twice: a bit of the key microcontroller and a Linux key code,
+ * each with the firmware's name, `tests/harmony_touch/test_harmony_touch_keys.py` and
+ * `reference/remotes/harmony-touch/keys.md`. Those numbers are the firmware's and not a configuration's: a
+ * Touch's configuration binds keys by name, its configuration is not reachable as a file and Logitech's
+ * service will not compile one. So every key here stays `printed`, carries no code and keeps the drawing's
+ * own spelling; the two spellings that differ from the firmware's names, `Off` and `Dvr`, are pinned by
+ * that test.
  *
  * **The screen is a touch screen**, Logitech's own words in the legend: "LCD touch screen. View,
  * launch, and edit activities and favorites". The rectangle is the drawing's own glass outline, and

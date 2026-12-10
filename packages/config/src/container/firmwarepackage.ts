@@ -1,6 +1,6 @@
 /**
  * **Logitech's firmware package**, the `.hfw` a person may have for a Harmony 650 or 700, read into its regions so
- * an application can install the application image it carries (R70).
+ * an application can install the application image it carries.
  *
  * A package is a ZIP archive. It holds `Data.xml`, the description of the download, and one file per region of
  * the remote, each an EZUp or an EZHex, `ezhex.ts`. On the Harmony 650's 0.4 and the Harmony 700's 2.8 the regions
@@ -18,7 +18,7 @@
  * come to the size and CRC-32 its central directory states; its refusals come back as a `FirmwarePackageError`.
  *
  * @privateRemarks
- * R70. The metadata archive a configuration carries is a ZIP of one member, read by `metadata.ts` from its local
+ * The metadata archive a configuration carries is a ZIP of one member, read by `metadata.ts` from its local
  * header alone, since there it is found by searching a container for one; this reads a whole archive.
  */
 import { readZip, ZipError, type ZipMember } from '../support/zip.ts';

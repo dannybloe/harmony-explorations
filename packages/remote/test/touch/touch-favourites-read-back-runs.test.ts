@@ -9,8 +9,7 @@
  * taken from a kept request list answer of a sync in which the remote asked for that document, and the tag one made
  * for the run, since the remote asks for a favourites document with no tag in every sync and no host knows the tag its
  * index holds. Every exchange is kept in the lab's `reads/`, one folder per run, numbered as the run made it, with the
- * document as handed over and as decoded beside them. `docs/test-notes/harmony-touch.md` "The three favourites
- * documents read back" is the bench's account. The adoption reads them back the same way, `adoptTouch`.
+ * document as handed over and as decoded beside them. The adoption reads them back the same way, `adoptTouch`.
  *
  * **What this holds, each against something independent of it.**
  *

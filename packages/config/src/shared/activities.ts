@@ -1,10 +1,8 @@
 /**
- * Composing an activity: its power transitions, its start and stop sequences and the variables they
- * keep, shared by the Harmony One and the 600, 650 and 700. Plan 007's shared part, cut out of
- * `compose.ts` unchanged. The start sequence's shape is the family's, `Family.activityStart`, and so is
- * what an activity changes in the family's wiring, `Family.activityRewiring`; the four slot family's
- * readers of its start, `startSequenceOf` and `arch14Starts`, moved to that family's `start.ts` with
- * them.
+ * Composing an activity: its power transitions, its start and stop sequences and the variables they keep, shared by the
+ * Harmony One and the 600, 650 and 700. The start sequence's shape is the family's, `Family.activityStart`, and so is
+ * what an activity changes in the family's wiring, `Family.activityRewiring`; the four slot family's readers of its
+ * start, `startSequenceOf` and `arch14Starts`, moved to that family's `start.ts` with them.
  */
 import { SILENT_WRITE } from '../container/actions.ts';
 import type { ActivityStart, Family, ListBody } from '../families/family.ts';
@@ -35,10 +33,9 @@ import { valueMaps } from '../container/valuemap.ts';
  * One device's target state when an activity is running: a base slot 13 variable and its value.
  *
  * @privateRemarks
- * **A composer never names a code here and that is section 273's load bearing point**, restating
- * the anatomy's P4: the enter list writes the *device's* variable, and the code goes out because
- * that variable's transition runs the list that sends it. Over the corpus 424 of the 436 sends an
- * activity causes arrive that way and 12 are inline, so writing state is the design and an inline
+ * **A composer never names a code here, and that is the load bearing point**: the enter list writes the *device's*
+ * variable, and the code goes out because that variable's transition runs the list that sends it. Over the corpus 424
+ * of the 436 sends an activity causes arrive that way and 12 are inline, so writing state is the design and an inline
  * send is the exception nobody has explained.
  */
 export interface ComposeActivityTarget {
@@ -53,18 +50,16 @@ export interface ComposeActivity {
    * The word the activity is known by, which the **screen half** draws on the menu page as pixels.
    *
    * @privateRemarks
-   * **It deliberately does not take a device label's grammar**, and the first version of this
-   * function did: it refused an underscore, which is right for a device because a state variable is
+   * **It deliberately does not take a device label's grammar**: refusing an underscore is right for a
+   * device because a state variable is
    * named `<label>_<property>_<values>` and the underscore is the separator that makes the label
    * recoverable. An activity has **no node in the name tree at all**, so that reason
-   * does not transfer and the rule refused `Watch_TV` for nothing. What the glyph sets can draw
+   * does not transfer and the rule would refuse `Watch_TV` for nothing. What the glyph sets can draw
    * is judged where it is drawn, by the screen half, and here only `activityNameRefusal` holds.
    *
    * This function only checks and carries it. Nothing here writes it into the container, which is
    * why it comes back in `ComposedActivity`: the screen half is what draws it, and an unused field
    * with a rail in front of it is worse than no field.
-   *
-   * section 273.
    */
   readonly label: string;
   readonly targets: readonly ComposeActivityTarget[];
@@ -73,9 +68,6 @@ export interface ComposeActivity {
    * no list is swallowed: an entry of opcode and operand 0, which matches the key and runs nothing, so no map below
    * the activity's sees it, `reference/config-format/modes-and-keys.md`; a key a recipe chooses to do nothing,
    * where a key left out of the map falls through to the maps below instead.
-   *
-   * @privateRemarks
-   * R31.
    */
   readonly keys?: readonly { readonly scan: number; readonly list: number | undefined }[];
   /**
@@ -84,7 +76,7 @@ export interface ComposeActivity {
    * carry for some activities. So the tag is required and giving it something to run is not.
    *
    * @privateRemarks
-   * Section 273: 21 of the corpus's 50 activities carry it, all on arch 8 and arch 9.
+   * 21 of the corpus's 50 activities carry it, all on arch 8 and arch 9.
    */
   readonly leaveList?: number;
   /**
@@ -93,9 +85,6 @@ export interface ComposeActivity {
    * steps as instructions, which the leave list runs. Where each goes is the family's, `ActivityStart.steps`, and needs
    * `screen`, since the family's start shape is what places them; refused on a family whose start places none, and with
    * `leaveList`, since the end's steps make the leave list. Absent, or either part absent, is none.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly steps?: { readonly start?: number; readonly end?: ListBody };
   /**
@@ -105,9 +94,6 @@ export interface ComposeActivity {
    * everything else here. Omitted leaves every key as it was, and the activity is reachable from the menu
    * only, which is what an activity on no key is on those models. Whatever the key did before is replaced,
    * an activity included; that one keeps its own menu row and loses only the key.
-   *
-   * @privateRemarks
-   * section 314.
    */
   readonly activityKey?: string;
   /**
@@ -117,7 +103,6 @@ export interface ComposeActivity {
    * running activity again from the menu or an activity key does.
    *
    * @privateRemarks
-   * This said "what fires it is not established" until section 313.
    * **On the Harmony 600, 650 and 700, with `screen` given, omitted builds Logitech's own shape**, measured on 43 of the 43 activities Logitech compiled for those models: the start
    * variable set to 1, the enter list's **input** writes in the enter list's order, the flag set to 1,
    * the working screen entered directly, and the start variable back to 0. No start up screen, no power
@@ -126,17 +111,16 @@ export interface ComposeActivity {
    * which is Logitech's choice too; ours enters the working screen itself, because a composed activity
    * has no Remote Assistant branch to run instead, the form Logitech compiles for a Harmony 600.
    *
-   * **Elsewhere omitted still points it at the enter list**, section 273's default and the reasoning
-   * below, which replays the whole start including the start up screen. That includes the Harmony
-   * One: a first look, which is not a test, finds its own tag 5 lists follow the same rule once the
-   * lists they call are compared by content rather than by number, and until that is a test the
-   * Harmony One keeps the default.
+   * **Elsewhere omitted still points it at the enter list**, the default and the reasoning below, which replays the
+   * whole start including the start up screen. That includes the Harmony One: a first look, which is not a test, finds
+   * its own tag 5 lists follow the same rule once the lists they call are compared by content rather than by number,
+   * and until that is a test the Harmony One keeps the default.
    *
    * What is measured over every architecture is the envelope: **the state writes in a tag 5 list are a subset
    * of the enter list's, on 50 of 50**, and the subset is **empty** on 24 of them. One candidate
    * rule dies on that same measurement, so it is not used here: "the enter list without the power
-   * writes" matches 0 of 50. A second, "a **prefix** of the enter list", was written up as dying
-   * too<!--superseded--> and does not: it holds on 28 of 50, though 24 of those are the empty case,
+   * writes" matches 0 of 50. A second, "a **prefix** of the enter list", does not
+   * die: it holds on 28 of 50, though 24 of those are the empty case,
    * so the load bearing figure is **4 of the 26** that write anything, and it holds on every
    * activity of the four arch 8 containers. Too weak to build on and too strong to call refuted.
    * `ACTIVITY_START_TAG`'s docstring reads the handler off the sends it reaches rather than the
@@ -145,8 +129,6 @@ export interface ComposeActivity {
    * Omitted points it at the **enter list**, whose write set is trivially a subset of itself, so
    * the default sits inside the measured envelope instead of outside it. That it is *behaviourally*
    * right is still unestablished, and a caller that knows better should pass a list.
-   *
-   * section 313; section 313; section 273.
    */
   readonly resumeList?: number;
   /**
@@ -154,11 +136,8 @@ export interface ComposeActivity {
    * opens the way every Harmony One activity's does: enter the start up screen, cancel the timers,
    * write the state, say an activity is running, and enter the working screen **deferred**, through
    * the six byte `0x3F` band `0xD0` instruction every activity's chain uses, so it is not on until
-   * the infrared ahead of it is out. Omitted, the enter list writes state and nothing else, which is
-   * what this function produced until then and what left the remote on the page that started it.
-   *
-   * @privateRemarks
-   * section 279.
+   * the infrared ahead of it is out. Omitted, the enter list writes state and nothing else, which
+   * leaves the remote on the page that started it.
    */
   readonly screen?: {
     readonly startupMode: number;
@@ -169,9 +148,6 @@ export interface ComposeActivity {
      * Harmony 600, 650 and 700: the variable the start sequence holds at 1 while it runs, the one it
      * writes 1 before deferring the working screen, and the base slot 9 entry the screen's keypad map
      * case selects. All three from `composeActivityScreen`.
-     *
-     * @privateRemarks
-     * section 290.
      */
     readonly startVariable?: number | undefined;
     readonly flagVariable?: number | undefined;
@@ -193,7 +169,7 @@ export interface ComposedActivity {
   selectList: number;
   /**
    * The list tag 5 runs, picking the activity again while it runs: the caller's, the arch 14 list of
-   * Logitech's shape, or the enter list, in that order of preference. Section 313.
+   * Logitech's shape, or the enter list, in that order of preference.
    */
   resumeList: number;
   /** The label, carried through for the screen half to draw. Nothing in these bytes holds it. */
@@ -208,7 +184,7 @@ export interface ComposedActivity {
  * the activity menu or a drawn name, which is the screen half and lives in a separate function for
  * the same reason `composeDeviceScreen` does, since it is arch 12 shaped where this is not.
  *
- * **With `screen` it also shows the activity's two screens**, section 279, which on a Harmony One is
+ * **With `screen` it also shows the activity's two screens**, which on a Harmony One is
  * what separates an activity that looks like one from a set of key bindings. The screen itself is
  * `composeActivityScreen`'s, composed first; this only writes the enter list that uses it: the start
  * up screen first and every timer cancelled, as all 60 real enter lists open, then the writes,
@@ -223,18 +199,18 @@ export interface ComposedActivity {
  * 3. the activity counter's `second`, raised **in place**, which needs no room
  * 4. the counter's name tree node, whose trailing value count is text and may get longer
  *
- * **The entry is appended and that is safe rather than convenient**, section 273: an entry's
+ * **The entry is appended and that is safe rather than convenient**: an entry's
  * position in base slot 9 does not encode its activity number, none of the ten corpus containers
  * with several activities having its entries in value order. The number is carried by the write
  * inside the enter list and by nothing structural.
  *
  * **What this does not do is emit a second binding on arch 14.** An activity there is bound by two
- * keys and by one on the other three architectures, section 273, but that is a property of the
+ * keys and by one on the other three architectures, but that is a property of the
  * *menu row*, which is the screen half's job. This function produces the one thing a row points at.
  *
  * `family` is the configuration's, `familyOf`, asked for its activity keys and the wiring an activity
  * changes; the start's shape is passed apart, `activityStartOf`, which refuses a configuration no family
- * serves, plan 013 decision 2, so `composeActivity` never passes `family` undefined.
+ * serves, so `composeActivity` never passes `family` undefined.
  */
 export function composeActivityFor(
   c: Container, activity: ComposeActivity, start: ActivityStart, family: Family | undefined,
@@ -278,8 +254,8 @@ export function composeActivityFor(
       // The index is the low **seven** bits of the opcode, so 128 is where a write silently becomes
       // an instruction of another band rather than a bad write.
       //
-      // **This is unreachable on every container that exists and is kept anyway**, which the audit
-      // of 6 September 2026 established rather than assumed: the check above refuses anything at or
+      // **This is unreachable on every container that exists and is kept anyway**, which is
+      // established rather than assumed: the check above refuses anything at or
       // above `states.count`, and the largest base slot 13 in this corpus holds 94 variables. So the
       // format allows 128 and no sample comes within 34 of it. It stays because it guards the
       // **encoding** rather than the corpus, and the day a container has 130 variables the other
@@ -324,7 +300,7 @@ export function composeActivityFor(
 
   // What the activity changes in the family's own wiring, asked before anything is built and applied at the
   // end, `Family.activityRewiring`: on the Harmony 600, 650 and 700 the first activity, or one put on an
-  // empty key, changes scan 4's front list and the empty keys' own, section 379. Undefined where nothing
+  // empty key, changes scan 4's front list and the empty keys' own. Undefined where nothing
   // changes, so a donor whose wiring is already right for the activity is left byte for byte as it was.
   const rewire = family?.activityRewiring?.(c, activity.activityKey);
 
@@ -350,12 +326,10 @@ export function composeActivityFor(
   if (sets === undefined) throw new ComposeError('base slot 9 does not read as a table');
   const set = sets.addresses.length;
   if (set >= 0xff) {
-    // Two separate one byte ceilings, and this said `set > 0xff`<!--superseded--> until the audit of
-    // 6 September 2026, which is off by one in the direction that does damage: at 255 existing
-    // entries the count written below is 256, `Writer.u8` masks that to **0**, and the section reads
-    // back as holding nothing. So the last usable index is 254. The largest base slot 9 in the
-    // corpus holds 17 entries, so nothing is near it, which is exactly why the bound had to be
-    // reasoned about rather than measured.
+    // Two separate one byte ceilings, and `set > 0xff` would be off by one in the direction that does damage: at 255
+    // existing entries the count written below is 256, `Writer.u8` masks that to **0**, and the section reads back as
+    // holding nothing. So the last usable index is 254. The largest base slot 9 in the corpus holds 17 entries, so
+    // nothing is near it, which is exactly why the bound had to be reasoned about rather than measured.
     throw new ComposeError('base slot 9 is full: its count and the selector operand are one byte');
   }
 
@@ -375,11 +349,11 @@ export function composeActivityFor(
   // With a screen, the start's shape is the family's, `Family.activityStart`: what the enter list opens and
   // closes with around the writes below, and the lists after the select list. On the Harmony One the start up
   // screen, the timers cancelled, the "an activity is running" list and a deferred call to the list entering
-  // the working screen, section 279; on the Harmony 600, 650 and 700 a start variable held at 1 while it runs,
+  // the working screen; on the Harmony 600, 650 and 700 a start variable held at 1 while it runs,
   // which gates the inter device delay, and a flag written 1 before the working screen is deferred, whose list
-  // enters it itself, section 290.
-  // Without a screen the enter list writes state and nothing else, which is what this function produced
-  // until section 279 and what left the remote on the page that started it.
+  // enters it itself.
+  // Without a screen the enter list writes state and nothing else, which leaves the remote on the page
+  // that started it.
   const screen = activity.screen;
   if (screen !== undefined) {
     if (screen.activity !== value) {
@@ -387,7 +361,7 @@ export function composeActivityFor(
     }
     start.checkScreen(c, screen, { set, lists: existingLists, variables: states.count });
   }
-  // The extra steps, R30, where the family's start places them, `ActivityStart.steps`: the start's as a call of the list
+  // The extra steps, where the family's start places them, `ActivityStart.steps`: the start's as a call of the list
   // holding them, the end's written into the leave list. Checked before anything is built.
   const startSteps: ListBody = activity.steps?.start === undefined ? [] : [[activity.steps.start, ACTION_LIST_INDEX_OPCODE]];
   const endSteps = activity.steps?.end ?? [];
@@ -414,17 +388,17 @@ export function composeActivityFor(
   const writes: ListBody = [...targetWrites, [value, STATE_WRITE_BASE + variable.index]];
   const shaped = screen === undefined ? { enter: writes, after: [] } : start.lists(screen, firstList, writes);
   const selectBody: ListBody = [[SELECT_BINDING_SET_MASK | set, SELECT_BINDING_SET]];
-  // Tag 5, picking the running activity again, section 313: a list of the family's own where it builds one,
+  // Tag 5, picking the running activity again: a list of the family's own where it builds one,
   // with a screen and only when the caller names no list of its own, the Harmony 600, 650 and 700's. It
   // keeps the start's inputs, whatever they are for, which is a reading rather than a measurement: putting a
   // device back on the activity's input after somebody changed it by hand, which needs a write of a
-  // variable's current value to fire its transition, and whether it does is unread, section 313.
+  // variable's current value to fire its transition, and whether it does is unread.
   //
   // **An input is recognised by its name**, `deviceVariables`' property, since that is the only thing
   // in the file that says what a variable tracks. A target whose property is neither is left out: no
   // configuration Logitech compiled for these models writes any other property in a start, so there is
   // no example to follow, and leaving it out keeps tag 5's writes inside tag 1's, which is the
-  // envelope section 273 measured on every architecture.
+  // envelope measured on every architecture.
   const inputs = new Set(deviceVariables(c).filter((one) => one.property === INPUT_PROPERTY)
     .map((one) => one.index));
   const resumeTargets = activity.targets.filter((one) => inputs.has(one.variable));
@@ -461,7 +435,7 @@ export function composeActivityFor(
   //
   // A tagged list in the narrow form: `u8 count` then `{ u8 tag; u16 operand; u8 opcode }`. Three
   // handlers of event type 0 and one press per key.
-  // A caller's own list wins, then the arch 14 list built above, then section 273's default.
+  // A caller's own list wins, then the arch 14 list built above, then the enter list as the default.
   const resumeList = activity.resumeList ?? (ownResume !== undefined ? ownResumeList : enterList);
   const leaveList = activity.leaveList ?? (ownLeave !== undefined ? ownLeaveList : undefined);
   const entries: { tag: number; operand: number; opcode: number }[] = [
@@ -537,7 +511,7 @@ export function composeActivityFor(
 
   // ---- 4. the name tree's stated value count ----
   //
-  // The node is `CurrentActivityState_0_<values>` and the number is `second + 1`, section 86's rule
+  // The node is `CurrentActivityState_0_<values>` and the number is `second + 1`, the rule
   // over every named variable. It is **text**, so raising it can lengthen the node, which is why
   // this is a relocation and not another poke.
   const node = (nameNodes(current) ?? [])
@@ -580,10 +554,10 @@ export function composeActivityFor(
 }
 
 /*
- * ---- An activity's own screen, Harmony One (arch 12) only, section 279 ----
+ * ---- An activity's own screen, Harmony One (arch 12) only ----
  *
- * An activity has two screens and a composed one had neither: its enter list opened with no mode at
- * all, so the remote stayed on whatever page started it. The first is the
+ * An activity has two screens, and without them its enter list opens with no mode at all, so the
+ * remote stays on whatever page started it. The first is the
  * **start up** screen, "Keep the remote pointed at your system", whose record binds every key to
  * nothing; every activity's enter list opens by entering its own, 60 of 60 across the thirteen
  * Harmony One configurations with activities. The second is the **working** screen, blue pads and "Devices" in
@@ -606,7 +580,7 @@ function encodedList(body: ListBody): Uint8Array {
   return out.bytes;
 }
 
-/** The value the next composed activity will take: one past the counter's highest, section 273. */
+/** The value the next composed activity will take: one past the counter's highest. */
 export function nextActivityValue(c: Container): number {
   const record = stateVariables(c).find((one) => one.label.startsWith(ACTIVITY_STATE_NAME))?.record;
   if (record === undefined) throw new ComposeError(`no ${ACTIVITY_STATE_NAME} variable`);
@@ -620,7 +594,7 @@ export interface ActivityMaps {
   /**
    * The keypad map record, whose case per activity selects its handler set. Undefined on a Harmony 600, 650
    * or 700 configuration with no activity, which has no case to hold, so an empty configuration of ours
-   * holds no such record, section 379; the first activity composed there adds none either. The Harmony
+   * holds no such record; the first activity composed there adds none either. The Harmony
    * One's compile of two devices holds it with no case at all.
    */
   select: number | undefined;
@@ -632,13 +606,13 @@ export interface ActivityMaps {
  * working screen's; the same keys all entering a mode are the key under Devices'; every activity and not
  * the idle value, each selecting that activity's own keypad map from `sets`, is the binding set's. One, one
  * or more, and at most one, and anything else is refused rather than guessed at. Measured on the thirteen
- * compiles of the Harmony 600, 650 and 700, section 329, and on the Harmony One's fifteen, whose records are
- * the same three kinds, section 399.
+ * compiles of the Harmony 600, 650 and 700, and on the Harmony One's fifteen, whose records are
+ * the same three kinds.
  *
  * **With no activity** each record holds the idle case alone and the keys cannot tell them apart, among
- * the records mapped through on the counter, section 379. What the case does can: the working screen
- * record's queues a further record, the one that enters the activity menu, section 336, and each record
- * under the key under Devices enters a mode, the idle device list, section 330. A record mapped through on
+ * the records mapped through on the counter. What the case does can: the working screen
+ * record's queues a further record, the one that enters the activity menu, and each record
+ * under the key under Devices enters a mode, the idle device list. A record mapped through on
  * the counter with no case at all is the keypad map record, which the Harmony One's compile of two devices
  * holds and no configuration of the Harmony 600, 650 or 700 without an activity does.
  */
@@ -711,7 +685,7 @@ export function activityKeyedMaps(
  * The devices an activity's start switches on, as the device modes a device list enters for them, in the order its
  * enter list switches them on: the head of the activity's own device list, whose rows are those devices first and
  * then the rest in the idle list's order. **One rule for both families**, measured on each: the Harmony 600, 650
- * and 700's lists, 78 of 82, findings section 352, and the Harmony One's on 61 of Logitech's 64 activities, section
+ * and 700's lists, 78 of 82, and the Harmony One's on 61 of Logitech's 64 activities, section
  * 424, the other three refused below. The transition route below was added for the Harmony One, where the devices'
  * variables alone fit 44 of the 64; on the 82 four slot activities the two routes give the same answer on all 82.
  * It was the four slot family's own, `devicelist.ts`, until the Harmony One's device lists needed it too.
@@ -722,9 +696,9 @@ export function activityKeyedMaps(
  * business reading a device out of.
  *
  * **Which device a power write switches on** is read off the variable's own transition to 1, which sends that
- * device's code and no other's, section 86, and then off the device's variables where the transition sends nothing:
+ * device's code and no other's, and then off the device's variables where the transition sends nothing:
  * on five Harmony One compiles, all of one account, the set top box's power variable is named by no device, `devices` pairing that one
- * by its screen, so the device's variables alone miss it, which `activityPauseGroups` met first, section 327.
+ * by its screen, so the device's variables alone miss it, which `activityPauseGroups` met first.
  *
  * **A device with no power variable is a placeholder in that group**, an instruction of opcode and operand zero
  * where its power write would be: Kodi on the Harmony 650, the Chromecast on the Harmony 600, the Roku on the

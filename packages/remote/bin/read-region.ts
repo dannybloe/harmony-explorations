@@ -17,7 +17,7 @@
  *
  * ## What a region carries that a configuration does not
  *
- * **Somebody else's old configuration**, section 215: past the end of the current one on the spare
+ * **Somebody else's old configuration**: past the end of the current one on the spare
  * Harmony One sit 408034 bytes of a previous one, never wiped, because flash is only erased where a
  * write needs the room. So the output of this script is more sensitive than a config dump and not
  * less, and `CLAUDE.md`'s refusal to publish one covers it more strongly. It lands in the lab, like
@@ -122,12 +122,11 @@ try {
   for (let done = 0; done < count; done += CHUNK) {
     const length = Math.min(CHUNK, count - done);
     // **A failed window is asked for again**, through the one retry loop `readConfig` uses,
-    // `readFlashWindow`, section 223. This read once had no retry, so a
-    // single lost chunk stopped a whole flash backup and filed nothing: both bench Harmony 885s met
-    // `flash chunk out of sequence` on long reads here while `read-config.ts` on the same cable
-    // finished, `docs/test-notes/harmony-885.md`. A retry sends the same window again, the same address
-    // and count, so the `0x4000` chunks from zero that keep a chunk from ending alone on `0x000104` or
-    // `0x000105` on an 885 stay exactly what they were.
+    // `readFlashWindow`. Without a retry a single lost chunk stops a whole flash backup and files
+    // nothing: both bench Harmony 885s met `flash chunk out of sequence` on long reads here while
+    // `read-config.ts` on the same cable finished. A retry sends the same window again, the same
+    // address and count, so the `0x4000` chunks from zero that keep a chunk from ending alone on
+    // `0x000104` or `0x000105` on an 885 stay exactly what they were.
     //
     // Said out loud rather than absorbed, as `read-config.ts` does: a retry is recovery working, and
     // a run full of them is a fault worth seeing at the moment it happens.

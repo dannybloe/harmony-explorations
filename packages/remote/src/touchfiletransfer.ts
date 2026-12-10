@@ -24,9 +24,6 @@
  * what a person can measure: the raw bytes of the whole reply, the text of the answer's `result` decoded as JSON
  * decodes it, that text read as one byte per character where every character allows it, and what a picture's
  * signature and size say of those bytes. The try measures whether a picture survives.
- *
- * @privateRemarks
- * Decision 57.
  */
 import type { Transport } from '@freeharmony-sdk/usb';
 import { TOUCH_FILE_TRANSFER_DOOR, RailError, touchFileTransferLine } from '@freeharmony-sdk/usb/rails';

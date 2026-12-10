@@ -9,7 +9,7 @@
  * This is a test rather than a line in CLAUDE.md because the rule is easy to break by accident:
  * `pnpm add` writes a caret by default, so the mistake is the tool's default behaviour.
  *
- * **And it holds what the packages may depend on**, the `architecture` skill and plan 013:
+ * **And it holds what the packages may depend on**, the `architecture` skill:
  * which package stands on which, at run time and for its tests, held to a table so that a new dependency between
  * packages is a line in this file's diff; no cycle; what a library's `src` loads declared as what it needs at run
  * time; the test kit reached by tests alone; `@freeharmony-sdk/lab` loaded by a library's `src` only where listed; no
@@ -91,7 +91,7 @@ test('the manifest scan found the workspace, rather than nothing', () => {
   assert.ok(found.some((m) => m.path === 'packages/config/package.json'));
 });
 
-// The packages' boundaries, the `architecture` skill and plan 013.
+// The packages' boundaries, the `architecture` skill.
 
 const PACKAGES = join(REPO_ROOT, 'packages');
 
@@ -289,7 +289,7 @@ test('the test kit is a development dependency only, and nothing but a test impo
 
 test('a library\'s src loads @freeharmony-sdk/lab in exactly the modules listed, each with why', () => {
   // `@freeharmony-sdk/lab` locates a private folder; an application has none. A module here is one a product built on its
-  // package could reach, so each is a decision, plan 013 decision 6.
+  // package could reach, so each is a decision.
   const LISTED: Readonly<Record<string, string>> = {
     // The bench instrument opens lab images, loaded only when one is asked for.
     'bench/src/bench.ts': 'the bench instrument opens the lab\'s images',
@@ -385,7 +385,7 @@ function unreached(name: string): string[] {
 
 test('every module of a library\'s src is reached from one of its entries, or listed with why not', () => {
   // A module no entry reaches is offered to no application. It is an experiment, which lives beside its script,
-  // plan 013 decision 7, or a library part missing from an entry, or a part only scripts use. Each listed here is
+  // or a library part missing from an entry, or a part only scripts use. Each listed here is
   // one of the last two, as found when this walk was first run; a module joining the list is a decision about which. The
   // first walk also found the Harmony 600 family's build from a setup and the Harmony One's build from nothing on
   // no entry, which left an application unable to build either; both are on `./build` since, and off this list.
@@ -396,7 +396,7 @@ test('every module of a library\'s src is reached from one of its entries, or li
     'remote/src/record.ts': 'the calls on one remote record the two scripts share',
     'remote/src/setup.ts': 'a setup as data and the payload that puts an activity on a record',
     // A staged try on the bench Touch, run by its script alone: no application offers the file transfer until a run
-    // has shown what it returns, decision 57.
+    // has shown what it returns.
     'remote/src/touchfiletransfer.ts': 'a staged bench try of the Touch\'s file transfer, offered to no application',
   };
   const found = PACKAGE_NAMES.flatMap(unreached);

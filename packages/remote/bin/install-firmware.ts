@@ -7,7 +7,7 @@
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \
  *     node packages/remote/bin/install-firmware.ts --unit h700 --file <firmware.zip> --commit
  *
- * An install is followed by a configuration written, decision 18: the remote's own read in before, or the reset's.
+ * An install is always followed by a configuration written: the remote's own read in before, or the reset's.
  * This script does not write one; `write-config.ts` does, after it.
  *
  * Without `--file` it brings a remote in safe mode back from what it holds staged, which needs

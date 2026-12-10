@@ -82,7 +82,6 @@ export function stateVariables(c: Container): StateVariable[] {
  * config compiled for one device carries exactly one group, and on the two arch 14 configs the
  * number of distinct device identifiers in the state variable names is the number of groups, 4 and
  * 6.
- * Section 86.
  */
 export function deviceCount(c: Container): number | undefined {
   return irGroups(c)?.length;
@@ -105,9 +104,9 @@ export function deviceIds(c: Container): number[] {
  * A device variable is named `<label>_<property>_<values>` and a global is named
  * `<name>_<values>` or `<name>_<qualifier>_<values>` with a **numeric** qualifier, which is what
  * separates the two: `TV_Power_2` is a device's, `CurrentActivityState_0_4` and
- * `DefaultPowerOnDelay_92595307_255` are not. Section 86 read the shape and called the qualifier "a
- * device identifier on the arch 14 configs, and a small number elsewhere"; that number is exactly the
- * discriminator, since no property word is a number.
+ * `DefaultPowerOnDelay_92595307_255` are not. The qualifier is a device identifier on the arch 14
+ * configs and a small number elsewhere, and that number is exactly the discriminator, since no
+ * property word is a number.
  *
  * The label keeps its underscores, because a device label is the user's own words and often several
  * of them: two containers here have a label of four tokens.
@@ -135,24 +134,22 @@ export function deviceVariables(c: Container): DeviceVariable[] {
 }
 
 /**
- * The state variables the firmware owns, by index, section 130.
+ * The state variables the firmware owns, by index.
  *
  * **Not a guess from their ranges**: every one of them is `first` equal to the corresponding field of
  * the config's own build timestamp, in all 21 containers of the corpus, with `second` equal to the
- * field's maximum. Section 74 had already read three of them out of the action list language, where
- * opcode `0x07` band `0xF8` steps a date held in variables 3, 5 and 6, and this says which is which
- * and adds the other four.
+ * field's maximum. The action list language agrees on three of them: opcode `0x07` band `0xF8` steps
+ * a date held in variables 3, 5 and 6.
  *
- * The weekday's zero is a **Sunday** and the day of the month counts from 0, section 322, which is how
- * the firmware's own calendar counts both. This said the weekday's zero was a Saturday, from base slot
- * 3's epoch<!--superseded-->, and that reading is the same bytes as this one on every date the corpus
- * holds, which is why a corpus fit could not tell the two apart and the firmware had to.
+ * The weekday's zero is a **Sunday** and the day of the month counts from 0, which is how
+ * the firmware's own calendar counts both. A Saturday based weekday gives the same bytes on every
+ * date the corpus holds, so a corpus fit cannot tell the two apart and the firmware does.
  *
- * **A writer must stamp these, not copy them**, the same rail as base slot 3's timestamp, section 111.
+ * **A writer must stamp these, not copy them**, the same rail as base slot 3's timestamp.
  * A config carried over with its old values sets the remote's clock to the moment the old config was
  * generated.
  *
- * **The clock is not read out of base slot 3 at all**, section 138: the firmware seeds state variable `n`
+ * **The clock is not read out of base slot 3 at all**: the firmware seeds state variable `n`
  * from record `n`'s `first`, and on arch 12 variable `n` lives at RAM `0x108 + n`, so the clock at
  * `0x108` to `0x10E` **is** records 0 to 6. Base slot 3 is the epoch it subtracts against to work out how
  * long ago the config was built. The rail does not move, because both records get stamped by a save.
@@ -173,8 +170,8 @@ export const FIRMWARE_STATE_VARIABLES: Readonly<Record<number, string>> = {
   5: 'month, zero based',
   6: 'year since 2000',
   // Firmware owned by the same evidence as the clock, fixed per architecture and named by no config.
-  // Sections 111 and 103 measured 8, 9, 10 and 11 on a Harmony One and read their level counts out of
-  // the firmware, which is where the meanings come from and why they carry that scope.
+  // 8, 9, 10 and 11 are measured on a Harmony One and their level counts read out of the firmware,
+  // which is where the meanings come from and why they carry that scope.
   7: 'firmware reserved, meaning unread',
   8: 'display light band on arch 12, four levels',
   9: 'battery gauge on arch 12, eight levels',
@@ -186,26 +183,26 @@ export const FIRMWARE_STATE_VARIABLES: Readonly<Record<number, string>> = {
 /**
  * The highest index the firmware owns, so a writer can refuse the whole block in one test.
  *
- * Section 138. Thirteen, not seven, is the block **common to every architecture**: on arch 9 index 13 is
- * where its configs start naming a variable through base slot 0 and its firmware's literal 13 sits. Section 284 found the
- * block reaching 17 on the other three, so a writer asks `firmwareStateVariableMax` below.
+ * Thirteen, not seven, is the block **common to every architecture**: on arch 9 index 13 is where its
+ * configs start naming a variable through base slot 0 and its firmware's literal 13 sits. The block
+ * reaches 17 on the other three, so a writer asks `firmwareStateVariableMax` below.
  */
 export const FIRMWARE_STATE_VARIABLE_MAX = 12;
 
 /**
- * The highest index the firmware owns, per architecture: what a writer refuses, section 284.
+ * The highest index the firmware owns, per architecture: what a writer refuses.
  *
- * `FIRMWARE_STATE_VARIABLE_MAX` above is the block common to every architecture, and it was read as
- * the block on all of them until section 284 measured 13 to 17 separately. On arch 8 (Harmony 880 and
+ * `FIRMWARE_STATE_VARIABLE_MAX` above is the block common to every architecture, not the block on
+ * each. On arch 8 (Harmony 880 and
  * 885), arch 12 (Harmony One) and arch 14 (Harmony 600, 650 and 700) those five carry one `first` and
  * `second` per architecture in every container, safe mode ones included, with a single exception at 14
  * on arch 12 where safe mode states its own; base slot 0 names none of them; and the firmware's
  * alternative fill starts at 18 on the Harmony One, 600, 650, 700, 880 and 885 images, as the checksum
  * that gates the seeder does on the Harmony One and arch 14. The firmware also stores into some of them
  * directly, 13, 15, 16 and 17 on the Harmony One, the 880 and the 885, all five on the 700, and 13, 16
- * and 17 on the 650 and 600, and into none above 17 but bytes of data that decode as code. Section
- * 138's cut at 12 came from arch 9 (Harmony 525), where its configurations name 13 upward and its own
- * seeder compares the index against the literal 13.
+ * and 17 on the 650 and 600, and into none above 17 but bytes of data that decode as code. The
+ * cut at 12 is arch 9 (Harmony 525)'s, where its configurations name 13 upward and its own seeder
+ * compares the index against the literal 13.
  *
  * Arch 16 (Harmony 300 and 350) owns 0 to 17 as well, read in its 1.4 firmware image,
  * `reference/architectures/harmony-300-350/memory.md` "The state variables":
@@ -241,9 +238,6 @@ export function firmwareStateVariableMax(architecture: number | undefined): numb
  * Only some variables are named: one Harmony One configuration has 46 base slot 13 records and 12 names, so
  * an unnamed one is shown by its index rather than invented, since a name made up for it would read as one the
  * configuration states.
- *
- * @privateRemarks
- * section 77.
  */
 export function describeChoices(c: Container, choices: readonly ScreenChoice[]): string[] {
   const names = new Map(stateVariables(c).map((one) => [one.index, one.label]));

@@ -27,15 +27,13 @@ import { capabilitiesOf } from '@freeharmony-sdk/config';
  * things a floor cannot do at all are notice a total moving up and say how strong a control is.
  *
  * `scans` counts the keys whose code came from each source, `SCAN_SOURCES` in `src/types.ts`, and
- * `decided` names every key whose code came from anywhere **but** section 133's button maps, scan by
- * scan. Those are the codes a frame cannot check, so each is a claim of its own archive section and is
- * stated here as one. The 133 codes are checked against the frames they send in the calibration
+ * `decided` names every key whose code came from anywhere **but** the button maps, source `133`, scan
+ * by scan. Those are the codes a frame cannot check, so each is a claim of its own source and is
+ * stated here as one. The button map codes are checked against the frames they send in the calibration
  * configurations, `packages/config/test/infrared/irframe.test.ts`, which needs the lab.
  *
- * Until plan 009's step 3.3 these codes were checked against `reference/button-maps.md`, a Markdown table
- * this test parsed. The drawings hold the codes now, so there is no second copy to compare with, and
- * what is left to assert without the lab is that each code says where it came from and that the counts
- * are exact.
+ * The drawings hold the codes, so there is no second copy to compare with, and what is left to assert
+ * without the lab is that each code says where it came from and that the counts are exact.
  */
 const EXPECTED: Readonly<Record<string, {
   buttons: number;
@@ -102,7 +100,7 @@ const EXPECTED: Readonly<Record<string, {
     why: "Logitech's own button drawing in the Harmony 350 setup guide, counted shape by shape, "
       + 'which its box contents drawing and the cover photograph agree with where they reach',
   },
-  // No code at all: section 133's calibration configurations were compiled for a Harmony One and a
+  // No code at all: the calibration configurations Logitech compiled were for a Harmony One and a
   // Harmony 600, so nothing names a key of this architecture against its code. Its four soft keys carry
   // candidates from the firmware's matrix instead, the test further down.
   // The 525's face with its nameplate and two keys' markings changed, `h515.ts`, so its counts and their
@@ -127,9 +125,9 @@ const EXPECTED: Readonly<Record<string, {
       + 'and a product photograph agree on',
   },
   /**
-   * 36 codes from the button maps, the four arrow keys from the devices' own maps, section 323, and Help
-   * from every activity Logitech compiles for this architecture, section 333. Not yet carried, though
-   * measured: the screen corners and the centre key, sections 285 and 311, and the activity keys, 314.
+   * 36 codes from the button maps, the four arrow keys from the devices' own maps, and Help from every
+   * activity Logitech compiles for the Harmony 600, 650 and 700. Not yet carried, though measured: the
+   * screen corners and the centre key, and the activity keys.
    */
   h600: {
     buttons: 54,
@@ -277,8 +275,7 @@ const EXPECTED: Readonly<Record<string, {
      *
      * The button maps reach 32 of the 44, and nothing for the touch panel, because a touch region is not
      * a keypad scan. Base slot 17's hit map does: codes 46 and 47 hold the same rectangle in all 74 hit
-     * pages of the two Harmony One configs, `docs/findings.md` section 125. The four arrow keys are the
-     * devices' own maps' decision, section 398.
+     * pages of the two Harmony One configs. The four arrow keys are the devices' own maps' decision.
      */
     scans: { 133: 32, 398: 4, 125: 2 },
     decided: {
@@ -381,9 +378,9 @@ test('a key whose code is undecided carries candidates and no scan', () => {
      * The Harmony 525 has one block of four from the firmware's own matrix rather than from any measured
      * code, because nothing says which of two columns is the left one; the Harmony 350's are below.
      *
-     * The Harmony One and the Harmony 600 had two symmetric pairs each until plan 009's step 3.3: the two
-     * up keys send one command and so do the two down keys, so neither elimination nor decoding could
-     * split them, and the devices' own maps did, sections 398 and 323. The count stays stated per model,
+     * The Harmony One and the Harmony 600 have two symmetric pairs each: the two up keys send one
+     * command and so do the two down keys, so neither elimination nor decoding can split them, and the
+     * devices' own maps do. The count stays stated per model,
      * since the shape of an ambiguity differs between models and a test asserting pairs everywhere would
      * have forced a wrong answer on the 525.
      */

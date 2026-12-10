@@ -1,23 +1,20 @@
 /**
- * The infrared database, base slot 5, ported from `src/harmony/gspm.py` for milestone M2.
+ * The infrared database, base slot 5, ported from `src/harmony/gspm.py`.
  *
  * Two levels of count prefixed pointer array over records of mark and space durations in
- * microseconds. `docs/findings.md` sections 32 and 42.
+ * microseconds.
  *
- * **A record's extent is stated, and this module used to say the opposite.** The paragraph here read
- * "a record's extent is not established and this module does not invent one", and justified locating
- * the durations as the longest strictly alternating run from a fixed offset. Sections 61, 75 and 127
- * settled it: the pointer lands seven bytes into the record, the header is `12 + 9 * count`, and each
- * group's three pointers name blocks that sit **below** the header. So a record's durations are
- * `irBlockWords` of the blocks it names, and nothing here has to search for them.
+ * **A record's extent is stated.** The pointer lands seven bytes into the record, the header is
+ * `12 + 9 * count`, and each group's three pointers name blocks that sit **below** the header. So a
+ * record's durations are `irBlockWords` of the blocks it names, and nothing here has to search for
+ * them.
  *
- * The heuristic was not merely superseded, it was wrong, and it was wrong on every record: measured
- * on 13 August 2026, none of 748 records across arch 8 (Harmony 880), arch 12 (Harmony One) and arch
- * 14 (Harmony 600) had its located run inside a block the record itself names, and 713 of them landed
- * inside a **neighbouring** record's block. It stayed invisible because records in one device group
- * usually share a protocol, so a bit count taken from the neighbour is usually the right bit count.
- * `irPulses` and this module's `irFrame` are gone; `irframe.ts` is the frame decoder and `index.ts`
- * exports it now, which it did not while a wrong function of the same name was exported from here.
+ * Searching instead, for the longest strictly alternating run from a fixed offset, is wrong on every
+ * record: none of 748 records across arch 8 (Harmony 880), arch 12 (Harmony One) and arch 14 (Harmony
+ * 600) has that run inside a block the record itself names, and 713 of them land inside a
+ * **neighbouring** record's block. It does not show, because records in one device group usually
+ * share a protocol, so a bit count taken from the neighbour is usually the right bit count.
+ * `irframe.ts` is the frame decoder.
  */
 import { Container, GspmError, IR_TABLE_SLOT, archSlot } from '../container/gspm.ts';
 import type { Instruction } from '../container/gspm.ts';
@@ -29,30 +26,26 @@ export const IR_RECORD_POINTER_BIAS = 7;
 export const IR_CLASS_STREAM = 1;
 /**
  * The class the arch 9 sample reads in all 200 of its records, and the only class in the corpus
- * that is not 1. It shares the header, section 65: the class byte at +7, the record's own start at
+ * that is not 1. It shares the header: the class byte at +7, the record's own start at
  * +8, and a group of three pointers from +12, two of them backward and the third NULL, in all 200.
  *
- * **The group is the first of one or two**, and this said "two backward pointers at +12 and +15 and a
- * NULL at +18" as though a header held one group: 61 of that sample's 200 records declare two, and
+ * **The group is the first of one or two**: 61 of that sample's 200 records declare two, and
  * 107 of 107 in the second arch 9 (Harmony 525) config do. The layout above is the first group's.
  * `IR_GROUP_COUNT_AT` has the distribution.
  *
- * **What its pointers name is a body, not a duration stream**, section 82. The body indexes a
+ * **What its pointers name is a body, not a duration stream**. The body indexes a
  * shared table of small pulse blocks, so the durations are one level further down and reused
- * between codes. `irClass5Body`, `irSymbolTable` and `irSymbolBlock` are that level; this used to
- * say "what it means is not established and needs a firmware nobody here has", and the firmware
- * arrived on 8 August 2026.
+ * between codes. `irClass5Body`, `irSymbolTable` and `irSymbolBlock` are that level, read in the
+ * Harmony 525's firmware.
  */
 export const IR_CLASS_ARCH9 = 5;
 export const IR_HEADER_CLASSES: ReadonlySet<number> = new Set([IR_CLASS_STREAM, IR_CLASS_ARCH9]);
 /**
  * The fixed part of a record header, before the pointer groups.
  *
- * Section 61 read the header as a flat 21 bytes with two block pointers and a NULL. That is the
- * `count == 1` case, which is every record of a code that does not toggle, and which is why it held on
- * the arch 12 (Harmony One) and arch 14 (Harmony 600 and 700) corpus this project read code on first:
- * that corpus held no toggling code. ~~It is every record on arch 12 and arch 14~~<!--superseded-->: a
- * toggling code's record has two groups there, section 365, 572 distinct in the lab's Harmony One
+ * A flat 21 bytes with two block pointers and a NULL is the `count == 1` case, which is every record of
+ * a code that does not toggle. A toggling code's record has two groups on arch 12 (Harmony One) and
+ * arch 14 (Harmony 600 and 700), 572 distinct in the lab's Harmony One
  * configurations and 253 in its Harmony 650 and 700 ones.
  */
 export const IR_HEADER_BASE = 12;
@@ -64,21 +57,20 @@ export const IR_POINTERS_PER_GROUP = 3;
  *
  * It is 1 in every record on arch 12 (Harmony One), 888 of 888, and on arch 14 (Harmony 600 and 700),
  * 1128 of 1128. On arch 8 (Harmony 880) it is 2 in 37 records of each of one contributor's four
- * configs and in none of the two contributed later, section 134, and that one number explains three
+ * configs and in none of the two contributed later, and that one number explains three
  * separate holes in the accounting at once: 37 headers were claimed nine bytes short, 37 blocks went
- * unclaimed, and the 37 gaps in between were the second group. `docs/findings.md` section 75.
+ * unclaimed, and the 37 gaps in between were the second group.
  *
- * **And it is 2 in more than half of arch 9 (Harmony 525)**, 168 records against 139, which four
- * comments in this file said was impossible while `reference/config-format/infrared-records.md` had said the opposite for
- * weeks. The code was right throughout; what a reader sizing a header would have trusted was not.
- * The distribution is asserted per architecture in `test/infrared/irframe.test.ts`.
+ * **And it is 2 in more than half of arch 9 (Harmony 525)**, 168 records against 139,
+ * `reference/config-format/infrared-records.md`. The distribution is asserted per architecture in
+ * `test/infrared/irframe.test.ts`.
  */
 export const IR_GROUP_COUNT_AT = 11;
 /**
    * The `count == 1` header, 21 bytes.
    *
-   * **Not "every record outside arch 8"**, which is what this said: arch 9 (Harmony 525) carries two
-   * groups in 168 of its 307 records. Kept for the one caller that has no record to ask, as the
+   * **Not every record outside arch 8**: arch 9 (Harmony 525) carries two groups in 168 of its 307
+   * records. Kept for the one caller that has no record to ask, as the
    * fallback when `irHeaderLength` cannot answer, and every other caller reads the count.
    */
 export const IR_HEADER_LENGTH = IR_HEADER_BASE + IR_HEADER_GROUP;
@@ -149,7 +141,7 @@ export function irHeaderLength(c: Container, address: number): number {
  * A block's length from its terminating zero word, or undefined when it does not close.
  *
  * Not a validity check: arch 9's blocks all find a zero word and none of them is right, so callers
- * gate on the class byte instead. `docs/findings.md` section 61.
+ * gate on the class byte instead.
  */
 export function irBlockLength(c: Container, address: number): number | undefined {
   const off = c.blobOffsetOf(address);
@@ -164,7 +156,7 @@ export function irBlockLength(c: Container, address: number): number | undefined
 /**
  * The words of a duration block, its terminating zero included.
  *
- * A block is a list of `u16` durations with bit 15 marking a mark rather than a space, section 61,
+ * A block is a list of `u16` durations with bit 15 marking a mark rather than a space,
  * so this is the whole of it: reading it gives the words back and writing them gives the bytes
  * back. Unlike a glyph or an encoded picture, nothing about the encoding is a choice, which is why
  * an emitter can rebuild one from fields and cannot rebuild those.
@@ -178,7 +170,7 @@ export function irBlockWords(c: Container, address: number): number[] | undefine
   return words;
 }
 
-/** The slots of a record's pointer group, by what the firmware does with each. Section 127. */
+/** The slots of a record's pointer group, by what the firmware does with each. */
 export const IR_BLOCK_ONCE = 0;
 export const IR_BLOCK_HELD = 1;
 export const IR_BLOCK_TAIL = 2;
@@ -198,7 +190,7 @@ export function irBlockDuration(c: Container, address: number): number | undefin
 /**
  * The block a record repeats while the key stays down, or undefined where it has none.
  *
- * **Read from the firmware**, section 127. A pointer group holds three addresses and the sender
+ * **Read from the firmware**. A pointer group holds three addresses and the sender
  * walks them, sampling the keypad's sense lines at the end of every block:
  *
  * | at the end of | key up | key down |
@@ -233,12 +225,12 @@ export function irRepeatBlock(c: Container, record: number): number | undefined 
  * of them. So the range was contaminated by exactly the records the gate now excludes.
  *
  * So slowing a key down means lengthening this block's trailing gap, and it is per code. A gap word
- * carries at most 32767 us, section 61, which is why a long gap is already several words in the
+ * carries at most 32767 us, which is why a long gap is already several words in the
  * corpus: a same length edit can only reach the ceiling of the words that are there.
  */
 export function irRepeatPeriod(c: Container, record: number): number | undefined {
   // **Class 1 only, and this gate was missing.** On arch 9 (Harmony 525) a header pointer names a
-  // class 5 body rather than a duration stream, section 82, so walking it as durations answered with
+  // class 5 body rather than a duration stream, so walking it as durations answered with
   // a number for 109 of 200 records of `h525_config` and 36 of 107 of `h525_config_2`, one of them
   // 30.8 ms. `packages/bench` prints this to the operator as a held key's repeat rate, so the wrong
   // answer was on a screen. `irBlockLength`'s own docstring already said arch 9 blocks find a
@@ -262,8 +254,7 @@ export function irRepeatPeriod(c: Container, record: number): number | undefined
  *
  * So the body is `5 + n` bytes and it does not carry a single duration itself: it spells a code as
  * a sequence of symbols, and a symbol is a small pulse block that several codes reuse. That is why
- * section 65 could not find a terminator, why the count is at neither header pointer, and why the
- * area was the last remainder in the byte accounting. `docs/findings.md` section 82.
+ * the body has no terminator and the count is at neither header pointer.
  */
 export const IR_CLASS5_BODY_HEADER = 5;
 
@@ -389,9 +380,8 @@ export function irSentWords(
 /**
  * The seven bytes below the class byte: `u8 zero; u24 period; u24 on time`, the carrier.
  *
- * Section 42 read the widths out of the class 1 arm of the record loader, `0x17F32` on the 700, and
- * left the two `u24` values unnamed. They are the infrared carrier: a period and a 50% on time,
- * both in **nanoseconds**. `docs/findings.md` section 92.
+ * The widths are read out of the class 1 arm of the record loader, `0x17F32` on the 700. The two
+ * `u24` values are the infrared carrier: a period and a 50% on time, both in **nanoseconds**.
  *
  * The unit is not an assumption. `1e9 / period` lands on the standard consumer carriers across the
  * whole corpus, two of them exactly: 25000 is 40.000 kHz and 27777 is 36.000 kHz. The firmware
@@ -441,8 +431,7 @@ export function irCarrier(c: Container, address: number): IrCarrier | undefined 
  *
  * The point of this function is that it takes **no container**. Everything else in this file reads
  * a config that Logitech's service compiled; this makes the bytes of a code that has never existed,
- * from nothing but timings and a carrier, which is what learning a code means and what
- * `docs/findings.md` section 91 leaves open on the transport side. If it were only reachable
+ * from nothing but timings and a carrier, which is what learning a code means. If it were only reachable
  * through a container it could not answer the question it exists to answer.
  *
  * A duration above `IR_PULSE_MAX` is refused rather than truncated. Fifteen bits is the whole field
@@ -486,7 +475,7 @@ export function irBuildBlock(pulses: readonly IrPulse[]): Uint8Array {
   return bytes;
 }
 
-/** The period a carrier frequency is stored as: truncated, never rounded. Section 92. */
+/** The period a carrier frequency is stored as: truncated, never rounded. */
 export function irPeriodFor(hertz: number): number {
   if (!(hertz > 0)) throw new IrEncodeError('a carrier frequency must be positive');
   const periodNs = Math.floor(1e9 / hertz);
@@ -518,12 +507,10 @@ export interface IrBuiltRecord {
   /**
    * `start + IR_RECORD_POINTER_BIAS`, the value base slot 5's group array holds.
    *
-   * **Returned because a caller cannot be expected to know it.** This function used to hand back the
-   * bytes alone, having written `start` into the header at `+8`, and a caller that filed that same
-   * `start` in the group array would produce a config whose two checksums pass, whose counts close and
-   * whose every infrared code addresses seven bytes into the wrong place. That is section 117's
-   * failure mode exactly, demonstrated there by somebody else's cloned device: parsing is not
-   * validating, and nothing here checks a pointer inside a carried run.
+   * **Returned because a caller cannot be expected to know it.** A caller that filed `start`, the value
+   * written into the header at `+8`, in the group array would produce a config whose two checksums
+   * pass, whose counts close and whose every infrared code addresses seven bytes into the wrong place:
+   * parsing is not validating, and nothing here checks a pointer inside a carried run.
    */
   pointer: number;
 }
@@ -533,15 +520,14 @@ export interface IrBuiltRecord {
  *
  * Content and placement are separated deliberately. The carrier and the class come out of what was
  * learned; `start` and `pointers` are addresses, which depend on where everything else in the
- * config ended up, and section 55's rule that a picture's position is implied by everything before
- * it applies here too. So this refuses to invent them.
+ * config ended up, as a picture's position is implied by everything before it. So this refuses to invent them.
  *
  * **The carrier is bounded above and not below**, and the asymmetry is a real gap rather than an
  * oversight to paper over: `IR_CARRIER_MAX_NS` has a firmware reading and no floor does, so nothing
  * stops this emitting a one nanosecond period, which is a 1 GHz carrier the Timer 2 arithmetic cannot
  * produce. The corpus carries 12 distinct periods across 3387 records, 17761 to 27777 ns, which is
  * 36.0 to 56.3 kHz. A floor invented from that range would refuse a device nobody here owns, so it is
- * left open and written down instead. Section 139.
+ * left open and written down instead.
  */
 export function irBuildRecord(fields: IrRecordFields): IrBuiltRecord {
   const { periodNs, start, pointers } = fields;
@@ -621,12 +607,12 @@ export function irGroups(c: Container): IrGroup[] | undefined {
 }
 
 /**
- * Every infrared record in the container, found with no pointer slot read. Section 181.
+ * Every infrared record in the container, found with no pointer slot read.
  *
  * Returns the addresses the other readers in this file take, meaning a record's start plus
  * `IR_RECORD_POINTER_BIAS`, so a caller can hand one straight to `irCarrier` or `irRecordBlocks`.
  *
- * **A record states its own address**, section 65: the byte at `+7` is the class and the `u24` at
+ * **A record states its own address**: the byte at `+7` is the class and the `u24` at
  * `+8` is the record's own start. So a candidate is a position whose `u24` points back at where the
  * record containing it begins, which is a twenty four bit exact match rather than a plausibility
  * test. That was read a year ago and never used as a locator, and it is the strongest closure in this
@@ -692,17 +678,16 @@ export function irRecordStart(c: Container, address: number): number | undefined
  *
  * On the arch 9 sample the two ends land exactly on the boundaries of the one big region the byte
  * accounting could not attribute, which is what says the area is this and not something that
- * merely overlaps it. Section 65.
+ * merely overlaps it.
  *
- * **The top is `irHeaderLength`, per record, and this used the flat `IR_HEADER_LENGTH`.** That
- * constant is `12 + 9 * 1`, the length of a header declaring one group, and section 75 read the rule
- * as `12 + 9 * count`. A record with two groups is nine bytes longer, so where the highest header was
- * one of those the area's top came out nine bytes short: `h525_config_2` (arch 9, Harmony 525) and
+ * **The top is `irHeaderLength`, per record, not the flat `IR_HEADER_LENGTH`.** That constant is
+ * `12 + 9 * 1`, the length of a header declaring one group, and the rule is `12 + 9 * count`. A
+ * record with two groups is nine bytes longer, so where the highest header is one of those the flat
+ * constant puts the area's top nine bytes short: `h525_config_2` (arch 9, Harmony 525) and
  * `arch8_config_a` (arch 8, Harmony 880), two of the thirteen containers with an infrared table.
  *
- * It is also a divergence from `src/harmony/gspm.py`, whose `ir_region` calls `ir_header_length` and
- * has since that reader was corrected. Two implementations of one derivation with only one of them
- * fixed is what the golden vectors exist to catch and this was not in them; it is now.
+ * `src/harmony/gspm.py`'s `ir_region` calls `ir_header_length` too, and the golden vectors hold the
+ * two implementations of one derivation equal.
  */
 export function irRegion(c: Container): [number, number] | undefined {
   const groups = irGroups(c);
@@ -725,7 +710,7 @@ export function irRegion(c: Container): [number, number] | undefined {
 }
 
 /**
- * The action list opcode that carries a per group quantity. Section 70.
+ * The action list opcode that carries a per group quantity.
  *
  * The companion of `0x7D`, the send: both hand a `{ u8 group; u8 value }` operand to one worker in
  * the infrared sender, and the only difference in the two handlers is that this one sets bit 6 of
@@ -738,8 +723,8 @@ export const IR_QUANTITY_OPCODE = 0x7c;
  *
  * Not a guess from the data: the firmware refuses to fold a new request into a queued one whose
  * value is already this, so a larger power on delay is spelled as several instructions, and the
- * twelve containers section 70 counted never exceed it in 21882 uses. **It does not cap a single
- * instruction**, section 327: Logitech's compiler writes a sequence's 20 second wait on the Harmony
+ * twelve containers counted never exceed it in 21882 uses. **It does not cap a single
+ * instruction**: Logitech's compiler writes a sequence's 20 second wait on the Harmony
  * One as one `0x7C` of 200, so a reader must not treat a larger value as malformed, and whether the
  * remote waits the whole of it is unmeasured.
  */
@@ -767,7 +752,7 @@ export interface IrQuantity {
  * A run is `cap` repeated then a remainder, all naming the same group, and the quantity is their
  * sum. The shape is not inferred from the data: the firmware's fold rule refuses to merge into a
  * queued value of `IR_QUANTITY_CAP`, so each capped instruction lands as its own queue entry and
- * the sender meets them in order. `docs/findings.md` section 70.
+ * the sender meets them in order.
  *
  * A run whose leading instructions are not the cap, or which changes group part way, is refused
  * rather than summed: that would be a different structure and summing it would hide the fact.
@@ -795,11 +780,11 @@ export function irQuantity(list: readonly Instruction[], start = 0): IrQuantity 
   return { group, amount, instructions: end - start };
 }
 
-/** Loads the sixteen bit accumulator with its operand. `docs/findings.md` section 34. */
+/** Loads the sixteen bit accumulator with its operand. */
 export const ACCUMULATOR_LOAD_OPCODE = 0x7a;
 
 /**
- * Writes the accumulator's device record. Section 71.
+ * Writes the accumulator's device record.
  *
  * Never appears alone: every use in the corpus is the second half of
  * `[ACCUMULATOR_LOAD_OPCODE key, DEVICE_ASSIGN_OPCODE value]`, 7552 of 7552.
@@ -824,7 +809,7 @@ export interface DeviceAssignment {
  * The firmware strips bit 15 of the operand into its own argument before storing, which is why
  * this reports `field` and `value` separately rather than handing back the raw operand: the corpus
  * enumerates 0 to 450 for field 0 and 0 to 20 for field 1, per key, and reading them as one number
- * would hide that. What the two fields are is not established. `docs/findings.md` section 71.
+ * would hide that. What the two fields are is not established.
  */
 export function deviceAssignment(
   list: readonly Instruction[],
@@ -843,7 +828,7 @@ export function deviceAssignment(
 
 /**
  * Below this the action list dispatcher continues on a byte of the **operand**, so an instruction
- * is a pair rather than one opcode. `docs/findings.md` section 72.
+ * is a pair rather than one opcode.
  */
 export const SECOND_SPACE_LIMIT = 0x65;
 

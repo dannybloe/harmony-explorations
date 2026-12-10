@@ -1,5 +1,5 @@
 /**
- * The pretend remote, R80, a part of the sync, `sync.ts`: a remote of a model held in memory, which answers a sync of
+ * The pretend remote, a part of the sync, `sync.ts`: a remote of a model held in memory, which answers a sync of
  * the same models a remote on the cable does through the same stages, `syncstages.ts`, with a stand in for each write
  * path that reports the same steps, lines and outcomes, and a read of what it holds, `pretendReader` and
  * `pretendFileReader`. Only the cable is pretended.
@@ -254,9 +254,6 @@ const PRETEND_HELD_AT = '2026-01-01T00:00:00';
  * A pretend remote of a model, holding the configuration built from `options.holds` where one is given. Throws
  * `RangeError` for a model the library does not know, for a `holds` document of another model and for a negative
  * `stepMs`.
- *
- * @privateRemarks
- * R80.
  */
 export function pretendRemote(options: PretendOptions): PretendRemote {
   const stepMs = options.stepMs ?? 0;
@@ -1264,9 +1261,6 @@ function throughOf(record: AdoptionRecord): PretendThroughRecord {
  * holds no configuration. Refused, as `profileFor` refuses a product id, for a model the read of a configuration does
  * not serve: a Harmony Touch, whose documents no read gives back, and the Harmony 300 and 350, whose file is read
  * through `pretendFileReader`. That refusal is a thrown `ReadError`.
- *
- * @privateRemarks
- * R80.
  */
 export function pretendReader(remote: PretendRemote): PretendRead {
   const state = stateOf(remote);
@@ -1330,9 +1324,6 @@ export function pretendReader(remote: PretendRemote): PretendRead {
  * cable tells it, `pretendPieces`. Any other path is refused, as the file protocol's own list
  * refuses one. A read told to fail, `PretendOptions.failIn` of `read`, stops answering at the configuration file,
  * once. Refused with `ReadError` for a pretend remote of any other model.
- *
- * @privateRemarks
- * R80.
  */
 export function pretendFileReader(
   remote: PretendRemote,

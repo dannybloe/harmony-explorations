@@ -48,15 +48,13 @@ test('the report describes every sample, and derives what it needs', skipUnless(
     assert.equal(report.trailerChecksumRecomputes, true, name);
     // **The report's own two answers about the same question have to agree**, which nothing
     // asserted: `trailerChecksumRecomputes` is computed here and `checks.trailer_checksum_recomputes`
-    // comes from the codec, and while this file worked on unsliced bytes the two disagreed on a
-    // published report. Section 139. The claim is the agreement, so it keeps biting after both are
-    // right, which is what the disagreement itself could not.
+    // comes from the codec, and on unsliced bytes the two would disagree. The claim is the agreement,
+    // so it keeps biting while both are right.
     assert.equal(report.trailerChecksumRecomputes, report.checks?.['trailer_checksum_recomputes'], name);
     // **And the magic the report names is the magic the codec parsed.** They come from different
     // places: this reads `blob[0..4]` and `parse` searches for a magic anywhere in what it is given,
-    // so before `containerExtent` was applied here they could describe different bytes of one blob.
-    // Latent rather than live, since both embedded container cases in the lab refuse outright, and
-    // pinned because latent is what this whole section is about. Section 139.
+    // so without `containerExtent` they could describe different bytes of one blob. Latent rather
+    // than live, since both embedded container cases in the lab refuse outright, and pinned anyway.
     assert.equal(report.magic, c.family.magic, name);
     assert.equal(report.marker, c.family.headerMarker, name);
     assert.equal(report.parseError, null, name);
@@ -68,11 +66,11 @@ test('the report describes every sample, and derives what it needs', skipUnless(
 test('the report is about the container and not about the file it sits in',
   skipUnless('one_config', 'h890_config', 'h890_config_rescan'), () => {
   // **Every test above passes an already sliced container, which is why none of them could catch
-  // this**, section 139. `containerReport` worked on whatever bytes it was handed and read the stored
-  // trailer `u16` at `length - 6`, so on a raw flash read with fill past the end marker it took the
-  // value out of the fill: `h890_config` and `h890_config_rescan` were reported as failing their
-  // checksum while the codec, which slices, says both pass. A contribution probe condemning a good
-  // config is the worst direction for the error, because nobody chases a file the tool has ruled out.
+  // this.** Read at `length - 6` of a raw flash read with fill past the end marker, the stored
+  // trailer `u16` comes out of the fill, and `h890_config` and `h890_config_rescan` would be reported
+  // as failing their checksum while the codec, which slices, says both pass. A contribution probe
+  // condemning a good config is the worst direction for the error, because nobody chases a file the
+  // tool has ruled out.
   for (const name of ['one_config', 'h890_config', 'h890_config_rescan']) {
     // `require_` and not `load` plus a skip: the test names its samples up front, so a missing one is
     // a failure rather than a claim quietly shrinking. `tests/project/test_toolchain.py` enforces this and it
@@ -92,7 +90,7 @@ test('the report is about the container and not about the file it sits in',
 
 test('a base the anchor refused is reported as refused, not as a base',
   skipUnless('h890_config_2_rescan', 'one_config'), () => {
-  // Section 122: an arch 10 (Harmony 890) read duplicates whole 54 byte chunks, and on this one they
+  // A Harmony 890 read duplicates whole 54 byte chunks, and on this one they
   // land inside the container, so no candidate base is `0x1000` aligned and the anchor refuses. The
   // fallback then returns something, and the report published it looking exactly like a derived
   // number. A wrong base does not error, it reads the neighbouring bytes.
@@ -167,9 +165,8 @@ test('the usb half never carries a serial number', () => {
   assert.equal(report.skinId, 71, 'which names the Harmony 600 in Logitech own model list');
 });
 
-// `skipUnless` rather than an early return, which is what these two carried until 13 August 2026.
-// A test that returns before its first assertion reports a pass, so with no lab the five tests
-// around them skipped with a reason and these two claimed to have checked something.
+// `skipUnless` rather than an early return: a test that returns before its first assertion reports
+// a pass, so with no lab it would claim to have checked something.
 test('the probe finds a base by reading sixteen bytes at each candidate',
   skipUnless('h600_config'), async () => {
   const blob = container('h600_config') as Uint8Array;
@@ -235,26 +232,26 @@ test('no section content reaches the report', skipUnless('h700_config'), () => {
 
 test('the base is the codec derivation and not a second copy of it',
   skipUnless('h890_config_2', 'h700_config'), () => {
-    // Section 117. This file carried its own `endAddr - (blob.length - 4)` reading, which the codec
-    // had abandoned as circular, and `H890-Bedroom-2` is the one sample where the two disagree: the
-    // old reading gives 0x02FCA0 for a container linked at 0x030000. So the disagreement is the
-    // test, and a reintroduced copy fails here rather than on a remote nobody can check.
+    // The reading `endAddr - (blob.length - 4)` is circular, and `H890-Bedroom-2` is the one sample
+    // where it and the codec's disagree: it gives 0x02FCA0 for a container linked at 0x030000. So the
+    // disagreement is the test, and a reintroduced copy fails here rather than on a remote nobody can
+    // check.
     const blob = container('h890_config_2') as Uint8Array;
     const report = containerReport(blob);
     assert.equal(report.flashBase, parse(blob).flashBase);
     assert.equal(report.flashBase, 0x030000);
     assert.notEqual(report.flashBase, report.endAddr - (blob.length - 4));
-    // And the negative: on a consistent container the two readings coincide, which is why this went
-    // unnoticed for as long as the corpus held only consistent containers.
+    // And the negative: on a consistent container the two readings coincide, which is why a copy
+    // goes unnoticed on a corpus of consistent containers.
     const fine = container('h700_config') as Uint8Array;
     const ok = containerReport(fine);
     assert.equal(ok.flashBase, ok.endAddr - (fine.length - 4));
   });
 
 test('a published field name says what the field holds', skipUnless('h700_config'), () => {
-  // `family` held `FAMILIES[n].architectures`, so the report a contributor publishes carried a field
-  // called family whose value is "12 (One), 14 (600, 700)". Harmless to read and wrong in the schema
-  // their report is read against, which is the only description of it they have. Section 139.
+  // The field holds `FAMILIES[n].architectures`, "12 (One), 14 (600, 700)", so a field called family
+  // would be wrong in the schema a contributor's report is read against, which is the only
+  // description of it they have.
   const report = containerReport(container('h700_config') as Uint8Array);
   assert.equal(report.familyArchitectures, '12 (One), 14 (600, 700)');
   // And the name is gone rather than aliased, since two names for one field is how a schema drifts.
@@ -265,10 +262,9 @@ test('the probe finds a Harmony 525, whose read base and container base differ b
   skipUnless('h525_config'), async () => {
   // Arch 9 (Harmony 525) is the one architecture where the two are not the same number: `READ_FLASH`
   // will not answer below `0x800000` and the container's own pointers are `0x02xxxx`, so `end_addr`
-  // is stated against the second while the bytes come from the first. `packages/remote/src/read.ts`
-  // has known that since a Harmony 525 was connected on 8 August 2026 and the probe did not: the
-  // base was absent from `CANDIDATE_BASES`, and adding it alone would not have helped, because the
-  // length came out negative and was rejected as implausible. Section 139.
+  // is stated against the second while the bytes come from the first. The read base alone in
+  // `CANDIDATE_BASES` would not do, because the length would come out negative and be rejected as
+  // implausible.
   const blob = container('h525_config') as Uint8Array;
   const READ_BASE = 0x820000;
   const CONTAINER_BASE = 0x020000;

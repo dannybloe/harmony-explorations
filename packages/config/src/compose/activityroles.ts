@@ -1,6 +1,6 @@
 /**
  * An activity's keypad map and screen commands, built from its **roles** rather than copied from
- * another activity. Harmony 600, 650 and 700, section 323.
+ * another activity. Harmony 600, 650 and 700.
  *
  * Logitech's platform states an activity as roles, `reference/logitech/data-model/model.md`: a device that shows the
  * picture, one that takes the volume, one that changes channels or plays the film. Its compiler turns
@@ -24,7 +24,7 @@
  *
  * **Help is left out of the keypad map, deliberately**, a choice of ours with no decision yet: Help is
  * scan 3's release and repeat, and no device mode binds scan 3, so a map built from roles never holds it.
- * Logitech's compiles bind it in every activity's own map, release and repeat, 40 of 40, section 333, and
+ * Logitech's compiles bind it in every activity's own map, release and repeat, 40 of 40, and
  * the four slot track builds without Help, so on an activity built here Help does nothing. The reference
  * states only the compiler's half, `reference/architectures/harmony-600-650-700/compiler.md`.
  *
@@ -44,7 +44,7 @@ import { familyOf, traitsOf } from '../families/registry.ts';
 import { ComposeError, type ComposeActivityTarget, type ComposeRow } from './compose.ts';
 import { activityStartTargets } from './inputs.ts';
 
-/** A press, the event type of every key binding that sends anything, section 17. */
+/** A press, the event type of every key binding that sends anything. */
 const PRESS = 2;
 
 /**
@@ -55,10 +55,6 @@ const PRESS = 2;
  * **A key is a scan by default and may be anything a caller names keys by**, `K`: the rule itself,
  * `activityKeysOfDevices`, only asks whether two keys are the same key, so the container's caller hands it scans and a
  * family's maps hand it Logitech's words for the same keys, `keyRulesIn` turning the one into the other.
- *
- * @privateRemarks
- * Section 323's rule.
- * decision 43; section 398.
  */
 export interface ActivityKeyRules<K = number> {
   /** VolumeUp, VolumeDown and Mute: the keys taken from the volume device. */
@@ -85,9 +81,6 @@ export interface ActivityKeyRules<K = number> {
    * `StepBack` off the device's screen where its own map put `PageUp` or `StepForward` on the upper one. The
    * order is a choice of ours: no control device of the three activities it was read on draws both.
    * `scan` is the key, named so from when every key here was one.
-   *
-   * @privateRemarks
-   * section 398.
    */
   readonly partners?: readonly { readonly scan: K; readonly when: K; readonly names: readonly string[] }[];
 }
@@ -130,7 +123,7 @@ export interface ActivityRoles {
   readonly control?: number | undefined;
 }
 
-/** A device's own keypad: what each scan's press runs, from the device mode record, section 271. */
+/** A device's own keypad: what each scan's press runs, from the device mode record. */
 export function deviceKeypadLists(c: Container, group: number): Map<number, number> {
   const map = deviceModeMaps(c).find((one) => one.group === group);
   if (map === undefined) throw new ComposeError(`device ${group} has no device mode record`);
@@ -153,9 +146,6 @@ export interface DeviceScreenItem {
   /**
    * The colour behind it that a family's reader recognises: a colour key by its name, another as `#rrggbb`, and
    * `false` for none; absent on a family whose reader looks at no picture.
-   *
-   * @privateRemarks
-   * decision 53.
    */
   readonly circle?: string | false;
   /** The symbol it shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where a reader recognises one. */
@@ -206,7 +196,7 @@ export interface RuleBinding<C> {
 }
 
 /**
- * **The activity keypad rule**, section 323, over two devices' own maps: the volume keys from the volume device's own
+ * **The activity keypad rule**, over two devices' own maps: the volume keys from the volume device's own
  * map, everything else from the control device's, and then the three refinements. The first is read off the compiles
  * and is right on five distinct activities and wrong on four; the other two fire on one activity, the calibration disc
  * player's, where they agree with Logitech's stated map, so they are fitted to it:
@@ -218,11 +208,11 @@ export interface RuleBinding<C> {
  * - Exit takes the control device's own `Exit` screen command when it has one, which is where its own
  *   map put the command it calls Exit after giving the key to something else.
  *
- * The keys are the family's, `ActivityKeyRules`. On the Harmony One the rule holds with its own keys and one addition,
- * section 398: the lower arrow takes the device's `PageDown` or `StepBack` off its screen where its own map put the
+ * The keys are the family's, `ActivityKeyRules`. On the Harmony One the rule holds with its own keys and one addition:
+ * the lower arrow takes the device's `PageDown` or `StepBack` off its screen where its own map put the
  * partner on the upper one.
  *
- * **The one rule, with two callers**, decision 43: `activityKeysFromRoles` reads the two maps off a container and names
+ * **The one rule, with two callers**: `activityKeysFromRoles` reads the two maps off a container and names
  * a command by the list it runs, and a family's maps name keys by Logitech's words and commands by their names, so
  * what an application is shown for an activity's key before anything is built is what the build gives it. Pure.
  * The map's order is the order the rule set its keys in, which neither caller relies on.
@@ -268,7 +258,7 @@ export function activityKeysOfDevices<K, C>(
  *
  * The rule is `activityKeysOfDevices`; this is its caller on a container. Each device's own map is read off the
  * configuration, a command named by the list it runs, and a screen item by the list its key runs, which on the Harmony
- * One is the send a screen command calls rather than the command with its click, section 398, `keyListOfItem`; an
+ * One is the send a screen command calls rather than the command with its click, `keyListOfItem`; an
  * item is drawn as a name the way its family draws it, `drawsName`.
  *
  * **A device whose pages hold a screen a person stated is read by its layout's screen**, `layoutScreens`, by the
@@ -283,9 +273,6 @@ export function activityKeysOfDevices<K, C>(
  * The **order** of the set's entries is not this function's: `composeActivity` writes the set, and a
  * set's entries are in Java's hash bucket order, `keyListBucket`, on 40 of 40 activity sets, with the
  * order inside a bucket depending on the order they were added, which is not established.
- *
- * @privateRemarks
- * R35; R77.
  */
 export function activityKeysFromRoles(
   c: Container,
@@ -317,7 +304,7 @@ export function activityKeysFromRoles(
 /**
  * The list a key runs for a screen command: the item's own where a screen item is the command alone, and the
  * list it calls where a screen item opens with the click, `FamilyTraits.screenItemsBeep`, the Harmony One's,
- * whose activity keys run the send without the click on four of four, section 398, which are one activity in four
+ * whose activity keys run the send without the click on four of four, which are one activity in four
  * compiles.
  */
 function keyListOfItem(c: Container, list: number): number {
@@ -364,7 +351,7 @@ export function activityScreenRows(c: Container, picks: readonly ActivityScreenP
         + `${drawing.length} commands, so an activity's screen showing it cannot say which it runs`);
     }
     // The command under the device page's click, since the activity screen's pad clicks itself: the item's own
-    // list would click twice, section 404.
+    // list would click twice.
     return { label: pick.label, list: keyListOfItem(c, found.list) };
   });
 }
@@ -405,7 +392,7 @@ export const ACTIVITY_ROLE_NAMES = ['Display', 'Volume', 'ChannelChanging', 'Pla
 /** A role a device plays in an activity, in Logitech's word for it. */
 export type ActivityRoleName = (typeof ACTIVITY_ROLE_NAMES)[number];
 
-/** The roles that make a device the control device when no device changes channels, section 323. */
+/** The roles that make a device the control device when no device changes channels. */
 const PLAY_ROLES: readonly ActivityRoleName[] = ['PlayMovie', 'PlayMedia', 'PlayGame'];
 
 /** One device of an activity in the platform's terms: which device, its roles, and its input. */
@@ -456,12 +443,12 @@ export interface ActivityFromRoles {
  * the order the devices are listed, then their inputs in the same order, then 0 into every other
  * device's power. A device with **no power variable**, an always on device such as a media player, is
  * left out of the power writes and keeps its roles: Logitech's compiler writes an instruction of
- * opcode and operand zero in its place, section 294, which `composeActivity` does not write.
+ * opcode and operand zero in its place, which `composeActivity` does not write.
  *
- * The roles go the way section 323 measured: the volume keys to the device with `Volume`, everything
- * else to the one with `ChannelChanging`, or where none changes channels the one that plays. A display
- * or a pass through device contributes no key. Two devices claiming one of those two roles are refused,
- * since the keypad follows only one.
+ * The roles go the way Logitech's compiles were measured to give them: the volume keys to the device with `Volume`,
+ * everything else to the one with `ChannelChanging`, or where none changes channels the one that plays. A display or a
+ * pass through device contributes no key. Two devices claiming one of those two roles are refused, since the keypad
+ * follows only one.
  */
 export function activityFromRoles(c: Container, listed: readonly ActivityDevice[]): ActivityFromRoles {
   const variables = deviceVariables(c);
@@ -494,7 +481,7 @@ export function activityFromRoles(c: Container, listed: readonly ActivityDevice[
 }
 
 /**
- * **The two devices an activity's keys follow, from the roles its devices are listed with**, section 323: the volume
+ * **The two devices an activity's keys follow, from the roles its devices are listed with**: the volume
  * device holds `Volume`; the control device holds `ChannelChanging`, or where none does, one of the play roles. Two
  * devices holding one of those roles are refused, since the keys follow only one. Pure and named by `nameOf`, so a
  * caller that names a device otherwise than by a group, a document family by the device's name, asks the same rule

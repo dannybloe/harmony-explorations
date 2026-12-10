@@ -71,11 +71,10 @@
  * repeats a brief press sends on a Touch beyond this one press of one. **Which architectures**: the Harmony Touch on
  * firmware 4.15.330, one unit and one run; its firmware reports 17 and Logitech's templates file it under 18.
  *
- * **Sources checked first**: `docs/test-notes/harmony-touch.md`, the Touch's learn and its learned Channel Up sent;
- * `reference/infrared/sending.md` and `learned.ts`'s reading of the raw text in the firmware; decision 61 and
- * `packages/config/test/recipe/learning.test.ts` for the held run, whose Touch capture stopped in a flash is this one's
- * sibling; `learned-held-runs.test.ts` and `touch-language-runs.test.ts`, whose shapes this follows. Logitech's client
- * was not consulted: the question is what a document of ours does on a remote.
+ * **Sources checked first**: `reference/infrared/sending.md` and `learned.ts`'s reading of the raw text in the
+ * firmware; `packages/config/test/recipe/learning.test.ts` for the held run, whose Touch capture stopped in a flash is
+ * this one's sibling; `learned-held-runs.test.ts` and `touch-language-runs.test.ts`, whose shapes this follows.
+ * Logitech's client was not consulted: the question is what a document of ours does on a remote.
  *
  * The set and the run's files hold tags, the account's numbers and the household's address: this file asserts
  * equalities, counts and shapes and prints none of them.

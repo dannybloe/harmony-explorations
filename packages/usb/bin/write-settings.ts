@@ -1,6 +1,6 @@
 /**
  * Empty one saved delay slot in an arch 14 remote's settings store, over USB, so the configuration's
- * own value for that delay applies again at the next start. Sections 303 and 304.
+ * own value for that delay applies again at the next start.
  *
  *   node packages/usb/bin/write-settings.ts --unit h600 --table 'power on' --key 0x0edc
  *   HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \
@@ -19,7 +19,7 @@
  *
  * Why an empty slot gives the configuration back its value: the start up program reads the slot into
  * one variable and copies it into the delay only when the read did not answer `0xFEFD`, the firmware's
- * value for a key it does not hold, section 303. That guard was read on the Harmony 600's configuration.
+ * value for a key it does not hold. That guard was read on the Harmony 600's configuration.
  *
  * Every line it prints is also appended to a journal beside the filed stores, which is the writer's
  * journal rule: an afternoon once lost the record of a write and the flash was the only witness left.

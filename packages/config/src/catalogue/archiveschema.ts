@@ -33,9 +33,6 @@ export interface Segment {
      * correction matters where a family sends several rhythms in one repetition: a
      * secondary segment has no `keycodeFields` entry of its own to look up, so this is the only place
      * its width is stated.
-     *
-     * @privateRemarks
-     * section 232.
      */
     readonly NumberOfBits: number | null;
   } | null;
@@ -56,8 +53,7 @@ export interface Definition {
    * Which segments a block is made of, which is the block structure stated outright.
    *
    * @privateRemarks
-   * **Read on 31 August 2026 and it had been sitting there unread**, which is worth recording because
-   * the shape of a block was reconstructed by hand from our own measurements first: `Repeat` is one
+   * **The block structure stated outright**, which our own measurements agree with: `Repeat` is one
    * repetition, in order, `Start` is what precedes the first one, and `Finish` is what a release sends.
    * `SegmentType` says which list a name is in, 1 an infrared segment carrying a payload and 0 a code
    * segment of literal durations.
@@ -68,7 +64,7 @@ export interface Definition {
 /**
  * One stated interval as a signed number of microseconds, positive a mark and negative a space.
  *
- * **A stated zero becomes one microsecond**, section 233, and that is a reading rather than a rounding.
+ * **A stated zero becomes one microsecond**, and that is a reading rather than a rounding.
  * Nine of Logitech's families state a zero length interval, `QE Pulse Test 1`'s trailer being a zero
  * mark followed by a 25000 space, and six of the fifteen occurrences are zero **spaces**, so a zero
  * cannot be read as one polarity or the other. It cannot be carried as a zero either: the archive's reading,

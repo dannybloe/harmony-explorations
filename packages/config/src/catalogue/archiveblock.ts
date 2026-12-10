@@ -32,7 +32,7 @@ export interface ArchiveBlock {
   readonly held: BlockTail;
   /**
    * The block a remote sends when the key comes up, on the 60 families whose keycode names a third
-   * group and undefined on the rest. Section 233.
+   * group and undefined on the rest.
    *
    * A configuration's record holds three block pointers and this is the third. The archive's renderer
    * has only two sections and appends this one to the **first**, which is how it was read.
@@ -43,7 +43,7 @@ export interface ArchiveBlock {
   /**
    * The **other** rhythms this block's copies go out in, for `FrameShape.also`.
    *
-   * Empty on all but the 44 families whose segments do not state one rhythm, section 232. A copy item's
+   * Empty on all but the 44 families whose segments do not state one rhythm. A copy item's
    * `shape` indexes it, offset by one, so a caller must pass this to the emitter or a copy naming a
    * later shape throws. That is deliberate: a silent fallback to the first shape would send one
    * segment in another's rhythm and the waveform would look well formed.
@@ -56,14 +56,14 @@ export const GAP_CHUNK_US = 32767;
 
 /**
  * A block's gaps joined back into one silence each, where `blockOfDefinition` chunked them: a space of
- * exactly `GAP_CHUNK_US` absorbs the space after it. Section 359.
+ * exactly `GAP_CHUNK_US` absorbs the space after it.
  *
  * **Why a writer needs this and a comparison does not.** The chunking is ours, greedy, and a train
  * comparison joins it anyway; but a configuration spells a long silence by the half word rule,
  * `compiledBlockWords` in `compose.ts`, and that rule can only be applied to a silence it sees whole.
  * Fed the chunks, it spells each on its own, so `Microsoft 30 Bit`'s 68643 went out as 32767, 32767 and
  * 3109 where every Logitech compile holding the family writes 32767, 17938 and 17938, the same signal in
- * other words. Measured on the 72 records of a Harmony One compile of the harvest, section 359.
+ * other words. Measured on the 72 records of a Harmony One compile of the harvest.
  *
  * **Only a chunk is joined, never two spaces in general**: a biphase family sends two adjacent half cells
  * of one kind as two cells and Logitech stores them as two words, so merging every run of spaces would
@@ -96,7 +96,7 @@ export function joinedGaps(pulses: readonly Pulse[]): Pulse[] {
  * * The block's **final duration is one microsecond longer** than the definition states. Measured on
  *   every one of the measured families that can show it, in both places it can land: the last pad where
  *   the block is padded, and the last literal word where it is not. **It is the stored form's and not
- *   the signal's**, section 230, which is what `storedForm: false` turns off: Logitech's compiler adds
+ *   the signal's**, which is what `storedForm: false` turns off: Logitech's compiler adds
  *   it when writing a configuration and the archive's renderer does not when producing a waveform.
  * * A **padded copy** becomes a pad our emitter solves, against a block total where one repetition holds
  *   a single frame and against a per copy period where it holds several. The second branch is the two
@@ -115,7 +115,7 @@ export function blockOfDefinition(
   protocol: ArchiveProtocol, repeats: number,
   options: { readonly storedForm?: boolean; readonly keyCode?: ArchiveKeyCode } = {},
 ): ArchiveBlock | { readonly refusal: BlockRefusal } {
-  // **The one microsecond belongs to the stored form and not to the signal**, section 230. It is what
+  // **The one microsecond belongs to the stored form and not to the signal**. It is what
   // Logitech's **compiler** writes into a configuration, measured on every block we have off it; their
   // own **renderer**, which turns the same definition into a waveform, does not add it. Comparing our
   // blocks against 13 million of those renderings is what separated the two, and before that separation
@@ -131,9 +131,9 @@ export function blockOfDefinition(
   /** How many frames one repetition sends, which is where the release block's own frames start. */
   const cyclePayloadCount = cycle.filter((r) => r.SegmentType === 1).length;
   // **How many frames the code sends, which is the greater of what the definition names and what the
-  // cycles ask for.** Taking it from `keycodeFields` alone is section 230's last correction: `Revox 11
-  // Bit` declares **one** field and every one of its codes states **two** values, so a copy index
-  // clamped at zero sent the first value twice and the second never. That is 79 commands over six
+  // cycles ask for.** Not from `keycodeFields` alone: `Revox 11 Bit` declares **one** field and every
+  // one of its codes states **two** values, so a copy index clamped at zero sends the first value twice
+  // and the second never. That is 79 commands over six
   // families, and it is the failure that is hardest to see from the outside, because the waveform is
   // well formed, decodes cleanly, and carries the wrong number.
   const frames = Math.max(
@@ -146,11 +146,11 @@ export function blockOfDefinition(
   /**
    * How many values the code actually states, which is the ceiling on a copy's frame index.
    *
-   * **`frames` is the greater of the field count and the payload count and cannot be that ceiling**,
-   * section 232. A code stating **fewer** values than the definition has fields is real:
+   * **`frames` is the greater of the field count and the payload count and cannot be that ceiling**.
+   * A code stating **fewer** values than the definition has fields is real:
    * `Revox 11 Bit 2` declares two fields and 73 of its codes state one value, naming the second segment,
-   * so a copy clamped at the field count asked for a frame the code does not hold and the emitter threw.
-   * A code stating **more** than the field count is also real, section 230's `Revox 11 Bit`, which is why
+   * so a copy clamped at the field count asks for a frame the code does not hold and the emitter throws.
+   * A code stating **more** than the field count is also real, `Revox 11 Bit`, which is why
    * `frames` takes the maximum. So the count of values is the supplied keycode's own payloads, and only
    * where no keycode was supplied does the field count have to stand in for it.
    */
@@ -163,13 +163,13 @@ export function blockOfDefinition(
   const literals = protocol.definition.CodeSegments ?? [];
 
   /**
-   * Every infrared segment's own rhythm, section 232, with the frame segment first.
+   * Every infrared segment's own rhythm, with the frame segment first.
    *
    * **A second infrared segment need not state the frame's rhythm and 44 families prove it.** A dual
    * family such as `Samsung 16 and 20 Bit` states two frames of the same shape and those are one entry
    * here; a toggle family such as `Classe 16 Bit Toggle` states three cells of different widths and
    * those are three. Reading only the first would emit a third of that command, and refusing the family
-   * is what this did until 31 August 2026, at a cost of 84694 commands.
+   * would cost 84694 commands.
    *
    * Compared on the shape rather than on the segment objects, which carry per atom bounds that differ
    * between two segments stating the same rhythm, and keyed on the shape so two segments of one rhythm
@@ -183,12 +183,11 @@ export function blockOfDefinition(
   /**
    * A rhythm's key, **without its lead in**, which is what makes this additive rather than a rewrite.
    *
-   * Two segments of one rhythm and two lead ins are already handled, by emitting the second's header as
-   * literal words in front of a bare copy: that is `ownHeader` below and section 230 measured it into
-   * place. Keying on the lead as well would give such a segment a shape of its own and route it down the
-   * new path instead, which is a second way of saying the same thing and would have to earn its place
-   * by measurement. So the key is the cells and the durations, and a difference in the lead alone still
-   * takes the old route.
+   * Two segments of one rhythm and two lead ins are already handled, by emitting the second's header as literal words
+   * in front of a bare copy: that is `ownHeader` below, measured into place against the archive's renderings. Keying on
+   * the lead as well would give such a segment a shape of its own and route it down the new path instead, which is a
+   * second way of saying the same thing and would have to earn its place by measurement. So the key is the cells and
+   * the durations, and a difference in the lead alone still takes the old route.
    */
   const shapeKey = (r: ArchiveRhythm): string => JSON.stringify([
     // **The lead is part of the key for the two shapes that have no bare form.** A pulse timing copy can
@@ -232,7 +231,7 @@ export function blockOfDefinition(
    * trailer. */
   const closing = (trailer: readonly number[], which: number): number[] => {
     const out: number[] = [];
-    // **The rhythm the copy actually went out in**, section 232, not the family's first: a family can
+    // **The rhythm the copy actually went out in**, not the family's first: a family can
     // send several and only the segment that was emitted knows whether its cell left a half over.
     const of = readings[which] ?? rhythm;
     // Nothing is left over where the emitter states the cell in its own order: the copy already ends on
@@ -252,7 +251,7 @@ export function blockOfDefinition(
   /**
    * How long one biphase copy runs, which is fixed because both cells hold the same two halves.
    *
-   * **Per rhythm and per width since section 232**, because a family can send several: `Classe 16 Bit
+   * **Per rhythm and per width**, because a family can send several: `Classe 16 Bit
    * Toggle`'s three segments are 442, 880 and 442 microsecond half cells at 4, 1 and 16 bits, so one
    * answer for the family would be wrong for two of the three. Undefined where the segment states no
    * width, since a copy's duration cannot be known without one.
@@ -281,7 +280,7 @@ export function blockOfDefinition(
   /**
    * Which of the code's values each segment carries, keyed by the segment id a keycode names.
    *
-   * **A cycle position picks the next unused field whose `segment` matches it**, section 232, and that
+   * **A cycle position picks the next unused field whose `segment` matches it**, and that
    * is a strict generalisation of counting payloads rather than a second rule: where every field names
    * segment `"0"`, the list for `"0"` is 0, 1, 2 and taking the k-th gives exactly the payload counter.
    * Where a cycle names segments in an order the fields do not, it differs and the fields win.
@@ -290,7 +289,7 @@ export function blockOfDefinition(
    * rule pairs it with the third.
    *
    * Used only where there is a field per frame and every payload's id has one, since otherwise it
-   * cannot answer: `Revox 11 Bit` declares one field and its codes state two values, section 230, and
+   * cannot answer: `Revox 11 Bit` declares one field and its codes state two values, and
    * there the payload counter is still the reading.
    */
   const perSegment = new Map<string, number[]>();
@@ -322,7 +321,7 @@ export function blockOfDefinition(
   ): Emission | BlockRefusal => {
     const segment = named(ref);
     if (segment === undefined) return 'a cycle names a segment the definition does not hold';
-    // **A segment with no payload is a literal whatever its declared type**, section 233. `Airboard
+    // **A segment with no payload is a literal whatever its declared type**. `Airboard
     // 9 Bit` states its repeat and its release as infrared segments, type 1, carrying a whole waveform
     // in the header and no `Payload` at all, so reading the type alone sent them down the frame path
     // and refused 151 codes. There is nothing to fill in, which is what makes it a literal.
@@ -336,12 +335,11 @@ export function blockOfDefinition(
       if (stated > held) words.push(...chunked(stated - held));
       return { items: [{ words }], nominal: Math.max(stated, held), padded: false };
     }
-    // The frame, and **which of the family's rhythms it goes out in**, section 232. A dual family such
+    // The frame, and **which of the family's rhythms it goes out in**. A dual family such
     // as `Samsung 16 and 20 Bit` states two frames of the same shape and both are rhythm 0 at two frame
     // indices; a toggle family such as `Classe 16 Bit Toggle` states three cells of different widths and
-    // those are three rhythms in one repetition. This refused the second case outright until 31 August
-    // 2026, at a cost of 84694 commands, and a segment stating a shape our reader cannot read at all is
-    // still a refusal rather than a coercion into the frame's.
+    // those are three rhythms in one repetition, 84694 commands. A segment stating a shape our reader
+    // cannot read at all is a refusal rather than a coercion into the frame's.
     const frame = frameOf;
     const which = shapeIndex(segment);
     if (typeof which === 'string') return which;
@@ -350,7 +348,7 @@ export function blockOfDefinition(
     // second. The start block's payloads come first, so a cycle of one payload after a payload start is
     // the **second** frame, which is what `Pioneer 32 Bit 2` does.
     // **Which of the code's values this copy carries.** The k-th time a group names a segment, it takes
-    // the k-th field of that group with that segment, section 232. Where every field names segment `"0"`
+    // the k-th field of that group with that segment. Where every field names segment `"0"`
     // that is exactly the payload counter below, so this is a generalisation rather than a second rule;
     // where a group names its segments in an order the fields do not, the fields win, which is what
     // `LifesizeIconA 17 Bit Toggle`'s 0, 1, 0, 1 cycle over 0, 0, 1, 1 fields needs. `base` plays no
@@ -372,11 +370,11 @@ export function blockOfDefinition(
     // differ. A copy's header comes from the shape, which is one per family, so a header of its own is
     // emitted as literal words and the copy is `bare`.
     //
-    // Found by comparing against the archive's renderings, section 230: taking the second copy as
+    // Found by comparing against the archive's renderings: taking the second copy as
     // `full` sent the frame's 8400 lead in where the archive's renderer sends 525, on every code of the family.
     const ownHead = (segment.Header ?? []).map(atomUs);
     const frameHead = (frame?.Header ?? []).map(atomUs);
-    // **Only where the copy goes out in the frame's own rhythm**, section 232. A segment with a rhythm
+    // **Only where the copy goes out in the frame's own rhythm**. A segment with a rhythm
     // of its own carries its own lead in inside that rhythm, so emitting the header again as literal
     // words would send it twice, and marking the copy `bare` would drop a biphase lead the emitter has
     // no way to put back.
@@ -388,7 +386,7 @@ export function blockOfDefinition(
     // header, or a gap. Where a mark comes immediately before, the two merge into one longer mark and
     // the signal is wrong by the length of the flat half.
     //
-    // `Bell 16 Bit` and `Panasonic 31 Bit` are the case, section 230: both open on a lead in whose last
+    // `Bell 16 Bit` and `Panasonic 31 Bit` are the case: both open on a lead in whose last
     // atom is a mark and both close each copy on a mark, so every one of their 905 commands disagreed
     // with the archive's rendering on that one interval. Refused rather than approximated.
     const of = readings[which] ?? rhythm;
@@ -402,7 +400,7 @@ export function blockOfDefinition(
     const bare = ownHeader || (of.leadFolded && !(first && emitted === 1));
     const items: BlockTailItem[] = [];
     // Marked as the copy's own, so a copy period counts it: the lead in belongs to this segment and not
-    // to the gap before it. Section 230.
+    // to the gap before it.
     if (ownHeader && ownHead.length > 0) items.push({ words: ownHead, ofCopy: true });
     items.push({
       copy: bare ? 'bare' : 'full',
@@ -430,7 +428,7 @@ export function blockOfDefinition(
     refs: readonly (readonly SegmentRef[])[], first: boolean, from: number,
     named?: readonly ('start' | 'repeat' | 'finish')[],
     // Whether this block carries the stored microsecond: the first and held blocks do and a release block
-    // does not, section 365.
+    // does not.
     stored: boolean = storedForm,
   ): BlockTail | BlockRefusal => {
     base = from;
@@ -470,11 +468,10 @@ export function blockOfDefinition(
         if (one.padded) {
           pads += 1;
           if (one.frame !== undefined) paddedFrames.add(one.frame);
-          // **Where two copies of one cycle state different periods, each pad carries its own**,
-          // section 233. This was a refusal, 7353 codes over 21 families, on the reading that a block
-          // has one copy period. It has one **default**: 21 families state a `TotalLength` per segment
-          // and send two of them per repetition, `Adcom 12 Bit Dual` padding to 53500 and then to
-          // 107000, so the number belongs to the pad and the block's is what a pad falls back on.
+          // **Where two copies of one cycle state different periods, each pad carries its own**, 7353 codes over 21
+          // families. A block has one **default** copy period: 21 families state a `TotalLength` per segment and send
+          // two of them per repetition, `Adcom 12 Bit Dual` padding to 53500 and then to 107000, so the number belongs
+          // to the pad and the block's is what a pad falls back on.
           if (period !== undefined && period !== one.nominal) perPad = true;
           period = one.nominal;
           nominals.push(one.nominal);
@@ -498,7 +495,7 @@ export function blockOfDefinition(
     if (pads === 0) return { items };
     // Stamping happens after the walk, since whether the periods differ is only known at the end.
     //
-    // **A block total nobody can compute is the second case for a per pad period**, section 233. The
+    // **A block total nobody can compute is the second case for a per pad period**. The
     // first is two pads disagreeing; this one is a cycle where a padded copy sits beside an unpadded
     // one whose length the definition does not state, so the block has no total to solve against while
     // the pad itself knows exactly what it is stretching to. `Airboard 9 Bit` is the case, 151 codes: a
@@ -516,7 +513,7 @@ export function blockOfDefinition(
     }
     // **A block pads each copy to its own period where the copies can differ in length, and against a
     // single block total where they cannot. Two tests and not one, which cost a measurement to get
-    // right**, section 230. A cycle of several payloads needs a pad each, those frames being different
+    // right**. A cycle of several payloads needs a pad each, those frames being different
     // values. So does a block whose **start block and cycle** pad different frames, which is the case
     // that was missed: `Roku 32 Bit 1` states one payload per cycle and pads twice, its start block's
     // value and its repetition's, and the two carry a different number of set bits, so one shared pad
@@ -535,9 +532,8 @@ export function blockOfDefinition(
 
   // The first block is the start block then the cycle as many times as asked; the held block is one
   // cycle, and needs no count at all.
-  // **A code may state no repetition, and then its start block is the whole transmission**, section
-  // 233. This was a refusal, 1334 codes over 21 families, on the reading that a block pair needs a
-  // cycle. It does not: `B and O 17 Bit 2` writes `(0x01111111111111111)()()`, a start block and
+  // **A code may state no repetition, and then its start block is the whole transmission**, 1334
+  // codes over 21 families: `B and O 17 Bit 2` writes `(0x01111111111111111)()()`, a start block and
   // nothing else, which is a command sent once however long the key is held. So the held block is
   // **empty** rather than absent, which is the honest answer and is what a remote does with it: it
   // repeats nothing.
@@ -551,9 +547,8 @@ export function blockOfDefinition(
   // `Pioneer 32 Bit 2` repeats its **second** frame: its start block sent the first.
   const held = cycle.length === 0 ? { items: [] } : build([cycle], false, startPayloads);
   if (typeof held === 'string') return { refusal: held };
-  // **The release block, which our table does have a slot for after all**, section 233. This refused
-  // any family whose keycode names a third group, 60 families and 17230 codes, on the ground that our
-  // block pair had nowhere to put it. A configuration's record holds **three** block pointers, once,
+  // **The release block**, which a family whose keycode names a third group sends, 60 families and
+  // 17230 codes. A configuration's record holds **three** block pointers, once,
   // held and tail, and the third is exactly this: what a remote sends when the key comes up.
   //
   // What settled it was the archive's rendering, which has only two sections and puts the release
@@ -566,7 +561,7 @@ export function blockOfDefinition(
   // payload count of the **last** group it walked, and the stored form's one extra microsecond lands on
   // the block's last duration.
   //
-  // **And a release block carries no stored microsecond**, section 365: every
+  // **And a release block carries no stored microsecond**: every
   // first and held block of every configuration in the lab but the Harmony 525's, whose blocks are of another
   // class, ends in the one microsecond word the compiler carves off its trailing gap, and neither of the
   // lab's two distinct record tails does: the PlayStation 3's `StopSpacer` on the Harmony One, 650 and 700 and

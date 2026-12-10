@@ -1,7 +1,7 @@
 /**
  * Byte accounting: which bytes of a container belong to a structure this codec understands.
  *
- * This is the progress measure for milestone M2 in `docs/status.md`, and it comes before the
+ * This is the measure of how much of a container the codec reads, and it comes before the
  * emitter on purpose. A round trip that rebuilds a config byte for byte can only rebuild what it
  * can attribute, so "what fraction is attributed" is the number that has to reach 100 first, and
  * it is a number that can only go up as readers land.
@@ -14,15 +14,11 @@
  * **A claim is made by the reader that already knows the size**, and where a length was only computed
  * inside a reader, that reader grew a variant which returns it. A second copy of a size rule is free
  * to drift from the first, which is the mistake `src/harmony/pic18/isa.py` exists to prevent on the
- * disassembly side, and the pointer array loop below is what happens when it is not prevented: it
- * claimed base slot 12's table in all nineteen containers alongside the section's own reader.
+ * disassembly side, and the pointer array loop below compares rather than claims where a section's
+ * own reader has claimed already.
  *
- * **This used to add "nothing here re-derives a length from a structure's contents", and three claims
- * did.** The clock's zero tail test, base slot 3's, is still one and is deliberate. What is gone is the
- * base slot 15 scan, which claimed whatever was left over between two structures, and the base slot 17
- * header, which subtracted two offsets that differ by a constant and presented the constant as derived.
- * A sentence stating a property the file does not have is worse than no sentence, because the next
- * reader has no reason to check.
+ * **One claim here re-derives a length from a structure's contents**, deliberately: the clock's zero
+ * tail test, base slot 3's. Nothing claims whatever is left over between two structures.
  */
 import { BINDING_SLOT, CLOCK_RECORD_LENGTH, CLOCK_SECTION_LENGTH, Container,
   EMPTY_FRAME_LENGTH, FRAME_END_LENGTH, INSTRUCTION_LENGTH, SECTION_ITEM_SIZE, SECTION_TABLE_OFFSET,
@@ -76,12 +72,11 @@ export interface CoverageReport {
   /**
    * Every gap grouped by its length, by total bytes.
    *
-   * **This is the view that finds structures, and `gaps` is the one that hides them.** Sections 75
-   * and 66 were both found by asking for the whole gap list and noticing families with the same
-   * count: 37 short infrared headers, 37 unclaimed blocks and the 37 gaps between them, all of
-   * which sat below the twenty largest and so below the cut. Arch 9's remainder read as 154 x 43,
-   * 213 x 30 and 157 x 35, which said "three structures with a fixed size" before a byte of it was
-   * read, and section 82 read exactly three. Unlike `gaps` this is computed over all of them.
+   * **This is the view that finds structures, and `gaps` is the one that hides them.** Structures have been found by
+   * asking for the whole gap list and noticing families with the same count: 37 short infrared headers, 37 unclaimed
+   * blocks and the 37 gaps between them, all of which sat below the twenty largest and so below the cut. Arch 9's
+   * remainder read as 154 x 43, 213 x 30 and 157 x 35, which said "three structures with a fixed size" before a byte of
+   * it was read, and reading it found exactly three. Unlike `gaps` this is computed over all of them.
    */
   gapFamilies: { length: number; count: number; bytes: number }[];
   /** How many gaps there are in total and how many bytes they hold, whatever `gaps` lists. */
@@ -92,7 +87,7 @@ export interface CoverageReport {
   /**
    * Claims a reader offered that the accounting refused, as `owner: why`.
    *
-   * Empty on every sample here. It exists because a refusal used to be indistinguishable from a
+   * Empty on every sample here. It exists because a refusal is otherwise indistinguishable from a
    * reader that had nothing to say: both leave a gap, and only one of them is a defect in the
    * accounting rather than in the reading.
    */
@@ -161,9 +156,9 @@ function readClaimsWithPictures(c: Container): ClaimsRead {
 /**
  * The two ways a reader offers a claim, into `out`: `add` by blob offset and `at` by flash address.
  *
- * `refusals` collects claims a reader offered and this rejected, as `owner: why`. A refusal used to be a silent
- * `return`, so a claim the accounting threw away and a reader that returned nothing were the same thing from the
- * outside: the bytes showed up as a gap and the cause showed up nowhere. Passed in rather than returned so there is
+ * `refusals` collects claims a reader offered and this rejected, as `owner: why`. As a silent `return`, a claim the
+ * accounting threw away and a reader that returned nothing would be the same thing from the outside: the bytes
+ * would show up as a gap and the cause nowhere. Passed in rather than returned so there is
  * still one implementation; every sample here refuses zero, so it is a diagnostic rather than a number that moves.
  */
 function claimCollector(c: Container, out: Claim[], refusals: string[]): {
@@ -222,12 +217,11 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // **It is also base slot 6's first mode record**, byte for byte, which the overlap detector
   // found rather than anybody noticing: same offset, same count, same four byte entries. It is
   // claimed once, here, and the mode loop below skips whichever record starts on it.
-  // `docs/findings.md` section 52.
   //
   // **Its extent is the record's, not `1 + 4 * count`.** A mode record has two forms, and an empty
   // one is the wide form: a zero lead byte and a zero count, two bytes where the narrow arithmetic
   // says one. That is the whole of it on the arch 14 safe mode containers, and the reason those
-  // carried two unclaimed bytes each. Section 84.
+  // carried two unclaimed bytes each.
   const keyRecord = (modeRecords(c) ?? [])
     .find((record) => c.blobOffsetOf(record.start) === c.markerOffset + 4);
   if (c.hasKeyTable && keyRecord !== undefined) {
@@ -238,25 +232,24 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
 
   // Slot 0 states its own length, which is what makes it the only section whose extent is read
   // rather than inferred. **The terminator sits outside that length**, so the frame is
-  // `length + 2` bytes and this used to claim two short in every container; the emitter has always
-  // written the extra pair, which is where the mismatch showed. An empty frame states a length of
-  // zero and is the fixed seven bytes of cookie, length, spare and terminator. Section 83.
+  // `length + 2` bytes, as the emitter writes it. An empty frame states a length of
+  // zero and is the fixed seven bytes of cookie, length, spare and terminator.
   const tree = c.sections[0];
   const extent = c.frameExtent;
   if (tree !== undefined && !tree.isNull && extent !== undefined) {
     at(tree.address, extent, 'slot-0-tree');
   }
-  // Our record, decision 48: after the tree's terminator and before base slot 1, its extent its own length field's.
+  // Our record: after the tree's terminator and before base slot 1, its extent its own length field's.
   // Claimed apart from the tree, since the tree's length stops at its terminator and a reader of Logitech's walks
   // the tree by that length alone, `ourrecord.ts`.
   const record = ourRecordExtent(c);
   if (record !== undefined) add(record.start, record.length, 'slot-0-record');
 
-  // Base slot 8's leading action list, `u8 count; { u16 operand; u8 opcode }[count]`, which is
-  // what section 27 used to fix where the section's records begin. Everything above it in the
+  // Base slot 8's leading action list, `u8 count; { u16 operand; u8 opcode }[count]`, which
+  // fixes where the section's records begin. Everything above it in the
   // section is claimed already, as the mode page lists: **every page's list is inside base slot
   // 8's section** in every container, and the leading list plus those lists account for the
-  // section exactly. Section 83.
+  // section exactly.
   const binding = slot(BINDING_SLOT);
   if (binding !== undefined) {
     const address = (c.sections[binding] as { address: number }).address;
@@ -269,7 +262,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // there a seven byte claim runs four bytes into slot 2. Bounding it is the same rule base slot
   // 14's records already use, and for the same reason: where the file shares bytes, the report
   // must not turn that into a false alarm. Which section really owns those four is open, and
-  // section 76 says so rather than this pretending to have settled it.
+  // this does not pretend to have settled it.
   const arch = slot(1);
   if (arch !== undefined) {
     at((c.sections[arch] as { address: number }).address,
@@ -281,8 +274,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // containers, which is why they are claimed here and written as zeros by the emitter rather than
   // carried. A tail that is not zero is not this section's, so the claim falls back to the record.
   const clock = slot(3);
-  // A stamp made on the 1st of a month, a stored day of 0, reads as a date since section 322, so it
-  // needs no exception here; it had one while the reader refused it.
+  // A stamp made on the 1st of a month, a stored day of 0, reads as a date, so it needs no exception.
   if (clock !== undefined && c.builtAt !== undefined) {
     const address = (c.sections[clock] as { address: number }).address;
     const off = c.blobOffsetOf(address);
@@ -295,10 +287,10 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // Base slot 2's three numbers, claimed with the length its own reader computes from the consumer,
   // `width + 6`, and not with the gap to the next pointer.
   //
-  // **They are the same in all nineteen containers and only one of them is a reading.** Section 36 is
-  // explicit that a gap is an upper bound rather than a section's size, and base slot 4 is the
-  // standing counterexample at 125 bytes against a gap of up to 1532. This claimed the gap, which is
-  // right here only because the layout happens to abut: a container that padded after the log area
+  // **They are the same in all nineteen containers and only one of them is a reading.** A gap is an upper
+  // bound rather than a section's size, and base slot 4 is the standing counterexample at 125 bytes
+  // against a gap of up to 1532. Claiming the gap is right here only because the layout happens to
+  // abut: a container that padded after the log area
   // would claim unread bytes and still report every byte accounted for. The test asserts the two agree
   // rather than this assuming it, which is the difference between a coincidence and a check.
   const area = logArea(c);
@@ -316,20 +308,17 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // let any short section pass as an array. So it is claimed here instead, under the same name,
   // and only when the section is at most `EMPTY_ARRAY_LIMIT` bytes and every one of them is zero.
   // That is the whole of base slot 16 in every **found** container, since none of them uses the number
-  // sender, and of base slots 5 and 11 in the safe mode containers. Section 83. The one container that
+  // sender, and of base slots 5 and 11 in the safe mode containers. The one container that
   // does use it has a real array here and is claimed by `numberSenders` below instead, which is why
   // that claim and this one cannot both fire: a count of zero has no pointers and a count of one is
-  // not all zero bytes. Section 154.
+  // not all zero bytes.
   //
-  // **Deferred, because several sections read their own table and this used to claim it again.**
-  // The comment beside base slot 12 said its array is not one `pointerArrayAt` recognises, and it is:
-  // `slot-12-table` was claimed twice in all nineteen containers and `slot-9-table` in six, once here
-  // from `width + 3 * count === length` and once from the section reader's own `countedPointers`. The
-  // two agreed on every extent, which is worse than disagreeing, because two right copies are the
-  // state that precedes two diverging ones and no test could see these: the overlap detector treats an
-  // identical run as legitimate, since a shared infrared block genuinely is one. So the loop runs last
-  // now and **compares** where a reader has already claimed, pushing its own claim only when the
-  // extents differ, which makes a divergence an overlap instead of a silent second opinion.
+  // **Deferred, because several sections read their own table.** `slot-12-table` and `slot-9-table`
+  // are claimed by the section reader's own `countedPointers` as well as from `width + 3 * count ===
+  // length` here, and the overlap detector treats an identical run as legitimate, since a shared
+  // infrared block genuinely is one. So the loop runs last and **compares** where a reader has
+  // already claimed, pushing its own claim only when the extents differ, which makes a divergence an
+  // overlap instead of a silent second opinion.
   //
   // **The first claim of each owner is looked up in a map** built once as the loop starts, and kept up to date with
   // the claims the loop adds itself, so `already` is exactly what a search of `out` from its start would find. A
@@ -384,7 +373,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
       add(instruction.start, instruction.length, 'slot-11-program');
     }
     // Plus the terminator after a program that ended by transferring, which the walk stops before
-    // and which the generator emitted anyway. Section 84, and the whole of what arch 8 had left.
+    // and which the generator emitted anyway, the whole of what arch 8 had left.
     const dead = deadTerminator(c, program);
     if (dead !== undefined) add(dead, 1, 'slot-11-program');
   }
@@ -392,7 +381,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // The pictures, in two claims that between them name every byte once, `readClaimsWithPictures`.
   //
   // The bank is the whole region above the named content, one contiguous array of pictures of
-  // which screen opcode 2 now names all of on arch 12 and all but two elsewhere, section 66; the
+  // which screen opcode 2 now names all of on arch 12 and all but two elsewhere; the
   // walk it performs is its own proof, because
   // landing exactly on the trailer after dozens of variable length records is not something a
   // wrong start does. It comes after everything here because its start is where every other claim
@@ -427,12 +416,11 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   for (const record of modeRecords(c) ?? []) {
     // The one that is the key table is already claimed above, under the name it had first. Only
     // where there is a key table: arch 9 has none, so there the record is an ordinary mode record
-    // and skipping it left 189 bytes of the safe mode container unclaimed. Section 84.
+    // and skipping it left 189 bytes of the safe mode container unclaimed.
     if (!c.hasKeyTable || c.blobOffsetOf(record.start) !== c.markerOffset + 4) {
       at(record.start, record.length, 'slot-6-mode');
     }
-    // The entry, which used to be claimed as four bytes because the page count and the page
-    // array below it were not read. Section 66.
+    // The entry, its page count and page array included.
     add(c.blobOffsetOf(record.address), record.entryLength, 'slot-6-entry');
     for (const page of record.pages) {
       at(page.address, page.length, 'slot-6-page');
@@ -447,7 +435,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // pointer lands on the list or inside a record the way base slot 6's does. It does not: read as
   // slot 6's shape, `u8 kind` and a `u24` back pointer, **not one of the 54 sets in the corpus
   // gives an address below itself**, where all 1616 of slot 6's do. So the pointer is the start
-  // and the list states its own length. Section 67.
+  // and the list states its own length.
   const setStarts = new Set<number>();
   for (const address of handlerSets(c)?.addresses ?? []) {
     const list = taggedList(c, address);
@@ -457,10 +445,9 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
     at(address, list.length, 'slot-9-list');
   }
 
-  // The other lists in those runs, one per mode page and named by nothing. Section 67 claimed
-  // them under a name that said only what they are, because what walks them was open. Section 69
-  // closed it: each is a second copy of one page's own list, identical in meaning, and no firmware
-  // path reads it. The name says that now, since an emitter has to reproduce them.
+  // The other lists in those runs, one per mode page and named by nothing: each is a second copy of
+  // one page's own list, identical in meaning, and no firmware path reads it. The name says so, since
+  // an emitter has to reproduce them.
   for (const pool of taggedListPools(c)) {
     for (const list of pool.lists) {
       if (setStarts.has(list.start)) continue;
@@ -468,25 +455,17 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
     }
   }
 
-  // The infrared database. This used to claim the group arrays alone, because a record's extent
-  // was not established and the duration run was located as the longest alternating one, which is
-  // a heuristic wearing a measurement's clothes. Section 61 replaced it and section 75 fixed the
-  // header's size: it states its own length, `12 + 9 * count`, and each group of nine bytes is three
-  // pointers to data blocks below it, and a block ends at a zero word, so both extents are read
-  // rather than inferred. A block may be named by two records, hence the deduplication, and one
-  // that does not close is not claimed at all. What keeps arch 9 out is the **class byte**, not the
-  // terminator: all 380 of its blocks find a zero word and none of them is the right one.
-  //
-  // This comment said "21 bytes and two data blocks" and "277 blocks" until section 139. The claim
-  // code was right, because it asks the reader for the extent rather than computing one, which is
-  // exactly why nothing failed while the sentence beside it was a week out of date.
+  // The infrared database. A record's header states its own length, `12 + 9 * count`, and each group of nine bytes is
+  // three pointers to data blocks below it, and a block ends at a zero word, so both extents are read rather than
+  // inferred. A block may be named by two records, hence the deduplication, and one that does not close is not claimed
+  // at all. What keeps arch 9 out is the **class byte**, not the terminator: all 380 of its blocks find a zero word and
+  // none of them is the right one. The claim asks the reader for the extent rather than computing one.
   readInfraredClaims(c, add, at);
 
   // Three more count prefixed arrays whose records state their own size.
   //
-  // **Base slot 12's pointer array is one of the six `pointerArrayAt` recognises**, which this said
-  // it is not, so the table below and the deferred loop both claimed it in all nineteen containers.
-  // Base slot 9's is recognised in six. Both claims are made here, by the reader, and the loop
+  // **Base slot 12's pointer array is one of the six `pointerArrayAt` recognises**, in all nineteen
+  // containers, and base slot 9's is recognised in six. Both claims are made here, by the reader, and the loop
   // compares rather than repeating. Base slot 15's groups are claimed here and its array by the loop.
   const timerTable = timers(c);
   if (timerTable !== undefined) {
@@ -495,10 +474,10 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   }
   // Base slot 16, and it is the one owner here that no found config exercises: the slot is NULL in
   // all twenty one of them, so this claims nothing on any of them. The single made config that does
-  // carry a record left **113 bytes** unclaimed before this existed, which is exactly `23 + 3 * 30`,
-  // the record plus its three digit tables. That the accounting's gap and section 39's layout agree
+  // carry a record leaves **113 bytes** unclaimed without this, which is exactly `23 + 3 * 30`,
+  // the record plus its three digit tables. That the accounting's gap and the record's layout agree
   // to the byte is the closure, since the two numbers come from routines that know nothing of each
-  // other. Section 154.
+  // other.
   //
   // The three tables are claimed separately rather than as one run of 90, because their addresses are
   // three distinct pointers. This sample carries three byte identical copies, and **a config is free
@@ -522,14 +501,10 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   // The twelve bytes past base slot 15 group 9, which only arch 12 (Harmony One) carries: band 3's
   // pair of device levels and the two bit field table, at the offsets the firmware computes.
   //
-  // **This used to be a `slot-15-spare` owner filling every unclaimed byte** between the lowest group
-  // and the pointer array, from section 84, which claimed them by position because nothing had read
-  // them. Section 103 read them, and the catch-all outlived the reason for it. It was also unbounded
-  // and content blind, so it absorbed whatever a broken group stopped claiming: zeroing one group's
-  // entry count still reported 100.00%, zero gaps and zero overlaps, with 32 bytes absorbed on a
-  // Harmony One, 28 on a Harmony 600 and a Harmony 880 and 8 on a Harmony 525. Measured over all
-  // nineteen containers, the owner claimed exactly these twelve and nothing else anywhere, so the two
-  // stated claims replace it byte for byte and an unread run in base slot 15 is a gap again.
+  // **Claimed exactly, not by a catch-all** filling every unclaimed byte between the lowest group and
+  // the pointer array: a catch-all is unbounded and content blind, so it absorbs whatever a broken
+  // group stops claiming, and zeroing one group's entry count would still report 100.00%. So an
+  // unread run in base slot 15 is a gap.
   const extras = lightBandExtras(c);
   if (extras !== undefined) {
     at(extras.pair.address, extras.pair.length, 'slot-15-band-pair');
@@ -537,16 +512,15 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
   }
   // Base slot 17 is two different sections, and which one it is comes from the architecture rather
   // than from the shape of what is there. On arch 12 (Harmony One) it is the touch map; everywhere
-  // else it names the picture bank, and its own part is the two bytes in front of it. Section 84.
+  // else it names the picture bank, and its own part is the two bytes in front of it.
   //
-  // **The architecture decides, not an empty table.** This asked `touchPages(c)` on every
-  // architecture and read `records.length === 0` as "picture bank", which is a rule derived from a
-  // reader that should have refused, spelled out here and again in `emit.ts`. A nonzero leading
-  // byte in front of a bank would have made both claim the wrong length.
+  // **The architecture decides, not an empty table**: reading an empty `touchPages(c)` as "picture
+  // bank" would derive a rule from a reader that should have refused, and a nonzero leading byte in
+  // front of a bank would make the claim the wrong length.
   //
-  // The constant is named rather than subtracted for the same reason as before: this read
-  // `pictureBankStart(c) - touch.start`, presented as derived from where the bank sits, and the
-  // difference was `PICTURE_BANK_BIAS` by construction.
+  // The constant is named rather than subtracted for the same reason: `pictureBankStart(c) -
+  // touch.start` would present as derived from where the bank sits what is `PICTURE_BANK_BIAS` by
+  // construction.
   const touch = touchPages(c);
   const slot17 = touchMapStart(c);
   if (touch !== undefined) {
@@ -620,7 +594,7 @@ function readInfraredClaims(
       const start = irRecordStart(c, address);
       if (start !== undefined) at(start, irHeaderLength(c, address), 'slot-5-header');
       // The two classes put different things behind the same pointers: class 1 a duration stream
-      // ending at a zero word, class 5 a body that names a shared symbol table. Section 82.
+      // ending at a zero word, class 5 a body that names a shared symbol table.
       for (const block of irRecordBlocks(c, address)) {
         (encoding === IR_CLASS_STREAM ? irBlocks : irBodies).add(block);
       }
@@ -679,12 +653,11 @@ function readNamedContentEnd(c: Container): number {
 /**
  * What to call a slot whose base number is not established.
  *
- * **Not the raw index.** `baseOf` returns undefined for an architecture with no slot mapping, and the
- * owner name used to fall back to the index, so `h890_config` reported `slot-2-table`, `slot-13-table`
- * and `slot-18-table` for an arch 10 (Harmony 890) container whose slot mapping section 117 measured
- * and refused to guess: the best of 1330 candidate insertions reaches 34 of 47 where arch 8 (Harmony
- * 880), arch 9 (Harmony 525) and arch 14 (Harmony 600 and 700) each score 47 uniquely. A raw slot
- * printed as a base slot is the one relabelling that section forbids, and it was in a report.
+ * **Not the raw index.** `baseOf` returns undefined for an architecture with no slot mapping, and a
+ * raw index as the owner name would print a raw slot as a base slot: `h890_config` would report
+ * `slot-2-table`, `slot-13-table` and `slot-18-table` for an arch 10 (Harmony 890) container whose
+ * slot mapping is not known: the best of 1330 candidate insertions reaches 34 of 47 where arch 8
+ * (Harmony 880), arch 9 (Harmony 525) and arch 14 (Harmony 600 and 700) each score 47 uniquely.
  */
 export const RAW_SLOT_PREFIX = 'raw';
 
@@ -726,18 +699,16 @@ export function coverage(c: Container): CoverageReport {
   const overlapping = new Map<number, string[]>();
   const byOwner = new Map<string, number>();
 
-  // **Which claim holds a byte, not just which owner.** The test used to be `held !== claim.owner`,
-  // so two claims of the same reader could not collide, and that is where nearly all the bytes are:
-  // 1657850 of `one_config`'s 1672926 claimed bytes belong to owner names with more than one claim.
-  // Measured on 13 August 2026: growing one base slot 13 record's count so its `7 + 8 * count`
-  // swallows the next record's header still reported 100.00%, zero overlaps and zero gaps, and a
-  // single flipped byte made two `slot-10-list` claims overlap by three with nothing to see it. Since
-  // `accounted` is a union, over-claiming cannot lower the percentage either, so the overlap list is
-  // the only thing standing behind the headline number and it had a blind spot over 99% of it.
+  // **Which claim holds a byte, not just which owner.** Comparing owner names, two claims of the same
+  // reader could not collide, and that is where nearly all the bytes are: 1657850 of `one_config`'s
+  // 1672926 claimed bytes belong to owner names with more than one claim. A base slot 13 record grown
+  // so its `7 + 8 * count` swallows the next record's header would report 100.00%, zero overlaps and
+  // zero gaps. Since `accounted` is a union, over-claiming cannot lower the percentage either, so the
+  // overlap list is the only thing standing behind the headline number.
   //
   // The identical run is the legitimate case and stays legitimate: two records naming one shared
-  // infrared block, section 61, or two readers reaching one structure, which `emit.ts` deduplicates
-  // the same way. Anything else is an overlap now, owner name or not. It costs nothing: over all
+  // infrared block, or two readers reaching one structure, which `emit.ts` deduplicates
+  // the same way. Anything else is an overlap, owner name or not. It costs nothing: over all
   // nineteen containers the stricter rule finds zero bytes.
   const refused: string[] = [];
   const list = claims(c, true, refused);
@@ -785,8 +756,8 @@ export function coverage(c: Container): CoverageReport {
  * The gaps grouped by length, by total bytes, capped at `FAMILY_LIMIT`.
  *
  * Exported so the grouping can be tested on a list nobody had to produce a container for. **That
- * matters more than it used to**: every user config is fully accounted now, so the corpus can no
- * longer supply a container with more gaps than `REPORT_LIMIT`, and the property this function
+ * matters**: every user config is fully accounted, so the corpus cannot supply a container with more
+ * gaps than `REPORT_LIMIT`, and the property this function
  * exists for is precisely that it counts all of them rather than the listed ones. A test that can
  * only be written against a fixture that no longer exists is a test that quietly stops checking.
  */

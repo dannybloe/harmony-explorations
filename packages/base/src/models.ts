@@ -21,13 +21,12 @@
  * and 1100i, enumerates as a network class rather than HID, so the transport cannot reach it and a
  * capability record for it would be a promise this library cannot keep.
  *
- * **That is not the same as an architecture whose flash this library can address**, which is what
- * this said until section 139: the table carries 2, 3, 7, 8 and 10 as well, and `FLASH_TOP_BYTE_BOUND`
- * has an entry for none of them. So `modelForSkin(19).architecture` is 10, and handing that to
- * `RemoteOptions.architecture` refuses every address. The direction is safe, and the sentence is
- * what a caller trusts when deciding whether the field is usable, which is why it is corrected
- * rather than left to be discovered. `ADDRESSABLE_ARCHITECTURES` is the executable half. Arch 8 left that
- * list when a Harmony 885 came onto the cable and its read path was read, so it is 2, 3, 7 and 10 now.
+ * **That is not the same as an architecture whose flash this library can address**: the table
+ * carries 2, 3, 7 and 10 as well, and `FLASH_TOP_BYTE_BOUND` has an entry for none of them. So
+ * `modelForSkin(19).architecture` is 10, and handing that to `RemoteOptions.architecture` refuses
+ * every address. The direction is safe, and the sentence is what a caller trusts when deciding
+ * whether the field is usable. `ADDRESSABLE_ARCHITECTURES` is the executable half; arch 8, the
+ * Harmony 880 and 885, is addressable, since a Harmony 885's read path has been read.
  */
 
 /** What kind of panel a model has, which is the field a renderer needs and a config cannot state. */
@@ -69,7 +68,7 @@ export interface Model {
    *
    * @privateRemarks
    * The one capability field this project has confirmed on its own, and by a negative: base slot 17
-   * is a touch hit map on arch 12 and names the picture bank everywhere else, sections 45 and 62. The
+   * is a touch hit map on arch 12 and names the picture bank everywhere else. The
    * only arch 12 model here is the One, and it is the only one this table calls touch. So the two
    * agree without either having been derived from the other.
    */
@@ -135,14 +134,11 @@ export const MODELS_BY_SKIN: Readonly<Record<number, Model>> = {
   // Gin, confirmed: the Harmony One. The only touch panel this library can address.
   54: { name: 'One', alias: 'One EMEA', architecture: 12, maxDevices: 15, favourites: 24, panel: 'colour', touch: true, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '3.4.0' },
   58: { name: '620', architecture: 7, maxDevices: 12, panel: 'monochrome', touch: false, macros: true, pageButton: false, soundPictureButtons: true, firmwareSeen: '4.1.0' },
-  // The European One. Section 131: this is the number our own Harmony One configs carry, and
-  // it was read as an unallocated artefact for as long as the only skin table here predated MyHarmony.
+  // The European One: this is the number our own Harmony One configs carry.
   59: { name: 'One EMEA', alias: 'One', architecture: 12, maxDevices: 15, favourites: 24, panel: 'colour', touch: true, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '3.4.0' },
   65: { name: '610', architecture: 7, maxDevices: 5, favourites: 23, panel: 'monochrome', touch: false, macros: true, pageButton: false, soundPictureButtons: false, firmwareSeen: '3.5.0' },
-  // Confirmed from two configs. **`maxDevices` was 6 here for a day and the reasoning was circular**,
-  // section 136: it was set to 6 because both 700 configs hold six devices, and then a test asserted the
-  // configs sit at the maximum. A config holding six devices bounds the maximum **below**, not above, so
-  // the observation was never evidence for a ceiling. Two vendor sources say 8, the classic client's
+  // Confirmed from two configs. Both 700 configs hold six devices, which bounds the maximum **below**,
+  // not above, so it is no evidence for a ceiling. Two vendor sources say 8, the classic client's
   // table and the live service's `MaxDevicesPerAccount`, and nothing here contradicts either.
   66: { name: '700', alias: '700 EMEA', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '2.5.0' },
   67: { name: '515', alias: '510', architecture: 9, maxDevices: 5, panel: 'monochrome', touch: false, macros: true, pageButton: false, soundPictureButtons: false, firmwareSeen: '3.4.0' },
@@ -150,14 +146,13 @@ export const MODELS_BY_SKIN: Readonly<Record<number, Model>> = {
   69: { name: '700 EMEA', alias: '700', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '2.5.0' },
   // The bench remote, confirmed. Monochrome, and its config carries two byte pixels anyway.
   71: { name: '600', alias: '600 EMEA', architecture: 14, maxDevices: 5, favourites: 23, panel: 'monochrome', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
-  // Confirmed from its safe mode container. **The 5 here was a copy of the 600's**, which shares this
-  // architecture, and two vendor sources say 8: section 136 adopted them, since no config reaches either
-  // number and an inference from a sibling model is weaker than a table.
+  // Confirmed from its safe mode container. Two vendor sources say 8, and they are taken over the 600's
+  // 5, which shares this architecture, since no config reaches either number and an inference from a
+  // sibling model is weaker than a table.
   72: { name: '650', alias: '650 EMEA', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
-  // The European 600, which is the second of section 131's two rediscovered numbers.
+  // The European 600.
   73: { name: '600 EMEA', alias: '600', architecture: 14, maxDevices: 5, favourites: 23, panel: 'monochrome', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
   74: { name: '650 EMEA', alias: '650', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
-  // Its skin was the one entry `MODELS_WITHOUT_A_SKIN` lost on 13 August 2026 without changing model.
   75: { name: '665', architecture: 14, maxDevices: 10, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
 };
 
@@ -166,9 +161,8 @@ export const MODELS_BY_SKIN: Readonly<Record<number, Model>> = {
  * It is empty; it is kept because a model Logitech lists without a skin would belong here.
  *
  * @privateRemarks
- * **It is empty, as of 13 August 2026, and that is not a claim that the table is complete.** All
- * eight entries it held got their number from Logitech's live catalogue, section 131: the 550, 620,
- * 665, 670, 720, 745, 880 Pro and 890 Pro. The statement of incompleteness moved to
+ * **It is empty, and that is not a claim that the table is complete.** Every model it could hold
+ * got its number from Logitech's live catalogue. The statement of incompleteness is
  * `SKINS_WITHOUT_A_MODEL_RECORD`, which is the better place for it, because that list is measured
  * against a vendor source rather than being the residue of what nobody had looked up.
  *
@@ -184,18 +178,17 @@ export const MODELS_WITHOUT_A_SKIN: readonly Model[] = [];
  * cannot reach. A name here tells a person that their remote is recognised as a product and not yet as a model.
  *
  * @privateRemarks
- * Section 131. `ProductsManager/GetAllProducts` lists 80 skins below 100. Every one whose model this
+ * `ProductsManager/GetAllProducts` lists 80 skins below 100. Every one whose model this
  * project can place on an architecture is in `MODELS_BY_SKIN` above; these are the rest, and they are
  * listed rather than added because a `Model` record needs an architecture and a panel, and inventing
  * either would turn a gap into a plausible wrong answer for a remote somebody actually owns.
  *
  * Three groups. The rebadges, where Logitech built the remote and another brand sold it. The later
  * cheap models, the Harmony 200 and 300, skins 78 to 81. The Harmony 300 is architecture 16, read off a
- * unit's own `/sys/sysinfo` and its configuration, section 264, and it stays here because a record
+ * unit's own `/sys/sysinfo` and its configuration, and it stays here because a record
  * states capability fields nothing has read out of its firmware; the Harmony 200's architecture is not
- * checked. The Harmony 350, skin 104, sits above this list's range and has no entry either. This said
- * "the Harmony 200, 300 and 350, whose architecture nothing here has read"<!--superseded--> until 9
- * October 2026, which sections 262 and 264 had overtaken. And the arch 15 family, which is a
+ * checked. The Harmony 350, skin 104, sits above this list's range and has no entry either. And the
+ * arch 15 family, which is a
  * different case again and belongs to `OUT_OF_TRANSPORT_REACH`: the numbers are known and the
  * transport cannot reach the hardware, so a record would be a promise this library cannot keep.
  *
@@ -267,14 +260,13 @@ export const OUT_OF_TRANSPORT_REACH: readonly string[] = ['900', '1000', '1000i'
  * skin 100 is `Harmony Touch Plus`, sold as the **Harmony Ultimate**.
  *
  * @privateRemarks
- * Section 127 for the repeat.
  * **Stated as the positive list on purpose.** Every skin in `MODELS_BY_SKIN` is absent from it, so a
  * `longPress` field on `Model` would be 35 copies of `false` and would be making a claim about this
  * table rather than about the product. `hasLongPress` answers the question a caller actually asks, and
  * `test/models.test.ts` asserts the two sets are disjoint, which is what would fail if a model with the
  * feature were ever added here.
  *
- * The measurement, from `ProductsManager/GetAllProducts` on 24 August 2026: 37 of the 120 product
+ * The measurement, from `ProductsManager/GetAllProducts`: 37 of the 120 product
  * records declare `LongPressAction`, none of them denied, covering 17 distinct product names. 15 carry a
  * skin number and are below; the other 22 rows report skin **0**, being regional duplicates of twelve of
  * those same products, so a skin lookup could not answer for them even if they were reachable. The
@@ -283,9 +275,8 @@ export const OUT_OF_TRANSPORT_REACH: readonly string[] = ['900', '1000', '1000i'
  *
  * **It is the vendor's word and nothing here confirms it**, the same standing as `maxDevices`. Of the
  * models on this list only the Harmony 350, skin 104, is reachable, and only as a file read through
- * `openFileBasedRemote`, section 262; how its configuration states a long press is not read.
- * `openHarmony` reaches none of them, `reference/architectures/README.md`. This said no model on this list was
- * addressable by this library at all until 9 October 2026.
+ * `openFileBasedRemote`; how its configuration states a long press is not read.
+ * `openHarmony` reaches none of them, `reference/architectures/README.md`.
  *
  * Two names in it are worth spelling out, because the marketing name and the record's name differ and
  * a reader will look for the marketing one. Skin 112 is `HarmonyElite`, which Logitech sold as the
@@ -301,7 +292,7 @@ export const SKINS_WITH_A_LONG_PRESS: readonly number[] =
  * @privateRemarks
  * False for every skin `openHarmony` can open, which is the answer FreeHarmony needs: a button read
  * out of a config it reads that way never carries one, so the field on a binding is always absent after
- * an import. The Harmony 350, skin 104, is true here and is read only as a file, section 262, where how
+ * an import. The Harmony 350, skin 104, is true here and is read only as a file, where how
  * its configuration states a long press is not read.
  */
 export function hasLongPress(skin: number | undefined): boolean {
@@ -327,9 +318,6 @@ export function hasLongPress(skin: number | undefined): boolean {
  * image. Skins of remotes this library serves none of (the Harmony 200's, the list's Olive and Ravenswood and the
  * Ultimate Hub's) are left out, and a regional twin the list does not name, the Harmony One's 59 and the 700's 69 among
  * them, is not given its twin's version.
- *
- * @privateRemarks
- * R69.
  */
 export const NEWEST_FIRMWARE_BY_SKIN: Readonly<Record<number, string>> = {
   54: '3.4',
@@ -354,9 +342,6 @@ export type FirmwareAgainstNewest =
  * `NEWEST_FIRMWARE_BY_SKIN`, the versions compared part by part as numbers, so `0.10` is newer than `0.9` and `1.4`
  * is `1.4.0`. Unknown where the list names nothing for the skin, and where the remote runs a version newer than the
  * list's, which says the list does not describe that remote rather than that it is ahead.
- *
- * @privateRemarks
- * R69.
  */
 export function firmwareAgainstNewest(skin: number, running: string): FirmwareAgainstNewest {
 

@@ -6,7 +6,7 @@
  * with itself perfectly. This file is the one place that is not true. The fixture is a packet log of
  * **Logitech's classic client** driving a Harmony One, so the bytes on the left were produced by an
  * implementation that has never seen ours, and a disagreement here is the signal this project values
- * most. Section 210.
+ * most.
  *
  * The capture is a log rather than a device, so nothing here touches hardware and nothing here can
  * write. It skips without a lab like every other fixture backed test.
@@ -141,7 +141,7 @@ test('the client reads three extents and never the firmware', lab.skipUnless(FIX
  * `UpdateHidService.getRegionAddress` and `getRegionSize` are one switch each, and between them
  * they name **two** regions and **one** architecture: region 3 at 8192 for 122880 bytes and region
  * 4 at 262144 for `0x3C0000`, both under `case 12`. Every other pair throws before a packet is
- * built, which is why a Harmony 600 gets no region read out of this client at all. Section 214.
+ * built, which is why a Harmony 600 gets no region read out of this client at all.
  *
  * These four numbers are transcribed from the decompiled source, so they are the **source** end of
  * the closure below and nothing here recomputes them from the capture.
@@ -154,11 +154,10 @@ const REGION_TABLE: readonly { region: number; address: number; size: number }[]
 test('the extents the client read are exactly what its own region table predicts',
   lab.skipUnless(FIXTURE), () => {
     // The strongest thing in this file, and the reason it is worth a test of its own. The left hand
-    // side is a table in Logitech's source, read on 29 August 2026; the right hand side is where
-    // their client's packets actually went, captured on 7 August 2026. Two routes with nothing in
-    // common, and neither was derived from the other: section 210 measured the extents without
-    // knowing why they were those extents, and section 212 read the table without checking it
-    // against packets. They agree on all four numbers.
+    // side is a table in Logitech's source; the right hand side is where their client's packets
+    // actually went, captured on the wire. Two routes with nothing in common, and neither was
+    // derived from the other: the extents were measured without knowing why they were those extents,
+    // and the table was read without checking it against packets. They agree on all four numbers.
     const flashRuns: { from: number; to: number }[] = [];
     for (const hex of requests()) {
       const b = Uint8Array.from(Buffer.from(hex, 'hex'));

@@ -1,5 +1,5 @@
 /**
- * The pretend remote held to a remote on the cable, R80: for the same document, a sync to a pretend remote reports the
+ * The pretend remote held to a remote on the cable: for the same document, a sync to a pretend remote reports the
  * same events in the same order, and ends with the same outcome, as a sync to an attached remote whose write path
  * meets the same thing, for both kinds of remote: a Harmony One, whose configuration is written into flash, and a
  * Harmony Touch, which is given documents.

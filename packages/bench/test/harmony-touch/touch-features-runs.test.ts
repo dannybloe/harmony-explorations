@@ -52,7 +52,7 @@
  * where favourites are reordered and removed, not looked at; the favourite `07`, not tapped; the remote's own favourites
  * put back, which was not done; any model but the Touch.
  *
- * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-touch.md`; the codec's tests of the build,
+ * **Sources checked first**: the codec's tests of the build,
  * `packages/config/test/families/harmony-touch/touch-document-favourites.test.ts` and `touch-activity-picture.test.ts`;
  * `touch-always-send-runs.test.ts`, whose way of naming a press by a set this follows; the screens' `newChannelImage` in
  * the firmware's `juniper/style.lua` for what a tile draws. Logitech's client was not consulted: the remote runs its own

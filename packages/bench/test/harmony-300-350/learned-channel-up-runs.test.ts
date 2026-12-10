@@ -1,5 +1,5 @@
 /**
- * A code a Harmony 300 or a Harmony 350 learned, built into a device and sent by the unit, R55: the KPN box's Channel
+ * A code a Harmony 300 or a Harmony 350 learned, built into a device and sent by the unit: the KPN box's Channel
  * Up, learned off the box's own remote, given to the KPN's ChannelUp, synced to the bench unit through its adoption
  * record and run on the infrared monitor with the remote pointed at the receiver. One file for both, because the two
  * are one family for configurations and each run is the same change made to the unit's own setup: every claim below is
@@ -57,9 +57,8 @@
  * while its walk sends the same place: before the write that key sent a 38 kHz code of another shape, so the 56 kHz
  * frames are the learned code's.
  *
- * **That the KPN box obeyed** is the report of the person at the bench, recorded in the test notes,
- * `docs/test-notes/harmony-300.md` and `docs/test-notes/harmony-350.md`, "A learned code sent by the 300" and "by the
- * 350": the box went up a channel at Channel Up in the KPN's mode. No file here holds what the box did, so this file
+ * **That the KPN box obeyed** is the report of the person at the bench: the box went up a channel at Channel Up in the
+ * KPN's mode. No file here holds what the box did, so this file
  * does not claim it; the 350's run names a step at the box, in which the log holds no frame.
  *
  * **What would have falsified it**: a second record differing between the builds, or the learned one not playing the
@@ -71,7 +70,7 @@
  * came from; a learned code as an input's step, which no test builds for either. **Which architectures**: the European
  * Harmony 300 and the Harmony 350 on firmware 1.4.0, one unit and one run each.
  *
- * **Sources checked first**: the units' test notes; the Harmony 650's run of the same key,
+ * **Sources checked first**: the Harmony 650's run of the same key,
  * `harmony-600-650-700/learned-channel-up-runs.test.ts`, whose helpers for a run, a build and the monitor's log this
  * uses; `heldinput300.test.ts` for rebuilding a document at its journal's moment; `reference/config-format/infrared-records.md`
  * for a class 1 record. Logitech's client was not consulted: the question is what a configuration of ours does on a

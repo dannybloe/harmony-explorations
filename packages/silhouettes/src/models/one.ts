@@ -3,8 +3,8 @@
  *
  * **Geometry from a traced drawing, read by a person.** The drawing is a hand trace of Logitech's own
  * documentation and lives in the lab; `bin/extract.ts` moves it into this package's coordinates. Only
- * the **shapes and the contours** come from it, per the decision of 21 August 2026; the symbols and
- * the words are ours, drawn from `src/icons.ts` and typeset here, and read off the **photograph**.
+ * the **shapes and the contours** come from it; the symbols and the words are ours, so every model's
+ * face reads alike, drawn from `src/icons.ts` and typeset here, and read off the **photograph**.
  *
  * **This drawing came out upside down first, and the cause is worth carrying.** 57 elements of this
  * trace, the case outline among them, carry
@@ -20,7 +20,7 @@
  * there: no outline, no key edge, a solid triangle on the bezel. They were drawn for a while as the
  * rectangle the firmware answers for, which is bigger, and it read as two boxes that are not on the
  * remote. So the region is recorded here and not drawn. It comes from base slot 17's own hit map,
- * `docs/findings.md` section 125: codes 46 and 47 hold one rectangle across all 74 hit pages of the two
+ * where codes 46 and 47 hold one rectangle across all 74 hit pages of the two
  * Harmony One configs, and `packages/config/src/inventory/touch.ts` maps a panel point to a display pixel, which
  * the screen rectangle below turns into 11.568 to 45.978 by 126.661 to 240.617 on the left and its
  * mirror on the right. What the codes are for is what that buys, and the arrows are what is drawn.
@@ -30,14 +30,13 @@
  * appears at four different rectangles. So the pads take their outline from the drawing, which does state
  * one, and no scan: what they send is per page.
  *
- * **The four arrow keys were two pairs of candidates, and the devices' own maps decided them.** 27 and
+ * **The four arrow keys are two pairs, and the devices' own maps decide them.** 27 and
  * 36 are `DirectionUp` and `UpArrow`, 26 and 29 are `DirectionDown` and `DownArrow`, and every activity
- * gives the two members of a pair the same command, so no activity separates them, section 133. Device
- * maps do: findings section 398 read the calibration account's three devices, whose stated maps hold
- * `DirectionUp` and `DirectionDown` and whose own records bind 27 and 29, so 27 is `DirectionUp`, 29
- * `DirectionDown`, 36 `UpArrow` and 26 `DownArrow`. The keys below carried the candidates until plan
- * 009's step 3.3 settled them here; the codec's One family states the same four in its activity key
- * rules, `packages/config/src/families/harmony-one/keypadrules.ts`.
+ * gives the two members of a pair the same command, so no activity separates them. Device
+ * maps do: the calibration account's three devices state maps that hold
+ * `DirectionUp` and `DirectionDown`, and their own records bind 27 and 29, so 27 is `DirectionUp`, 29
+ * `DirectionDown`, 36 `UpArrow` and 26 `DownArrow`. The codec's One family states the same four in its
+ * activity key rules, `packages/config/src/families/harmony-one/keypadrules.ts`.
  *
  * The Menu, Exit, Info and Guide keys are **sharp cornered quadrilaterals** here because that is what
  * the drawing states; the product rounds them. Changing that would mean inventing a radius, so it is
@@ -101,13 +100,12 @@ const ROCKERS: readonly Rocker[] = [
  * The keys.
  *
  * `catalogue` where Logitech's own button maps name the button, which is 36 of the 44: 32 named against
- * their scan code through a configuration Logitech compiled to a known setup, section 133, and the four
- * arrow keys, whose names the maps give and whose codes the devices' own maps decide, section 398.
+ * their scan code through a configuration Logitech compiled to a known setup, and the four
+ * arrow keys, whose names the maps give and whose codes the devices' own maps decide.
  * `printed` for the rest, where the name is Logitech's own word for a key the maps never reached.
  *
- * `scan` is present on 38 keys and `scanFrom` names the section behind each: those 36, and the two page
- * strips beside the screen, from the touch hit map, section 125. Until plan 009's step 3.3 the 32 were
- * a table in `reference/button-maps.md` that this file had to agree with; they are this file's data now,
+ * `scan` is present on 38 keys and `scanFrom` names the source behind each: those 36, and the two page
+ * strips beside the screen, from the touch hit map. The 32 are this file's data,
  * and `packages/config/test/infrared/irframe.test.ts` checks each one against the frame it sends in the
  * calibration configuration.
  */

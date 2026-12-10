@@ -23,7 +23,7 @@
  *
  * **What it measured, each against something independent of it.**
  *
- * 1. **The removals are the toolkit's**, R13 and R26: A with Plasma kijken switched on, `recipe.remove` of the Kodi and
+ * 1. **The removals are the toolkit's**: A with Plasma kijken switched on, `recipe.remove` of the Kodi and
  *    then of Kodi kijken, and the three devices' timing put back, is B but for its description. The removal of the Kodi
  *    said which activities used it and marked them as needing attention, Play in Film kijken among the keys that now
  *    send nothing. The 600 builds no favourite channels, so a removal has none to settle on it.
@@ -35,7 +35,7 @@
  *    with one measured beside it: All Off from Plasma kijken sent the Plasma's power off and the KPN's power toggle as the
  *    walk does, and the run filed the toggle in the next step, marked started 138 ms before it was heard; the two steps
  *    are held together.
- * 4. **The repeat count**, R17: A's build writes 5 into the Plasma's commands, a first block of five frames, and B's the
+ * 4. **The repeat count**: A's build writes 5 into the Plasma's commands, a first block of five frames, and B's the
  *    definition's 3, the key's record reading the count back and a step's one block copy of it stating none; the power
  *    codes a start and an All Off send hold seven frames and no count in both, their key's copy the count. In the
  *    monitor's log each of the Plasma's commands was heard as that many frames, five in A's run and three in B's, its
@@ -43,7 +43,7 @@
  *    said B's first power off of the Plasma was heard in two frames, not settled**: the run filed two because the next
  *    step was marked started inside the code, and the log holds all seven, five of them in that next step, each a
  *    repeat of the same press; the notes are corrected in place.
- * 5. **Three of the four delays moved with the document**, R16, each read off both builds by the takeover and each
+ * 5. **Three of the four delays moved with the document**, each read off both builds by the takeover and each
  *    interval at least the delay its build states:
  *    * **the power on delay**, 9.0 s against 5.0 s: from the Plasma's PowerOn to its input, start to start by the host,
  *      10681 ms in A's run and 6628 ms in B's, 4053 ms apart where the delays differ by 4000;
@@ -86,8 +86,7 @@
  * is open; why the remote adds about 2.3 s after a start, or why a step's pause comes out longer than stated; how the
  * menu's screens looked, seen at the bench; any model but the 600.
  *
- * **Sources checked first**: the session's test notes, `docs/test-notes/harmony-600.md`, "A bench session of nine
- * tests"; the session's `README.md` and each document's `.inspect.txt` in the lab, the predictions;
+ * **Sources checked first**: the session's `README.md` and each document's `.inspect.txt` in the lab, the predictions;
  * `reference/remotes/harmony-600/features.md` on delays and the delay fixing menu, and the architecture's `memory.md` on
  * the settings store; the Harmony 650's `removals-runs.test.ts`, `repeat-count-runs.test.ts` and
  * `keys-and-delays-runs.test.ts`, whose shapes this follows. Logitech's client was not consulted: the question is what a

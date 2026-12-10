@@ -28,7 +28,7 @@ export type MenuPart =
 
 /**
  * The one encoder of a built page's parts, which the four slot family's `menuPageBytes` and the
- * screen records of `screenrecords.ts`, section 356, both spell through. `home` gives the value a text is drawn by
+ * screen records of `screenrecords.ts`, both spell through. `home` gives the value a text is drawn by
  * reference to, or undefined to draw it inline; `address` spells a three byte address field for a
  * value at byte `at` of the program, for the part it belongs to, which is how a caller that writes addresses itself and a caller
  * that leaves them to the frame as references share it; `inline`, where given, is told where an inline

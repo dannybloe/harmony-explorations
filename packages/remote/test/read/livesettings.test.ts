@@ -1,5 +1,5 @@
 /**
- * **A running Harmony One's settings read off its data memory**, R47: `readOneLiveSettings`, tried on the pretend
+ * **A running Harmony One's settings read off its data memory**: `readOneLiveSettings`, tried on the pretend
  * remote, whose Harmony One answers a read of its data memory as the remote holds it right after it started on the
  * configuration it holds. No remote is opened here.
  *

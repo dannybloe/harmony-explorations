@@ -1,17 +1,17 @@
 /**
  * A device's inputs: the state variables that say which input it is on, and the transitions that put
- * it there, composed from Logitech's catalogue and read back out of a configuration. Section 321.
+ * it there, composed from Logitech's catalogue and read back out of a configuration.
  *
  * **What an input is, before what the bytes are.** A television has several sockets and a key or a
  * menu that chooses between them. An activity such as "Watch TV" wants the television on the socket
  * the set top box is in. A Harmony does not send "HDMI 1" from the activity: the activity writes a
  * number into the device's `Input` variable, and the variable's transition for that number is what
- * sends the code, the same way the `Power` variable sends the power code (section 273's design note,
- * restated in `composeActivity`). So composing inputs is composing that variable and its transitions,
+ * sends the code, the same way the `Power` variable sends the power code (`composeActivity` says
+ * how). So composing inputs is composing that variable and its transitions,
  * and letting an activity's start set it is one more `{variable, value}` target.
  *
  * **The catalogue states inputs in two layers, and the compiler keeps both**, measured on thirteen
- * Logitech compiles for the Harmony 600, 650 and 700, section 321:
+ * Logitech compiles for the Harmony 600, 650 and 700:
  *
  * - `inputs.list`, the inputs a person picks from, becomes `<label>_Input_<n>`: value `v` is the
  *   `v`th input, and each value has one transition whose `from` is `-2`.
@@ -26,13 +26,12 @@
  *
  * - **directly**: the value states commands that select it. Its transition is `from -2` when
  *   Logitech's `setType` is 1 and `from -3` when it is 2, which MyHarmony's client names
- *   `SetStateValue` and `ChangeSetStateValue` (client sourced, decision 2). Section 277 read the
- *   Harmony One's transition walker treating `0xFFFE` as a wildcard and `0xFFFD` as "the value
- *   changed", and section 332 read the same on the Harmony 600 and 650's 0.2 builds: `from -2` fires
- *   on every write, the value already held included, and `from -3` only when the write changes it.
- *   (This said the arch 14 walker was not read<!--superseded--> until then.)
+ *   `SetStateValue` and `ChangeSetStateValue` (client sourced). The Harmony One's transition walker
+ *   treats `0xFFFE` as a wildcard and `0xFFFD` as "the value changed", read in its firmware, and the
+ *   Harmony 600 and 650's 0.2 builds read the same: `from -2` fires on every write, the value already
+ *   held included, and `from -3` only when the write changes it.
  *
- * **What a `from -3` value costs a device that is switched off and on**, section 332. The remote
+ * **What a `from -3` value costs a device that is switched off and on**. The remote
  * remembers the value across the power cycle, so a second activity start that asks for the same value
  * sends nothing, while the device itself may have come on somewhere else. The catalogue's
  * `power.onReset` states where it comes on, and Logitech's compiler writes it after the power on delay
@@ -65,7 +64,7 @@
  *
  * - **A silent write.** Logitech's raw data says per state step whether it *sets* a state, sending
  *   its code, or only *records* it, `DevActionType` 2 and 1, and the compiler writes the second behind
- *   `0x07 0xFFFF`, the silent flag (section 74). The archive keeps the step and drops the flag, so a
+ *   `0x07 0xFFFF`, the silent flag. The archive keeps the step and drops the flag, so a
  *   composed step always sends. 191850 of 193647 state steps in the raw capture's inputs are of the
  *   sending kind.
  * - **A connected app's wait.** An input Logitech marks online gets a conditional wait for the
@@ -88,11 +87,10 @@
  *   input delay is above zero and below their key delay, where the two rules that fit every measured
  *   device give different answers.
  *
- * **Scope, decision 16**: measured and composed on arch 14 only, the Harmony 600, 650 and 700. Other
+ * **Scope**: measured and composed on arch 14 only, the Harmony 600, 650 and 700. Other
  * architectures are refused rather than assumed.
  *
- * Decision 15 and decision 11 apply as for `driving.ts`: what is composed here is Logitech's data and
- * a composed device carries it.
+ * As in `driving.ts`, what is composed here is Logitech's data, and a composed device carries it.
  */
 import { ACTION_LIST_TABLE_SLOT, Container, type Instruction, archSlot, parse } from '../container/gspm.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
@@ -111,13 +109,13 @@ import type { DeviceDriving, DeviceState, DriveStep } from '../catalogue/driving
 import { statesInputsReach } from './alwayssend.ts';
 
 // The property word an input variable's name carries, `<label>_Input_<n>`, is `INPUT_PROPERTY` in
-// `inventory.ts`, which the tag 5 reader of section 313 declared first: one copy, not two.
+// `inventory.ts`, where the tag 5 reader declares it: one copy, not two.
 /** A transition's `from` that matches whatever the variable held, `0xFFFE`; `setType` 1. */
 export const FROM_ANY = -2;
 /** A transition's `from` that matches when the value changed, `0xFFFD`; `setType` 2. */
 export const FROM_CHANGED = -3;
 /**
- * The architectures the encoding was measured on: the Harmony 600, 650 and 700, section 321, and the
+ * The architectures the encoding was measured on: the Harmony 600, 650 and 700, and the
  * Harmony One, whose compiles hold the same variables, values, transitions and waits for the same catalogue
  * devices, with a send of two instructions and no prelude, `Family.sends`.
  */
@@ -260,7 +258,7 @@ export function inputPlan(driving: DeviceDriving, options: InputPlanOptions = {}
 
   const stateNames = [...states.keys()];
   for (const name of stateNames) {
-    // The name becomes `<label>_<name>_<n>`, whose underscore is the separator, section 126.
+    // The name becomes `<label>_<name>_<n>`, whose underscore is the separator.
     if (!/^[A-Za-z0-9]+$/.test(name) || name === INPUT_PROPERTY) {
       throw new ComposeError(`a state called ${JSON.stringify(name)} cannot be named in the name tree`);
     }
@@ -420,10 +418,9 @@ export interface ComposeInputs {
    * catalogue holds, its records laid out in command order. A device the configuration already held keeps its
    * compiler's order, so `composeDonorDeviceInputs` states the record it matched each command's code to.
    *
-   * **Absent for a donor's device, the inputs sent the wrong commands**, findings section
-   * 436: the record taken was the command's place among the inputs' own commands, so on the Harmony One test
-   * setup composed onto Logitech's compile of two devices the Denon's CBL/SAT sent its Pure mode and the LG's HDMI 1
-   * its picture mode, which a bench run of that setup heard and nobody compared with the command meant.
+   * **Absent for a donor's device, the inputs send the wrong commands**: the record taken is the command's
+   * place among the inputs' own commands, so on the Harmony One test setup composed onto Logitech's compile of
+   * two devices the Denon's CBL/SAT sent its Pure mode and the LG's HDMI 1 its picture mode.
    */
   readonly records?: readonly number[];
   readonly driving: DeviceDriving;
@@ -447,7 +444,7 @@ export interface ComposedReset {
   /**
    * False where the catalogue names a value the variable does not declare, and 0 is written: the
    * TX-29AK40F's `Input` to `TunerMode` and the Quasar SP2717T's `Input` to `True`, whose inputs are
-   * called `Tuner`. Logitech's compiles write 0 for both, section 332; whether that is a rule or the
+   * called `Tuner`. Logitech's compiles write 0 for both; whether that is a rule or the
    * first value by coincidence two cases cannot say, since `Tuner` is value 0 in both.
    */
   readonly declared: boolean;
@@ -482,7 +479,7 @@ function encodedList(body: ListBody): Writer {
 }
 
 /**
- * A transition record, as section 86 reads it: a seven byte header, then eight bytes per transition, `first` 0
+ * A transition record: a seven byte header, then eight bytes per transition, `first` 0
  * and `max` one under the count of values. Exported for the Harmony 300 and 350's activity composer,
  * `families/harmony-300-350/activity.ts`, whose input variables and activity flag are records of the same shape.
  */
@@ -698,11 +695,11 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
 }
 
 /**
- * Append a call to each reset list to the end of the device's power on list, after its power on delay,
- * which is where Logitech's compiler puts them: on every one of the nine test device instances whose
- * catalogue states a reset, the on list is the power steps, the delay, then one call per reset, in the
- * catalogue's order, section 332; eight of the nine compose here, and their 13 lists agree. The list grows in place, so nothing else that names it has to change,
- * and `relocate` moves everything after it.
+ * Append a call to each reset list to the end of the device's power on list, after its power on delay, which is where
+ * Logitech's compiler puts them: on every one of the nine test device instances whose catalogue states a reset, the on
+ * list is the power steps, the delay, then one call per reset, in the catalogue's order; eight of the nine compose
+ * here, and their 13 lists agree. The list grows in place, so nothing else that names it has to change, and `relocate`
+ * moves everything after it.
  *
  * **After the delay and not before** is measured off Logitech's compiler, not derived from the
  * firmware: what an instruction appends runs next, so a silent write before the delay or after it
@@ -750,10 +747,10 @@ export function inputTarget(inputs: ComposedInputs, name: string): ComposeActivi
 /**
  * An activity's start writes in the order Logitech's compiler writes them: 1 into each `on` power
  * variable, then each input, then 0 into every other device's power variable. Measured on all 40
- * activities of the thirteen arch 14 compiles, section 321, every one of which writes an input.
+ * activities of the thirteen arch 14 compiles, every one of which writes an input.
  * **The caller orders `inputs`**: Logitech's follow the order the devices are switched on in, and
  * this keeps whatever order it is given. `activityPowerTargets` is the power half, and `keepOn` passes
- * through to it: the devices kept on between activities, which get no write of 0, section 340.
+ * through to it: the devices kept on between activities, which get no write of 0.
  */
 export function activityStartTargets(
   c: Container, on: readonly number[], inputs: readonly ComposeActivityTarget[],

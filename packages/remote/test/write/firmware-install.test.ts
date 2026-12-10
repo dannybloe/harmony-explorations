@@ -1,7 +1,7 @@
 /**
  * **Installing Logitech's firmware on a Harmony 600, 650, 665 or 700 from a firmware file, and bringing one back from
  * safe mode**,
- * `installFirmware`, against a pretend Harmony 700 whose staging and install go through the real rails (R70, R71).
+ * `installFirmware`, against a pretend Harmony 700 whose staging and install go through the real rails.
  *
  * What the install has to hold, each a test below:
  *

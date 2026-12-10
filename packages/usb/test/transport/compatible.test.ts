@@ -1,7 +1,7 @@
 /**
  * The compatibility gate, tested as a comparison rather than as a boolean.
  *
- * Section 225. Everything here is literals: the version blocks are bytes recorded from remotes and
+ * Everything here is literals: the version blocks are bytes recorded from remotes and
  * the stated versions are what the corpus's own wrappers say, so this file needs no lab and no
  * hardware. `packages/remote/test/read/compatibility.test.ts` is the other half, which reads every
  * config's real wrapper and needs both.
@@ -62,7 +62,7 @@ const H600_STATED = {
 
 /**
  * A Harmony One's block, from the values `concordance -i` reads off both bench units and the
- * compiled in literals section 87 read out of the 3.4 image.
+ * compiled in literals read out of the 3.4 image.
  */
 const ONE_BLOCK = encodeVersionBlock({
   firmware: 0x34,
@@ -121,7 +121,7 @@ test('the calibration case: a wrong remote is refused, and on the fields that di
 
 test('PROTOCOL is the architecture and not the platform byte, which is the reading that could have gone wrong', () => {
   // **The mistake this rules out.** A Harmony One and a Harmony 600 both report `0x0C` in field 6,
-  // the platform, and this project called that field "protocol" until section 116. Reading
+  // the platform, a field easily taken for "protocol". Reading
   // `PROTOCOL` as field 6 would therefore match a Harmony 600's config to a Harmony One, which is
   // exactly the write the rail exists to refuse.
   assert.equal(readVersion(ONE_BLOCK).platform, readVersion(H600_BLOCK).platform);

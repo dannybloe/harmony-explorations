@@ -1,5 +1,5 @@
 /**
- * Adopting a user's own remote, decision 47: its identity and its whole configuration read twice into a record the
+ * Adopting a user's own remote: its identity and its whole configuration read twice into a record the
  * application keeps, against stand ins for the remote, with made up identities. Nothing here opens a remote, and
  * adoption sends nothing that changes one, so every run is in this process with no flag set.
  *

@@ -148,7 +148,7 @@ test('the file built from nothing sends, step for step, the codes Logitech\'s se
     assert.deepEqual(logitech[DIFFERING_STEP], []);
     assert.equal(mine[DIFFERING_STEP]!.length, 2);
     // What the file sends, by its own numbers, which are not Logitech's: the order a device's records are stored in
-    // is the composer's, plan 011's numbering.
+    // is the composer's.
     const names = new Map(devices(ours).map((one) => [one.group, one.name]));
     const own = derived(ours).map((sends) => sends.map((one) => `${names.get(one.group)} ${one.code}`));
     assert.deepEqual(own, [

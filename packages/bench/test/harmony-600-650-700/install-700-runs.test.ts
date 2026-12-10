@@ -1,7 +1,7 @@
 /**
  * **A firmware install shown on a unit**: the bench Harmony 700 taken from 2.8 to Logitech's 2.5 and back to 2.8 by
  * `installFirmware`, which reads the firmware back out of the processor after the restart, and its configuration
- * written through its adoption record after the install, R70.
+ * written through its adoption record after the install.
  *
  * **What a firmware install is, for a person holding the remote.** The remote keeps a copy to install from in its
  * external flash; an install writes Logitech's application there, sets a byte that asks for it to be installed and
@@ -23,17 +23,17 @@
  * 3. **The install is shown by the firmware read out of the processor**: the journal states the read back as 2.8 at
  *    the length of the lab's 2.8 image, byte for byte the image, and the outcome `installed`, which `installFirmware`
  *    gives only on that comparison.
- * 4. **The configuration was written after**, as decision 18 asks: a commit through the unit's record on the fast
+ * 4. **The configuration was written after**, as an install always is: a commit through the unit's record on the fast
  *    route, the remote matched to its record, and a written result.
- * 5. **A reset ran whole on the unit after it**, R97, `reset-remote.ts --firmware`: the 2.8 file installed and read
+ * 5. **A reset ran whole on the unit after it**, `reset-remote.ts --firmware`: the 2.8 file installed and read
  *    back out of the processor byte for byte, the model's empty document written through the record, and the saved
  *    delays step reading the store, which held none, so nothing was cleared; clearing a saved delay on this unit is
- *    its own run in the test notes. Two runs before it stopped and are the reason for two changes to `resetRemote`,
+ *    its own run. Two runs before it stopped and are the reason for two changes to `resetRemote`,
  *    the remote found again at its new path after the install and the store opened once the remote is back from the
  *    configuration's restart; the run that counts is the third.
  * 6. **The 2.8 dumped off the unit is Logitech's**: `read-firmware.ts`, read only, its bytes the image cut from the
  *    lab's 2.8 file byte for byte.
- * 7. **A repair through the record from safe mode**, R71, `reset-remote.ts --repair`, `repairRemote`: the unit put in
+ * 7. **A repair through the record from safe mode**, `reset-remote.ts --repair`, `repairRemote`: the unit put in
  *    safe mode by hand, the staged copy read as 2.8 and verifying, the version the record states, so the configuration
  *    was kept; the remote held to its record before the install and again after it, nothing staged by the host and no
  *    document written, and the firmware read back out of the processor 2.8 at the image's length, byte for byte.
@@ -46,8 +46,8 @@
  * through safe mode on this unit, since both legs ran from the application and the repair installed the staged copy; and anything about the 2.5 build beyond that it
  * starts. **Which architectures**: 14, the Harmony 700 alone, one unit and one run.
  *
- * **Sources checked first**: the unit's test notes, `reference/architectures/harmony-600-650-700/firmware.md`
- * "Installing firmware", and `installFirmware`'s header. The screens were seen at the bench and are the test notes'.
+ * **Sources checked first**: `reference/architectures/harmony-600-650-700/firmware.md`
+ * "Installing firmware", and `installFirmware`'s header. The screens were seen at the bench.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

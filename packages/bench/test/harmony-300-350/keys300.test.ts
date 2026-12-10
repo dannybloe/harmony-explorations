@@ -76,7 +76,6 @@
  * placed after all, through the television's mode; P3 holds; P4 holds for the four favourites pressed,
  * read by printed number, and its favourite 3, code 11, is this unit's Teletext key and was not pressed in
  * the KPN box's mode; P5 holds with steps 6, 9, 15 and 18 restated for the European printing.
- * `docs/test-notes/harmony-300.md`.
  *
  * **The control on the method**: matched again against the file and judged against the test's own
  * expectations, the second run gives the verdicts its monitor stored, word for word, steps 6, 9, 15 and 18
