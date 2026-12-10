@@ -3240,9 +3240,9 @@
    "ref": "S63",
    "list": "setup",
    "subject": "Screens",
-   "line": "The chosen letters show on the screen",
-   "explain": "The remote's screen draws its text in a particular lettering, its typeface. A person can choose another one. This line is about the screens drawing their text in the lettering that was chosen.",
-   "checkedBy": "Look at the screens; the chosen letters are drawn",
+   "line": "Our own letters show on the screen",
+   "explain": "The words on these remotes' screens are drawn with letters that are part of the configuration, not of the remote. We supply our own letters, in the thickness we picked, in place of Logitech's. This line is about those letters appearing on the remote and reading well. A person choosing a letter style of their own is not offered for now.",
+   "checkedBy": "Look at the activity list, a device page and a Help screen; the words are in our letters and read well",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
@@ -3279,7 +3279,7 @@
    "old": [
     "R42"
    ],
-   "notes": "Touch: The Touch draws its screens itself, with letters and colours that are part of its firmware; a configuration for it holds none."
+   "notes": "Touch: The Touch draws its screens itself, with letters and colours that are part of its firmware; a configuration for it holds none. On the Harmony 600, 650, 665 and 700 the build takes one choice about letters, smooth edges on or off, and refuses another thickness, another ink or Logitech's letters."
   },
   {
    "id": "the-chosen-colours-show-on-the-screen",
