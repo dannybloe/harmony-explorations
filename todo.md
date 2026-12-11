@@ -29,6 +29,16 @@ with the statistics per release. This page holds only what the matrix does not. 
 - **What the SDK answers about a model and the code does not back**: a number of favourites for the Harmony One,
   600, 650, 665 and 700, whose builds refuse a favourite, and no long press for the Harmony 300, whose device
   buttons take one.
+- **How long a build takes.** A Harmony 650, 665 or 700 test setup builds in about 11 seconds and a Harmony One's in
+  about 9, which a person waits for. Known and not done: the device and menu screens of the Harmony 600, 650, 665
+  and 700 still read their look off the configuration per screen (about 2 seconds a build); placing several screens
+  in one pass (the shifting is about 2 seconds a build); the Harmony One, whose time is in drawing and in building
+  its own look; and a check with build sources that builds the whole document and throws the result away, so that
+  check then build is two builds.
+- **A build is slower after a takeover.** In a process whose first work is taking a remote's configuration over,
+  every later build takes about an eighth longer and every later takeover nearly twice as long, for as long as the
+  process lives. Measured on the Harmony 650's test setup; the cause is not looked for. An application that takes a
+  remote over and then builds is on that path.
 - **Gathering what only Logitech's service knows**, while it still answers: [todo-logitech.md](todo/todo-logitech.md).
 - **A person's own pictures inside a configuration**, a favourite's logo first.
 - **Loose ends**: [todo-loose-ends.md](todo/todo-loose-ends.md).
