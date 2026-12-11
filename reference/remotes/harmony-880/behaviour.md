@@ -15,8 +15,8 @@ by the codes its keys raised on a unit, [keys.md](keys.md).[^t-880-keys-u][^t-88
 * Everything a unit would show: the screens on start, on the cable and with low batteries, the help, the timers,
   and whether the three keys held restart it as read.[^unchecked]
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
-[^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
+[^t-885-end]: Read in the firmware.
 [^unchecked]: Not checked.

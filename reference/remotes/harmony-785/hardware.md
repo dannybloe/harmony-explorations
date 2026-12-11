@@ -12,5 +12,5 @@ described once in [the architecture folder](../../architectures/harmony-880-885/
 
 * The processor, the battery, the transmitters and the learning sensor.[^unchecked]
 
-[^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
+[^t-785-first-read]: Measured on a unit.
 [^unchecked]: Not checked.

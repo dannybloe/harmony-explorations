@@ -79,7 +79,7 @@ among them.[^t-880pro-keys-u]
 [^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
-[^t-885-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
+[^t-885-keys-u]: Measured on a unit.
 [^t-printing-880]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-printing-880pro]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-880pro-keys]: Measured in configurations. [The test](../../../tests/firmware/test_silhouettes.py)

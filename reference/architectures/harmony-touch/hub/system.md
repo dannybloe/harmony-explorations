@@ -78,7 +78,7 @@ the image[^t-hub-system]. The hub also carries a fixed host key for that absent 
 same on every hub if the service ran. None of this is reachable on a shipped hub as read; it is recorded so
 that a later firmware that did ship the service would be read against it[^t-hub-system].
 
-[^t-hub-system]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-hardware]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-engine]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-system]: Read in the firmware.
+[^t-hub-hardware]: Read in the firmware.
+[^t-hub-engine]: Read in the firmware.
 [^unchecked]: Not checked.

@@ -108,5 +108,5 @@ light[^t-remote-hub]. These are read as names in the remote's program rather tha
 certain and their exact behaviour is not settled here[^t-remote-hub][^unchecked]. They are the generation's
 remote hardware, shared across its remotes, rather than any one model's.
 
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^unchecked]: Not checked.

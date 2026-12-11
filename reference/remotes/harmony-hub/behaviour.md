@@ -13,8 +13,8 @@ firmware, [provisioning](../../architectures/harmony-touch/hub/provisioning.md#u
 
 * Any of it on a unit, and what it does when it loses its network or its remote[^unchecked].
 
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^t-hub-network]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-provisioning]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-remote-hub]: Read in the firmware.
+[^t-hub-network]: Read in the firmware.
+[^t-hub-hardware]: Read in the firmware.
+[^t-hub-provisioning]: Read in the firmware.
 [^unchecked]: Not checked.

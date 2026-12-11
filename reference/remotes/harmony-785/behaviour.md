@@ -12,6 +12,6 @@ whose start check is the platform's with its working addresses moved,
 * How device mode is entered and left, the screens on start, on the cable and with a low battery, the help and
   the timers.[^unchecked]
 
-[^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
+[^t-785-first-read]: Measured on a unit.
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^unchecked]: Not checked.

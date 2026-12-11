@@ -94,8 +94,8 @@ thing between a wrong address and both firmware images.[^s267] [usb.md](usb.md) 
 [^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
 [^unchecked]: Not checked.
 [^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
-[^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
-[^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
+[^t-harmony-515]: Measured on a unit.
+[^t-harmony-555]: Measured on a unit.
 [^s57]: Read in the firmware. [Section 57](../../../archive/findings.md#s57)
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
 [^x-forum]: Stated by a third party. [The forum comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
@@ -111,4 +111,4 @@ thing between a wrong address and both firmware images.[^s267] [usb.md](usb.md) 
 [^s135]: Stated by Logitech, by their service. [Section 135](../../../archive/findings.md#s135)
 [^s145]: Stated by Logitech, by their service. [Section 145](../../../archive/findings.md#s145)
 [^s267]: Read in the firmware. [Section 267](../../../archive/findings.md#s267)
-[^t-state-block]: Read in the firmware. [The test](../../../tests/firmware/test_firmware_state_block.py)
+[^t-state-block]: Read in the firmware.

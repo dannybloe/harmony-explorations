@@ -23,10 +23,10 @@ read in the screens a Touch runs, and the Elite runs another set, [display.md](d
   the timers[^unchecked].
 * Whether a paired Elite sends any infrared from its own blaster, and when[^unchecked].
 
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^r-elite-reads]: Measured on a unit. The two reads its request channel carries for this model: the provisioning information, which stated mode 4, and the tags of its stored configuration, which named a stored set.
-[^t-hub-provisioning]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-provisioning]: Read in the firmware.
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
-[^t-touch-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_image.py)
+[^t-touch-package]: Stated by Logitech.
 [^r-elite-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^unchecked]: Not checked.

@@ -115,9 +115,9 @@ holding them works as read is not checked.[^unchecked]
 
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^t-880-keys-c]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_880_keys.py)
-[^t-885-keys]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
+[^t-885-keys]: Read in the firmware.
 [^t-printing-880]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
-[^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
+[^t-885-boot]: Read in the firmware.
+[^t-885-end]: Read in the firmware.
 [^unchecked]: Not checked.

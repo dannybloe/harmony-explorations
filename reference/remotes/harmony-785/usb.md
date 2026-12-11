@@ -30,5 +30,5 @@ The configuration reader's profile for `0xC110` reads a 785's configuration from
 
 * Any command beyond the reads: the write end in application 4.5 is not read.[^unchecked]
 
-[^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
+[^t-785-first-read]: Measured on a unit.
 [^unchecked]: Not checked.

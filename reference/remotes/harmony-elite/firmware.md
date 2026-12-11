@@ -23,6 +23,6 @@ the hub](../../architectures/harmony-touch/remote-and-hub.md#how-a-remote-drives
 [^r-elite-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^t-touch-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_image.py)
+[^t-remote-hub]: Read in the firmware.
+[^t-touch-package]: Stated by Logitech.
 [^unchecked]: Not checked.

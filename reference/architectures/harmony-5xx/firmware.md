@@ -170,8 +170,8 @@ part is not established[^unchecked].
 
 [^unchecked]: Not checked.
 [^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
-[^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
-[^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
+[^t-harmony-515]: Measured on a unit.
+[^t-harmony-555]: Measured on a unit.
 [^s118]: Measured on a unit. [Section 118](../../../archive/findings.md#s118)
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
 [^s113]: Read in the firmware. [Section 113](../../../archive/findings.md#s113)

@@ -15,7 +15,7 @@ flash are the platform's and are stated once in [the architecture folder](../../
 * The batteries or cells, the charger, the transmitters and their number, the processor and flash parts as
   fitted.[^unchecked]
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^t-version-880]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)

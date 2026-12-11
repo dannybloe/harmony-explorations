@@ -25,8 +25,8 @@ read, [memory.md](memory.md).[^t-harmony-880]
 
 * The staged install status on an 880, and whether every 880 carries this bootloader build.[^unchecked]
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^s116]: Read in the firmware. [Section 116](../../../archive/findings.md#s116)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
+[^t-885-boot]: Read in the firmware.
 [^unchecked]: Not checked.

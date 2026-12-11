@@ -22,6 +22,6 @@ Generated from `REMOTES` in `packages/silhouettes/bin/remotes.ts` by `make remot
 
 * The light's colours per state, on a unit[^unchecked].
 
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-remote-hub]: Read in the firmware.
+[^t-hub-hardware]: Read in the firmware.
 [^unchecked]: Not checked.

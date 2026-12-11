@@ -75,7 +75,7 @@ The architecture folder: [harmony-5xx](../../architectures/harmony-5xx/README.md
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
 [^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
-[^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
+[^t-harmony-515]: Measured on a unit.
 [^s267]: Read in the firmware. [Section 267](../../../archive/findings.md#s267)
 [^s137]: Measured on a unit. [Section 137](../../../archive/findings.md#s137)
 [^s268]: Measured on a unit. [Section 268](../../../archive/findings.md#s268)

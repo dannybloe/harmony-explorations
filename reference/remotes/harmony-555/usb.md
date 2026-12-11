@@ -32,5 +32,5 @@ shared and so is the product string.[^t-harmony-555]
 
 * Any command beyond the reads, and the product string in safe mode.[^unchecked]
 
-[^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
+[^t-harmony-555]: Measured on a unit.
 [^unchecked]: Not checked.

@@ -29,6 +29,6 @@ carries configurations nobody meant to hand over, as the 885's [memory page](../
 * Data memory on an 880: where its build keeps the key held and the clock is the 885's by the build, and not
   read on an 880.[^unchecked]
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
-[^t-885-on-a-unit]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_bench_reads.py)
+[^t-harmony-880]: Measured on a unit.
+[^t-885-on-a-unit]: Measured on a unit.
 [^unchecked]: Not checked.

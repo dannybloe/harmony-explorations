@@ -43,6 +43,6 @@ read on the Touch; that a hub's documents are the same kind is the hub's own rea
 * What a remote enforces of these limits, as against Logitech's software[^unchecked].
 
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^t-hub-provisioning]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-remote-hub]: Read in the firmware.
+[^t-hub-provisioning]: Read in the firmware.
 [^unchecked]: Not checked.

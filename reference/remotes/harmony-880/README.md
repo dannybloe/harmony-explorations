@@ -52,7 +52,7 @@ the configuration read off it.[^t-harmony-880] The two application images differ
 | [usb.md](usb.md) | its identity on the cable |
 | [misc.md](misc.md) | the rest |
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)

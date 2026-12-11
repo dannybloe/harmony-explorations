@@ -18,5 +18,5 @@ What a log entry means is not read here.[^t-785-first-read]
 
 * Data memory: where the 785's build keeps the key held and the clock.[^unchecked]
 
-[^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
+[^t-785-first-read]: Measured on a unit.
 [^unchecked]: Not checked.

@@ -83,5 +83,5 @@ Bluetooth, driving the light, restarting, factory resetting, updating, and the f
 The project's own rule, that a hub is read only until a path has its own approval and its own rail, applies to
 every command in the acting list.
 
-[^t-hub-hardware]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-hardware]: Read in the firmware.
 [^unchecked]: Not checked.

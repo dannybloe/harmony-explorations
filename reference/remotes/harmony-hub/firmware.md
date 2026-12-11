@@ -19,5 +19,5 @@ what is the hub's own.
 
 [^r-hub-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
-[^t-hub-platform]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-platform]: Read in the firmware.
 [^unchecked]: Not checked.

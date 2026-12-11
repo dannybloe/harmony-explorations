@@ -42,7 +42,7 @@ files are against an 885's block.[^t-version-880]
 * Any command beyond the reads, the clock over `READ_MISC` selector 7 and the staged install status among
   them.[^unchecked]
 
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^t-version-880]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^s113]: Read in the firmware. [Section 113](../../../archive/findings.md#s113)

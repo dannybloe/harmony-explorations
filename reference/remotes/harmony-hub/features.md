@@ -33,8 +33,8 @@ Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.
 * Any of it on a unit[^unchecked].
 * The device and favourite limits Logitech's service states for skin 106[^unchecked].
 
-[^t-hub-provisioning]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-network]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-automation]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-provisioning]: Read in the firmware.
+[^t-hub-hardware]: Read in the firmware.
+[^t-hub-network]: Read in the firmware.
+[^t-hub-automation]: Read in the firmware.
 [^unchecked]: Not checked.

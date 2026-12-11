@@ -22,5 +22,5 @@ page](../../architectures/harmony-touch/favourites-and-settings.md#where-each-is
 
 [^r-elite-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^r-elite-reads]: Measured on a unit. The two reads its request channel carries for this model, each answered.
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^unchecked]: Not checked.

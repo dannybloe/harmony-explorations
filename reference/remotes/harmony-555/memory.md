@@ -12,6 +12,6 @@ configuration at `0x820000`, in the five 64 KiB blocks up to `0x870000`.[^t-harm
 * The memory map beyond those reads, the EEPROM, the processor's own flash and the unit identity's
   place.[^unchecked]
 
-[^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
-[^t-harmony-555-c]: Measured in configurations. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
+[^t-harmony-555]: Measured on a unit.
+[^t-harmony-555-c]: Measured in configurations.
 [^unchecked]: Not checked.

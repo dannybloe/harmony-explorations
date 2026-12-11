@@ -68,13 +68,13 @@ remote's number and the templates' agree, where on the Touch and the Elite they 
 * Anything about a hub on the network, measured rather than read in its image[^unchecked].
 * What its request channel answers over the cable[^unchecked].
 
-[^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-hub-hardware]: Read in the firmware.
+[^t-remote-hub]: Read in the firmware.
 [^r-hub-sysinfo]: Measured on a unit. Its USB descriptor, and its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
-[^t-touch-arch-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
+[^t-touch-arch-client]: Stated by Logitech, in their client.
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
-[^t-hub-network]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-network]: Read in the firmware.
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
 [^s135]: Stated by Logitech, in their client. [Section 135](../../../archive/findings.md#s135)
-[^t-hub-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
+[^t-hub-package]: Stated by Logitech.
 [^unchecked]: Not checked.

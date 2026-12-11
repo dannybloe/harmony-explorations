@@ -15,6 +15,6 @@ other files, and a kind of note that recurs gets a file of its own.
 
 * Nothing in this file is a claim about a hub beyond the cited sources[^unchecked].
 
-[^t-touch-arch-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
-[^t-hub-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
+[^t-touch-arch-client]: Stated by Logitech, in their client.
+[^t-hub-package]: Stated by Logitech.
 [^unchecked]: Not checked.

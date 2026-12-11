@@ -63,4 +63,4 @@ fixed in the hub, so a hub cut off from the service cannot find an update on its
 already in the cache is entirely local[^t-hub-provisioning]. So a local stand in for the service would have to
 answer the hub's question of where to download from, and the apply would then work as it always does.
 
-[^t-hub-provisioning]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-provisioning]: Read in the firmware.

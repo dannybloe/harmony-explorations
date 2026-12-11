@@ -19,8 +19,8 @@ The program a Harmony 515 runs. How the images are laid out and installed is the
 * Whether safe mode on this model destroys the application as it does on the Harmony 525; it is not to
   be entered to find out.[^unchecked]
 
-[^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
-[^t-harmony-515-c]: Measured in configurations. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
+[^t-harmony-515]: Measured on a unit.
+[^t-harmony-515-c]: Measured in configurations.
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
 [^r-restart-arm]: Read in the firmware. The application stored in its flash: `WRITE_MISC` selector `0x0A`'s arm, setting the command state to `0x0B` and queueing `3F` with `0xC0` ORed with the type and the entry point and then `07 FFF5`, and the move to state `0x0C` for `07 FFF5`, the same instructions as in the Harmony 525's application 3.0.

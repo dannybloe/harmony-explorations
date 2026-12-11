@@ -265,20 +265,20 @@ MyHarmony holds no learn template for these models[^unchecked].
 [^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^s116]: Read in the firmware. [Section 116](../../../archive/findings.md#s116)
 [^unchecked]: Not checked.
-[^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
-[^t-arch8-read]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-arch8-usb]: Measured on a unit.
+[^t-arch8-read]: Read in the firmware.
+[^t-harmony-880]: Measured on a unit.
 [^t-version-880]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-usbdesc]: Measured on a unit. [The test](../../../tests/usb_protocol/test_usbdesc.py)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
-[^t-885-reads]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_reads.py)
-[^t-885-flash]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
-[^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
-[^t-885-end-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
-[^t-885-first-write]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_first_config_write.py)
+[^t-885-boot]: Read in the firmware.
+[^t-885-reads]: Read in the firmware.
+[^t-885-flash]: Read in the firmware.
+[^t-885-end]: Read in the firmware.
+[^t-885-end-client]: Stated by Logitech, in their client.
+[^t-885-first-write]: Measured on a unit.
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
-[^t-885-log]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_log_area.py)
-[^t-885-on-a-unit]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_bench_reads.py)
+[^t-885-log]: Read in the firmware.
+[^t-885-on-a-unit]: Measured on a unit.
 [^t-read-profile]: Measured in configurations. [The test](../../../packages/remote/test/read/read.test.ts)
 [^t-version-885]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-version-file]: Measured in configurations. [The test](../../../packages/remote/test/read/compatibility.test.ts)

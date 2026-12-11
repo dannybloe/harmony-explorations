@@ -51,6 +51,6 @@ The shared engine, its request API and the configuration documents are the gener
 [the API](../api/README.md), [the firmware](../firmware.md), and the platform
 [on the cable](../usb.md).
 
-[^t-hub-platform]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-system]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-hub-hardware]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-platform]: Read in the firmware.
+[^t-hub-system]: Read in the firmware.
+[^t-hub-hardware]: Read in the firmware.

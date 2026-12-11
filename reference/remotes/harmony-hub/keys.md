@@ -18,7 +18,7 @@ Generated from `REMOTES` in `packages/silhouettes/bin/remotes.ts` by `make remot
 
 * Whether the case carries a button of any kind, such as a reset[^unchecked].
 
-[^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^t-hub-network]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-hardware]: Read in the firmware.
+[^t-remote-hub]: Read in the firmware.
+[^t-hub-network]: Read in the firmware.
 [^unchecked]: Not checked.

@@ -13,6 +13,6 @@ in a file of its own, [the hub's system](../../architectures/harmony-touch/hub/s
 * How the writable storage is mounted, and whether a saved network outlives a power cycle[^unchecked].
 * The flash fitted[^unchecked].
 
-[^t-hub-system]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-system]: Read in the firmware.
 [^r-hub-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^unchecked]: Not checked.

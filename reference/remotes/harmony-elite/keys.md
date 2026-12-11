@@ -35,5 +35,5 @@ hub](../../architectures/harmony-touch/remote-and-hub.md#how-a-remote-drives-its
 * A long press per key, and which keys repeat[^unchecked].
 
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^unchecked]: Not checked.

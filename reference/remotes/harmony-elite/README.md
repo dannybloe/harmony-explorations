@@ -73,12 +73,12 @@ checked[^unchecked].
 * Whether the file served for skin 111 is byte for byte the Touch's: that was measured for the files served for
   skins 99 and 112 only[^s196][^unchecked].
 
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^r-elite-sysinfo]: Measured on a unit. Its USB descriptor, and its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^r-elite-reads]: Measured on a unit. The two reads its request channel carries for this model, the provisioning information and the tags of its stored configuration, each answered.
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
-[^t-touch-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_image.py)
-[^t-touch-arch-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
+[^t-touch-package]: Stated by Logitech.
+[^t-touch-arch-client]: Stated by Logitech, in their client.
 [^unchecked]: Not checked.

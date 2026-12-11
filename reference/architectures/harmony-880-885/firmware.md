@@ -306,26 +306,26 @@ No Logitech package of this firmware is known; the images were read off remotes 
 [^s7]: Stated by Logitech. [Section 7](../../../archive/findings.md#s7)
 [^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)
 [^unchecked]: Not checked.
-[^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-arch8-usb]: Measured on a unit.
+[^t-harmony-880]: Measured on a unit.
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
-[^t-885-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
-[^t-885-boot-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
+[^t-885-boot]: Read in the firmware.
+[^t-885-keys-u]: Measured on a unit.
+[^t-885-boot-client]: Stated by Logitech, in their client.
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^t-885-start-corpus]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^t-885-start-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
-[^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
+[^t-885-end]: Read in the firmware.
 [^t-885-actions]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_actions.py)
 [^t-885-actions-corpus]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_actions.py)
 [^t-885-queue]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_queue.py)
-[^t-885-state]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_state.py)
-[^t-885-number-sender]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_number_sender.py)
-[^t-885-infrared]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_infrared.py)
+[^t-885-state]: Read in the firmware.
+[^t-885-number-sender]: Read in the firmware.
+[^t-885-infrared]: Read in the firmware.
 [^t-885-delay]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_delay.py)
-[^t-885-screens]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_screens.py)
-[^t-885-slots]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_slots.py)
-[^t-885-parameters]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_parameters.py)
-[^t-885-timers]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_timers.py)
-[^t-885-stamp]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_stamp.py)
+[^t-885-screens]: Read in the firmware.
+[^t-885-slots]: Read in the firmware.
+[^t-885-parameters]: Read in the firmware.
+[^t-885-timers]: Read in the firmware.
+[^t-885-stamp]: Read in the firmware.
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)

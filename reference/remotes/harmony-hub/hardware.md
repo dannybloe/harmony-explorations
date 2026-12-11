@@ -17,6 +17,6 @@ unit stated about itself.
 
 * The board, the flash and the radios, on a unit[^unchecked].
 
-[^t-hub-system]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-system]: Read in the firmware.
 [^r-hub-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^unchecked]: Not checked.

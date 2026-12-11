@@ -64,8 +64,8 @@ the reference.
 ## Still open after the clean up
 
 - The reference pages of the remotes outside the release, the Harmony 525, 515, 555, 720, 785, 880, 885 and 890 and
-  the pages their groups share, are in the old form: footnotes, and 182 links to Python tests that are gone, which
-  a strict build of the website reports.
+  the pages their groups share, are in the old form, with footnotes. The links they held to Python tests that are
+  gone are removed, so the website builds in its strict form.
 - Three documents in `docs/` are written the old way and still pointed at: `recipe.md` by the SDK's guide as the
   one description of the document format, `adding-a-device.md` by two write scripts for its recovery steps, and
   `README.md`, the long page on where things are, by three skills.

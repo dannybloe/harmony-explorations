@@ -17,5 +17,5 @@ other files, and a kind of note that recurs gets a file of its own.
 * Nothing in this file is a claim about a remote beyond the cited sources[^unchecked].
 
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
-[^t-touch-arch-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_architecture.py)
+[^t-touch-arch-client]: Stated by Logitech, in their client.
 [^unchecked]: Not checked.

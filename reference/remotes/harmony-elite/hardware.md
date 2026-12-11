@@ -21,7 +21,7 @@ the program is not a part on the board, so which of them an Elite carries is not
 * The board, the flash, the panel, the cell and the transmitters[^unchecked].
 * The radio it pairs with its hub over, on a unit[^unchecked].
 
-[^t-touch-image]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_image.py)
+[^t-touch-image]: Read in the firmware.
 [^r-elite-sysinfo]: Measured on a unit. Its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
-[^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
+[^t-remote-hub]: Read in the firmware.
 [^unchecked]: Not checked.

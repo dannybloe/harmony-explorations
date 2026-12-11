@@ -49,4 +49,4 @@ its way in. Its own job is only to look for gateways on the local network, which
 the misuse is a separate matter, out of scope here and refused by the project's rails, and is named only so a
 reader knows the command has that history[^t-hub-automation].
 
-[^t-hub-automation]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-automation]: Read in the firmware.

@@ -25,6 +25,6 @@ byte at offset 2, on both remotes.[^t-785-first-read]
 * The write end, the cache drop and the restart, and the staged install status, in application 4.5; the
   bootloaders' refusal of an erase or a write below `0x010000`; and which bootloader Logitech shipped when.[^unchecked]
 
-[^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
+[^t-785-first-read]: Measured on a unit.
+[^t-885-boot]: Read in the firmware.
 [^unchecked]: Not checked.

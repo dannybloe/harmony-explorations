@@ -77,4 +77,4 @@ is an experiment to be approved, not a step taken unasked. The planned sequence,
 network channel and a written prediction before anything is sent, is the project's plan for this and is not
 part of the reference.
 
-[^t-hub-network]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_hub_firmware.py)
+[^t-hub-network]: Read in the firmware.

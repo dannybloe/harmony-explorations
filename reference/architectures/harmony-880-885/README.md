@@ -95,10 +95,10 @@ Read in the 880's and 885's firmware images, or counted over the configurations,
 [^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)
 [^s284]: Read in the firmware. [Section 284](../../../archive/findings.md#s284)
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
-[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-harmony-880]: Measured on a unit.
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^t-885-start-corpus]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
-[^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
+[^t-885-boot]: Read in the firmware.
 [^t-printing-720]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-printing-880pro]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-side-keys]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)

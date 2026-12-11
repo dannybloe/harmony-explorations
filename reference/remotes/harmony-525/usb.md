@@ -52,7 +52,7 @@ safe mode from the application: only the product string does.[^s118]
 * A learn capture.[^unchecked]
 
 [^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
-[^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
+[^t-harmony-515]: Measured on a unit.
 [^s195]: Measured on a unit. [Section 195](../../../archive/findings.md#s195)
 [^s118]: Measured on a unit. [Section 118](../../../archive/findings.md#s118)
 [^s268]: Measured on a unit. [Section 268](../../../archive/findings.md#s268)
