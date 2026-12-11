@@ -1,6 +1,6 @@
 # Simplify: code as the truth, one matrix, one page of rules
 
-Status: open. Work happens on the branch `simplify`; `main` stays as it was until the result is accepted.
+Status: merged into `main`. What is still open is listed at the end.
 
 ## Where this ends
 
