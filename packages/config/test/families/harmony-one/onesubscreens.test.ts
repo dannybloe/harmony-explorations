@@ -6,9 +6,11 @@
  * opens the first page, so a subscreen opened from a subscreen is as safe as one opened from the screen,
  * `reference/config-format/modes-and-keys.md`, "Entering a mode".
  *
- * **What is claimed, on the Harmony One's test setup from the references, with nothing attached and no archive**: the
- * Denon receiver's screen organised as a person would, Mute and two entries opening Inputs and Sound, Inputs holding
- * six inputs and an entry opening Tuner, so two pages, and an activity's working screen with an entry opening Extra.
+ * **What is claimed, on the Harmony One's shared document of keys, screens and activities arranged by hand**,
+ * `test/references/shared/one-arranged.json`, built once for every test that reads it: the Denon receiver's screen
+ * organised as a person would, Mute and two entries opening Inputs and Sound, Inputs holding six inputs and an entry
+ * opening Tuner, so two pages; the plasma's screen with an entry opening a page named too wide for its title, which
+ * opens a page Teletext; and TV kijken's working screen with an entry opening Extra.
  * Read back off the built file through the family's screen readers alone, `oneScreenItems` for the pads sending a
  * command, `oneOpenedScreens` for the pads opening a screen, `oneWaysBack` for the left key and `onePageTitles`:
  *
@@ -30,20 +32,22 @@
  *
  * **The calibration**: Logitech's compile of a Harmony One with favourite channels, read by the same readers, has the
  * same shape: the working screen's left key entering the favourites page and the page's left key going back, "Commands".
- * **The control**: the same document stating no subscreen opens no screen from any pad of a device page or working
- * screen. That a document stating none builds byte for byte as before is the references' fingerprints,
- * `test/recipe/references.test.ts`.
+ * **The control**: the test setup the document is made from, as its reference builds it, states no subscreen and
+ * opens no screen from any pad of a device page or working screen. That a document stating none builds byte for byte
+ * as before is the references' fingerprints, `test/recipe/references.test.ts`.
+ *
+ * The composed path's own test composes the document itself, since it measures the file before the look is placed: cut
+ * to TV kijken and its three devices, which hold the Denon's subscreens and the activity's.
  *
  * Scope: the Harmony One, skin 54, the test setup's. No remote has shown a subscreen yet.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { require_, skipUnless } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
-  activityScreens, buildFromRecipe, type Container, deviceListRows, deviceModeMaps, devices, parse, payloadOf,
+  activityScreens, type Container, deviceListRows, deviceModeMaps, devices, parse, payloadOf, type Recipe,
 } from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
@@ -56,51 +60,30 @@ import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
 import type { CatalogueSource } from '../../../src/catalogue/catalogue.ts';
 import { ONE_BUILT, oneBuiltBytes } from '../../../src/families/harmony-one/builders.ts';
 import { buildEmptyOneConfiguration } from '../../../src/families/harmony-one/empty.ts';
+import {
+  referenceBuilt, referenceCutTo, sharedBuilt, sharedDocument,
+} from '../../references/shared.ts';
 
 type Json = any;
-const REFERENCES = new URL('../../references/', import.meta.url);
 const BUILT_AT = '2026-11-09T12:00:00';
 
-/** The Harmony One's test setup, the Denon its third device and the first activity the one given a subscreen. */
-function organised(subscreens: boolean): Json {
+/** The plasma's page of a person's own whose name is too wide for its title, as the shared document names it. */
+const LONG = 'Extras of the plasma upstairs';
 
-  const json = JSON.parse(readFileSync(new URL('one-test.json', REFERENCES), 'utf8'));
-  const denon = json.devices[2];
-  const activity = json.activities[0];
-  const of = (command: string): Json => ({ device: 'Denon', command });
+/** The shared document, as its file states it. */
+const arrangedDocument = (): Json => sharedDocument('one-arranged');
 
-  assert.equal(denon.name, 'Denon');
-  if (!subscreens) {
-    denon.screen = [of('Mute'), of('InputCbl/Sat'), of('ModeMovie')];
-    return json;
+/** The shared document's build, parsed once for the tests of this file, and the names the build cut. */
+let arrangedOnce: { readonly c: Container; readonly cut: readonly Json[] } | undefined;
+
+function arranged(): { readonly c: Container; readonly cut: readonly Json[] } {
+
+  if (arrangedOnce === undefined) {
+    const built = sharedBuilt('one-arranged');
+    arrangedOnce = { c: parse(built.bytes), cut: built.cutNames };
   }
 
-  denon.screen = [of('Mute'), { subscreen: 'Inputs' }, { subscreen: 'Sound' }];
-  denon.subscreens = [
-    {
-      name: 'Inputs',
-      screen: [
-        of('InputCbl/Sat'), of('InputGame1'), of('InputMediaPlayer'), of('InputBluetooth'), of('InputBlu-ray'), of('InputAux1'),
-        { subscreen: 'Tuner' },
-      ],
-    },
-    { name: 'Tuner', screen: [of('InputTuner')] },
-    { name: 'Sound', screen: [of('ModeMovie'), of('ModeMusic'), of('ModeStereo')] },
-  ];
-  activity.screen = [...(activity.screen ?? []), { subscreen: 'Extra' }];
-  activity.subscreens = [{ name: 'Extra', screen: [of('ModeMovie')] }];
-
-  return json;
-
-}
-
-/** The configuration built from a document, our record left out, and the names the build cut. */
-function builtWithCuts(json: Json): { readonly c: Container; readonly cut: readonly Json[] } {
-
-  const result = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(result.kind, 'configuration', JSON.stringify(result).slice(0, 2000));
-
-  return { c: parse((result as { bytes: Uint8Array }).bytes), cut: result.cutNames };
+  return arrangedOnce;
 
 }
 
@@ -130,9 +113,16 @@ function sends(c: Container, mode: number, names: readonly string[]): void {
 
 test('a Harmony One\'s subscreens are modes of their own, opened from a touch and left from the left key below the screen, with the keys of the screen they hang under', () => {
 
-  const json = organised(true);
-  const { c, cut } = builtWithCuts(json);
+  const json = arrangedDocument();
+  const { c, cut } = arranged();
   const records = modeRecords(c) ?? [];
+
+  // The case is the shared document's: the Denon's screen and its three pages, and TV kijken's Extra.
+  const stated = json.devices.find((one: Json) => one.name === 'Denon');
+  assert.deepEqual(stated.screen, [{ device: 'Denon', command: 'Mute' }, { subscreen: 'Inputs' }, { subscreen: 'Sound' }]);
+  assert.deepEqual(stated.subscreens.map((one: Json) => [one.name, one.screen.length]), [['Inputs', 7], ['Tuner', 1], ['Sound', 3]]);
+  assert.deepEqual(json.activities[0].subscreens, [{ name: 'Extra', screen: [{ device: 'Denon', command: 'ModeMovie' }] }]);
+
   const denon = deviceMode(c, 'Denon');
   const [inputs, tuner, sound] = [denon + 1, denon + 2, denon + 3];
 
@@ -157,7 +147,8 @@ test('a Harmony One\'s subscreens are modes of their own, opened from a touch an
   assert.deepEqual(onePageTitles(c, inputs), ['Inputs', 'Inputs']);
   assert.deepEqual(onePageTitles(c, tuner), ['Tuner']);
   assert.deepEqual(onePageTitles(c, sound), ['Sound']);
-  assert.deepEqual(cut, []);
+  // None of them is among the names the build cut: the one it cut is the plasma's page, which the test below reads.
+  assert.deepEqual(cut.map((one) => [one.name, one.subscreen]), [['Plasma', LONG]]);
 
   // Every subscreen keeps the Denon's keys; the device lists lead to the Denon's own screen alone, which the inventory
   // reads as its device mode.
@@ -180,8 +171,9 @@ test('a Harmony One\'s subscreens are modes of their own, opened from a touch an
   assert.deepEqual(keysOf(c, extra), keysOf(c, working));
 
 
-  // The control: stating no subscreen, no pad of a device page or a working screen opens a screen.
-  const plain = builtWithCuts(organised(false)).c;
+  // The control: the test setup as its reference builds it states no subscreen, and no pad of a device page or a
+  // working screen of it opens a screen.
+  const plain = parse(referenceBuilt('one-test').bytes);
   const screens = [...devices(plain).flatMap((one) => (one.mode === undefined ? [] : [one.mode])), ...(activityScreens(plain)?.screens.values() ?? [])];
   assert.deepEqual(screens.flatMap((mode) => oneOpenedScreens(plain, mode)), []);
 
@@ -191,7 +183,8 @@ test('the composed path rebuilds a Harmony One\'s subscreens byte for byte with 
 
   // The setup as the build composes it, before it is placed: measured on the finished file with no memory of the path,
   // each part described, rebuilt and held to the file byte for byte, `oneBuiltBytes`.
-  const recipe = readRecipe(organised(true));
+  // Cut to TV kijken, whose devices are the television, the box and the Denon: every subscreen read here.
+  const recipe = readRecipe(referenceCutTo(arrangedDocument() as Recipe, ['TV kijken']));
   const empty = buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT, blend: false });
   const out = composeSetup(asLaidOut(recipe, 54), { donor: empty.bytes, builtAt: BUILT_AT, archive: carriedCatalogue(recipe, undefined) as CatalogueSource });
   const c = out.container;
@@ -199,6 +192,8 @@ test('the composed path rebuilds a Harmony One\'s subscreens byte for byte with 
   const records = modeRecords(c) ?? [];
   const denon = deviceMode(c, 'Denon');
   const extra = oneOpenedScreens(c, activityScreens(c)?.screens.get(1) as number).find((one) => one.label === 'Extra')?.mode as number;
+  assert.deepEqual(oneOpenedScreens(c, denon).map((one) => one.label), ['Inputs', 'Sound']);
+  assert.notEqual(extra, undefined);
   const ownerOf = (address: number): string | undefined => ONE_BUILT[(owners[c.blobOffsetOf(address) as number] as number) - 1];
 
   // Every page of each subscreen, its program and its list, is the device pages' or the activity screens' own.
@@ -211,29 +206,39 @@ test('the composed path rebuilds a Harmony One\'s subscreens byte for byte with 
 
 test('a Harmony One subscreen\'s name too wide for its title is cut short with two dots and reported, and its way back cut to the key below the screen', () => {
 
-  const long = 'Inputs of the receiver downstairs';
-  const json = organised(true);
-  const denonJson = json.devices[2];
+  // The plasma's screen in the shared document: Aspect, 3D and an entry opening the page named too wide, which holds
+  // three commands and an entry opening Teletext.
+  const plasmaJson = arrangedDocument().devices.find((one: Json) => one.name === 'Plasma');
+  assert.deepEqual(plasmaJson.screen.at(-1), { subscreen: LONG });
+  assert.deepEqual(plasmaJson.subscreens.map((one: Json) => one.name), [LONG, 'Teletext']);
+  assert.deepEqual(plasmaJson.subscreens[0].screen.at(-1), { subscreen: 'Teletext' });
 
-  denonJson.screen[1] = { subscreen: long };
-  denonJson.subscreens[0].name = long;
-  const { c, cut } = builtWithCuts(json);
-  const denon = deviceMode(c, 'Denon');
-  const inputs = denon + 1;
-  const tuner = denon + 2;
-  const title = onePageTitles(c, inputs)[0]!;
+  const { c, cut } = arranged();
+  const plasma = deviceMode(c, 'Plasma');
+  const extras = plasma + 1;
+  const teletext = plasma + 2;
+  const title = onePageTitles(c, extras)[0]!;
 
-  assert.ok(title.endsWith('..') && long.startsWith(title.slice(0, -2)) && title.length < long.length, `Inputs' title ${title}`);
-  assert.deepEqual(onePageTitles(c, inputs), [title, title]);
-  assert.deepEqual(cut.filter((one) => one.place === 'subscreen-title'), [
-    { owner: 'device', ...(denonJson.id === undefined ? {} : { id: denonJson.id }), name: 'Denon', place: 'subscreen-title', drawn: [title], subscreen: long },
+  // The pad that opens it draws the whole name, on its lines; the title, one line, the longest start that fits.
+  assert.deepEqual(oneOpenedScreens(c, plasma), [{ label: LONG, mode: extras }]);
+  assert.ok(title.endsWith('..') && LONG.startsWith(title.slice(0, -2)) && title.length < LONG.length, `the page's title ${title}`);
+  assert.deepEqual(onePageTitles(c, extras), [title]);
+  assert.deepEqual(cut, [
+    { owner: 'device', ...(plasmaJson.id === undefined ? {} : { id: plasmaJson.id }), name: 'Plasma', place: 'subscreen-title', drawn: [title], subscreen: LONG },
   ]);
+  assert.deepEqual(oneWaysBack(c, extras), [{ label: '<Plasma', mode: plasma }]);
 
-  // Tuner's way back names the subscreen it goes back to after the mark, cut short to the key below the screen.
-  const back = oneWaysBack(c, tuner)[0]!;
-  assert.equal(back.mode, inputs);
-  assert.ok(back.label.startsWith('<') && back.label.endsWith('..'), `Tuner's way back ${back.label}`);
-  assert.ok(long.startsWith(back.label.slice(1, -2)) && back.label.length - 1 < title.length, `Tuner's way back ${back.label}`);
+  // Teletext's way back names the subscreen it goes back to after the mark, cut short to the key below the screen.
+  assert.deepEqual(oneOpenedScreens(c, extras), [{ label: 'Teletext', mode: teletext }]);
+  const back = oneWaysBack(c, teletext)[0]!;
+  assert.equal(back.mode, extras);
+  assert.ok(back.label.startsWith('<') && back.label.endsWith('..'), `Teletext's way back ${back.label}`);
+  assert.ok(LONG.startsWith(back.label.slice(1, -2)) && back.label.length - 1 < title.length, `Teletext's way back ${back.label}`);
+
+  // The control: a page whose name fits, the Denon's Inputs, is titled whole and its way back drawn whole.
+  const denon = deviceMode(c, 'Denon');
+  assert.deepEqual(onePageTitles(c, denon + 2), ['Tuner']);
+  assert.deepEqual(oneWaysBack(c, denon + 2), [{ label: '<Inputs', mode: denon + 1 }]);
 
 });
 

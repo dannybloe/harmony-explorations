@@ -92,16 +92,6 @@ function organised(reference: string, subscreens: boolean, sound?: string): Json
 
 }
 
-/** The configuration built from a document, our record left out. */
-function built(json: Json): Container {
-
-  const result = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(result.kind, 'configuration');
-
-  return parse((result as { bytes: Uint8Array }).bytes);
-
-}
-
 /** The modes of the run: the Denon's own screen, its three subscreens, the working screen and its Extra. */
 function modesOf(c: Container): Record<'denon' | 'inputs' | 'tuner' | 'sound' | 'working' | 'extra', number> {
 
@@ -267,15 +257,16 @@ test('a colour too light for white text is refused by the check and the build in
 test('a Harmony 600\'s, 665\'s and 700\'s subscreens are drawn in their own colours alike, the 600\'s one grey going lighter', slow(), () => {
 
   // The Harmony 600 draws every state in one grey, rgb(33 32 33), so darker would hardly show and Inputs is lighter.
-  const h600 = built(organised('h600-five', true));
-  const grey = shaded(h600, 'h600-five', '#212021', '#212021');
+  // Each read off the remote's shared document of arranged screens. The Harmony 600's states no colour for a page.
+  const h600 = parse(sharedBuilt('h600-arranged').bytes);
+  const grey = shaded(h600, 'h600-arranged', '#212021', '#212021');
   assert.equal(colourOf(h600, grey.inputs), '#636163');
   assert.ok(contrastWithWhite(colourOf(h600, grey.inputs))! < contrastWithWhite('#212021')!, 'lighter than the grey');
 
-  shaded(built(organised('h665-test', true)), 'h665-test', '#b52039', '#1024c6');
+  shaded(parse(sharedBuilt('h665-arranged').bytes), 'h665-arranged', '#b52039', '#1024c6');
   // The 700's test setup is in the bench test colours, which the shades follow.
   const bright = JSON.parse(readFileSync(new URL('h700-test-bright.json', REFERENCES), 'utf8'));
   const [device, activity] = [bright.choices.stateColours.device, bright.choices.stateColours.activity] as [number, number];
-  shaded(built(organised('h700-test-bright', true)), 'h700-test-bright', hexOf(device), hexOf(activity));
+  shaded(parse(sharedBuilt('h700-arranged').bytes), 'h700-arranged', hexOf(device), hexOf(activity));
 
 });

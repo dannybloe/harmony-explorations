@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ONE_FAMILY, require_, sampled, skipUnless, slow } from '@freeharmony-sdk/lab';
 import { type Container, parse } from '../../../src/index.ts';
-import { buildFromRecipe, builtDigest, readRecipe } from '../../../src/node.ts';
+import { builtDigest, readRecipe } from '../../../src/node.ts';
 import { composeSetup, layOutContainer, takeApart } from '../../../src/build.ts';
 import { handlerSets, modeRecords, screenProgram, taggedList } from '../../../src/internal.ts';
 import { activityBindings } from '../../../src/inventory/activities.ts';
@@ -70,6 +70,8 @@ import {
   withOneHelpScreens,
 } from '../../../src/families/harmony-one/helpscreens.ts';
 import '../../../src/support/resources.node.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceBuilt } from '../../references/shared.ts';
 
 /** The one Harmony One compile in Dutch, whose screens draw Logitech's Dutch words. */
 const DUTCH = 'one_friend_asfound_config';
@@ -356,7 +358,6 @@ test('a description of Logitech\'s chain with two questions swapped, a name chan
 
 const REFERENCES = fileURLToPath(new URL('../../references/', import.meta.url));
 const ONE_TEST = (): unknown => JSON.parse(readFileSync(join(REFERENCES, 'one-test.json'), 'utf8')) as unknown;
-const ACCOUNT = JSON.parse(readFileSync(join(REFERENCES, 'john-doe-account.json'), 'utf8')) as unknown;
 const REFERENCE = (JSON.parse(readFileSync(join(REFERENCES, 'references.json'), 'utf8')) as { name: string; builtAt: string; sha256: string }[])
   .find((one) => one.name === 'one-test')!;
 
@@ -415,31 +416,26 @@ test('the test setup\'s five activities built with their help read back as five 
 test('a document built as it comes carries every activity\'s help and is its reference\'s build, the same as asking for it, and leaving it out is the build from before the help: the control',
      slow(), () => {
 
-  const plain = buildFromRecipe(ONE_TEST(), { builtAt: REFERENCE.builtAt, account: ACCOUNT as never });
+  // The document as it comes is its reference's own build, the one every test that reads the test setup asks for.
+  const plain = referenceBuilt('one-test');
   assert.equal(builtDigest(plain), REFERENCE.sha256);
 
-  // Asking for it is the default, byte for byte.
-  const asked = buildFromRecipe(ONE_TEST(), {
-    builtAt: REFERENCE.builtAt,
-    account: ACCOUNT as never,
-    activityHelp: true,
-  });
+  // Asking for it is the default, byte for byte. A build with an option stated is this file's own, made once and
+  // kept, `../../references/built.ts`.
+  const asked = builtConfiguration(ONE_TEST(), { builtAt: REFERENCE.builtAt, activityHelp: true });
   assert.equal(builtDigest(asked), REFERENCE.sha256);
+  assert.deepEqual(asked.bytes, plain.bytes);
 
   // Left out, the build is the one the reference held before the help was built by default, the fingerprint the
   // spare Harmony One's test setup ran at, so the help is the whole of what moved it.
-  const leftOut = buildFromRecipe(ONE_TEST(), {
-    builtAt: REFERENCE.builtAt,
-    account: ACCOUNT as never,
-    activityHelp: false,
-  });
+  const leftOut = builtConfiguration(ONE_TEST(), { builtAt: REFERENCE.builtAt, activityHelp: false });
   assert.equal(builtDigest(leftOut), 'ac4be8b8cf1f7b4e13d0b3bbcfafc90fbf518dbd4271fd9d7608efc1d7d40c65');
 
-  assert.equal(oneActivityHelpChains(parse((plain as { bytes: Uint8Array }).bytes)).length, 5);
-  assert.equal(oneActivityHelpChains(parse((leftOut as { bytes: Uint8Array }).bytes)).length, 0);
+  assert.equal(oneActivityHelpChains(parse(plain.bytes)).length, 5);
+  assert.equal(oneActivityHelpChains(parse(leftOut.bytes)).length, 0);
 
   // What the help costs the test setup, the figure the reference quotes: without it, then with it.
-  const sizes = [leftOut, plain].map((one) => (one as { bytes: Uint8Array }).bytes.length);
+  const sizes = [leftOut, plain].map((one) => one.bytes.length);
   assert.deepEqual(sizes, [960405, 982977]);
 
 });

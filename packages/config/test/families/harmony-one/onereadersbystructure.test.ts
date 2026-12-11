@@ -53,10 +53,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { ONE_FAMILY, require_, sampled, skipUnless } from '@freeharmony-sdk/lab';
-import { buildFromRecipe, recipe } from '../../../src/node.ts';
+import { buildFromRecipe } from '../../../src/node.ts';
 import { type Container, parse } from '../../../src/container/gspm.ts';
 import { modeRecords } from '../../../src/container/sections.ts';
 import { screenProgram } from '../../../src/screens/screen.ts';
@@ -79,24 +78,40 @@ import {
 } from '../../../src/families/harmony-one/fixedscreens.ts';
 import { checkOneClockHeader, oneClockHeaderEntries, oneClockHours } from '../../../src/families/harmony-one/clockheader.ts';
 import '../../../src/support/resources.node.ts';
+import { referenceBuilt, referenceBuiltAt, referenceDocument } from '../../references/shared.ts';
 
 type Json = any;
 
 const DUTCH = 'one_friend_asfound_config';
 const ENGLISH = ONE_FAMILY.full.filter((name) => name !== DUTCH);
-const REFERENCES = new URL('../../references/', import.meta.url);
-const reference = (name: string): Json => JSON.parse(readFileSync(new URL(`${name}.json`, REFERENCES), 'utf8'));
-const SOURCES = { builtAt: '2026-11-15T09:00:00' };
-
 /** The test's own language, a code no language has. */
 const TEST = 'zz';
 
-/** What a reference builds to, in the language its document is given. */
+/** The references' own builds, in English, each parsed once for the tests of this file. */
+const ENGLISH_BUILDS = new Map<string, Container>();
+
+/**
+ * What a reference builds to, in the language its document is given.
+ *
+ * In English it is the reference's own build, the one its fingerprint is of, made once for every test that reads it,
+ * `referenceBuilt`. In the test's own language it is built here each time and never kept: that language is entered in
+ * the family's table for the length of a call, `withLanguage`, which the key a build is kept under cannot see, so a
+ * kept build would be handed to a later run whose table holds other words.
+ */
 function built(name: string, language?: string): Container {
 
-  const json = reference(name);
-  if (language !== undefined) json.language = language;
-  const result = buildFromRecipe(recipe.open(json), SOURCES);
+  if (language === undefined) {
+    let english = ENGLISH_BUILDS.get(name);
+    if (english === undefined) ENGLISH_BUILDS.set(name, english = parse(referenceBuilt(name).bytes));
+    return english;
+  }
+
+  const spoken = {
+    ...referenceDocument(name) as object,
+    language,
+  };
+  const result = buildFromRecipe(spoken, { builtAt: referenceBuiltAt(name) });
+
   assert.equal(result.kind, 'configuration', name);
 
   return parse((result as { bytes: Uint8Array }).bytes);

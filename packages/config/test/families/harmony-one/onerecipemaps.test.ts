@@ -49,7 +49,7 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
-  activities, buildFromRecipe, type Container, deviceModeMaps, devices, irGroups, keyCodes, parse, readRecipe,
+  activities, type Container, deviceModeMaps, devices, irGroups, keyCodes, parse, readRecipe,
 } from '../../../src/node.ts';
 import { handlerSets, infraredCodesPerList, modeRecords, taggedList } from '../../../src/internal.ts';
 import { deviceScreenItems, keyRulesIn } from '../../../src/build.ts';
@@ -63,6 +63,7 @@ import { ONE_ACTIVITY_KEYS } from '../../../src/families/harmony-one/keypadrules
 import { ONE_MAPS, oneActivityKeyWords, oneScreenEntryDraws } from '../../../src/families/harmony-one/recipemaps.ts';
 import { oneDrawsName } from '../../../src/families/harmony-one/screenitems.ts';
 import type { Recipe } from '../../../src/recipe/recipe.ts';
+import { builtConfiguration } from '../../references/built.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -260,9 +261,10 @@ function bothOf(json: Json): Both {
   const maps = mapsOfModel(recipe.model);
   assert.ok(maps !== undefined, 'the Harmony One states its maps');
   const answer = resolveMaps(maps.maps, maps.skin, recipe, carriedCatalogue(recipe)!);
-  const result = buildFromRecipe(json, { builtAt: BUILT_AT });
-  assert.equal(result.kind, 'configuration');
-  const c = parse((result as { bytes: Uint8Array }).bytes);
+  // Every build here is only read, so each is made once and kept, `../../references/built.ts`. The test setup's,
+  // as it comes at the moment its reference was recorded at, is its reference's own build, which the other files
+  // that read that setup ask for too, `referenceBuilt`.
+  const c = parse(builtConfiguration(json, { builtAt: BUILT_AT }).bytes);
   return { recipe, answer, c, built: builtMaps(c, recipe) };
 }
 
@@ -496,9 +498,7 @@ test('made up: a device whose stated screen holds two entries is built, and the 
   for (const [stated, expected] of [[2, [2, 4]], [6, [6, 4]]] as const) {
     const json: Json = { ...madeUpDocument(), version: 2 };
     json.devices[0].screen = ['Teletext', 'SubtitleLanguage', 'Menu', 'Info', 'Guide', 'Play'].slice(0, stated).map((command) => ({ device: 'Player', command }));
-    const result = buildFromRecipe(json, { builtAt: BUILT_AT });
-    assert.equal(result.kind, 'configuration');
-    const c = parse((result as { bytes: Uint8Array }).bytes);
+    const c = parse(builtConfiguration(json, { builtAt: BUILT_AT }).bytes);
     const entries = ['Player', 'Amp'].map((name) => deviceScreenItems(c, devices(c).find((one) => spoken(one.name) === name)!.group!).length);
     assert.deepEqual(entries, expected);
   }

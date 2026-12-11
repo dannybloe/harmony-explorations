@@ -204,13 +204,6 @@ function onFirstScreen(
 
 }
 
-/** TeletextSubtitle on the first activity's screen of `reference` built, and read back against the Plasma's page. */
-function teletextSubtitle(reference: string): void {
-  const built = buildFromRecipe(recipe.open(onFirstScreen(reference, 'TeletextSubtitle')), { builtAt: BUILT_AT });
-  assert.equal(built.kind, 'configuration');
-  teletextSubtitleRead(parse((built as { bytes: Uint8Array }).bytes), 'TV kijken', reference);
-}
-
 /** TeletextSubtitle on the screen of the activity `shownBy` of a configuration, read back against the Plasma's page. */
 function teletextSubtitleRead(
   c: Container,
@@ -249,14 +242,14 @@ test('on the Harmony 650, TeletextSubtitle on an activity\'s screen reads back a
   uncutRefused('h650-test');
 });
 
-test('built from the Harmony 700\'s reference, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it',
+test('on the Harmony 700, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it, off its shared document of arranged screens',
      slow(), () => {
-  teletextSubtitle('h700-test-bright');
+  teletextSubtitleRead(parse(sharedBuilt('h700-arranged').bytes), 'Plasma kijken', 'h700-arranged');
   uncutRefused('h700-test-bright');
 });
 
-test('built from the Harmony 600\'s reference, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it',
+test('on the Harmony 600, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it, off its shared document of arranged screens',
      slow(), () => {
-  teletextSubtitle('h600-five');
+  teletextSubtitleRead(parse(sharedBuilt('h600-arranged').bytes), 'Plasma kijken', 'h600-arranged');
   uncutRefused('h600-five');
 });

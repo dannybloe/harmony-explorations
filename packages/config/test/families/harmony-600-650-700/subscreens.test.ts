@@ -48,12 +48,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
-  buildFromRecipe, type Container, deviceListRows, deviceModeMaps, devices, parse, payloadOf,
+  type Container, deviceListRows, deviceModeMaps, devices, parse, payloadOf,
 } from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
@@ -69,56 +68,9 @@ import { ENTER_MODE } from '../../../src/inventory/inventory.ts';
 import { taggedList } from '../../../src/container/sections.ts';
 import { bitmapAt, pictureReference, screenProgram } from '../../../src/screens/screen.ts';
 import { contentKey } from '../../../src/screens/screencategories.ts';
-import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
+import { referenceBuilt, SHARED_REMOTES, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 type Json = any;
-const REFERENCES = new URL('../../references/', import.meta.url);
-const BUILT_AT = '2026-11-09T12:00:00';
-
-/** A reference's test setup, the Denon its third device and the first activity the one given a subscreen. */
-function organised(reference: string, subscreens: boolean): Json {
-
-  const json = JSON.parse(readFileSync(new URL(`${reference}.json`, REFERENCES), 'utf8'));
-  const denon = json.devices[2];
-  const activity = json.activities[0];
-  const of = (command: string): Json => ({ device: 'Denon', command });
-
-  assert.equal(denon.name, 'Denon', reference);
-  if (!subscreens) {
-    denon.screen = [of('Mute'), of('InputCbl/Sat'), of('ModeMovie')];
-    return json;
-  }
-
-  denon.screen = [of('Mute'), { subscreen: 'Inputs' }, { subscreen: 'Sound' }];
-  denon.subscreens = [
-    {
-      name: 'Inputs',
-      screen: [of('InputCbl/Sat'), of('InputGame1'), of('InputMediaPlayer'), of('InputBluetooth'), { subscreen: 'Tuner' }],
-    },
-    { name: 'Tuner', screen: [of('InputTuner')] },
-    { name: 'Sound', screen: [of('ModeMovie'), of('ModeMusic'), of('ModeStereo')] },
-  ];
-  activity.screen = [...(activity.screen ?? []), { subscreen: 'Extra' }];
-  activity.subscreens = [{ name: 'Extra', screen: [of('ModeMovie')] }];
-
-  return json;
-
-}
-
-/** The configuration built from a document, our record left out, and the names the build cut. */
-function builtWithCuts(json: Json): { readonly c: Container; readonly cut: readonly Json[] } {
-
-  const result = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(result.kind, 'configuration');
-
-  return { c: parse((result as { bytes: Uint8Array }).bytes), cut: result.cutNames };
-
-}
-
-/** The configuration built from a document, our record left out. */
-function built(json: Json): Container {
-  return builtWithCuts(json).c;
-}
 
 /** Whether every page of `mode` is titled `title`. */
 function titled(c: Container, mode: number, title: string, reference: string): void {
@@ -219,16 +171,6 @@ function bottomBarOf(c: Container, mode: number): Uint8Array {
 
 }
 
-/** The whole claim on one model's reference, built with the subscreens stated and without them. */
-function holds(reference: string): void {
-  holdsOn(
-    built(organised(reference, true)),
-    built(organised(reference, false)),
-    organised(reference, true).activities[0].name as string,
-    reference,
-  );
-}
-
 /**
  * The whole claim read off a configuration `c` that holds the Denon's three subscreens and Extra on the activity
  * `name`, and off `plain`, the same setup stating no subscreen.
@@ -319,7 +261,15 @@ test('a Harmony 650\'s subscreens are modes of their own, entered from their ent
 });
 
 test('a Harmony 600\'s, 665\'s and 700\'s subscreens are built alike', slow(), () => {
-  for (const reference of ['h600-five', 'h665-test', 'h700-test-bright']) holds(reference);
+  // Each read off the remote's shared document of arranged screens, against its setup as its reference builds it.
+  for (const remote of ['h600', 'h665', 'h700'] as const) {
+    holdsOn(
+      parse(sharedBuilt(`${remote}-arranged`).bytes),
+      parse(referenceBuilt(SHARED_REMOTES[remote]).bytes),
+      'TV kijken',
+      `${remote}-arranged`,
+    );
+  }
 });
 
 test('a subscreen\'s name too wide for its title is cut short with two dots and reported, and the way back naming it cut to the bottom line and reported', () => {

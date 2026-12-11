@@ -17,7 +17,7 @@ import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import { builtDigest, recipe, type Recipe } from '../../src/node.ts';
 import {
-  referenceBuilt, referenceDocument, SHARED_DOCUMENTS, sharedBuilt, sharedDocument, type SharedDocument,
+  referenceBuilt, referenceDocument, SHARED_DOCUMENTS, SHARED_REMOTES, sharedBuilt, sharedDocument, type SharedDocument,
 } from './shared.ts';
 
 const FOLDER = new URL('./shared/', import.meta.url);
@@ -76,10 +76,9 @@ for (const name of NAMES) {
 test('the two documents that tune commands and time devices hold the test setup\'s devices, activities, keys and screens, with nothing but how commands are sent, how devices wait and one taught code stated beside them', () => {
 
   // What makes a build of either differ from the test setup's in infrared records and delays alone, which the tests
-  // that read them count on: taken out, each document is the reference setup.
-  const reference = referenceDocument('h650-test') as Recipe;
-
-  for (const name of ['h650-tuned', 'h650-tuned-otherwise'] as const) {
+  // that read them count on: taken out, each document is its reference setup. On every remote that has them.
+  for (const name of NAMES.filter((one) => /-tuned(-otherwise)?$/.test(one))) {
+    const reference = referenceDocument(SHARED_DOCUMENTS[name]) as Recipe;
     const shared = sharedDocument(name) as Recipe;
     const stated = shared.devices.filter((one) => one.commands !== undefined || one.timing !== undefined);
     assert.ok(stated.length > 0, name);
@@ -96,11 +95,60 @@ test('the two documents that tune commands and time devices hold the test setup\
 
 });
 
-test('the Harmony 650\'s test setup built as the shared documents are built is the build its reference\'s fingerprint is of', slow(), () => {
+for (const reference of Object.values(SHARED_REMOTES)) {
+
+  test(`${reference} built as the shared documents are built is the build its reference's fingerprint is of`, slow(), () => {
+
+    const recorded = (JSON.parse(readFileSync(new URL('../references.json', FOLDER), 'utf8')) as readonly Recorded[])
+      .find((one) => one.name === reference)!;
+
+    assert.equal(builtDigest(referenceBuilt(reference)), recorded.sha256);
+
+  });
+
+}
+
+// The Harmony One's documents are four, one arranged document holding what the other remotes spread over two, so its
+// reference setup is held here on its own and is not among the remotes above, whose documents are five each.
+test('one-test built as the shared documents are built is the build its reference\'s fingerprint is of', slow(), () => {
 
   const recorded = (JSON.parse(readFileSync(new URL('../references.json', FOLDER), 'utf8')) as readonly Recorded[])
-    .find((one) => one.name === 'h650-test')!;
+    .find((one) => one.name === 'one-test')!;
 
-  assert.equal(builtDigest(referenceBuilt('h650-test')), recorded.sha256);
+  assert.equal(builtDigest(referenceBuilt('one-test')), recorded.sha256);
+
+});
+
+test('the Harmony One\'s arranged document states each of its cases on a device or an activity of its own, and leaves one activity as the test setup has it', () => {
+
+  // What the tests that read it count on: no two cases on one key, one screen or one step list, and Muziek, the
+  // activity a test reads for one nobody arranged, as its reference setup states it.
+  const reference = referenceDocument('one-test') as Recipe;
+  const shared = sharedDocument('one-arranged') as Recipe;
+  const arranged = (one: object): string[] => Object
+    .keys(one)
+    .filter((member) => ['keys', 'screen', 'subscreens', 'sequences', 'start', 'end'].includes(member));
+
+  assert.deepEqual(
+    shared.activities.find((one) => one.name === 'Muziek'),
+    reference.activities.find((one) => one.name === 'Muziek'),
+  );
+
+  // Each device states its own keys or its own screen and pages, never both, and three state nothing.
+  assert.deepEqual(shared.devices.map((one) => [one.name, arranged(one)]), [
+    ['LG TV', ['keys']],
+    ['Plasma', ['screen', 'subscreens']],
+    ['Denon', ['screen', 'subscreens']],
+    ['KPN', []],
+    ['Kodi', []],
+    ['Switch', []],
+    ['Sony HT', ['keys']],
+  ]);
+
+  // And no key of an activity or a device is chosen twice.
+  for (const owner of [...shared.devices, ...shared.activities]) {
+    const keys = (owner.keys ?? []).map((one) => one.key);
+    assert.equal(new Set(keys).size, keys.length, owner.name);
+  }
 
 });

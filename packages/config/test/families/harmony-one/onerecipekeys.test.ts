@@ -7,31 +7,36 @@
  *
  * **The claims, and why each is believed.**
  *
- * 1. **The chosen key, and only it, changes.** The Harmony One test setup of the references, `one-test`, is built from
- *    nothing three times: as it is, with three keys chosen (two activity keys and one device mode key), and with two
- *    keys chosen to do nothing (one of each kind). Every key of every map is read back through the codec's readers,
- *    `keyCodes` for an activity's map and `deviceModeMaps` for a device's own, and compared key by key with the build
- *    without the choice: exactly three keys differ in the first and exactly two in the second, the ones chosen. The
- *    count is asserted, not a bound.
+ * 1. **The chosen key, and only it, changes.** The Harmony One's shared document of keys, screens and activities
+ *    arranged by hand, `test/references/shared/one-arranged.json`, chooses seven keys of the test setup's, each on an
+ *    activity or a device of its own: five activity keys, of which one runs a sequence and one does nothing, and two in
+ *    device mode, of which one does nothing. Its build, made once for every test that reads it, and the test setup's
+ *    with no key chosen are read through the codec's readers, `keyCodes` for an activity's map and
+ *    `deviceModeMaps` for a device's own, every key of every map, and compared key by key: exactly seven keys differ,
+ *    the ones chosen. The count is asserted, not a bound.
  * 2. **A chosen key sends the stated device's stated command.** The command is resolved by its catalogue name, and the
  *    expectation is read another way: off the stated device's own device mode in the build without the choice, the key
  *    that device's hard key table puts that command on, `ONE_HARD_KEYS` (Info on scan 10, VolumeUp on scan 3). Two
- *    routes, a name and a key table, meet on one code.
+ *    routes, a name and a key table, meet on one code. TV kijken's Menu key sends the television's Settings, a command
+ *    on no key of the television's own map, so there the code is held to be the television's and none its keys send.
  * 3. **The classic device mode case holds**: the receiver's VolumeUp on the television's volume up key in the
  *    television's device mode, a command of another device. The reader finds such a map: `deviceModeMaps` picks a
  *    device's mode as the largest that sends one device alone, under which a television mode sending the receiver's code
  *    is no device's map, and takes the device list's mode where that pick finds none, so all seven devices are found
  *    here.
- * 4. **An activity key may send a device the activity does not use**: Muziek's Info sends the Denon's, a device that
- *    activity does not switch on. Nothing in the file refuses it; what the remote then does with the device's power is
- *    the person's, since the activity neither switches it on nor off.
+ * 4. **An activity key may send a device the activity does not use**: Kodi kijken's Info sends the Denon's, a device
+ *    that activity does not switch on. Nothing in the file refuses it; what the remote then does with the device's
+ *    power is the person's, since the activity neither switches it on nor off.
  * 5. **Nothing is a swallow.** A key chosen to do nothing is an entry running opcode and operand 0, in device mode's
  *    map as in an activity's, which matches the key so no map below sees it, `reference/config-format/modes-and-keys.md`.
  *    Device mode's maps already swallow every key a device has no command for; an activity's map leaving
  *    a key out instead lets it fall to the maps below, which on the Harmony One are not read.
- * 6. **The choice is the only byte that moves.** Each chosen key replaces a key already bound, so the builds are the
- *    same length and differ in the chosen entries' bytes and the trailer checksum alone: the look, the screens and
- *    every builder after the composers come out the same, which the key reading alone could not show.
+ * 6. **The choice is the only byte that moves.** The comparison of bytes needs builds of its own that differ in the
+ *    chosen keys and nothing else: the test setup built three times with our record left out, as it is, with three
+ *    keys chosen (two activity keys and one device mode key), and with two keys chosen to do nothing (one of each
+ *    kind), each build made once and kept. Each chosen key replaces a key already bound, so the builds are the same
+ *    length and differ in the chosen entries' bytes and the trailer checksum alone: the look, the screens and every
+ *    builder after the composers come out the same, which the key reading alone could not show.
  * 7. **What is not built refuses by name**: a held press, a word no map binds, a device the recipe does not
  *    hold, a command the definition does not have; and a recipe stating keys for a family that builds none, the Harmony
  *    300 and 350 and the Harmony Touch's earlier setup file, both through the one build and through the family's own
@@ -39,8 +44,8 @@
  *    `test/families/harmony-600-650-700/recipekeys.test.ts`; here their own route is held to take a stated key to the
  *    shared composer rather than refuse it at the family.
  * 8. **A recipe with no key choices builds what it built before**: the references' fingerprints,
- *    `test/recipe/references.test.ts`, are unchanged, and the build here without choices is checked against
- *    `one-test`'s recorded fingerprint too.
+ *    `test/recipe/references.test.ts`, are unchanged, and the build here without choices, which the shared document's
+ *    is held against, is checked against `one-test`'s recorded fingerprint too.
  * 9. **Naming a key by its word builds what naming it by its scan built.** Until the recipe named keys by word, a
  *    choice named its key by scan code, 3 for VolumeUp, 10 for Info and 9 for VolumeMute. The two builds with choices
  *    here were built from those scan documents by the code before the change, at the same moment, and their
@@ -48,17 +53,17 @@
  *    a word to its scan inside the family moved no byte. The bench's own document, synced to the spare Harmony One
  *    by scan, is rebuilt by word in `packages/bench/test/harmony-one/one-key-choices-runs.test.ts` and equals the
  *    remote's bytes, a second sample of the same claim.
- * 10. **A sequence on an activity's key is built**: Plasma kijken's Info key given a sequence of the
- *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
- *    changes, and runs what the activity's Radio entry runs, the reference's own sequence of the same steps. Read back
- *    through the takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their
- *    length: a key and a screen entry, two places a sequence is run from, meet on one run.
+ * 10. **A sequence on an activity's key is built**: Plasma kijken's Info key runs the activity's sequence Radio in the
+ *    shared document, the box's 1, two seconds and its 2, which the activity's Radio entry runs too. It is the only key
+ *    of that activity's map that differs from the reference's, and sends the box's two codes. Read back through the
+ *    takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their length: a
+ *    key and a screen entry, two places a sequence is run from, meet on one run.
  * 11. **The family's words are 37, one per keypad scan a map binds**, `ONE_KEYPAD_SCANS`, each scan once; a word not
  *    in it has no scan. That they are the drawing's words for the same scans is held on the drawing's side,
  *    `packages/silhouettes/test/recipekeys.test.ts`, since the codec does not depend on the drawing's package.
  *
  * **Controls.** The comparison finds no difference between a build and itself, and it rejects a wrong expectation: the
- * differences of the build with choices are not those of a key one scan off. The byte check rejects the build with
+ * differences of the shared document's build are not those of a key one scan off. The byte check rejects the build with
  * choices against the base when the chosen entries are not allowed to differ.
  *
  * **Scope.** The Harmony One alone, skin 54. Read in configurations; no remote has
@@ -72,6 +77,7 @@ import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
   activities, beginTakeover, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
+  type Recipe,
 } from '../../../src/node.ts';
 import { encodeOurRecord, handlerSets, modeRecords, taggedList, diffRanges } from '../../../src/internal.ts';
 import { TRAILER_CHECKSUM_OFFSET } from '../../../src/container/gspm.ts';
@@ -83,6 +89,8 @@ import { recordContentOf } from '../../../src/recipe/record.ts';
 import { chooseByModel } from '../../../src/families/registry.ts';
 import { readEarlierTouchSetupFile } from '../../../src/families/harmony-touch/earlierform.ts';
 import { NotBuiltError } from '../../../src/support/contract.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceCutTo, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -113,20 +121,10 @@ function withKeys(
 }
 
 /**
- * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
- * steps of the reference's Radio sequence, which the activity's Radio entry runs.
- */
-const ZENDER = [{ name: 'Zender', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] }];
-
-/**
  * The configuration a document builds, our record left out: the record carries the document whole, so it differs
  * between two documents that choose different keys, and the claims here are about the chosen entries alone.
  */
-const configuration = (json: Json): Container => {
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(built.kind, 'configuration');
-  return parse((built as { bytes: Uint8Array }).bytes);
-};
+const configuration = (json: Json): Container => parse(builtConfiguration(json, { builtAt: BUILT_AT, record: false }).bytes);
 
 /** The device's setup name as the configuration spells its label. */
 const spoken = (name: string | undefined): string => (name ?? '?').replaceAll('_', ' ');
@@ -193,7 +191,47 @@ const modeOf = (c: Container, name: string): number => {
   return (modeRecords(c) ?? [])[deviceModeMaps(c).find((one) => one.group === group)?.mode as number]?.start as number;
 };
 
-// The three builds, once for every test here, about fifteen seconds each: the slow tier.
+/** A build parsed once for the tests of this file, which only read it. */
+const PARSED = new Map<string, Container>();
+const parsedOnce = (name: string, bytes: () => Uint8Array): Container => {
+
+  let container = PARSED.get(name);
+  if (container === undefined) PARSED.set(name, container = parse(bytes()));
+
+  return container;
+
+};
+
+/** The shared document that chooses seven keys, `shared/one-arranged.json`, as its file states it and built. */
+const arrangedDocument = (): Json => sharedDocument('one-arranged') as Json;
+const arranged = (): Container => parsedOnce('one-arranged', () => sharedBuilt('one-arranged').bytes);
+
+/**
+ * The test setup with no key chosen: this file's own build of it without our record, `built().base`, which the
+ * comparison of bytes needs anyway and which is the reference's build less the record, the first test below. A key's
+ * binding is the same with the record and without, so the shared document's build is held against it.
+ */
+const unarranged = (): Container => built().base;
+
+/** The keys a document chooses, by the device or activity that states them: each key's word and what it does. */
+function keysStated(json: Json): Record<string, [string, unknown][]> {
+
+  const out: Record<string, [string, unknown][]> = {};
+  const kinds = [['device', json.devices], ['activity', json.activities]] as const;
+
+  for (const [kind, owners] of kinds) {
+    for (const owner of owners as Json[]) {
+      if (owner.keys === undefined) continue;
+      out[`${kind} ${owner.name}`] = (owner.keys as Json[]).map((one) => [one.key, one.action]);
+    }
+  }
+
+  return out;
+
+}
+
+// The three builds the comparison of bytes and the recorded fingerprints need, each made once and kept, `built.ts`:
+// about nine seconds each where none is kept, the slow tier.
 let builds: { base: Container; chosen: Container; nothing: Container } | undefined;
 const built = () => {
   builds ??= {
@@ -258,30 +296,76 @@ test('the Harmony One offers 37 keys by word, one for each keypad scan its maps 
   for (const key of ['Activities', 'Help', 'Off', 'ScreenNext', 'Favorites', '3']) assert.equal(ONE_RECIPE_KEYS.scanOf(key), undefined, key);
 });
 
-test('three keys chosen, two activity keys and the television\'s volume up in device mode, are the only keys of every map that change, each sending the command named', slow(), () => {
-  const { base, chosen } = built();
-  const before = keyMaps(base);
-  const after = keyMaps(chosen);
+/** The scan of a key by Logitech's word for it. */
+const scanOf = (word: string): number => {
+
+  const scan = ONE_RECIPE_KEYS.scanOf(word);
+  assert.ok(scan !== undefined, `${word} is a key of the Harmony One`);
+
+  return scan;
+
+};
+
+test('the seven keys the shared document chooses, five activity keys and two in device mode, are the only keys of every map that change, each sending the command named', slow(), () => {
+
+  // The cases are the document's, each on an activity or a device of its own.
+  assert.deepEqual(keysStated(arrangedDocument()), {
+    'device LG TV': [['VolumeUp', { device: 'Denon', command: 'VolumeUp' }]],
+    'device Sony HT': [['VolumeMute', { nothing: true }]],
+    'activity TV kijken': [['Info', { device: 'LG TV', command: 'Info' }], ['Menu', { device: 'LG TV', command: 'Settings' }]],
+    'activity Film kijken': [['VolumeMute', { nothing: true }]],
+    'activity Kodi kijken': [['Info', { device: 'Denon', command: 'Info' }]],
+    'activity Plasma kijken': [['Info', { sequence: 'Radio' }]],
+  });
+  assert.deepEqual([scanOf('VolumeUp'), scanOf('Info'), scanOf('VolumeMute'), scanOf('Menu')], [3, 10, 9, 40]);
+
+  const before = keyMaps(unarranged());
+  const after = keyMaps(arranged());
   // The readers find every device's map in both, the television's sending the receiver's code among them.
-  assert.equal(deviceModeMaps(base).length, 7);
-  assert.equal(deviceModeMaps(chosen).length, 7);
-  // The expectations read off the stated devices' own maps in the build without the choice.
+  assert.equal(deviceModeMaps(unarranged()).length, 7);
+  assert.equal(deviceModeMaps(arranged()).length, 7);
+
+  // The expectations read off the stated devices' own maps in the build without the choice: Kodi kijken's Info the
+  // Denon's, a device that activity does not use, and Plasma kijken's the box's 1 and then its 2, the sequence's.
   const expected = {
     'activity TV kijken scan 10': before.get('device LG TV scan 10'),
-    'activity Muziek scan 10': before.get('device Denon scan 10'),
+    'activity Kodi kijken scan 10': before.get('device Denon scan 10'),
+    'activity Plasma kijken scan 10': `${before.get(`device KPN scan ${scanOf('Number1')}`)}+${before.get(`device KPN scan ${scanOf('Number2')}`)}`,
     'device LG TV scan 3': before.get('device Denon scan 3'),
   };
-  for (const [key, codes] of Object.entries(expected)) assert.ok(codes !== undefined && codes !== before.get(key), `${key} changes`);
-  assert.deepEqual(differences(before, after), expected);
-  assert.equal(Object.keys(differences(before, after)).length, 3);
+  for (const [key, codes] of Object.entries(expected)) assert.ok(codes !== undefined && !codes.includes('undefined') && codes !== before.get(key), `${key} changes`);
+
+  // TV kijken's Menu key sends the television's Settings, which no key of the television's own map sends, so no map
+  // states the code: it is one of the television's group, and none its own keys send.
+  const changed = differences(before, after);
+  const settings = changed['activity TV kijken scan 40'];
+  const television = devices(arranged()).find((one) => spoken(one.name) === 'LG TV')!.group;
+  assert.match(settings ?? '', new RegExp(`^${television}\\.[0-9]+$`));
+  const ownKeys = [...before].filter(([key]) => key.startsWith('device LG TV scan ')).map(([, codes]) => codes);
+  assert.equal(ownKeys.length, 37, 'the television\'s own keys, counted');
+  assert.ok(!ownKeys.includes(settings!), 'no key of the television\'s own sends its Settings');
+
+  assert.deepEqual(changed, {
+    ...expected,
+    'activity TV kijken scan 40': settings,
+    'activity Film kijken scan 9': 'nothing',
+    'device Sony HT scan 9': 'nothing',
+  });
+  assert.equal(Object.keys(changed).length, 7);
+
 });
 
-test('a key chosen to do nothing is swallowed in an activity\'s map and in device mode\'s, and no other key changes', slow(), () => {
-  const { base, nothing } = built();
-  const before = keyMaps(base);
-  assert.notEqual(before.get('activity TV kijken scan 9'), undefined, 'TV kijken\'s mute sends a code without the choice');
-  assert.notEqual(before.get('device Denon scan 9'), undefined, 'the Denon\'s mute sends a code without the choice');
-  assert.deepEqual(differences(before, keyMaps(nothing)), { 'activity TV kijken scan 9': 'nothing', 'device Denon scan 9': 'nothing' });
+test('a key chosen to do nothing is swallowed in an activity\'s map and in device mode\'s, where the reference sends a code', slow(), () => {
+  const before = keyMaps(unarranged());
+  const after = keyMaps(arranged());
+  // Film kijken's mute key and the home theatre's own, in the shared document; that no other key changes is the test above.
+  for (const key of ['activity Film kijken scan 9', 'device Sony HT scan 9']) {
+    assert.match(before.get(key) ?? '', /^[0-9]+\.[0-9]+$/, `${key} sends a code without the choice`);
+    assert.equal(after.get(key), 'nothing', key);
+  }
+  // The control: an activity whose mute key the document leaves alone sends what the reference's sends.
+  assert.equal(after.get('activity Muziek scan 9'), before.get('activity Muziek scan 9'));
+  assert.notEqual(after.get('activity Muziek scan 9'), 'nothing');
 });
 
 test('the chosen entries and the trailer checksum are the only bytes that differ from the build without the choices', slow(), () => {
@@ -297,11 +381,15 @@ test('the chosen entries and the trailer checksum are the only bytes that differ
 });
 
 test('control: the key comparison finds nothing between a build and itself, and rejects an expectation one scan off', slow(), () => {
-  const { base, chosen } = built();
-  assert.deepEqual(differences(keyMaps(base), keyMaps(base)), {});
-  // The main test's assertion, given the keys one scan off for one of the three: it has to reject them.
-  const found = Object.keys(differences(keyMaps(base), keyMaps(chosen))).sort();
-  assert.throws(() => assert.deepEqual(found, ['activity Muziek scan 11', 'activity TV kijken scan 10', 'device LG TV scan 3']), assert.AssertionError);
+  assert.deepEqual(differences(keyMaps(unarranged()), keyMaps(unarranged())), {});
+  // The main test's keys, given one scan off for one of the seven: the comparison has to reject them.
+  const found = Object.keys(differences(keyMaps(unarranged()), keyMaps(arranged()))).sort();
+  const right = [
+    'activity Film kijken scan 9', 'activity Kodi kijken scan 10', 'activity Plasma kijken scan 10', 'activity TV kijken scan 10',
+    'activity TV kijken scan 40', 'device LG TV scan 3', 'device Sony HT scan 9',
+  ];
+  assert.deepEqual(found, right);
+  assert.throws(() => assert.deepEqual(found, right.map((key) => (key === 'activity Kodi kijken scan 10' ? 'activity Kodi kijken scan 11' : key))), assert.AssertionError);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -311,7 +399,9 @@ test('control: the key comparison finds nothing between a build and itself, and 
 let donor: Uint8Array | undefined;
 const refusedOnTheOne = (chosen: Parameters<typeof withKeys>[0], message: RegExp, kind: typeof AssemblyError | typeof NotBuiltError = AssemblyError): void => {
   donor ??= buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT, blend: false }).bytes;
-  const recipe = readRecipe(withKeys(chosen));
+  // Cut to TV kijken and its three devices, the television, the box and the Denon, which every choice here names:
+  // a refusal comes before anything is composed, and the control that composes needs no more than what is refused.
+  const recipe = readRecipe(referenceCutTo(withKeys(chosen) as Recipe, ['TV kijken']));
   assert.throws(() => composeSetup(recipe, { donor: donor as Uint8Array, builtAt: BUILT_AT, archive: carriedCatalogue(recipe) as never }),
     (error: unknown) => error instanceof kind && message.test(error.message));
 };
@@ -335,16 +425,19 @@ test('a held press answers not built, and a scan no map binds, an unknown device
     (error: unknown) => error instanceof NotBuiltError);
 });
 
-test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry runs', slow(), () => {
-  const { base } = built();
-  const json = withKeys({ activities: { 'Plasma kijken': [{ key: 'Info', action: { sequence: 'Zender' } }] } });
-  // Beside the reference's own Radio, which the screen entry runs.
-  const plasma = json.activities.find((one: Json) => one.name === 'Plasma kijken');
-  plasma.sequences = [...plasma.sequences, ...ZENDER];
-  const chosen = configuration(json);
+test('a sequence of the activity\'s own on its Info key is the only key of the activity that changes, and runs what the Radio entry runs', slow(), () => {
+  // Plasma kijken in the shared document: its Info key runs Radio, the reference's own sequence, which its screen's
+  // Radio entry runs too.
+  const stated = (arrangedDocument().activities as Json[]).find((one) => one.name === 'Plasma kijken')!;
+  assert.deepEqual(stated.keys, [{ key: 'Info', action: { sequence: 'Radio' } }]);
+  assert.ok((stated.screen as Json[]).some((one) => one.sequence === 'Radio'));
+  assert.deepEqual(stated.sequences[0], { name: 'Radio', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] });
+
+  const chosen = arranged();
   // The Info key of Plasma kijken alone, and it sends the box's two codes.
-  const changed = differences(keyMaps(base), keyMaps(chosen));
-  assert.deepEqual(Object.keys(changed), ['activity Plasma kijken scan 10']);
+  const changed = differences(keyMaps(unarranged()), keyMaps(chosen));
+  const ofPlasma = Object.keys(changed).filter((key) => key.startsWith('activity Plasma kijken '));
+  assert.deepEqual(ofPlasma, ['activity Plasma kijken scan 10']);
   const box = devices(chosen).find((one) => spoken(one.name) === 'KPN')!.group;
   assert.deepEqual(changed['activity Plasma kijken scan 10']?.split('+').map((one) => Number(one.split('.')[0])), [box, box]);
   // What the key runs is what the Radio entry runs, codes by number and the pause by its length, read off the
@@ -357,6 +450,9 @@ test('a sequence of the activity\'s own on its Info key is the only key that cha
   assert.deepEqual(info.steps.map((one) => ('pause' in one ? one.pause : 'code')), ['code', 20, 'code']);
   // The control: a code of the run is a number, so two runs of other codes would differ.
   assert.ok(info.steps.every((one) => 'pause' in one || /^[0-9a-f]+$/.test(one.number ?? '')));
+  // And on the reference, whose Info key no sequence is on, the key runs one code and not the entry's run.
+  const plain = beginTakeover(unarranged()).activities.find((one) => one.name === 'Plasma kijken')!;
+  assert.equal(plain.keys.find((one) => one.key === 'Info')!.steps.length, 1);
 });
 
 test('control: the refusal check fails where the refusal names another thing than expected', () => {

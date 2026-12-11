@@ -63,7 +63,7 @@ import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts
 import { inlineHomes } from '../../../src/families/harmony-600-650-700/chrome.ts';
 import { assertTextsAtHome, fourSlotMenus } from '../../../src/families/harmony-600-650-700/menus.ts';
 import { dropModes } from '../../../src/shared/dropmodes.ts';
-import { referenceBuilt, sharedBuilt } from '../../references/shared.ts';
+import { referenceBuilt, sharedBuilt, type SharedRemote } from '../../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../../references/', import.meta.url));
 const BUILT_AT = '2026-11-18T09:00:00';
@@ -274,11 +274,6 @@ function klassiekMuziek(muziek: number): Case {
   };
 }
 
-/** One case built from one model's reference document, and read back. */
-function caseBuilt(reference: string, one: Case): void {
-  caseRead(built(renamed(reference, one.names)), one, `${reference}, ${one.name}`);
-}
-
 /** One case read back off a configuration that holds it. */
 function caseRead(
   c: Container,
@@ -322,18 +317,21 @@ function removalBuilt(reference: string, muziek: number): void {
   startupScreensAtHome(without);
 }
 
-/** Both cases built from one model's reference document, and the removal, `muziek` the place of the activity named Muziek. */
-function bothBuilt(reference: string, muziek: number): void {
-  for (const one of [MUZIEKZENDER, klassiekMuziek(muziek)]) caseBuilt(reference, one);
-  removalBuilt(reference, muziek);
-}
-
 /**
- * The Harmony 650's shared document of names, `shared/h650-names.json`, built: its test setup with seven activities,
- * Klassiek Muziek, Muziek, Zondagse Muziek, Muziekzender and Muziek luisteren among them, `shared/README.md`.
+ * A remote's shared document of names, `shared/h650-names.json` and its like for the Harmony 600 and 700, built:
+ * the remote's setup with seven activities, Klassiek Muziek, Muziek, Zondagse Muziek, Muziekzender and Muziek
+ * luisteren among them, `shared/README.md`.
  */
-let names: Container | undefined;
-const namesBuilt = (): Container => (names ??= parse(sharedBuilt('h650-names').bytes));
+const NAMES = new Map<SharedRemote, Container>();
+
+function namesBuilt(remote: SharedRemote = 'h650'): Container {
+
+  let names = NAMES.get(remote);
+  if (names === undefined) NAMES.set(remote, names = parse(sharedBuilt(`${remote}-names`).bytes));
+
+  return names;
+
+}
 
 // The Harmony 650's cases are read off its shared document of names, which holds both at once, and the removal off
 // its test setup as the reference builds it, which holds Muziek and no Klassiek Muziek; the Harmony 600 and 700
@@ -358,13 +356,24 @@ test('on the Harmony 650, Klassiek Muziek beside Muziek read back with the row i
   startupScreensAtHome(without);
 });
 
-test('built from the Harmony 700\'s reference, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',
+test('on the Harmony 700, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',
      slow(), () => {
-  bothBuilt('h700-test-bright', 2);
+  // Both read off the Harmony 700's shared document of names, and the removal off its test setup as the reference
+  // builds it, which holds Muziek and no Klassiek Muziek.
+  caseRead(namesBuilt('h700'), MUZIEKZENDER, 'h700-names, Muziekzender');
+  caseRead(namesBuilt('h700'), klassiekMuziek(2), 'h700-names, Klassiek Muziek');
+  const without = parse(referenceBuilt('h700-test-bright').bytes);
+  assert.ok(!activities(without).some((one) => one.name === 'Klassiek Muziek'));
+  checkComposed(without);
+  assert.equal(menuRow(without, 'Muziek').opcode, SCREEN_TEXT_INLINE);
+  startupScreensAtHome(without);
 });
 
-test('built from the Harmony 600\'s reference, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',
+test('on the Harmony 600, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',
      slow(), () => {
-  // The Harmony 600's reference holds no Muziek, so its third activity is renamed to it.
-  bothBuilt('h600-five', 2);
+  // Both read off the Harmony 600's shared document of names. The Harmony 600's reference holds no Muziek, so the
+  // removal is a build of its own: its third activity renamed Muziek, beside no Klassiek Muziek.
+  caseRead(namesBuilt('h600'), MUZIEKZENDER, 'h600-names, Muziekzender');
+  caseRead(namesBuilt('h600'), klassiekMuziek(2), 'h600-names, Klassiek Muziek');
+  removalBuilt('h600-five', 2);
 });

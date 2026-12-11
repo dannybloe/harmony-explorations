@@ -157,10 +157,10 @@ const FOUR_SLOT_SCREEN = ['Power Toggle', 'Input HDMI1', 'Input HDMI2'];
 
 const SETUPS: readonly Setup[] = [
   { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['PowerToggle', 'InputHDMI1', 'InputHDMI2'], keys: SCREEN_KEYS },
-  { name: 'Harmony 600', reference: 'h600-five', makeRoom: 'Kodi', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
+  { name: 'Harmony 600', reference: 'h600-five', cutTo: ['TV kijken'], built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   { name: 'Harmony 650', reference: 'h650-test', cutTo: ['TV kijken'], built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS },
-  { name: 'Harmony 665', reference: 'h665-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
-  { name: 'Harmony 700', reference: 'h700-test-bright', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
+  { name: 'Harmony 665', reference: 'h665-test', cutTo: ['TV kijken'], built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
+  { name: 'Harmony 700', reference: 'h700-test-bright', cutTo: ['TV kijken'], built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   {
     name: 'Harmony 350',
     reference: 'h350-test',

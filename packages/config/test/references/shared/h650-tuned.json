@@ -1,6 +1,6 @@
 {
  "version": 2,
- "about": "The Harmony 650's test setup with how its devices are timed and how single commands are sent stated otherwise, and one command taught off the device's own remote. Its devices, activities, keys and screens are the test setup's, so a build of it differs from the test setup's in the records and delays named in shared/README.md and in nothing else.",
+ "about": "The Harmony 650's test setup with how single commands are sent stated otherwise, and one command taught off the device's own remote. Its devices, activities, keys and screens are the setup's, so a build of it differs from the setup's in the records named in shared/README.md and in nothing else.",
  "model": {
   "name": "Harmony 650",
   "skin": 72

@@ -169,16 +169,19 @@ test('the toolkit states the setting while true and leaves nothing behind when i
 /** The references of the compiled families whose build reads the setting through the state machines. */
 const COMPILED = ['h650-test', 'h600-five', 'h665-test', 'h700-test-bright', 'one-test'] as const;
 
+/** Those of them whose setup is built cut to one activity, the Harmony 600, 650, 665 and 700's. */
+const CUT: readonly string[] = ['h650-test', 'h600-five', 'h665-test', 'h700-test-bright'];
+
 for (const name of COMPILED) {
 
-  const what = name === 'h650-test' ? `the ${name} reference cut to Plasma kijken` : `the ${name} reference`;
+  const what = CUT.includes(name) ? `the ${name} reference cut to Plasma kijken` : `the ${name} reference`;
 
   test(`${what} built with the Plasma's input sent every time has its InputType sent on every write, and nothing else of any state machine changed`, slow(), () => {
 
-    // The Harmony 650's setup is cut to the one activity that puts the plasma on an input its codes reach, Plasma
-    // kijken, and the two devices it uses: the claim is about the plasma's state machine beside another device's,
-    // which that holds as the whole test setup does, in three builds of a few seconds each.
-    const document = recipe.open(name === 'h650-test' ? referenceCutTo(json(name) as Recipe, ['Plasma kijken']) : json(name));
+    // The setup of a Harmony 600, 650, 665 or 700 is cut to the one activity that puts the plasma on an input its
+    // codes reach, Plasma kijken, and the two devices it uses: the claim is about the plasma's state machine beside
+    // another device's, which that holds as the whole setup does, in three builds of a few seconds each.
+    const document = recipe.open(CUT.includes(name) ? referenceCutTo(json(name) as Recipe, ['Plasma kijken']) : json(name));
     const builtAt = builtAtOf(name);
     const without = bytesOf(document, builtAt);
 

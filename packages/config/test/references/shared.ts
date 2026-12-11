@@ -20,13 +20,36 @@ import { readFileSync } from 'node:fs';
 import type { Recipe } from '../../src/node.ts';
 import { builtConfiguration, type BuiltConfiguration } from './built.ts';
 
-/** Each shared document, and the reference setup it is made from. */
+/**
+ * Each shared document, and the reference setup it is made from: five of each remote of the Harmony 600, 650, 665
+ * and 700's family, named by the remote and by what the document is for.
+ */
 export const SHARED_DOCUMENTS = {
   'h650-tuned': 'h650-test',
   'h650-tuned-otherwise': 'h650-test',
   'h650-names': 'h650-test',
   'h650-arranged': 'h650-test',
   'h650-arranged-otherwise': 'h650-test',
+  'h600-tuned': 'h600-five',
+  'h600-tuned-otherwise': 'h600-five',
+  'h600-names': 'h600-five',
+  'h600-arranged': 'h600-five',
+  'h600-arranged-otherwise': 'h600-five',
+  'h665-tuned': 'h665-test',
+  'h665-tuned-otherwise': 'h665-test',
+  'h665-names': 'h665-test',
+  'h665-arranged': 'h665-test',
+  'h665-arranged-otherwise': 'h665-test',
+  'h700-tuned': 'h700-test-bright',
+  'h700-tuned-otherwise': 'h700-test-bright',
+  'h700-names': 'h700-test-bright',
+  'h700-arranged': 'h700-test-bright',
+  'h700-arranged-otherwise': 'h700-test-bright',
+  // The Harmony One's four: one arranged document holds what the other remotes spread over two.
+  'one-tuned': 'one-test',
+  'one-tuned-otherwise': 'one-test',
+  'one-names': 'one-test',
+  'one-arranged': 'one-test',
 } as const;
 
 /** The name of a shared document, its file's name without `.json`. */
@@ -100,5 +123,27 @@ export function referenceCutTo(document: Recipe, activities: readonly string[]):
     devices: document.devices.filter((one) => used.has(one.name) || (one.id !== undefined && used.has(one.id))),
     activities: kept,
   };
+
+}
+
+/** The remotes that have shared documents, by the prefix their documents' names carry, each with its reference setup. */
+export const SHARED_REMOTES = {
+  h650: 'h650-test',
+  h600: 'h600-five',
+  h665: 'h665-test',
+  h700: 'h700-test-bright',
+} as const;
+
+/** The prefix of a remote's shared documents. */
+export type SharedRemote = keyof typeof SHARED_REMOTES;
+
+/** The prefix of the shared documents made from a reference setup, for a test that loops over reference setups. */
+export function sharedRemoteOf(reference: string): SharedRemote {
+
+  const found = (Object.keys(SHARED_REMOTES) as SharedRemote[]).find((one) => SHARED_REMOTES[one] === reference);
+
+  if (found === undefined) throw new Error(`no shared document is made from ${reference}`);
+
+  return found;
 
 }

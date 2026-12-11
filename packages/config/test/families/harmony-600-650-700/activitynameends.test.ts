@@ -135,12 +135,6 @@ function workingTitles(c: Container): string[] {
 }
 
 /** The document of `reference` built, its menu and working screens read back in the document's order. */
-function fourSlotBuilds(reference: string): void {
-  const document = nameEndingAnother(reference);
-  const names = document.activities.map((one) => one.name);
-  fourSlotRead(built(document), names, names, reference);
-}
-
 /**
  * What the claim reads off a configuration whose activities are named `names`, the shorter name third and the longer
  * fourth, and drawn on their rows and titles as `drawn`, which is the names but where the build cut one short.
@@ -178,31 +172,40 @@ function fourSlotRead(
   assert.ok(lines.includes(SHORT), `${reference}: ${lines.join(' / ')}`);
 }
 
-test('the Harmony 650 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', () => {
-  // Read off the Harmony 650's shared document of names, `shared/h650-names.json`, which holds the two third and
-  // fourth among its seven activities. One of the seven is too wide for its row and its title and is drawn cut
-  // short there, as the build reports it.
-  const document = sharedDocument('h650-names') as Recipe;
-  const shared = sharedBuilt('h650-names');
+/**
+ * The claim read off a remote's shared document of names, `shared/h650-names.json` and its like, which holds the
+ * two third and fourth among its seven activities. One of the seven is too wide for its row and its title and is
+ * drawn cut short there, as the build reports it.
+ */
+function sharedNamesRead(name: 'h650-names' | 'h600-names' | 'h700-names'): void {
+
+  const document = sharedDocument(name) as Recipe;
+  const shared = sharedBuilt(name);
   const names = document.activities.map((one) => one.name);
   const cut = new Map(shared.cutNames
     .filter((one) => one.owner === 'activity' && one.place === 'activity-menu-row')
     .map((one) => [one.name, one.drawn[0]!]));
+
   assert.equal(cut.size, 1);
   fourSlotRead(
     parse(shared.bytes),
     names,
-    names.map((name) => cut.get(name) ?? name),
-    'h650-names',
+    names.map((each) => cut.get(each) ?? each),
+    name,
   );
+
+}
+
+test('the Harmony 650 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', () => {
+  sharedNamesRead('h650-names');
 });
 
 test('the Harmony 700 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', slow(), () => {
-  fourSlotBuilds('h700-test-bright');
+  sharedNamesRead('h700-names');
 });
 
 test('the Harmony 600 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', slow(), () => {
-  fourSlotBuilds('h600-five');
+  sharedNamesRead('h600-names');
 });
 
 test('the Harmony One builds Muziek and Zondagse Muziek one after the other, each named on its menu', slow(), () => {

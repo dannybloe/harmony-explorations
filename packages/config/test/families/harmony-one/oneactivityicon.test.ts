@@ -7,9 +7,11 @@
  * which take an icon by name and draw it in white on the row box and on the start up screen's background. The icon an
  * activity wears is its own where the document states one, and its type's otherwise, `ONE_CHOICES.activityIcons`.
  *
- * **The instrument** is the reference document, `test/references/one-test.json`, built through the one build an
- * application calls with our record left out, since the record holds the document and so differs whenever the document
- * does. Muziek, of the type `ListenToMusic`, wears `music` by its type:
+ * **The instrument** is the reference document, `test/references/one-test.json`, cut to the activity Muziek and the two
+ * devices it uses, the Kodi and the home theatre, `referenceCutTo`: each claim is that two builds are one, or differ
+ * in two pictures, which an activity alone shows as the whole setup does. Built through the one build an application
+ * calls with our record left out, since the record holds the document and so differs whenever the document does.
+ * Muziek, of the type `ListenToMusic`, wears `music` by its type:
  *
  * * stated as `music`, its own icon is its type's, and the build is the plain one byte for byte;
  * * stated as `gamepad-variant`, the icon of the type `PlayGame`, the build is byte for byte the one where Muziek is of
@@ -18,7 +20,7 @@
  *   plain build gone, the start up screen of Muziek draws one of the new ones as its icon, the last picture it draws,
  *   after the signal, its background being a fill on a build of ours, and the activity menu draws the other.
  *
- * Each build takes seconds, so the four are made once, when first asked for.
+ * The four builds are made once and kept, `test/references/built.ts`.
  *
  * **What it does not settle**: what the remote shows, which a run on a unit says. **Which architectures**: the Harmony
  * One alone; the Harmony 600, 650, 665 and 700 draw no icon of an activity's and refuse a document stating one,
@@ -26,30 +28,24 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import '../../../src/support/resources.node.ts';
-import { activities, buildFromRecipe, parse, type Container } from '../../../src/node.ts';
+import { activities, parse, type Container, type Recipe } from '../../../src/node.ts';
 import { picturesByContent } from '../../../src/build.ts';
 import { bitmapReference, modeRecords, screenProgram, SCREEN_CALL, SCREEN_DRAW_IMAGE, type ScreenInstruction } from '../../../src/internal.ts';
 import { oneActivityMenu } from '../../../src/families/harmony-one/activityscreen.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceCutTo, referenceDocument } from '../../references/shared.ts';
 
-const REFERENCE = JSON.parse(readFileSync(new URL('../../references/one-test.json', import.meta.url), 'utf8')) as {
+/** The test setup cut to Muziek, the one activity these claims are about, and the two devices it uses. */
+const REFERENCE = referenceCutTo(referenceDocument('one-test') as Recipe, ['Muziek']) as unknown as {
   activities: { name: string; type: string; icon?: string }[];
 };
 const BUILT_AT = '2026-10-24T10:23:01';
 
-/** The reference built with our record left out. */
+/** A document built with our record left out, made once and kept. */
 function buildOf(document: unknown): Uint8Array {
-
-  const built = buildFromRecipe(document, {
-    builtAt: BUILT_AT,
-    record: false,
-  });
-  assert.equal(built.kind, 'configuration');
-
-  return (built as { bytes: Uint8Array }).bytes;
-
+  return builtConfiguration(document, { builtAt: BUILT_AT, record: false }).bytes;
 }
 
 /** A build made when first asked for and kept. */

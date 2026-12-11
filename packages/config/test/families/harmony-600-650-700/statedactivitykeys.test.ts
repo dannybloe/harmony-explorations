@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import { activities, buildFromRecipe, type Container, parse, recipe, type Recipe } from '../../../src/node.ts';
-import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
+import { referenceBuilt, SHARED_REMOTES, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 import { activityKeys } from '../../../src/families/harmony-600-650-700/activitykeys.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
 
@@ -93,25 +93,34 @@ const MODELS = [
   },
 ] as const;
 
-test('the Harmony 650 puts each activity on its type\'s key, and with the bench run\'s swap stated on the key the document states', slow(), () => {
+for (const remote of ['h650', 'h665', 'h700'] as const) {
 
-  // The test setup as its reference builds it, and its shared document of arranged screens, `shared/h650-arranged.json`,
-  // which states the swap among what it arranges: the same two activities on the same two keys as the toolkit states it.
-  const { document: opened } = reference('h650-test');
-  const model = MODELS.find((one) => one.name === 'h650-test')!;
-  const swapped = puttingOn(opened, model.swap);
-  const shared = sharedDocument('h650-arranged') as Recipe;
+  const name = SHARED_REMOTES[remote];
 
-  assert.deepEqual(
-    shared.activities.map((one) => [one.name, one.activityKey]),
-    swapped.activities.map((one) => [one.name, one.activityKey]),
-  );
-  assert.deepEqual(keysOf(parse(referenceBuilt('h650-test').bytes)), model.before);
-  assert.deepEqual(keysOf(parse(sharedBuilt('h650-arranged').bytes)), model.after);
+  test(`the ${name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states`, slow(), () => {
 
-});
+    // The setup as its reference builds it, and the remote's shared document of arranged screens,
+    // `shared/h650-arranged.json` and its like, which states the swap among what it arranges: the same two activities
+    // on the same two keys as the toolkit states it.
+    const { document: opened } = reference(name);
+    const model = MODELS.find((one) => one.name === name)!;
+    const swapped = puttingOn(opened, model.swap);
+    const shared = sharedDocument(`${remote}-arranged`) as Recipe;
 
-for (const model of MODELS.filter((one) => one.name !== 'h650-test')) {
+    assert.deepEqual(
+      shared.activities.map((one) => [one.name, one.activityKey]),
+      swapped.activities.map((one) => [one.name, one.activityKey]),
+    );
+    assert.deepEqual(keysOf(parse(referenceBuilt(name).bytes)), model.before);
+    assert.deepEqual(keysOf(parse(sharedBuilt(`${remote}-arranged`).bytes)), model.after);
+
+  });
+
+}
+
+// The Harmony 600 is built here at skin 71, the one the bench 600 reports, where its reference and so its shared
+// document are its European printing's: two builds of its own.
+for (const model of MODELS.filter((one) => one.name === 'h600-five')) {
 
   test(`the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states`, slow(), () => {
 
