@@ -23,6 +23,7 @@ import { buildFromRecipe, parse, recipe, type Recipe } from '@freeharmony-sdk/co
 import { CLOCK_RECORD_SLOT, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
+import { builtOnce } from '@freeharmony-sdk/testkit/build-cache';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
 import { adoptRemote, readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
@@ -205,6 +206,9 @@ function testSetup(model: keyof typeof SYNC_MODELS): Recipe {
   return recipe.open(JSON.parse(readFileSync(file, 'utf8')));
 }
 
+/** The workspace this file is in, whose code the builds kept here run: four folders above this one. */
+const WORKSPACE = fileURLToPath(new URL('../../../../', import.meta.url));
+
 /** The SHA-256 of some bytes as hex, as a record states it. */
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
@@ -215,11 +219,21 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const blockSize = ERASE_BLOCK_SIZE[on.architecture]!;
   const plain = recipe.create(on.model);
   const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup(scenario.model ?? 'Harmony One') : plain);
-  // Built as a sync builds it, stating the number the remote reports.
-  const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, {
-    builtAt,
-    skin: on.model.skin,
-  }) as { bytes: Uint8Array }).bytes;
+  // Built as a sync builds it, stating the number the remote reports. What a scenario holds before its sync and what
+  // it is held to afterwards are builds this runner makes beside the sync's own, of a few documents at a few moments,
+  // so each is made once and kept, `builtOnce`: a test setup's build takes ten seconds and more, and the runs of one
+  // test ask for the same one many times over.
+  // Kept under a kind of its own, since what is kept here is the configuration's bytes alone.
+  const buildOf = (document: Recipe, builtAt: string): Uint8Array => builtOnce({
+    kind: 'configuration-bytes',
+    inputs: { document, options: { builtAt, skin: on.model.skin } },
+    workspace: WORKSPACE,
+    packages: ['base', 'config'],
+    build: () => (buildFromRecipe(document, {
+      builtAt,
+      skin: on.model.skin,
+    }) as { bytes: Uint8Array }).bytes,
+  });
   const held = buildOf(documentOf(scenario.heldDocument), HELD_AT);
   const built = buildOf(plain, BUILT_AT);
 

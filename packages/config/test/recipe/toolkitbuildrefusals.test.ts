@@ -48,6 +48,8 @@ import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import { lettersOf } from '../../src/drawing/lettering.ts';
 import { screenStrings } from '../../src/screens/text.ts';
 import { drawnLetters } from '../../src/shared/drawntexts.ts';
+import type { BuiltConfiguration } from '../references/built.ts';
+import { referenceBuilt, referenceCutTo, sharedBuilt, sharedDocument, type SharedDocument } from '../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -104,6 +106,33 @@ function configurationOf(built: Built | undefined): Container {
   if (built?.kind !== 'configuration') assert.fail(`no configuration was built: ${built?.kind ?? 'the build refused'}`);
 
   return parse(built.bytes);
+
+}
+
+/**
+ * A shared document, `../references/shared/`, as the check and the build judge it: what the check lists of it as
+ * errors, and its build, which is there to be read, so the build refused nothing. Many cases the build takes are
+ * stated in one such document, each on a name, an entry or a command of its own, and built once.
+ *
+ * Asked outside any `withoutRule`: a build made while a rule is off a family is not one to keep.
+ */
+function sharedJudged(name: SharedDocument): {
+  readonly document: Recipe;
+  readonly verdicts: Verdicts;
+  readonly built: BuiltConfiguration;
+} {
+
+  const document = recipe.open(sharedDocument(name));
+  const errors = recipe
+    .check(document)
+    .filter((problem) => problem.severity === 'error')
+    .map((problem) => problem.message);
+
+  return {
+    document,
+    verdicts: { errors, refusal: undefined },
+    built: sharedBuilt(name),
+  };
 
 }
 
@@ -287,44 +316,65 @@ test('Watch TV on a Harmony 350 with no device changing channels builds, ending 
   });
 });
 
-/** The Harmony 650's reference with its second activity named `name`. */
-function secondNamed(name: string): Recipe {
-  const json = written('h650-test');
+/**
+ * The Harmony 650's test setup cut to two activities, Muziek under the name `name` and TV kijken after it, with the
+ * devices those two use: a name's width is judged against its own row and titles, which a setup of two activities
+ * draws as the whole one does, and an activity composed after it is there to pass the check of every start up screen.
+ */
+function widthNamed(name: string): Recipe {
+
+  const cut = referenceCutTo(written('h650-test'), ['Muziek', 'TV kijken']);
 
   return {
-    ...json,
-    activities: json.activities.map((one, k) => (k === 1 ? { ...one, name } : one)),
+    ...cut,
+    activities: cut.activities.map((one) => (one.name === 'Muziek' ? { ...one, name } : one)),
   };
 
 }
 
-// Each name is a whole build of the test setup, seconds each: a step builds two of them, the widest name a row draws
-// whole, alone on the title's second line, beside the name one letter wider; the slow tier the other four.
+// The widest name a row draws whole, alone on the title's second line, beside the name one letter wider: two builds of
+// their own, of a setup cut to two activities, since no person names an activity by its width.
 test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is passed, built cut short and reported', () => {
   // Whole: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW, as wide as a
-  // row draws. The menu row points at the start up screen's copy of the letters, so the activities composed after it
-  // pass the check of every start up screen. Cut: a name wider than a row of the activity menu, one W more, which the
+  // row draws. The menu row points at the start up screen's copy of the letters, so the activity composed after it
+  // passes the check of every start up screen. Cut: a name wider than a row of the activity menu, one W more, which the
   // build draws as the longest start of it that fits, on the row and on both of its screens, and reports at all three;
   // the check lists nothing for it.
   const everywhere = ['start-up-screen', 'working-screen-title', 'activity-menu-row'];
   for (const [name, places] of [['WWWWWWWW', []], ['WWWWWWWWW', everywhere]] as const) {
-    const document = recipe.open(secondNamed(name));
+    const document = recipe.open(widthNamed(name));
     const errors = recipe.check(document).filter((problem) => problem.severity === 'error');
     assert.deepEqual(errors, [], name);
     const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
     assert.deepEqual(built.cutNames.filter((one) => one.name === name).map((one) => one.place), places, name);
     for (const one of built.cutNames) assert.match(one.drawn.at(-1) ?? '', /^W+\.\.$/, `${name} ${one.place}`);
   }
+
+  // And as a person names one, in the shared document of names: Films in de woonkamer boven, too wide for its row,
+  // is listed by nothing, built, drawn as a start of itself with two dots, and reported at the same three places.
+  const { verdicts: found, built } = sharedJudged('h650-names');
+  const wide = 'Films in de woonkamer boven';
+  assert.deepEqual(found, { errors: [], refusal: undefined });
+  const cut = built.cutNames.filter((one) => one.name === wide);
+  assert.deepEqual(cut.map((one) => one.place), everywhere);
+  for (const one of cut) {
+    const drawn = one.drawn.join(' ').replace(/^Starting /, '');
+    assert.match(drawn, /\.\.$/, one.place);
+    assert.ok(wide.startsWith(drawn.slice(0, -2)), `${one.place}: ${drawn}`);
+  }
 });
 
 test('a Harmony 650 activity named Muziekzender, alone on its title\'s second line, or with a last word that is another activity\'s whole name, or whose title\'s second line holds other text or that fits one line, is passed and built alike',
      slow(), () => {
-  // Muziekzender alone on the title's second line; Klassiek Muziek, whose second line is Muziek, another activity's
-  // whole name; and names whose second line holds other text, or that fit one line.
-  for (const name of ['Muziekzender', 'Klassiek Muziek', 'Abcdefghijkl', 'Radio luisteren']) {
-    const found = verdicts(secondNamed(name));
-    assert.ok(agree(found), `${name}: ${JSON.stringify(found)}`);
-    assert.equal(found.refusal, undefined, name);
+  // The shared document of names holds one activity of each: Muziekzender alone on the title's second line; Klassiek
+  // Muziek, whose second line is Muziek, another activity's whole name; Muziek luisteren, whose second line holds
+  // other text; and TV kijken, which fits one line. The check lists nothing, the build is there, and each is drawn
+  // whole. How each title is laid out is read back in `families/harmony-600-650-700/startuptitlewrap.test.ts`.
+  const { document, verdicts: found, built } = sharedJudged('h650-names');
+  assert.ok(agree(found), JSON.stringify(found));
+  for (const name of ['Muziekzender', 'Klassiek Muziek', 'Muziek', 'Muziek luisteren', 'TV kijken']) {
+    assert.ok(document.activities.some((one) => one.name === name), name);
+    assert.deepEqual(built.cutNames.filter((one) => one.name === name), [], name);
   }
 });
 
@@ -381,16 +431,49 @@ function offOwnScreenTaken(
 
 }
 
-// Each command taken is a whole build of a test setup, seconds each: a step holds the Harmony 650 with one command its
-// device's screen shows, and the slow tier the Harmony One and the 650's PowerToggle.
+/**
+ * On the Harmony 650, off its shared document of arranged screens, `shared/h650-arranged.json`, which the check
+ * lists nothing for and the build took: Pause, on a key of the Plasma and so not on its own screen, is on Plasma
+ * kijken's screen, drawn as Pause and sending the code the Plasma's Pause key sends in device mode; and each of
+ * `shown`, a command its device's own screen shows, is on the screen of the activity named with it.
+ */
+function sharedOffOwnScreenTaken(shown: readonly (readonly [string, string, string])[]): void {
+
+  const { document, verdicts: found, built } = sharedJudged('h650-arranged');
+  assert.deepEqual(found, { errors: [], refusal: undefined });
+
+  const takeover = beginTakeover(parse(built.bytes));
+  const screen = takeover.activities.find((one) => one.name === 'Plasma kijken')!.screen;
+  assert.ok(typeof screen !== 'string');
+  const entry = screen.find((one) => one.label === 'Pause');
+  const plasma = takeover.devices.find((one) => one.name === 'Plasma')!;
+  assert.ok(plasma.keys !== 'not-read', 'the Plasma\'s own map is read');
+  const key = plasma.keys.find((one) => one.key === 'Pause');
+  assert.ok(entry !== undefined && key !== undefined);
+  assert.deepEqual(entry.steps, key.steps, 'the entry sends what the Plasma\'s Pause key sends');
+
+  // The entries are the document's, by the device's and the command's name, since it names a device by its id.
+  const named = new Map(document.devices.map((one) => [one.id, one.name]));
+  for (const [activity, device, command] of [['Plasma kijken', 'Plasma', 'Pause'], ...shown] as const) {
+    const stated = document.activities.find((one) => one.name === activity)!.screen ?? [];
+    const holds = stated.some((item) => 'command' in item && item.command === command
+      && [item.device, named.get(item.device)].includes(device));
+    assert.ok(holds, `${activity} shows ${device}'s ${command}`);
+  }
+
+}
+
+// A step holds the Harmony 650's cases, read off its shared document, and the refusal, which builds nothing; the slow
+// tier the Harmony One, each command taken a whole build of its test setup.
 test('an activity screen command its device\'s own screen does not show is passed and built, sending its own code, one whose name it cannot draw uncut is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
   // Pause is on a key of the Plasma, so not on its own screen, and an activity's screen shows it all the same: the
   // build lays its own entry; Caption is on the LG TV's screen.
-  offOwnScreenTaken('h650-test', ['Caption']);
-
   // On the Harmony 650 a command its device's screen shows, broken at a word boundary there, is broken there on an
-  // activity's screen too and taken: TeletextSubtitle, Teletext over Subtitle.
-  assert.deepEqual(verdicts(onScreen('h650-test', 'Plasma', 'TeletextSubtitle')), { errors: [], refusal: undefined });
+  // activity's screen too and taken: TeletextSubtitle, Teletext over Subtitle, on Plasma kijken's screen.
+  sharedOffOwnScreenTaken([
+    ['Kodi kijken', 'LG TV', 'Caption'],
+    ['Plasma kijken', 'Plasma', 'TeletextSubtitle'],
+  ]);
 
   // One with no space and no word boundary, too wide for a corner in every label font, a device page cuts with `..`
   // and an activity's screen, which never cuts, cannot draw: made up and carried by the Plasma.
@@ -414,7 +497,7 @@ test('on the Harmony One an activity screen command its device\'s own screen doe
   // Pause is on a key of the Plasma on both models; Caption and PowerToggle are on the LG TV's screen, PowerToggle on
   // a Harmony 650 page drawn on two lines, Power and Toggle, and an activity's screen shows both.
   offOwnScreenTaken('one-test', ['Caption', 'PowerToggle']);
-  offOwnScreenTaken('h650-test', ['PowerToggle']);
+  sharedOffOwnScreenTaken([['Kodi kijken', 'LG TV', 'PowerToggle']]);
 });
 
 /** A reference whose device `device` carries two more commands, `names`, each sending the code of its first command. */
@@ -433,8 +516,9 @@ function withCommands(json: Recipe, device: string, names: readonly string[]): R
 test('a Harmony 650 activity screen command whose label its device\'s own screen draws for another command too is passed and built, each entry sending its own command\'s code', () => {
   // The LG TV's own SoundMode, and Sound Mode made up beside it with the code of its digit 0: a device page breaks
   // SoundMode at its word boundary, so both read back off the page as Sound Mode, and the build lays the entry of
-  // the command the document names, not the first the label finds.
-  const json = written('h650-test');
+  // the command the document names, not the first the label finds. A made up command is no person's, so this is a
+  // build of its own, of the test setup cut to the one activity whose screen shows both, Kodi kijken.
+  const json = referenceCutTo(written('h650-test'), ['Kodi kijken']);
   const lg = json.devices.find((one) => one.name === 'LG TV')!.definition!;
   const codeOf = (name: string): string => /\(0x([0-9A-F]+)\)/.exec(lg.commands.find((one) => one.name === name)!.keycode)![1]!.toLowerCase();
   const pair: Recipe = {
@@ -444,16 +528,23 @@ test('a Harmony 650 activity screen command whose label its device\'s own screen
       definition: { ...lg, commands: [...lg.commands, { name: 'Sound Mode', keycode: lg.commands.find((command) => command.name === '0')!.keycode }] },
     })),
   };
-  const both = (command: string): Recipe => ({
+  const both: Recipe = {
     ...pair,
-    activities: pair.activities.map((one, k) => (k === 0 ? { ...one, screen: [...(one.screen ?? []), { device: 'LG TV', command }] } : one)),
-  });
+    activities: pair.activities.map((one) => ({
+      ...one,
+      screen: [...(one.screen ?? []), { device: 'LG TV', command: 'SoundMode' }, { device: 'LG TV', command: 'Sound Mode' }],
+    })),
+  };
   // Different codes, so the entry read back says which command it runs.
   assert.notEqual(codeOf('SoundMode'), codeOf('0'));
-  for (const [command, code] of [['SoundMode', codeOf('SoundMode')], ['Sound Mode', codeOf('0')]] as const) {
-    const found = judged(both(command));
-    assert.deepEqual(found.verdicts, { errors: [], refusal: undefined }, command);
-    const { entry, takeover } = lastEntryBuilt(found.built);
+  const found = judged(both);
+  assert.deepEqual(found.verdicts, { errors: [], refusal: undefined });
+  const c = configurationOf(found.built);
+  const takeover = beginTakeover(c);
+  const screen = takeover.activities[0]!.screen;
+  assert.ok(typeof screen !== 'string');
+  // The last two entries, in the document's order, both drawn as Sound Mode.
+  for (const [entry, command, code] of [[screen.at(-2)!, 'SoundMode', codeOf('SoundMode')], [screen.at(-1)!, 'Sound Mode', codeOf('0')]] as const) {
     const step = entry.steps[0]!;
     assert.ok(!('pause' in step) && step.device !== undefined && step.code !== undefined, command);
     assert.equal(entry.label, 'Sound Mode', command);
@@ -470,10 +561,6 @@ test('a Harmony 650 activity screen command whose label its device\'s own screen
 
   // Resolving an entry by its label alone, on a built configuration, still cannot say which of the two it runs; the
   // build passes the command's own list where the label is drawn twice.
-  const built = buildFromRecipe(recipe.open(pair), { builtAt: BUILT_AT, account: ACCOUNT });
-  assert.equal(built.kind, 'configuration');
-  if (built.kind !== 'configuration') return;
-  const c = parse(built.bytes);
   // A configuration names a device by its label, the name with a space written as an underscore.
   const group = devices(c).find((one) => one.name === 'LG_TV')!.group!;
   for (const label of ['SoundMode', 'Sound Mode']) {
@@ -504,10 +591,17 @@ test('a Harmony 650 activity screen sequence whose name its screen cannot draw i
   const found = verdicts(named('Supercalifragilistic'));
   assert.ok(agree(found), JSON.stringify(found));
   assert.match(found.refusal ?? '', /screen shows the sequence Supercalifragilistic, whose label it cannot draw: /);
-  // The control on the document: its own name, Radio, is drawn and taken, and so is a name with no space that breaks
-  // at its word boundary, TeletextSubtitle, on two lines; and on the rule.
-  assert.deepEqual(verdicts(named('Radio')), { errors: [], refusal: undefined });
-  assert.deepEqual(verdicts(named('TeletextSubtitle')), { errors: [], refusal: undefined });
+  // The control on the document: its own name, Radio, is drawn and taken, the test setup as its reference builds it;
+  // and so is a name with no space that breaks at its word boundary, TeletextSubtitle, on two lines, a sequence of
+  // TV kijken's in the shared document of names, which its screen shows; and on the rule.
+  assert.deepEqual(named('Radio'), json);
+  assert.deepEqual(recipe.check(recipe.open(json)).filter((problem) => problem.severity === 'error'), []);
+  assert.equal(referenceBuilt('h650-test').kind, 'configuration');
+  const names = sharedJudged('h650-names');
+  const shown = names.document.activities.find((one) => one.name === 'TV kijken')!;
+  assert.deepEqual(shown.sequences?.map((one) => one.name), ['TeletextSubtitle']);
+  assert.ok(shown.screen?.some((item) => 'sequence' in item));
+  assert.deepEqual(names.verdicts, { errors: [], refusal: undefined });
   withoutRule('Harmony 650', /the sequence .* whose label it cannot draw/, () => {
     assert.equal(agree(verdicts(named('Supercalifragilistic'))), false);
   });
@@ -624,10 +718,17 @@ test('an activity screen entry\'s label with a letter our face does not hold is 
     assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
     assert.equal(found.refusal, 'activity TV kijken\'s screen shows KPN\'s Teletext as \'\u0174ow\', which it cannot draw: the letters its screens draw hold no \'\u0174\'', name);
     // The control on the document: a label of Czech letters and a device named with French ones are drawn and taken.
-    const drawn = judged(accented(name, '\u017dlu\u0165'));
+    // On the Harmony 650 both are in the shared document of names, a screen entry of TV kijken's shown as Žlutá and
+    // the home theatre named Stéréo; the Harmony One builds its setup with the two stated.
+    const drawn = name === 'h650-test' ? sharedJudged('h650-names') : judged(accented(name, '\u017dlu\u0165'));
+    const device = name === 'h650-test' ? 'St\u00e9r\u00e9o' : 'T\u00e9l\u00e9';
     assert.deepEqual(drawn.verdicts, { errors: [], refusal: undefined }, name);
+    if (name === 'h650-test') {
+      const labels = sharedJudged('h650-names').document.activities[0]!.screen!.flatMap((item) => ('label' in item ? [item.label] : []));
+      assert.ok(labels.includes('\u017dlut\u00e1'), JSON.stringify(labels));
+    }
     // The name the build writes reads back as written, in the name tree, `nameBytes`.
-    assert.ok(devices(configurationOf(drawn.built)).some((one) => one.name === 'T\u00e9l\u00e9'), name);
+    assert.ok(devices(configurationOf(drawn.built)).some((one) => one.name === device), name);
     // And on the rule: with it taken out of what the family tells the check, the build still refuses alone.
     withoutRule(model, /which it cannot draw/, () => {
       assert.equal(agree(verdicts(accented(name, '\u0174ow'))), false, name);
@@ -745,7 +846,17 @@ test('a device\'s name and an activity\'s name the build cannot draw, for a lett
         errors: [`the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`],
         refusal: `the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`,
       }, `${name} ${owner}`);
-      assert.deepEqual(verdicts(named(name, owner, long)), { errors: [], refusal: undefined }, `${name} ${owner}`);
+      // Only too wide: on the Harmony One the first device or activity under a name of 34 letters; on the Harmony 650
+      // the shared document of names, whose television is named Television and whose films activity Films in de
+      // woonkamer boven, each built cut short and reported.
+      if (name === 'h650-test') {
+        const wide = owner === 'device' ? 'Television' : 'Films in de woonkamer boven';
+        const shared = sharedJudged('h650-names');
+        assert.deepEqual(shared.verdicts, { errors: [], refusal: undefined }, `${name} ${owner}`);
+        assert.ok(shared.built.cutNames.some((one) => one.owner === owner && one.name === wide), `${name} ${owner}`);
+      } else {
+        assert.deepEqual(verdicts(named(name, owner, long)), { errors: [], refusal: undefined }, `${name} ${owner}`);
+      }
       // The control on the rule: with the family's judgement of names taken off, the check is silent and the build
       // still refuses, by the same judgement it asks itself.
       withoutNameRefusal(model, () => {
@@ -1112,7 +1223,10 @@ function withSequence(
   shape: { readonly sends: number; readonly pauses: number; readonly tenths: number },
 ): { readonly document: Recipe; readonly sequence: string } {
 
-  let document = recipe.open(written(name));
+  // The setup cut to its first activity and the three devices it switches on: the queue is one activity's, so the
+  // other four and their devices only make each build longer.
+  const whole = written(name);
+  let document = recipe.open(referenceCutTo(whole, [whole.activities[0]!.name]));
   const activity = document.activities[0]!;
   const kpn = document.devices.find((one) => one.name === 'KPN')!.id!;
   assert.equal(activity.devices.length, 3);

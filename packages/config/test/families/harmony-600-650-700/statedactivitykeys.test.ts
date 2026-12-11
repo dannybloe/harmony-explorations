@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import { activities, buildFromRecipe, type Container, parse, recipe, type Recipe } from '../../../src/node.ts';
+import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 import { activityKeys } from '../../../src/families/harmony-600-650-700/activitykeys.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
 
@@ -92,7 +93,25 @@ const MODELS = [
   },
 ] as const;
 
-for (const model of MODELS) {
+test('the Harmony 650 puts each activity on its type\'s key, and with the bench run\'s swap stated on the key the document states', slow(), () => {
+
+  // The test setup as its reference builds it, and its shared document of arranged screens, `shared/h650-arranged.json`,
+  // which states the swap among what it arranges: the same two activities on the same two keys as the toolkit states it.
+  const { document: opened } = reference('h650-test');
+  const model = MODELS.find((one) => one.name === 'h650-test')!;
+  const swapped = puttingOn(opened, model.swap);
+  const shared = sharedDocument('h650-arranged') as Recipe;
+
+  assert.deepEqual(
+    shared.activities.map((one) => [one.name, one.activityKey]),
+    swapped.activities.map((one) => [one.name, one.activityKey]),
+  );
+  assert.deepEqual(keysOf(parse(referenceBuilt('h650-test').bytes)), model.before);
+  assert.deepEqual(keysOf(parse(sharedBuilt('h650-arranged').bytes)), model.after);
+
+});
+
+for (const model of MODELS.filter((one) => one.name !== 'h650-test')) {
 
   test(`the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states`, slow(), () => {
 
@@ -108,16 +127,20 @@ for (const model of MODELS) {
 
 test('on the Harmony 650 activities put on none leave the keys empty as Logitech compiles an empty key, and an activity of no type goes on the key it states', slow(), () => {
 
-  const { document, builtAt } = reference('h650-test');
+  // Both in the shared document that arranges the second way, `shared/h650-arranged-otherwise.json`: TV kijken and
+  // Muziek on no key, and Kodi kijken, of no type, on the middle key, with Film kijken, whose type's key that is, on
+  // none. As the toolkit states it, which puts Film kijken on none itself when the middle key is given away.
+  const { document } = reference('h650-test');
+  const stated = puttingOn(document, [['TV kijken', 'none'], ['Muziek', 'none'], ['Kodi kijken', 1]]);
+  const shared = sharedDocument('h650-arranged-otherwise') as Recipe;
 
-  const none = puttingOn(document, [['TV kijken', 'none'], ['Film kijken', 'none'], ['Muziek', 'none']]);
-  assert.deepEqual(keysOf(built(none, builtAt)), {
-    'Watch TV': 'placeholder', 'Watch a Movie': 'placeholder', 'Listen to Music': 'placeholder',
-  });
-
-  const custom = puttingOn(document, [['Kodi kijken', 1]]);
-  assert.deepEqual(keysOf(built(custom, builtAt)), {
-    'Watch TV': 'TV kijken', 'Watch a Movie': 'Kodi kijken', 'Listen to Music': 'Muziek',
+  assert.deepEqual(
+    shared.activities.map((one) => [one.name, one.type, one.activityKey]),
+    stated.activities.map((one) => [one.name, one.type, one.activityKey]),
+  );
+  assert.equal(stated.activities.find((one) => one.name === 'Kodi kijken')!.type, 'Custom');
+  assert.deepEqual(keysOf(parse(sharedBuilt('h650-arranged-otherwise').bytes)), {
+    'Watch TV': 'placeholder', 'Watch a Movie': 'Kodi kijken', 'Listen to Music': 'placeholder',
   });
 
 });

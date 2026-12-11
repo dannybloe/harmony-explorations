@@ -115,6 +115,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 
 import {
@@ -139,6 +140,7 @@ import {
 import { keycodeSends, type TakeoverCode, type TakeoverStep } from '../../src/recipe/takeover.ts';
 import { fourSlotDelaySaves } from '../../src/families/harmony-600-650-700/delayfixing.ts';
 import { FIRST_DEVICE_IDENTIFIER } from '../../src/shared/core.ts';
+import { referenceCutTo, sharedBuilt, sharedDocument } from '../references/shared.ts';
 
 /** The account a Harmony Touch's documents are built for, the test setups' own. */
 const TOUCH_ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
@@ -755,7 +757,37 @@ test('a configuration of somebody else\'s, or one whose record does not read, of
 
 });
 
-for (const name of ['h650-test', 'one-test']) {
+test('the Harmony 650\'s shared document of names: an activity whose name our build cut short with two dots is taken over by the whole name and the type our record states', () => {
+
+  // `shared/h650-names.json`, whose films activity is named too wide for every place a Harmony 650 draws it, built
+  // as a remote is given it, with our record.
+  const long = 'Films in de woonkamer boven';
+  const document = recipe.open(sharedDocument('h650-names'));
+  const shared = sharedBuilt('h650-names');
+  assert.ok(shared.cutNames.some((one) => one.owner === 'activity' && one.name === long), JSON.stringify(shared.cutNames));
+
+  // The control, a build of its own without our record, so of that one activity and its devices: the takeover reads
+  // the name the remote draws, a start of the whole one with two dots after it, and offers no type.
+  const plain = buildFromRecipe(referenceCutTo(document, [long]), {
+    builtAt: '2026-11-20T09:00:00',
+    record: false,
+  }) as { bytes: Uint8Array };
+
+  const drawn = beginTakeover(parse(plain.bytes)).activities[0]!;
+  assert.ok(drawn.name !== undefined && drawn.name.endsWith('..'), drawn.name);
+  assert.ok(long.startsWith(drawn.name.slice(0, -2)), drawn.name);
+  assert.equal(drawn.type, undefined);
+
+  // With the record, the whole name and the record's type, and every other activity as the document names it.
+  const takeover = beginTakeover(parse(shared.bytes));
+  assert.deepEqual(
+    takeover.activities.map((one) => [one.name, one.type]),
+    document.activities.map((one) => [one.name, one.type]),
+  );
+
+});
+
+for (const name of ['one-test']) {
   test(`${name}: an activity whose name our build cut short with two dots is taken over by the whole name and the type our record states`, () => {
 
     const { document } = taken(name);
@@ -1683,7 +1715,187 @@ test('an activity\'s steps of our own Harmony One build, a pause after the end\'
 
 });
 
-for (const name of ['h650-test', 'one-test']) {
+/**
+ * **The Harmony 650's shared document of arranged screens, taken over**: `shared/h650-arranged.json`, the test setup
+ * with keys chosen otherwise, screens arranged by hand, sequences and steps, `shared/README.md`, built as a remote is
+ * given it, taken over with each device's own definition chosen and each activity's kind given, and finished. Once
+ * for the tests below, each of which reads the part of the document its case is on: what a person arranged comes
+ * back as the document states it.
+ */
+let arranged: { document: Recipe; takeover: Takeover; finished: ReturnType<typeof finishTakeover> } | undefined;
+
+function arrangedTakenOver() {
+
+  if (arranged === undefined) {
+    const document = recipe.open(sharedDocument('h650-arranged'));
+    const takeover = beginTakeover(parse(sharedBuilt('h650-arranged').bytes));
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+      activities: document.activities.map((one, index) => ({ activity: index, type: one.type })),
+    });
+    arranged = { document, takeover, finished };
+  }
+
+  return arranged;
+
+}
+
+/** An activity of a document by its name, and its place among the activities. */
+function activityNamed(document: Recipe, name: string): { readonly at: number; readonly activity: RecipeActivity } {
+
+  const at = document.activities.findIndex((one) => one.name === name);
+  assert.ok(at >= 0, `the document has an activity ${name}`);
+
+  return { at, activity: document.activities[at]! };
+
+}
+
+test('the Harmony 650\'s arranged document: the keys a person chose otherwise come back in the document, an activity\'s and a device\'s own, and every other key is the build\'s own', () => {
+
+  const { document, takeover, finished } = arrangedTakenOver();
+
+  // The takeover reads a key by its word, with the one code it sends: TV kijken's Menu, given the television's
+  // Settings, a command no default puts there.
+  const tv = activityNamed(document, 'TV kijken');
+  const read = takeover.activities[tv.at]!.keys.find((one) => one.key === 'Menu')!;
+  assert.equal(read.steps.length, 1);
+
+  // Nothing is left over but the names the takeover makes up for two sequences no screen draws, the tests below.
+  assert.deepEqual(finished.left.filter((one) => one.left !== 'sequence-name-made-up'), []);
+
+  // Each activity's keys as the document states them, by the device's name, and none where it states none.
+  // A document names a device by its name or, once the toolkit gave it one, by its id.
+  const named = (of: Recipe, device: string) => of.devices.find((one) => [one.id, one.name].includes(device))?.name;
+  const keysOf = (of: Recipe) => of.activities.map((one) => (one.keys ?? [])
+    .map((key) => [key.key, 'device' in key.action ? { ...key.action, device: named(of, key.action.device) } : key.action] as const)
+    .sort(([a], [b]) => (a < b ? -1 : 1)));
+  assert.deepEqual(keysOf(finished.document), keysOf(document));
+  assert.deepEqual(keysOf(document).map((keys) => keys.map(([key]) => key)), [['Info', 'Menu'], ['VolumeMute'], [], [], ['Info']]);
+
+  // And the television's own volume up, which the document gives the receiver's.
+  const deviceKeys = (of: Recipe) => of.devices.map((one) => (one.keys ?? [])
+    .map((key) => [key.key, 'device' in key.action ? { ...key.action, device: named(of, key.action.device) } : key.action]));
+  assert.deepEqual(deviceKeys(finished.document), deviceKeys(document));
+  assert.deepEqual(deviceKeys(document)[0], [['VolumeUp', { device: 'Denon', command: 'VolumeUp' }]]);
+
+});
+
+test('the Harmony 650\'s arranged document: a screen a person chose otherwise comes back whole and in order', () => {
+
+  const { document, finished } = arrangedTakenOver();
+
+  // Film kijken's screen holds five entries in an order no default gives, two of them of devices the activity does
+  // not use: two pages on a Harmony 650, of four entries and one.
+  const film = activityNamed(document, 'Film kijken');
+  assert.deepEqual(statedScreens(document)[film.at]!.map((one) => ('command' in one ? `${one.device} ${one.command}` : undefined)), [
+    'Plasma 3D', 'Plasma Aspect', 'Kodi Sleep', 'LG TV PowerOff', 'Switch InputNext',
+  ]);
+  const used = film.activity.devices.map((one) => document.devices.find((device) => [device.id, device.name].includes(one.device))!.name);
+  assert.deepEqual(used.filter((name) => ['LG TV', 'Switch'].includes(name)), []);
+
+  // Every activity's screen comes back as stated, its commands and its sequence. TV kijken's holds an entry that
+  // opens a page of the person's own beside its commands, which a takeover does not read back: its commands are
+  // compared, and the page is the subject of no claim here.
+  const commands = (of: Recipe) => statedScreens(of).map((screen) => screen.filter((one) => !('subscreen' in one)));
+  assert.deepEqual(commands(finished.document), commands(document));
+  assert.deepEqual(statedScreens(finished.document)[film.at], statedScreens(document)[film.at]);
+
+});
+
+test('the Harmony 650\'s arranged document: a sequence a person put on a key and on a screen entry comes back as one sequence run by both', () => {
+
+  const { document, takeover, finished } = arrangedTakenOver();
+
+  // Plasma kijken's Radio, two of the box's commands with a pause of two seconds between them, on its Info key and
+  // on its screen. Read off the configuration: the key and the entry run the two codes of the box and the pause.
+  const plasma = activityNamed(document, 'Plasma kijken');
+  const read = takeover.activities[plasma.at]!;
+  const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
+  const run = [{ device: box }, { pause: 20 }, { device: box }];
+  const shape = (each: readonly ({ device?: number } | { pause: number })[]) => each.map((step) => ('pause' in step ? { pause: step.pause } : { device: step.device }));
+  assert.deepEqual(shape(read.keys.find((one) => one.key === 'Info')!.steps), run);
+  assert.ok(read.screen !== 'none' && read.screen !== 'not-read');
+  assert.deepEqual(shape(read.screen.find((one) => one.label === 'Radio')!.steps), run);
+
+  // One sequence of the activity's by the entry's label, with the steps as stated, run by the key and by the entry.
+  const back = finished.document.activities[plasma.at]!;
+  assert.deepEqual(back.sequences!.filter((one) => one.name === 'Radio').map((one) => one.steps), [[
+    { device: 'KPN', command: '1' },
+    { pause: 20 },
+    { device: 'KPN', command: '2' },
+  ]]);
+  assert.deepEqual(back.keys, [{ key: 'Info', action: { sequence: 'Radio' } }]);
+  assert.deepEqual(statedScreens(finished.document)[plasma.at], statedScreens(document)[plasma.at]);
+
+});
+
+/** What an activity states of its steps: its start, its end, and its sequences by name. */
+const statedSteps = (one: RecipeActivity) => [one.start, one.end, one.sequences?.map((each) => [each.name, each.steps])];
+
+/** The finished takeover of the arranged document, built and taken over once more, for the two tests that ask. */
+let arrangedAgain: ReturnType<typeof finishTakeover> | undefined;
+
+function arrangedTakenOverAgain() {
+
+  if (arrangedAgain === undefined) {
+    const from = arrangedTakenOver().finished.document;
+    const built = buildFromRecipe(from, { builtAt: '2026-11-20T09:00:00' });
+    arrangedAgain = finishTakeover(beginTakeover(parse((built as { bytes: Uint8Array }).bytes)), {
+      model: from.model,
+      devices: from.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+    });
+  }
+
+  return arrangedAgain;
+
+}
+
+test('the Harmony 650\'s arranged document: a step running a sequence comes back as running it, under the label an entry draws for it or a name said to be made up', () => {
+
+  const { document, finished } = arrangedTakenOver();
+
+  // Plasma kijken's start runs Radio, which its screen draws by that name, and waits a second; its end runs Zap,
+  // which nothing else runs and no screen names.
+  const plasma = activityNamed(document, 'Plasma kijken');
+  assert.deepEqual([plasma.activity.start, plasma.activity.end], [[{ sequence: 'Radio' }, { pause: 10 }], [{ sequence: 'Zap' }]]);
+  const back = finished.document.activities[plasma.at]!;
+
+  assert.ok(finished.left.some((one) => isDeepStrictEqual(one, { left: 'sequence-name-made-up', activity: plasma.at, sequence: 'Sequence' })), JSON.stringify(finished.left));
+  assert.deepEqual(back.start, [{ sequence: 'Radio' }, { pause: 10 }]);
+  assert.deepEqual(back.end, [{ sequence: 'Sequence' }]);
+  assert.deepEqual(back.sequences?.map((one) => [one.name, one.steps]), [
+    ['Radio', [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }]],
+    ['Sequence', [{ device: 'KPN', command: '7' }, { pause: 5 }, { device: 'KPN', command: '3' }]],
+  ]);
+
+  // Built and taken over again, the same, the sequence's name now the document's and so the one stated.
+  assert.deepEqual(statedSteps(arrangedTakenOverAgain().document.activities[plasma.at]!), statedSteps(back));
+
+});
+
+test('the Harmony 650\'s arranged document: a step running a sequence of one command and no pause comes back as running it, beside a step sending a command', () => {
+
+  const { document, finished } = arrangedTakenOver();
+
+  // Kodi kijken's start sends Kodi's Stop and then runs a sequence of one command, its Menu.
+  const kodi = activityNamed(document, 'Kodi kijken');
+  assert.equal(kodi.activity.sequences?.length, 1);
+  const back = finished.document.activities[kodi.at]!;
+
+  assert.ok(finished.left.some((one) => isDeepStrictEqual(one, { left: 'sequence-name-made-up', activity: kodi.at, sequence: 'Sequence' })), JSON.stringify(finished.left));
+  assert.deepEqual(back.start, [{ device: 'Kodi', command: 'Stop' }, { sequence: 'Sequence' }]);
+  assert.deepEqual(back.sequences?.map((one) => [one.name, one.steps]), [['Sequence', [{ device: 'Kodi', command: 'Menu' }]]]);
+
+  // Built and taken over again, the same.
+  assert.deepEqual(statedSteps(arrangedTakenOverAgain().document.activities[kodi.at]!), statedSteps(back));
+
+  // And the two names made up are the whole of what the takeover says it left: this one and Plasma kijken's.
+  assert.equal(finished.left.length, 2);
+
+});
+
+for (const name of ['one-test']) {
   test(`${name}: a key a person chose otherwise comes back in the document, and every other key is the build's own`, () => {
 
     const { document } = taken(name);
@@ -1723,7 +1935,7 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
-for (const name of ['h650-test', 'one-test']) {
+for (const name of ['one-test']) {
   test(`${name}: a screen a person chose otherwise comes back whole and in order`, () => {
 
     const { document } = taken(name);
@@ -1757,7 +1969,7 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
-for (const name of ['h650-test', 'one-test']) {
+for (const name of ['one-test']) {
   test(`${name}: a sequence a person put on a key and on a screen entry, built and taken over, comes back as one sequence run by both`, () => {
 
     const { document } = taken(name);
@@ -1832,7 +2044,7 @@ const ALSO_FAMILY = ['h600-five', 'h665-test', 'h700-test-bright'];
  * own, `Sequence`, which it says it made up, since nothing in a configuration names it. Built and taken over again, the
  * same document. Before, both steps came back as the commands and pauses they run and the end's sequence was gone.
  */
-for (const name of ['h650-test', 'one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
+for (const name of ['one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
   test(`${name}: a step running a sequence comes back as running it, under the label an entry draws for it or a name said to be made up`, ALSO_FAMILY.includes(name) ? slow() : {}, () => {
 
     const { document } = taken(name);
@@ -1907,7 +2119,7 @@ for (const name of ['h650-test', 'one-test', 'h600-five', 'h665-test', 'h700-tes
  * lab holds, a start's and an end's on a Harmony 650 and on a Harmony One, each call a send list that holds its send, so
  * they read as command steps as before.
  */
-for (const name of ['h650-test', 'one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
+for (const name of ['one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
   test(`${name}: a step running a sequence of one command and no pause comes back as running it, beside a step sending a command`, ALSO_FAMILY.includes(name) ? slow() : {}, () => {
 
     const { document } = taken(name);

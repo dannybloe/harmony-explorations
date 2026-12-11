@@ -64,6 +64,7 @@ import {
 import { fourSlotDrawsName } from '../../../src/families/harmony-600-650-700/screenitems.ts';
 import type { Recipe } from '../../../src/recipe/recipe.ts';
 import { namer } from '../commandnames.ts';
+import { builtConfiguration } from '../../references/built.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -290,10 +291,11 @@ function bothOf(name: string, json: Json = reference(name)): Both {
   const maps = mapsOfModel(recipe.model);
   assert.ok(maps !== undefined, `the ${recipe.model.name} states its maps`);
   const answer = resolveMaps(maps.maps, maps.skin, recipe, carriedCatalogue(recipe)!);
-  // A made up document is built at the moment `h650-test` records, a reference at its own.
-  const result = buildFromRecipe(json, { builtAt: builtAtOf(name) ?? builtAtOf('h650-test') as string });
-  assert.equal(result.kind, 'configuration');
-  const c = parse((result as { bytes: Uint8Array }).bytes);
+  // A made up document is built at the moment `h650-test` records, a reference at its own, which makes a reference's
+  // build here the one its fingerprint is of; made once and kept, `../../references/built.ts`, it is the build every
+  // other test that reads the reference asks for.
+  const result = builtConfiguration(json, { builtAt: builtAtOf(name) ?? builtAtOf('h650-test') as string });
+  const c = parse(result.bytes);
 
   return { recipe, answer, c, built: builtMaps(c, recipe) };
 

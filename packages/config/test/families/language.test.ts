@@ -56,6 +56,7 @@ import { ONE_LANGUAGES, type OneWords } from '../../src/families/harmony-one/wor
 import { FOUR_SLOT_ENGLISH } from '../../src/families/harmony-600-650-700/english.ts';
 import { FOUR_SLOT_LANGUAGES, type FourSlotWords } from '../../src/families/harmony-600-650-700/words.ts';
 import { wordsReadAtLoad, wordsReadAtLoadIn } from './wordsatload.ts';
+import { referenceBuilt } from '../references/shared.ts';
 
 type Json = any;
 const REFERENCES = new URL('../references/', import.meta.url);
@@ -298,7 +299,13 @@ for (const [names, model, tier] of [
       const listed = Object.keys(name.startsWith('one') ? ONE_LANGUAGES : FOUR_SLOT_LANGUAGES);
       assert.ok(listed.includes('en'), `${name}'s family lists English`);
       for (const language of listed) {
-        assert.deepEqual(pastTheEdge(builtIn(name, language)), [], `${name} in ${language} draws nothing past the edge`);
+        // In English a test setup's build is the one its reference's fingerprint is of, since a document stating
+        // English builds what one stating no language builds, the test above; that build is made once for every
+        // test that reads it. Any other language is built here.
+        const setup = !name.endsWith('-empty');
+        if (setup) assert.equal(reference(name).language, undefined, `${name} states no language`);
+        const built = setup && language === 'en' ? parse(referenceBuilt(name).bytes) : builtIn(name, language);
+        assert.deepEqual(pastTheEdge(built), [], `${name} in ${language} draws nothing past the edge`);
       }
     }
   });

@@ -39,6 +39,9 @@ with the statistics per release. This page holds only what the matrix does not. 
   every later build takes about an eighth longer and every later takeover nearly twice as long, for as long as the
   process lives. Measured on the Harmony 650's test setup; the cause is not looked for. An application that takes a
   remote over and then builds is on that path.
+- **A takeover loses pages a person made.** Taking over a configuration the SDK built itself, an activity's screen
+  comes back without the entry that opens a page of the person's own, a device's own pages are gone, and what the
+  takeover says it left out mentions neither. Found on the Harmony 650.
 - **Gathering what only Logitech's service knows**, while it still answers: [todo-logitech.md](todo/todo-logitech.md).
 - **A person's own pictures inside a configuration**, a favourite's logo first.
 - **Loose ends**: [todo-loose-ends.md](todo/todo-loose-ends.md).

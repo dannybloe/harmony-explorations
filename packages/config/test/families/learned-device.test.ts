@@ -85,6 +85,7 @@ import { irCarrier, irClass, irGroups } from '../../src/internal.ts';
 import { pulsesOfRun, type RecipeLearnedCode } from '../../src/recipe/recipe.ts';
 import type { LearnedCapture } from '../../src/recipe/learning.ts';
 import type { Takeover, TakeoverDevice } from '../../src/recipe/takeover.ts';
+import { referenceCutTo } from '../references/shared.ts';
 
 const REFERENCES = new URL('../references/', import.meta.url);
 const BUILT_AT = '2026-12-04T12:00:00';
@@ -130,6 +131,12 @@ interface Setup {
   readonly model?: RecipeModel;
   /** A device taken out first to make room, on a model whose test setup holds as many as it takes. */
   readonly makeRoom?: string;
+  /**
+   * The activities the setup is cut to before the television is added, with the devices those use. The claims are
+   * about the one device added, beside devices of the catalogue, so a setup of one activity holds them as the whole
+   * one does and builds in a third of the time.
+   */
+  readonly cutTo?: readonly string[];
   /** The commands its build holds, in the order given. */
   readonly built: readonly string[];
   /**
@@ -151,7 +158,7 @@ const FOUR_SLOT_SCREEN = ['Power Toggle', 'Input HDMI1', 'Input HDMI2'];
 const SETUPS: readonly Setup[] = [
   { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['PowerToggle', 'InputHDMI1', 'InputHDMI2'], keys: SCREEN_KEYS },
   { name: 'Harmony 600', reference: 'h600-five', makeRoom: 'Kodi', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
-  { name: 'Harmony 650', reference: 'h650-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS },
+  { name: 'Harmony 650', reference: 'h650-test', cutTo: ['TV kijken'], built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS },
   { name: 'Harmony 665', reference: 'h665-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   { name: 'Harmony 700', reference: 'h700-test-bright', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   {
@@ -181,6 +188,8 @@ function withTelevision(setup: Setup, device = television()): Recipe {
   let document = recipe.open(JSON.parse(readFileSync(new URL(`${setup.reference}.json`, REFERENCES), 'utf8')));
 
   if (setup.model !== undefined) document = { ...document, model: setup.model };
+
+  if (setup.cutTo !== undefined) document = referenceCutTo(document, setup.cutTo);
 
   // The Harmony 350's setup as a Harmony 300's, with the four favourite channels its European keypad has keys for.
   if (setup.model?.name === 'Harmony 300') document = { ...document, favourites: [{ device: 'KPN', channels: ['1', '2', '3', '666'] }] };

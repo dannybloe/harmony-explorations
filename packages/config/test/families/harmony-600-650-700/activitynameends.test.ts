@@ -49,6 +49,7 @@ import { activityMenus } from '../../../src/shared/menus.ts';
 import { activityKeyedRecords } from '../../../src/families/harmony-600-650-700/activityscreen.ts';
 import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts';
 import { FOUR_SLOT_TITLE_XY } from '../../../src/families/harmony-600-650-700/chrome.ts';
+import { sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../../references/', import.meta.url));
 const BUILT_AT = '2026-11-19T09:00:00';
@@ -137,16 +138,30 @@ function workingTitles(c: Container): string[] {
 function fourSlotBuilds(reference: string): void {
   const document = nameEndingAnother(reference);
   const names = document.activities.map((one) => one.name);
-  const c = built(document);
-  assert.deepEqual(menuRows(c), names, reference);
-  assert.deepEqual(workingTitles(c), names, reference);
+  fourSlotRead(built(document), names, names, reference);
+}
+
+/**
+ * What the claim reads off a configuration whose activities are named `names`, the shorter name third and the longer
+ * fourth, and drawn on their rows and titles as `drawn`, which is the names but where the build cut one short.
+ */
+function fourSlotRead(
+  c: Container,
+  names: readonly string[],
+  drawn: readonly string[],
+  reference: string,
+): void {
+
+  assert.deepEqual([names[2], names[3]], [SHORT, LONG], reference);
+  assert.deepEqual(menuRows(c), drawn, reference);
+  assert.deepEqual(workingTitles(c), drawn, reference);
 
   // And read back by name: the reader gives each activity the document's name, the shorter one too, though both
   // activities of its menu page draw it.
   const named = activities(c)
     .sort((x, y) => x.activity - y.activity)
     .map((one) => one.name);
-  assert.deepEqual(named, names, reference);
+  assert.deepEqual(named, drawn, reference);
 
   // The shape the refusal needed, so the test still holds it: the two share a menu page, and the longer one's start
   // up screen draws the shorter name on a line of its own.
@@ -157,14 +172,29 @@ function fourSlotBuilds(reference: string): void {
   assert.equal(pageOf(short), pageOf(long), reference);
   const startup = arch14Starts(c).startup.get(long!)!;
   const strings = screenStrings(c, characterMap(c));
-  const drawn = modeRecords(c)![startup]!.pages
+  const lines = modeRecords(c)![startup]!.pages
     .flatMap((page) => strings.filter((one) => one.program === page.program))
     .map((one) => one.text);
-  assert.ok(drawn.includes(SHORT), `${reference}: ${drawn.join(' / ')}`);
+  assert.ok(lines.includes(SHORT), `${reference}: ${lines.join(' / ')}`);
 }
 
 test('the Harmony 650 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', () => {
-  fourSlotBuilds('h650-test');
+  // Read off the Harmony 650's shared document of names, `shared/h650-names.json`, which holds the two third and
+  // fourth among its seven activities. One of the seven is too wide for its row and its title and is drawn cut
+  // short there, as the build reports it.
+  const document = sharedDocument('h650-names') as Recipe;
+  const shared = sharedBuilt('h650-names');
+  const names = document.activities.map((one) => one.name);
+  const cut = new Map(shared.cutNames
+    .filter((one) => one.owner === 'activity' && one.place === 'activity-menu-row')
+    .map((one) => [one.name, one.drawn[0]!]));
+  assert.equal(cut.size, 1);
+  fourSlotRead(
+    parse(shared.bytes),
+    names,
+    names.map((name) => cut.get(name) ?? name),
+    'h650-names',
+  );
 });
 
 test('the Harmony 700 builds Muziek and Zondagse Muziek on one menu page, in the document\'s order', slow(), () => {

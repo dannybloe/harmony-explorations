@@ -73,6 +73,7 @@ import { readRecipe, unbuiltFields, VERSION_TWO, versionTwoFields, type Recipe }
 import { composeSetup, composeSetupParts } from '../../src/shared/setup.ts';
 import { NotBuiltError } from '../../src/support/contract.ts';
 import * as recipe from '../../src/recipe/toolkit.ts';
+import { referenceCutTo } from '../references/shared.ts';
 
 type Json = Record<string, unknown>;
 
@@ -474,7 +475,11 @@ test('a Harmony 650\'s and a Harmony 350\'s test setup with an activity\'s own i
   const references = new URL('../references/', import.meta.url);
   const recorded = JSON.parse(readFileSync(new URL('references.json', references), 'utf8')) as { name: string; builtAt: string }[];
   for (const name of ['h650-test', 'h350-test']) {
-    const raw: Json = { ...JSON.parse(readFileSync(new URL(`${name}.json`, references), 'utf8')) as Json, version: 2 };
+    // The Harmony 650's setup is cut to its first activity, the one given the icon, and the devices that uses: a field
+    // the build does not read moves nothing whatever else the document holds.
+    const whole = JSON.parse(readFileSync(new URL(`${name}.json`, references), 'utf8')) as Recipe;
+    const cut = name === 'h650-test' ? referenceCutTo(whole, [whole.activities[0]!.name]) : whole;
+    const raw: Json = { ...cut as unknown as Json, version: 2 };
     const activities = raw['activities'] as Json[];
     const withIcon = { ...raw, activities: activities.map((one, k) => (k === 0 ? { ...one, icon: 'television-play' } : one)) };
     const builtAt = recorded.find((one) => one.name === name)!.builtAt;

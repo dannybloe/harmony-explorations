@@ -52,6 +52,7 @@ import { activityKeyedRecords } from '../../../src/families/harmony-600-650-700/
 import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts';
 import { FOUR_SLOT_ITEMS, fourSlotCellAt } from '../../../src/families/harmony-600-650-700/geometry.ts';
 import { fourSlotDrawsName, fourSlotScreenItems } from '../../../src/families/harmony-600-650-700/screenitems.ts';
+import { sharedBuilt } from '../../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../../references/', import.meta.url));
 const BUILT_AT = '2026-11-18T09:00:00';
@@ -207,7 +208,15 @@ function onFirstScreen(
 function teletextSubtitle(reference: string): void {
   const built = buildFromRecipe(recipe.open(onFirstScreen(reference, 'TeletextSubtitle')), { builtAt: BUILT_AT });
   assert.equal(built.kind, 'configuration');
-  const c = parse((built as { bytes: Uint8Array }).bytes);
+  teletextSubtitleRead(parse((built as { bytes: Uint8Array }).bytes), 'TV kijken', reference);
+}
+
+/** TeletextSubtitle on the screen of the activity `shownBy` of a configuration, read back against the Plasma's page. */
+function teletextSubtitleRead(
+  c: Container,
+  shownBy: string,
+  reference: string,
+): void {
 
   // The Plasma's own page draws the command on two lines, Teletext over Subtitle.
   const plasma = deviceListRows(c).find((one) => one.label === 'Plasma')!.mode;
@@ -216,30 +225,38 @@ function teletextSubtitle(reference: string): void {
 
   // The first activity's working screen runs the same list under a label of the same two lines, read back as the
   // command's name as a device page lays it out.
-  const first = workingScreens(c).get(activities(c).find((one) => one.name === 'TV kijken')!.activity)!;
+  const first = workingScreens(c).get(activities(c).find((one) => one.name === shownBy)!.activity)!;
   const item = corners(c, first).find((one) => one.list === page.list);
   assert.deepEqual(item?.lines.map((line) => line.split(' in font')[0]), ['Teletext', 'Subtitle'], reference);
   const read = fourSlotScreenItems(c, first).find((one) => one.list === page.list)!;
   assert.equal(read.label, 'Teletext Subtitle', reference);
   assert.ok(fourSlotDrawsName(c, read, 'TeletextSubtitle'), reference);
 
-  // The control: a name with no space and no word boundary, too wide for every label font, an activity's screen
-  // cannot draw, since it never cuts one.
+}
+
+/** The control: a name with no space and no word boundary, too wide for every label font, an activity's screen
+ * cannot draw, since it never cuts one. Refused before anything is composed. */
+function uncutRefused(reference: string): void {
   const uncut = onFirstScreen(reference, 'Supercalifragilistic', ['Supercalifragilistic']);
   assert.throws(() => buildFromRecipe(recipe.open(uncut), { builtAt: BUILT_AT }),
     (error: unknown) => error instanceof ComposeError && /Supercalifragilistic, whose label it cannot draw/.test(error.message), reference);
 }
 
-test('built from the Harmony 650\'s reference, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it', () => {
-  teletextSubtitle('h650-test');
+test('on the Harmony 650, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it', () => {
+  // Read off the Harmony 650's shared document of arranged screens, `shared/h650-arranged.json`, whose Plasma kijken
+  // shows the command among its entries.
+  teletextSubtitleRead(parse(sharedBuilt('h650-arranged').bytes), 'Plasma kijken', 'h650-arranged');
+  uncutRefused('h650-test');
 });
 
 test('built from the Harmony 700\'s reference, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it',
      slow(), () => {
   teletextSubtitle('h700-test-bright');
+  uncutRefused('h700-test-bright');
 });
 
 test('built from the Harmony 600\'s reference, TeletextSubtitle on an activity\'s screen reads back as Teletext over Subtitle, as the Plasma\'s page draws it',
      slow(), () => {
   teletextSubtitle('h600-five');
+  uncutRefused('h600-five');
 });

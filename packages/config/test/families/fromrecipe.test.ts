@@ -23,6 +23,7 @@ import { HARMONY_TOUCH_FAMILY } from '../../src/families/harmony-touch/family.ts
 import { buildEmptyFourSlotConfiguration, buildEmptyNoScreenConfiguration, buildEmptyOneConfiguration, fourSlotChoices } from '../../src/build.ts';
 import { OUR_FOUR_SLOT_CHOICES } from '../../src/families/harmony-600-650-700/choices.ts';
 import { ONE_CHOICES } from '../../src/families/harmony-one/choices.ts';
+import { referenceBuilt, referenceCutTo, sharedBuilt, sharedDocument } from '../references/shared.ts';
 import { CONFIG_REGION_BASE, WRITABLE_CEILING } from '@freeharmony-sdk/usb/rails';
 
 const BUILT_AT = '2026-11-09T12:00:00';
@@ -106,10 +107,16 @@ const PRINTINGS = [
   { own: ['Harmony 700', 66], twin: ['Harmony 700 EMEA', 69], reference: 'h700-test-bright' },
 ] as const;
 
-/** A reference recipe, as its document is held in the repository, for the model given. */
+/**
+ * A reference recipe cut to its first activity and the devices that uses, for the model given. The claim it is built
+ * for is that a document with something in it is laid out for a printing as for its twin, and a setup of one activity
+ * and three devices holds every kind of thing a whole test setup does, at a third of the build.
+ */
 function referenceAs(reference: string, name: string, skin: number): unknown {
-  const json = JSON.parse(readFileSync(new URL(`../references/${reference}.json`, import.meta.url), 'utf8')) as object;
-  return { ...json, model: { name, skin } };
+  const json = JSON.parse(readFileSync(new URL(`../references/${reference}.json`, import.meta.url), 'utf8')) as Recipe;
+  const cut = referenceCutTo(json, [json.activities[0]!.name]);
+  assert.deepEqual([cut.devices.length, cut.activities.length], [3, 1], reference);
+  return { ...cut, model: { name, skin } };
 }
 
 /**
@@ -134,7 +141,7 @@ test('a regional printing\'s empty document builds its twin\'s configuration wit
   for (const one of PRINTINGS) heldToItsTwin(one.own, one.twin, empty);
 });
 
-test('a regional printing\'s setup builds its twin\'s configuration with its own skin stated, each model\'s reference setup', slow(), () => {
+test('a regional printing\'s setup builds its twin\'s configuration with its own skin stated, each model\'s reference setup cut to its first activity', slow(), () => {
   for (const one of PRINTINGS) heldToItsTwin(one.own, one.twin, (name, skin) => referenceAs(one.reference, name, skin));
 });
 
@@ -331,12 +338,16 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   // The Harmony 650: Television is 71 pixels in the label font, wider than a corner's 59, and a device list's row is one
   // line in one font, so the row draws the longest start of it that fits, `Televis..`, on the idle list and on every
   // activity's own list. Its device page's title, which holds 103, draws it whole. The check lists nothing.
-  const television = named('h650-test', 'Television');
+  // Read off the Harmony 650's shared document of names, `shared/h650-names.json`, whose television is named so, as
+  // the toolkit names a device, and which holds one activity's name too wide beside it.
+  const television = recipe.open(sharedDocument('h650-names'));
+  assert.deepEqual(
+    television.devices.map((one) => one.name)[0],
+    named('h650-test', 'Television').devices.map((one) => one.name)[0],
+  );
   assert.deepEqual(recipe.check(television).filter((one) => one.severity === 'error'), []);
-  const four = buildFromRecipe(television, { builtAt: BUILT_AT });
-  assert.equal(four.kind, 'configuration');
-  if (four.kind !== 'configuration') return;
-  assert.deepEqual(four.cutNames, [
+  const four = sharedBuilt('h650-names');
+  assert.deepEqual(four.cutNames.filter((one) => one.owner === 'device'), [
     { owner: 'device', id: 'd1', name: 'Television', place: 'device-list-row', drawn: ['Televis..'] },
     // Help's question about the device, which leaves the name less room than a row does.
     { owner: 'device', id: 'd1', name: 'Television', place: 'help-question', drawn: ['Televi..'] },
@@ -393,9 +404,10 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   ]);
   assert.ok(titles(row.bytes).includes(middle), 'the device page\'s title draws the thirteen A\'s whole');
 
-  // The control: a name that fits every place is drawn whole and reported nowhere, on the reference itself.
-  const fits = buildFromRecipe(recipe.open(reference('h650-test')), { builtAt: BUILT_AT });
-  assert.deepEqual(fits.cutNames, []);
+  // The control: a name that fits every place is drawn whole and reported nowhere, on the test setup as its
+  // reference builds it; and in the shared document every name but its two too wide ones.
+  assert.deepEqual(referenceBuilt('h650-test').cutNames, []);
+  assert.deepEqual([...new Set(four.cutNames.map((one) => one.name))], ['Television', 'Films in de woonkamer boven']);
 });
 
 test('what is missing answers in one of two classes on every model: a build not built yet, or a source the caller did not give', () => {

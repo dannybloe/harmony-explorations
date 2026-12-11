@@ -7,11 +7,12 @@
  * **The claims, and why each is believed.**
  *
  * 1. **Each value lands in the record, read back by this project's own readers.** The Harmony 650's test setup of the
- *    references, `h650-test`, is built from nothing twice, as it is and with four of the Panasonic plasma's commands
- *    tuned: VolumeUp sent twice a press where its device states three, Info led in by half a second, Mute held for a
- *    second, and PowerOn led in by 200 ms. The records are found by what the device's own keys send, `deviceModeMaps`,
- *    by the family's scan for each key word, so the command is named by a route other than the composer's: the
- *    VolumeUp key's record sends 2 per press, `irSendsPerPress`, the copies of its held block that end its first
+ *    references, `h650-test`, is read as its reference builds it and as the shared document `shared/h650-tuned.json`
+ *    builds it, which is that setup with commands of four devices tuned and nothing else changed; of the Panasonic
+ *    plasma's: VolumeDown sent twice a press where its device states three, Info led in by half a second, Mute held
+ *    for a second, and PowerOn led in by 200 ms. The records are found by what the device's own keys send,
+ *    `deviceModeMaps`, by the family's scan for each key word, so the command is named by a route other than the
+ *    composer's: the VolumeDown key's record sends 2 per press, `irSendsPerPress`, the copies of its held block that end its first
  *    block; the Info key's first block opens with 500000 microseconds of silence, summed off its words; the mute key's
  *    record has no held block and no lead in, and its one block, cut at every silence over 10 ms, holds eight frames
  *    where the press holds three, 131135 us apart, ending at 1049081 us: the fewest frames, at the length they are
@@ -19,8 +20,9 @@
  * 2. **A value reaches every record built from the command.** PowerOn is two records, the command's own and the power
  *    step the activities switch the plasma on with, which the catalogue holds for a second: both open with 200 ms of
  *    silence where the build without the tuning gives the first 50 ms and the step none.
- * 3. **Nothing else moves.** The two builds hold the same number of records, and exactly the five above differ, every
- *    other record word for word the same; every action list is the same, and so is what every key of every map sends,
+ * 3. **Nothing else moves.** The two builds hold the same number of records, and exactly the records of the commands
+ *    the shared document tunes differ, eleven over four devices, each found by the key that sends it, every other
+ *    record word for word the same; every action list is the same, and so is what every key of every map sends,
  *    `keyCodes`, so a tuning changes a code and never what sends it. The count is asserted, not a bound.
  * 4. **The other families that build it.** The Harmony One's test setup, `one-test`, with the same plasma's VolumeUp
  *    sent twice reads back 2 off the record its key sends, and nothing else differs; the Harmony 350's, `h350-test`,
@@ -42,7 +44,7 @@
  *    repeats every 200 ms: read back off the record its key sends, the first block lasts exactly 600000 microseconds
  *    from its first frame to its end, summed off its words less the silence it opens with, and the held block exactly
  *    200000, where the untuned build gives 382966 and 127656, its three copies and one at the protocol's frame length.
- *    PowerOn tuned the same changes its own record and not the power step the activities send, a record the remote
+ *    PowerOff tuned the same changes its own record and not the power step the activities send, a record the remote
  *    never repeats. Nothing else moves, as in 3.
  * 8. **What the stored form cannot hold is listed by the check and refused by the build, in the same words**, as in 5: a
  *    wait no longer than the press's frames, counted from the first, a pace no longer than one repeat's frames, a time
@@ -59,8 +61,9 @@
  * 10. **On a code with a short repeat frame the count is the number of repeat frames, and it reads back.** A
  *    `Toshiba 32 Bit` code is its frame once and then a repeat frame as many times as a press repeats, as Logitech's
  *    compile writes it for a catalogue device stating a count of 3 on such a code: the frame and three repeat frames,
- *    `test/compose/pressrepeats.test.ts`. The television's VolumeUp at 2 and at 5 a press holds the frame and two and
- *    five repeat frames, and `irSendsPerPress` reads 2 and 5 off the record, where the untuned code reads the family's 1.
+ *    `test/compose/pressrepeats.test.ts`. The television's VolumeDown at 2 and at 5 a press, in the shared document and in the one
+ *    that states the second value of each, `shared/h650-tuned-otherwise.json`, holds the frame and two and five repeat
+ *    frames, and `irSendsPerPress` reads 2 and 5 off the record, where the untuned code reads the family's 1.
  * 11. **The Harmony 350 builds a held key's wait and pace**, as the lengths of the record's first and held blocks, read
  *    back as on the Harmony 650: its record player steps between the two at a block's end while a key is down, as theirs
  *    does, `reference/config-format/infrared-records.md`, "Once, held and tail". Read in the Harmony 350's 1.4 image,
@@ -89,6 +92,7 @@ import { familyOfModel, type ModelNamed } from '../../src/families/registry.ts';
 import { recipe } from '../../src/index.ts';
 import { ComposeError } from '../../src/support/refusal.ts';
 import { builtConfiguration } from '../references/built.ts';
+import { referenceBuilt, sharedBuilt } from '../references/shared.ts';
 
 type Json = Record<string, any>;
 
@@ -153,6 +157,43 @@ function differing(a: Container, b: Container): number[] {
   assert.equal(x.length, y.length, 'the two builds hold as many records');
   return x.flatMap((one, at) => (one === y[at] ? [] : [at]));
 }
+
+/**
+ * The indices, in `records`' order, of the records of one device that two builds differ in, for two builds that hold
+ * the same devices with the same commands.
+ */
+function differingOf(
+  a: Container,
+  b: Container,
+  device: string,
+): number[] {
+
+  const own = new Set(recordsOfGroup(b, groupOf(b, device)));
+
+  return differing(a, b).filter((index) => own.has(index));
+
+}
+
+/** A shared document's build and its reference setup's own, each parsed once for the tests of this file. */
+const PARSED = new Map<string, Container>();
+
+function parsed(name: string, bytes: () => Uint8Array): Container {
+
+  let container = PARSED.get(name);
+  if (container === undefined) PARSED.set(name, container = parse(bytes()));
+
+  return container;
+
+}
+
+/** The Harmony 650's test setup as its reference builds it, with nothing tuned. */
+const untuned650 = (): Container => parsed('h650-test', () => referenceBuilt('h650-test').bytes);
+
+/** The shared document that tunes a command of each kind once, `shared/h650-tuned.json`, built. */
+const tuned650 = (): Container => parsed('h650-tuned', () => sharedBuilt('h650-tuned').bytes);
+
+/** The shared document that states the second value of each, `shared/h650-tuned-otherwise.json`, built. */
+const tunedOtherwise650 = (): Container => parsed('h650-tuned-otherwise', () => sharedBuilt('h650-tuned-otherwise').bytes);
 
 /** A record's address by its index in `records`' order. */
 function recordAt(c: Container, index: number): number {
@@ -252,50 +293,89 @@ function frameStarts(words: readonly number[]): { starts: number[]; length: numb
 
 const H650 = { name: 'Harmony 650', skin: 72 };
 const PLASMA = 'Plasma';
-const PLASMA_TUNED = {
-  VolumeUp: { copies: 2 },
-  Info: { leadInMs: 500 },
-  Mute: { holdMs: 1000 },
-  PowerOn: { leadInMs: 200 },
-};
+/**
+ * The records of the plasma the shared document changes, by what was tuned: the four its keys send, found by the
+ * keys, and the three no key of its own map sends, PowerOn's own, the power step that sends PowerOn and PowerOff's
+ * own, found as the rest of the plasma's records that differ from the setup's with nothing tuned.
+ */
+function plasmaTuned(base: Container, tuned: Container) {
 
-test('on the Harmony 650 each tuned value lands in its command\'s records, read back off the keys that send them, and nothing else moves', slow(), () => {
+  const volumeUp = keyRecord(tuned, H650, PLASMA, 'VolumeUp');
+  const volumeDown = keyRecord(tuned, H650, PLASMA, 'VolumeDown');
+  const info = keyRecord(tuned, H650, PLASMA, 'Info');
+  const mute = keyRecord(tuned, H650, PLASMA, 'VolumeMute');
+  const onKeys = [volumeUp, volumeDown, info, mute];
+  const changed = differingOf(base, tuned, PLASMA);
 
-  const at = builtAt('h650-test');
-  const base = unchanged('h650-test');
-  const tunedBuild = configuration(tuned('h650-test', PLASMA, PLASMA_TUNED), at);
+  return {
+    volumeUp,
+    volumeDown,
+    info,
+    mute,
+    changed,
+    power: changed.filter((one) => !onKeys.includes(one)),
+  };
+
+}
+
+test('on the Harmony 650 each tuned value lands in its command\'s records, read back off the keys that send them', slow(), () => {
+
+  const base = untuned650();
+  const tunedBuild = tuned650();
+  const plasma = plasmaTuned(base, tunedBuild);
 
   // 1. The count: two sends a press, where the device states three.
-  const volume = keyRecord(tunedBuild, H650, PLASMA, 'VolumeUp');
-  assert.equal(irSendsPerPress(tunedBuild, recordAt(tunedBuild, volume)), 2);
-  assert.equal(irSendsPerPress(base, recordAt(base, volume)), 3);
+  assert.equal(irSendsPerPress(tunedBuild, recordAt(tunedBuild, plasma.volumeDown)), 2);
+  assert.equal(irSendsPerPress(base, recordAt(base, plasma.volumeDown)), 3);
 
   // The lead in: half a second of silence in front, where the build without it gives 50 ms.
-  const info = keyRecord(tunedBuild, H650, PLASMA, 'Info');
-  assert.equal(openingSilence(blocks(tunedBuild, info)[0]!), 500000);
-  assert.equal(openingSilence(blocks(base, info)[0]!), 50000);
+  assert.equal(openingSilence(blocks(tunedBuild, plasma.info)[0]!), 500000);
+  assert.equal(openingSilence(blocks(base, plasma.info)[0]!), 50000);
 
   // The hold: one block and no held one, eight frames where a press sends three, 131135 us apart as the code plays them,
   // so the block lasts 1049081 us: the second at least, and seven frames, 917946 us, would have fallen short of it.
-  const mute = keyRecord(tunedBuild, H650, PLASMA, 'VolumeMute');
-  const [once, held] = blocks(tunedBuild, mute);
+  const [once, held] = blocks(tunedBuild, plasma.mute);
   assert.equal(held, undefined);
   const { starts, length } = frameStarts(once!);
-  const press = frameStarts(blocks(base, mute)[0]!).starts.length;
+  const press = frameStarts(blocks(base, plasma.mute)[0]!).starts.length;
   assert.equal(press, 3);
   assert.deepEqual(starts, [0, 131135, 262270, 393405, 524540, 655675, 786810, 917945]);
   assert.equal(length, 1049081);
   assert.equal(openingSilence(once!), 0, 'a held record has no lead in');
-  assert.notEqual(blocks(base, mute)[1], undefined, 'the untuned command repeats while held');
+  assert.notEqual(blocks(base, plasma.mute)[1], undefined, 'the untuned command repeats while held');
 
-  // 2 and 3. Exactly five records differ: the three above, and PowerOn's own and its power step, both led in by 200 ms
-  // where the build without the tuning gives the command 50 ms and the step none.
-  const changed = differing(base, tunedBuild);
-  assert.equal(changed.length, 5, JSON.stringify(changed));
-  assert.ok([volume, info, mute].every((one) => changed.includes(one)));
-  const power = changed.filter((one) => ![volume, info, mute].includes(one));
-  assert.deepEqual(power.map((one) => openingSilence(blocks(tunedBuild, one)[0]!)), [200000, 200000]);
-  assert.deepEqual(power.map((one) => openingSilence(blocks(base, one)[0]!)).sort((a, b) => a - b), [0, 50000]);
+  // 2. A lead in reaches every record built from the command. Of the three records no key of the plasma's sends,
+  // two are PowerOn's, its own and the power step, both led in by 200 ms where the build without the tuning gives
+  // the command 50 ms and the step none; the third is PowerOff's own, which the next test reads.
+  assert.equal(plasma.power.length, 3, JSON.stringify(plasma.power));
+  const ledIn = plasma.power.filter((one) => openingSilence(blocks(tunedBuild, one)[0]!) === 200000);
+  assert.equal(ledIn.length, 2, JSON.stringify(ledIn));
+  assert.deepEqual(ledIn.map((one) => openingSilence(blocks(base, one)[0]!)).sort((a, b) => a - b), [0, 50000]);
+
+});
+
+test('on the Harmony 650 the records of the commands the shared document tunes are the only ones that differ from the setup\'s with nothing tuned, and what sends what is the same', slow(), () => {
+
+  const base = untuned650();
+  const tunedBuild = tuned650();
+  const plasma = plasmaTuned(base, tunedBuild);
+
+  // 3. Per device, the records that differ are those of the commands the document tunes, each found by the key that
+  // sends it: the plasma's seven, the television's volume up and down, the home theatre's volume up and the box's
+  // taught mute. The count is asserted, not a bound, and it is the sum of the cases `shared/README.md` lists.
+  assert.equal(plasma.changed.length, 7, JSON.stringify(plasma.changed));
+  for (const one of [plasma.volumeUp, plasma.volumeDown, plasma.info, plasma.mute]) assert.ok(plasma.changed.includes(one));
+
+  const expected = [
+    ...plasma.changed,
+    keyRecord(tunedBuild, H650, 'LG TV', 'VolumeUp'),
+    keyRecord(tunedBuild, H650, 'LG TV', 'VolumeDown'),
+    keyRecord(tunedBuild, H650, 'Sony HT', 'VolumeUp'),
+    keyRecord(tunedBuild, H650, 'KPN', 'VolumeMute'),
+  ];
+
+  assert.equal(new Set(expected).size, 11);
+  assert.deepEqual(differing(base, tunedBuild), expected.sort((a, b) => a - b));
 
   // What sends what is the same: every action list, and every key of every map.
   assert.deepEqual(tunedBuild.actionLists(), base.actionLists());
@@ -327,13 +407,13 @@ const HELD_TUNED = {
 
 test('on the Harmony 650 a held key\'s wait and pace land as the lengths of the record\'s first and held blocks, on the command\'s own record alone', slow(), () => {
 
-  const at = builtAt('h650-test');
-  const base = unchanged('h650-test');
-  const tunedBuild = configuration(tuned('h650-test', PLASMA, HELD_TUNED), at);
+  const base = untuned650();
+  const tunedBuild = tuned650();
+  const plasma = plasmaTuned(base, tunedBuild);
 
   // The record VolumeUp's key sends: the wait and the pace exactly as stated, where the untuned build gives the
   // protocol's, three copies and one at its frame length.
-  const volume = keyRecord(tunedBuild, H650, PLASMA, 'VolumeUp');
+  const volume = plasma.volumeUp;
   assert.equal(heldWait(tunedBuild, volume), 600000);
   assert.equal(heldPace(tunedBuild, volume), 200000);
   assert.equal(heldWait(base, volume), 382966);
@@ -341,17 +421,20 @@ test('on the Harmony 650 a held key\'s wait and pace land as the lengths of the 
   // The lead in in front stays the 50 ms an ordinary command gets: the wait is counted after it.
   assert.equal(openingSilence(blocks(tunedBuild, volume)[0]!), 50000);
 
-  // Exactly two records differ, VolumeUp's and PowerOn's own, both with a held block and both at the stated lengths;
-  // the power step sending PowerOn, a record the remote never repeats, is not among them.
-  const changed = differing(base, tunedBuild);
-  assert.equal(changed.length, 2, JSON.stringify(changed));
-  assert.ok(changed.includes(volume));
-  assert.deepEqual(changed.map((one) => [heldWait(tunedBuild, one), heldPace(tunedBuild, one)]), [[600000, 200000], [600000, 200000]]);
-  assert.deepEqual(changed.map((one) => heldPace(base, one) !== undefined), [true, true]);
-
-  // What sends what is the same: every action list, and every key of every map.
-  assert.deepEqual(tunedBuild.actionLists(), base.actionLists());
-  assert.deepEqual(keyCodes(tunedBuild), keyCodes(base));
+  // PowerOff, tuned the same, is a command of its own and a power step the activities send: its own record alone
+  // is at the stated lengths, and the power step, a record the remote never repeats, is not among the plasma's
+  // records that differ. Of the three no key sends, two are PowerOn's by their lead in, the test above, so the
+  // third is PowerOff's own and there is no fourth.
+  const atTheLengths = plasma.changed.filter((one) => heldWait(tunedBuild, one) === 600000 && heldPace(tunedBuild, one) === 200000);
+  assert.equal(atTheLengths.length, 2, JSON.stringify(atTheLengths));
+  assert.ok(atTheLengths.includes(volume));
+  const powerOff = atTheLengths.find((one) => one !== volume)!;
+  assert.ok(plasma.power.includes(powerOff));
+  assert.equal(plasma.power.length, 3);
+  // Untuned it waits and repeats at its own code's lengths, three copies and one, longer than VolumeUp's since a
+  // frame of this protocol lasts as long as its bits make it.
+  assert.deepEqual([heldWait(base, powerOff), heldPace(base, powerOff)], [409066, 136356]);
+  assert.equal(openingSilence(blocks(tunedBuild, powerOff)[0]!), 50000);
 
 });
 
@@ -371,7 +454,7 @@ test('on the Harmony One a held key\'s wait and pace land in the record its key 
 });
 
 test('the control: the comparison finds nothing between a build and itself, and the count read back tells two from three', slow(), () => {
-  const base = unchanged('h650-test');
+  const base = untuned650();
   assert.deepEqual(differing(base, base), []);
   // The record of VolumeUp at the device's own count reads 3, so a reading of 2 above is the tuning and not the reader.
   const volume = keyRecord(base, H650, PLASMA, 'VolumeUp');
@@ -517,17 +600,19 @@ function heldBlock(c: Container, index: number): { frames: number; length: numbe
 
 test('a hold is the least the remote sends and less than one frame more, on a code of each kind the test setups hold', slow(), () => {
 
-  const at = builtAt('h650-test');
-  // The device, its key's word, the command, and what each hold reads back as, frames and microseconds.
+  // The device, its key's word, the command, and what each hold reads back as, frames and microseconds. A second
+  // is stated in the shared document that tunes each command once, two seconds in the one that states the second
+  // value of each.
   const codes: readonly (readonly [string, string, string, Record<number, readonly [number, number]>])[] = [
     [PLASMA, 'VolumeMute', 'Mute', { 1000: [8, 1049081], 2000: [16, 2098161] }],
     ['Sony HT', 'VolumeUp', 'VolumeUp', { 1000: [23, 1035001], 2000: [45, 2025001] }],
     ['LG TV', 'VolumeUp', 'VolumeUp', { 1000: [10, 1078656], 2000: [19, 2049441] }],
   ];
+  const builds: Record<string, Container> = { 1000: tuned650(), 2000: tunedOtherwise650() };
   for (const [device, word, command, holds] of codes) {
     for (const [hold, [frames, length]] of Object.entries(holds)) {
       const holdUs = Number(hold) * 1000;
-      const c = configuration(tuned('h650-test', device, { [command]: { holdMs: Number(hold) } }), at);
+      const c = builds[hold]!;
       const played = heldBlock(c, keyRecord(c, H650, device, word));
       assert.deepEqual([played.frames, played.length], [frames, length], `${device} ${command} held ${hold} ms`);
       assert.ok(played.length >= holdUs, `${device} ${command} lasts the hold`);
@@ -535,21 +620,29 @@ test('a hold is the least the remote sends and less than one frame more, on a co
     }
   }
 
+  // The control: with nothing stated each of the three has a held block, so the one block above is the hold's.
+  const base = untuned650();
+  for (const [device, word] of codes) {
+    assert.notEqual(blocks(base, keyRecord(base, H650, device, word))[1], undefined, `${device} untuned`);
+  }
+
 });
 
 test('a count on a code with a short repeat frame is its frame and as many repeat frames, and reads back', slow(), () => {
 
-  const at = builtAt('h650-test');
-  const base = unchanged('h650-test');
-  const untuned = keyRecord(base, H650, 'LG TV', 'VolumeUp');
+  // The television's volume down, a `Toshiba 32 Bit` code: twice a press in the shared document that tunes each
+  // command once, five times in the one that states the second value of each.
+  const base = untuned650();
+  const untuned = keyRecord(base, H650, 'LG TV', 'VolumeDown');
   assert.equal(irSendsPerPress(base, recordAt(base, untuned)), 1);
   assert.equal(frameStarts(blocks(base, untuned)[0]!).starts.length, 2);
-  for (const copies of [2, 5]) {
-    const c = configuration(tuned('h650-test', 'LG TV', { VolumeUp: { copies } }), at);
-    const volume = keyRecord(c, H650, 'LG TV', 'VolumeUp');
+  for (const [copies, c] of [[2, tuned650()], [5, tunedOtherwise650()]] as const) {
+    const volume = keyRecord(c, H650, 'LG TV', 'VolumeDown');
+    assert.equal(volume, untuned);
     assert.equal(irSendsPerPress(c, recordAt(c, volume)), copies);
     assert.equal(frameStarts(blocks(c, volume)[0]!).starts.length, 1 + copies, 'the frame once and a repeat frame per copy');
-    assert.deepEqual(differing(base, c), [untuned]);
+    // Of the television's records only this one and its volume up, which both documents hold for a time, differ.
+    assert.deepEqual(differingOf(base, c, 'LG TV'), [untuned, keyRecord(c, H650, 'LG TV', 'VolumeUp')].sort((a, b) => a - b));
   }
 
 });

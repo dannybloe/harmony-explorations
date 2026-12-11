@@ -69,6 +69,7 @@ import { ENTER_MODE } from '../../../src/inventory/inventory.ts';
 import { taggedList } from '../../../src/container/sections.ts';
 import { bitmapAt, pictureReference, screenProgram } from '../../../src/screens/screen.ts';
 import { contentKey } from '../../../src/screens/screencategories.ts';
+import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 type Json = any;
 const REFERENCES = new URL('../../references/', import.meta.url);
@@ -218,10 +219,27 @@ function bottomBarOf(c: Container, mode: number): Uint8Array {
 
 }
 
-/** The whole claim on one model's build. */
+/** The whole claim on one model's reference, built with the subscreens stated and without them. */
 function holds(reference: string): void {
+  holdsOn(
+    built(organised(reference, true)),
+    built(organised(reference, false)),
+    organised(reference, true).activities[0].name as string,
+    reference,
+  );
+}
 
-  const c = built(organised(reference, true));
+/**
+ * The whole claim read off a configuration `c` that holds the Denon's three subscreens and Extra on the activity
+ * `name`, and off `plain`, the same setup stating no subscreen.
+ */
+function holdsOn(
+  c: Container,
+  plain: Container,
+  name: string,
+  reference: string,
+): void {
+
   const records = modeRecords(c) ?? [];
   const denon = modeOpening(c, 'Inputs', 'Sound');
   const [inputs, tuner, sound] = [denon + 1, denon + 2, denon + 3];
@@ -268,7 +286,6 @@ function holds(reference: string): void {
 
   // The activity's working screen opens Extra, whose way back names the activity, with the working screen's key map but
   // the key under the screen; the working screen keeps "Devices" over a key that goes to the devices.
-  const name = organised(reference, true).activities[0].name as string;
   const working = modeOpening(c, 'Extra');
   const extra = fourSlotOpenedScreens(c, working).find((one) => one.label === 'Extra')!.mode;
   assert.deepEqual(fourSlotOpenedScreens(c, extra), [], reference);
@@ -285,14 +302,20 @@ function holds(reference: string): void {
   assert.deepEqual(bottomBarOf(c, extra), bottomBarOf(c, working), `${reference}: Extra's bar`);
 
   // The control: stating no subscreen, no corner of any screen enters a mode but Logitech's own screens'.
-  const plain = built(organised(reference, false));
   const opening = (modeRecords(plain) ?? []).flatMap((_, mode) => fourSlotOpenedScreens(plain, mode).map((one) => one.label));
   assert.deepEqual(opening.filter((label) => ['Inputs', 'Sound', 'Tuner', 'Extra'].includes(label)), [], reference);
 
 }
 
 test('a Harmony 650\'s subscreens are modes of their own, entered from their entries and left from the key under the screen, which draws < and the name of the screen above, with the key map of the screen they hang under', () => {
-  holds('h650-test');
+  // Read off the Harmony 650's shared document of arranged screens, `shared/h650-arranged.json`, which states the
+  // Denon's three and TV kijken's Extra among what it arranges, against the test setup as its reference builds it.
+  holdsOn(
+    parse(sharedBuilt('h650-arranged').bytes),
+    parse(referenceBuilt('h650-test').bytes),
+    'TV kijken',
+    'h650-arranged',
+  );
 });
 
 test('a Harmony 600\'s, 665\'s and 700\'s subscreens are built alike', slow(), () => {
@@ -301,13 +324,15 @@ test('a Harmony 600\'s, 665\'s and 700\'s subscreens are built alike', slow(), (
 
 test('a subscreen\'s name too wide for its title is cut short with two dots and reported, and the way back naming it cut to the bottom line and reported', () => {
 
+  // Read off the shared document that arranges the second way, `shared/h650-arranged-otherwise.json`, whose Denon
+  // names its page of inputs so.
   const long = 'Inputs of the receiver downstairs';
-  const json = organised('h650-test', true);
+  const json = sharedDocument('h650-arranged-otherwise') as Json;
   const denon = json.devices[2];
+  const shared = sharedBuilt('h650-arranged-otherwise');
+  const [c, cut] = [parse(shared.bytes), shared.cutNames as readonly Json[]];
 
-  denon.screen[1] = { subscreen: long };
-  denon.subscreens[0].name = long;
-  const { c, cut } = builtWithCuts(json);
+  assert.deepEqual([denon.name, denon.subscreens[0].name], ['Denon', long]);
   const owner = modeOpening(c, 'Sound');
   const inputs = owner + 1;
   const tuner = owner + 2;
@@ -333,10 +358,10 @@ test('a subscreen\'s name too wide for its title is cut short with two dots and 
 test('a way back wider than the bottom bar\'s patch is drawn over the bar widened as far as it needs, and the name not cut', () => {
 
   // "< Muziek luisteren" is 91 pixels in the bottom word's font, past the 88 the bar holds and inside the 92 it holds
-  // widened by two pixels a side; "TV kijken" fits the bar as it is.
-  const json = organised('h650-test', true);
-  json.activities[0].name = 'Muziek luisteren';
-  const { c, cut } = builtWithCuts(json);
+  // widened by two pixels a side; "TV kijken" fits the bar as it is. Read off the shared document of names,
+  // `shared/h650-names.json`, whose activity of that name opens a page of its own, Extra.
+  const shared = sharedBuilt('h650-names');
+  const [c, cut] = [parse(shared.bytes), shared.cutNames];
   const working = modeOpening(c, 'Extra');
   const extra = fourSlotOpenedScreens(c, working).find((one) => one.label === 'Extra')!.mode;
   const colour = ourBottomBarColour(bottomBarOf(c, working));

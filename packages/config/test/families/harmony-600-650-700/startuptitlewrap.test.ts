@@ -63,6 +63,7 @@ import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts
 import { inlineHomes } from '../../../src/families/harmony-600-650-700/chrome.ts';
 import { assertTextsAtHome, fourSlotMenus } from '../../../src/families/harmony-600-650-700/menus.ts';
 import { dropModes } from '../../../src/shared/dropmodes.ts';
+import { referenceBuilt, sharedBuilt } from '../../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../../references/', import.meta.url));
 const BUILT_AT = '2026-11-18T09:00:00';
@@ -275,9 +276,17 @@ function klassiekMuziek(muziek: number): Case {
 
 /** One case built from one model's reference document, and read back. */
 function caseBuilt(reference: string, one: Case): void {
-  const c = built(renamed(reference, one.names));
+  caseRead(built(renamed(reference, one.names)), one, `${reference}, ${one.name}`);
+}
+
+/** One case read back off a configuration that holds it. */
+function caseRead(
+  c: Container,
+  one: Case,
+  where: string,
+): void {
+
   checkComposed(c);
-  const where = `${reference}, ${one.name}`;
 
   // Read back: the name, its start up screen's two lines, and the row drawing the second line's letters.
   const startup = startupOf(c, one.name);
@@ -319,16 +328,34 @@ function bothBuilt(reference: string, muziek: number): void {
   removalBuilt(reference, muziek);
 }
 
-// On a step the Harmony 650 builds the one case, each build of its test setup costing seconds; the slow tier builds
-// the other and the removal on it, and all three on the Harmony 600 and 700.
-test('built from the Harmony 650\'s reference, an activity named Muziekzender read back with the row inline and the start up screen pointing down at it', () => {
-  caseBuilt('h650-test', MUZIEKZENDER);
+/**
+ * The Harmony 650's shared document of names, `shared/h650-names.json`, built: its test setup with seven activities,
+ * Klassiek Muziek, Muziek, Zondagse Muziek, Muziekzender and Muziek luisteren among them, `shared/README.md`.
+ */
+let names: Container | undefined;
+const namesBuilt = (): Container => (names ??= parse(sharedBuilt('h650-names').bytes));
+
+// The Harmony 650's cases are read off its shared document of names, which holds both at once, and the removal off
+// its test setup as the reference builds it, which holds Muziek and no Klassiek Muziek; the Harmony 600 and 700
+// build all three, in the slow tier.
+test('on the Harmony 650, an activity named Muziekzender read back with the row inline and the start up screen pointing down at it', () => {
+  caseRead(namesBuilt(), MUZIEKZENDER, 'h650-names, Muziekzender');
 });
 
-test('built from the Harmony 650\'s reference, Klassiek Muziek beside Muziek read back with the row inline and the start up screen pointing down at it, and without Klassiek Muziek Muziek\'s row the one inline copy',
+test('on the Harmony 650, Klassiek Muziek beside Muziek read back with the row inline and the start up screen pointing down at it, and without Klassiek Muziek Muziek\'s row the one inline copy',
      slow(), () => {
-  caseBuilt('h650-test', klassiekMuziek(2));
-  removalBuilt('h650-test', 2);
+  caseRead(namesBuilt(), klassiekMuziek(2), 'h650-names, Klassiek Muziek');
+
+  // The other shapes a title takes are in the same document: a second line that holds other text, and one line.
+  assert.deepEqual(startupOf(namesBuilt(), 'Muziek luisteren').title, ['Starting Muziek', 'luisteren']);
+  assert.deepEqual(startupOf(namesBuilt(), 'TV kijken').title, ['Starting TV kijken']);
+
+  // Without Klassiek Muziek, the test setup as it is: Muziek's row the one inline copy, with no line pointing at it.
+  const without = parse(referenceBuilt('h650-test').bytes);
+  assert.ok(!activities(without).some((one) => one.name === 'Klassiek Muziek'));
+  checkComposed(without);
+  assert.equal(menuRow(without, 'Muziek').opcode, SCREEN_TEXT_INLINE);
+  startupScreensAtHome(without);
 });
 
 test('built from the Harmony 700\'s reference, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',

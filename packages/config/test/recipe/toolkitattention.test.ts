@@ -70,9 +70,11 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, builtDigest, harmonyTouch, readRecipe, recipe, RecipeError, type Built } from '../../src/node.ts';
+import { builtDigest, harmonyTouch, readRecipe, recipe, RecipeError, type Built } from '../../src/node.ts';
 import { takingPart, type Recipe } from '../../src/recipe/recipe.ts';
 import type { Change } from '../../src/recipe/toolkit.ts';
+import { built as builtOnce } from '../references/built.ts';
+import { referenceCutTo } from '../references/shared.ts';
 
 type Json = any;
 const REFERENCES = new URL('../references/', import.meta.url);
@@ -94,7 +96,8 @@ const build = (document: Recipe): Built => {
   const key = JSON.stringify(document);
   let built = BUILDS.get(key);
   if (built === undefined) {
-    built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT as never, record: false });
+    // Made once and kept from run to run as well, `../references/built.ts`.
+    built = builtOnce(document, { builtAt: BUILT_AT, account: ACCOUNT as never, record: false });
     BUILDS.set(key, built);
   }
   return built;
@@ -156,9 +159,26 @@ test('setActivity switches an activity off and on again, the document then being
 const BUILT_EVERY_RUN = ['h350-test', 'touch-test'] as const;
 const BUILT_IN_THE_SLOW_TIER = ['one-test', 'h650-test'] as const;
 
+/**
+ * The document those two claims build three times over: a fast model's test setup whole, and the Harmony One's and
+ * the Harmony 650's cut to its first and its last activity with the devices those two use. The claims are about one
+ * activity left out of a build beside another that takes part, which a setup of two activities holds as the whole
+ * one does, and a build of the whole one takes twice as long and more.
+ */
+function builtThreeTimes(name: string): Recipe {
+
+  if (!(BUILT_IN_THE_SLOW_TIER as readonly string[]).includes(name)) return reference(name);
+
+  const whole = JSON.parse(readFileSync(new URL(`${name}.json`, REFERENCES), 'utf8')) as Recipe;
+  const kept = [whole.activities[0]!.name, whole.activities.at(-1)!.name];
+
+  return recipe.open(referenceCutTo(whole, kept));
+
+}
+
 function switchedOffBuildsAsRemoved(names: readonly string[]): void {
   for (const name of names) {
-    const document = reference(name);
+    const document = builtThreeTimes(name);
     const last = document.activities.at(-1)!;
     const off = recipe.setActivity(document, last.id!, { enabled: false }).document;
     const builtOff = build(off);
@@ -258,7 +278,7 @@ function noDeviceBuildsAsRemoved(names: readonly string[]): void {
   for (const name of names) {
     // The last activity's own sequences go first, the One's and 650's Radio among them: a sequence sending to a device
     // keeps the activity using it, so setActivity refuses to take its devices away while one does.
-    let document = reference(name);
+    let document = builtThreeTimes(name);
     const last = document.activities.at(-1)!;
     for (const one of recipe.sequences(document).filter((each) => each.activity === last.id)) {
       document = recipe.remove(document, { sequence: one.id }).document;

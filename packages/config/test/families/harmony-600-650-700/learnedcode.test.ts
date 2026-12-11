@@ -69,10 +69,12 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
-import { beginTakeover, buildFromRecipe, devices, parse, recipe, type Container } from '../../../src/node.ts';
+import { beginTakeover, devices, parse, recipe, type Container, type Recipe } from '../../../src/node.ts';
 import { irBlockWords, irCarrier, irClass, irGroupCount, irGroups, irHeaderPointers } from '../../../src/internal.ts';
 import { LEARNED_CLOSING_PAUSE_US } from '../../../src/recipe/learning.ts';
 import { pulsesOfRun } from '../../../src/recipe/recipe.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 const BUILT_AT = '2026-12-01T12:00:00';
@@ -152,39 +154,52 @@ function intervalsOf(words: readonly number[]): { firstIsFlash: boolean; duratio
 
 }
 
-/** A document built for its remote, our record left out, read as a container. */
+/**
+ * A document built for its remote, our record left out, read as a container. The build is made once and kept,
+ * `../../references/built.ts`.
+ */
 function built(document: unknown): Container {
 
-  const made = buildFromRecipe(document, {
+  const made = builtConfiguration(document, {
     builtAt: BUILT_AT,
     record: false,
   });
 
-  assert.equal(made.kind, 'configuration');
-
-  return parse((made as { bytes: Uint8Array }).bytes);
+  return parse(made.bytes);
 
 }
 
-/** The reference, and the same with the KPN's Mute given the capture as the learn handed it over. */
-function documents() {
+/** The reference, opened as the toolkit opens it, which gives every device its id. */
+function referenceOpened(): Recipe {
+  return recipe.open(JSON.parse(readFileSync(new URL('h650-test.json', REFERENCES), 'utf8')));
+}
 
-  const reference = recipe.open(JSON.parse(readFileSync(new URL('h650-test.json', REFERENCES), 'utf8')));
-  const kpn = reference.devices.find((one) => one.name === 'KPN')?.id;
+/** The test setup as its reference builds it, where the definition's own Mute is. */
+const referenceBuild = (): Container => parse(referenceBuilt('h650-test').bytes);
 
-  // Opening a document gives every device its id.
-  assert.ok(kpn !== undefined);
+/**
+ * The build with the KPN's Mute taught: the shared document `shared/h650-tuned-otherwise.json`, which gives the
+ * KPN's Mute the capture as the learn handed it over, beside commands of other devices it tunes, none of them
+ * taught. So the KPN's Mute is the build's one record at the capture's carrier.
+ */
+function learnedBuild(): Container {
 
-  // The object as the learn handed it over, extra fields and all.
+  const shared = sharedDocument('h650-tuned-otherwise') as Recipe;
+  const reference = referenceOpened();
+  const kpn = reference.devices.find((one) => one.name === 'KPN')!;
+
+  // What the document states of the KPN is what the toolkit's change states, given the object as the learn handed it
+  // over, extra fields and all: this capture's code on Mute, and nothing else.
   const code = recipe.codeOfCapture(KEPT);
-  const change = recipe.setDeviceCommand(reference, kpn, 'Mute', { code });
+  const change = recipe.setDeviceCommand(reference, kpn.id!, 'Mute', { code });
 
   assert.deepEqual(change.effects, []);
+  assert.deepEqual(
+    shared.devices.find((one) => one.name === 'KPN')!.commands,
+    change.document.devices.find((one) => one.name === 'KPN')!.commands,
+  );
 
-  return {
-    reference,
-    learned: change.document,
-  };
+  return parse(sharedBuilt('h650-tuned-otherwise').bytes);
 
 }
 
@@ -198,7 +213,7 @@ function atCarrier(records: readonly HeldRecord[][], periodNs: number): [number,
 
 test('a capture a learn kept, given to the KPN\'s Mute through the toolkit, builds for a Harmony 650 as a class 1 record of the KPN\'s that plays the capture word for word', () => {
 
-  const c = built(documents().learned);
+  const c = learnedBuild();
   const records = heldRecords(c);
 
   // The one record at the capture's carrier, in the group the build's own device list gives the KPN.
@@ -227,18 +242,21 @@ test('a capture a learn kept, given to the KPN\'s Mute through the toolkit, buil
 
 });
 
-test('the build with the learned Mute differs from the reference\'s own build in that one record of all its infrared records, where the definition\'s Mute was', slow(), () => {
+test('the build with the learned Mute differs from the reference\'s own build in that one record of all the KPN\'s infrared records, where the definition\'s Mute was', slow(), () => {
 
-  const { reference, learned } = documents();
-  const was = heldRecords(built(reference));
-  const now = heldRecords(built(learned));
+  const c = learnedBuild();
+  const was = heldRecords(referenceBuild());
+  const now = heldRecords(c);
 
-  // Every group keeps its count of records, and exactly one record of them all differs, at the same place.
+  // Every group keeps its count of records, and exactly one record of the KPN's differs, at the same place. Of the
+  // KPN's, since the shared document tunes commands of other devices too, which `test/families/commandsending.test.ts`
+  // reads and counts.
   assert.deepEqual(now.map((group) => group.length), was.map((group) => group.length));
 
+  const kpn = devices(c).find((one) => one.name === 'KPN')!.group!;
   const differing = was.flatMap((group, g) => group
     .map((record, r) => [g, r, record] as const)
-    .filter(([, r, record]) => !isDeepStrictEqual(record, now[g]![r]))
+    .filter(([at, r, record]) => at === kpn && !isDeepStrictEqual(record, now[g]![r]))
     .map(([at, r]) => [at, r] as [number, number]));
 
   assert.deepEqual(differing, atCarrier(now, 17764));
@@ -260,7 +278,7 @@ test('the build with the learned Mute differs from the reference\'s own build in
  */
 function placesDocument() {
 
-  const { reference } = documents();
+  const reference = referenceOpened();
   const id = (name: string) => reference.devices.find((one) => one.name === name)!.id!;
   const code = recipe.codeOfCapture(KEPT);
   const screen = recipe.setDeviceCommand(
@@ -401,7 +419,7 @@ test('every Teletext entry of the three screens that show it, and the Denon\'s i
 test('the control: the reference\'s build reaches the same places from the same entries and input, where the definitions\' 38 kHz codes are', slow(), () => {
 
   const learned = placesOf(placesBuilt());
-  const c = built(documents().reference);
+  const c = referenceBuild();
   const was = placesOf(c);
   const records = heldRecords(c);
   const groupOf = (name: string) => devices(c).find((one) => one.name === name)!.group!;

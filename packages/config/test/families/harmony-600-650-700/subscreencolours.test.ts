@@ -48,6 +48,7 @@ import { stateLookOf, subscreenShade } from '../../../src/families/harmony-600-6
 import { rgb565, rgbTo565 } from '../../../src/screens/png.ts';
 import { screenProgram, SCREEN_QUEUE_INSTRUCTION } from '../../../src/screens/screen.ts';
 import { colourChannels, contrastOf, contrastWithWhite } from '../../../src/support/colour.ts';
+import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 import { RecipeError } from '../../../src/recipe/recipe.ts';
 
 type Json = any;
@@ -111,9 +112,11 @@ function modesOf(c: Container): Record<'denon' | 'inputs' | 'tuner' | 'sound' | 
     return found[0]!;
   };
   const opened = (mode: number, label: string): number => fourSlotOpenedScreens(c, mode).find((one) => one.label === label)!.mode;
-  const denon = opening('Inputs', 'Sound');
+  // The Denon's own screen is the one that opens Sound, and Inputs the other screen it opens, whatever a document
+  // names it.
+  const denon = opening('Sound');
   const working = opening('Extra');
-  const inputs = opened(denon, 'Inputs');
+  const inputs = fourSlotOpenedScreens(c, denon).find((one) => one.label !== 'Sound')!.mode;
 
   return {
     denon,
@@ -196,8 +199,12 @@ function shaded(c: Container, reference: string, device: string, activity: strin
 
 test('a Harmony 650\'s subscreen stating nothing is drawn a darker shade of the screen it opens from, one stating a colour in that colour, each with its own corner', () => {
 
-  const c = built(organised('h650-test', true, '#2e7d32'));
-  const modes = shaded(c, 'h650-test', '#b52039', '#1024c6');
+  // Read off the Harmony 650's shared document of arranged screens, `shared/h650-arranged.json`, whose Denon holds
+  // the three subscreens, Sound in a green of its own, and whose TV kijken holds Extra.
+  const stated = (sharedDocument('h650-arranged') as Json).devices[2].subscreens as Json[];
+  assert.deepEqual(stated.map((one) => [one.name, one.colour]), [['Inputs', undefined], ['Tuner', undefined], ['Sound', '#2e7d32']]);
+  const c = parse(sharedBuilt('h650-arranged').bytes);
+  const modes = shaded(c, 'h650-arranged', '#b52039', '#1024c6');
 
   // The colours as numbers, each channel of the screen above times 0.6, rounded and stored in sixteen bits.
   assert.deepEqual([modes.inputs, modes.tuner, modes.extra].map((mode) => colourOf(c, mode)), ['#6b1421', '#420c10', '#081473']);
@@ -208,7 +215,8 @@ test('a Harmony 650\'s subscreen stating nothing is drawn a darker shade of the 
 
   // The control: stating no subscreen, the setup draws no flat colour but the three states' and the dark fill the
   // firmware's own screens draw, which has no corner patch and so no look.
-  const plain = built(organised('h650-test', false));
+  // The control: the test setup as its reference builds it, which states no subscreen.
+  const plain = parse(referenceBuilt('h650-test').bytes);
   const drawn = new Set((modeRecords(plain) ?? []).flatMap((_, mode) => fourSlotScreenColours(plain, mode)).filter((one) => one !== undefined));
   assert.deepEqual([...drawn].sort(), ['#008a31', '#1024c6', '#292829', '#b52039']);
   // And the same document with its subscreens adds exactly their four colours.
@@ -219,10 +227,13 @@ test('a Harmony 650\'s subscreen stating nothing is drawn a darker shade of the 
 
 test('with the state colours chosen otherwise a subscreen\'s shade follows its owner\'s colour, and a colour stated stays, even the device\'s default', () => {
 
-  const json = organised('h650-test', true, '#b82037');
-  json.choices.stateColours = { device: rgbTo565(255, 0, 0), activity: rgbTo565(0, 97, 255), idle: rgbTo565(0, 125, 0) };
-  const c = built(json);
-  const modes = shaded(c, 'h650-test chosen', '#ff0000', '#0061ff');
+  // Read off the shared document that arranges the second way, `shared/h650-arranged-otherwise.json`: the three
+  // state colours chosen otherwise, and Sound in a red that is nearly the device's default.
+  const json = sharedDocument('h650-arranged-otherwise') as Json;
+  assert.deepEqual(json.choices.stateColours, { device: rgbTo565(255, 0, 0), activity: rgbTo565(0, 97, 255), idle: rgbTo565(0, 125, 0) });
+  assert.equal(json.devices[2].subscreens[2].colour, '#b82037');
+  const c = parse(sharedBuilt('h650-arranged-otherwise').bytes);
+  const modes = shaded(c, 'h650-arranged-otherwise', '#ff0000', '#0061ff');
 
   assert.deepEqual([modes.inputs, modes.tuner, modes.extra].map((mode) => colourOf(c, mode)), ['#9c0000', '#5a0000', '#00389c']);
   // Sound was stated as the device's default colour, rgb(184 32 55): kept apart from the device's by one step of blue,

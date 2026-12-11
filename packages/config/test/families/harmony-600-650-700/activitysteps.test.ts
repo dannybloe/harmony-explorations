@@ -54,6 +54,8 @@ import { queueRun } from '../../../src/container/queue.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
 import { HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE } from '../../../src/container/sections.ts';
 import { HANDLER_TAG_RESUME } from '../../../src/shared/core.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -79,14 +81,12 @@ function withSteps(start: readonly Json[] | undefined, end: readonly Json[] | un
 
 }
 
-/** The configuration a document builds, our record left out, since it carries the document whole. */
+/**
+ * The configuration a document builds, our record left out, since it carries the document whole. Every build here
+ * is one a test reads back, so each is made once and kept, `../../references/built.ts`.
+ */
 function configuration(json: Json): Container {
-
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(built.kind, 'configuration');
-
-  return parse((built as { bytes: Uint8Array }).bytes);
-
+  return parse(builtConfiguration(json, { builtAt: BUILT_AT, record: false }).bytes);
 }
 
 /** TV kijken's handler lists, by the tag that runs each: its start, its leave list and picking it again. */
@@ -117,6 +117,8 @@ function rendered(c: Container, list: number, numbered = true): string[] {
   return (c.actionLists()![list] ?? []).map((one) => {
     if (one.opcode >= 0x80) return `${variable.get(one.opcode - 0x80) ?? `v${one.opcode - 0x80}`}=${one.operand}`;
     if (one.opcode === 0x7f) return numbered ? `call ${one.operand}` : 'call *';
+    // A screen entered, by its mode's number, which like a list's differs between two builds that hold other screens.
+    if (one.opcode === 0x7e && !numbered) return 'enter *';
     if (one.opcode === 0x7c) return `wait ${name.get(one.operand >> 8)} ${one.operand & 0xff}`;
     if (one.opcode === 0x7d) return `send ${name.get(one.operand >> 8)} ${one.operand & 0xff}`;
     return `${one.opcode.toString(16)}:${one.operand.toString(16)}`;
@@ -133,8 +135,12 @@ const called = (c: Container, list: number, at: number): number => {
 
 test('the start\'s steps are a list of their own the start calls after its inputs and before its switch offs, and picking the activity again after its inputs; the end\'s are the leave list\'s', slow(), () => {
 
-  const c = configuration(withSteps(START, END));
-  const plain = configuration(withSteps(undefined, undefined));
+  // Read off the Harmony 650's shared document of arranged screens, `shared/h650-arranged.json`, whose TV kijken
+  // states these steps among what the document arranges, against the test setup as its reference builds it.
+  const stated = (sharedDocument('h650-arranged') as Json).activities.find((one: Json) => one.name === 'TV kijken');
+  assert.deepEqual([stated.start, stated.end], [START, END]);
+  const c = parse(sharedBuilt('h650-arranged').bytes);
+  const plain = parse(referenceBuilt('h650-test').bytes);
   const ours = handlers(c);
   const theirs = handlers(plain);
 

@@ -44,6 +44,7 @@ import { HARMONY_TOUCH_FAMILY } from '../../src/families/harmony-touch/family.ts
 import type { FeatureAction, SyncDocuments } from '../../src/families/harmony-touch/documents.ts';
 import { NotBuiltError } from '../../src/support/contract.ts';
 import { ChangeRefused } from '../../src/recipe/toolkit.ts';
+import { referenceCutTo } from '../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const INDEX = JSON.parse(readFileSync(join(FOLDER, 'references.json'), 'utf8')) as { name: string; builtAt?: string }[];
@@ -170,9 +171,14 @@ const COMPILED = ['h650-test', 'h600-five', 'h665-test', 'h700-test-bright', 'on
 
 for (const name of COMPILED) {
 
-  test(`the ${name} reference built with the Plasma's input sent every time has its InputType sent on every write, and nothing else of any state machine changed`, slow(), () => {
+  const what = name === 'h650-test' ? `the ${name} reference cut to Plasma kijken` : `the ${name} reference`;
 
-    const document = recipe.open(json(name));
+  test(`${what} built with the Plasma's input sent every time has its InputType sent on every write, and nothing else of any state machine changed`, slow(), () => {
+
+    // The Harmony 650's setup is cut to the one activity that puts the plasma on an input its codes reach, Plasma
+    // kijken, and the two devices it uses: the claim is about the plasma's state machine beside another device's,
+    // which that holds as the whole test setup does, in three builds of a few seconds each.
+    const document = recipe.open(name === 'h650-test' ? referenceCutTo(json(name) as Recipe, ['Plasma kijken']) : json(name));
     const builtAt = builtAtOf(name);
     const without = bytesOf(document, builtAt);
 

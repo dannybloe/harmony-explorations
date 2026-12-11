@@ -2,7 +2,7 @@
  * A sync says which names its build cut short: on its outcome, `SyncOutcome.cutNames`, and in its journal, as it says
  * the activities its build left out.
  *
- * **What is claimed.** A Harmony 650 document whose first device is called Television, 71 pixels in the label font
+ * **What is claimed.** A Harmony 650 document whose one device is called Television, 71 pixels in the label font
  * where a corner of a device list holds 59, is synced to a pretend Harmony 650 and written; its outcome names the cut,
  * the device, its id, the place and what the row draws, and its journal has a line of it. The control is the same
  * document with a name that fits: no line and no `cutNames` on the outcome.
@@ -20,11 +20,20 @@ import { pretendRemote, syncDocument } from '../../src/write.ts';
 
 const H650 = { name: 'Harmony 650' };
 
-/** The Harmony 650 test setup with its first device called `name`. */
+/**
+ * The first device of the Harmony 650 test setup, the television, alone in a document and called `name`. A sync
+ * builds its document itself, and what is claimed is that it hands on what that build says, so the document holds
+ * the one device whose name the build cuts and nothing that only makes the build longer.
+ */
 function named(name: string): Recipe {
 
   const file = new URL('../../../config/test/references/h650-test.json', import.meta.url);
-  const document = recipe.open(JSON.parse(readFileSync(file, 'utf8')));
+  const whole = JSON.parse(readFileSync(file, 'utf8')) as Recipe;
+  const document = recipe.open({
+    ...whole,
+    devices: whole.devices.slice(0, 1),
+    activities: [],
+  });
 
   return recipe.setDevice(document, document.devices[0]!.id!, { name }).document;
 

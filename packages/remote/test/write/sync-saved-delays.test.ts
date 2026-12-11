@@ -4,10 +4,10 @@
  * `recipe.takeSavedDelays`.
  *
  * **What is claimed**, on a pretend remote of each of the four models that keep such a store, the Harmony 600, 650, 665
- * and 700, each synced its own test setup and its own empty setup. **The Harmony 650 is synced its test setup whole,
- * and the other three theirs cut to the one or two devices a claim is about and no activity**: a sync of a whole test
- * setup builds for half a minute and one of a single device for two seconds, and no claim here is about a setup's
- * size, so every claim runs on all four on every step. Holding saved delays as the remote's own store holds them: a
+ * and 700, each synced its own test setup and its own empty setup. **Each is synced its test setup cut to the one or
+ * two devices a claim is about and no activity**: a sync builds its document itself, a whole test setup in ten seconds
+ * and more and a single device in two, and no claim here is about a setup's size, so every claim runs on all four on
+ * every step. Holding saved delays as the remote's own store holds them: a
  * delay saved
  * under the key of the document's first device, which the new configuration reads back, is reported by that device as
  * kept, with the document's value beside it; a delay under a key no device of the document is saved under is reported
@@ -128,7 +128,7 @@ const SAVED: readonly StoredDelay[] = [
 ];
 
 test('a sync reports a saved delay a device reads back as kept, one under no device as swept, and the toolkit takes the kept one in', async () => {
-  await keptSweptAndTaken(H650, opened('h650-test'));
+  await keptSweptAndTaken(H650, cutTo('h650-test', 'LG TV'));
 });
 
 test('the same on a pretend Harmony 600, 665 and 700, each on its test setup cut to the LG TV: kept, swept, taken in and synced again with nothing to report', async () => {
@@ -187,7 +187,7 @@ async function keptSweptAndTaken(model: { readonly name: string }, document: Rec
 }
 
 test('a delay saved under the identifier the remote\'s earlier setup gave a device is named by the document\'s device, and swept', async () => {
-  await namedByItsFormerIdentifier(H650, opened('h650-test'));
+  await namedByItsFormerIdentifier(H650, cutTo('h650-test', 'LG TV', 'KPN'));
 });
 
 test('the same on a pretend Harmony 600, 665 and 700, each on its test setup cut to the LG TV and the KPN: named by the KPN, and swept', async () => {
@@ -225,7 +225,7 @@ async function namedByItsFormerIdentifier(model: { readonly name: string }, docu
 }
 
 test('the empty setup sweeps nothing: every saved delay is reported as left, and the remote still holds them after the sync', async () => {
-  await leftByTheEmptySetup(H650, 'h650-empty', opened('h650-test'));
+  await leftByTheEmptySetup(H650, 'h650-empty', cutTo('h650-test', 'LG TV'));
 });
 
 test('the same on a pretend Harmony 600, 665 and 700: left by the empty setup twice over, and taken up again by its test setup cut to the LG TV', async () => {
@@ -277,7 +277,7 @@ async function leftByTheEmptySetup(
 
 test('the control: a remote with nothing saved reports nothing found, and a Harmony One, which keeps no store, reports nothing', async () => {
 
-  const empty = await synced(opened('h650-test'), pretendRemote({ model: H650 }));
+  const empty = await synced(cutTo('h650-test', 'LG TV'), pretendRemote({ model: H650 }));
   assert.equal(empty.outcome.result, 'written', empty.outcome.message);
   assert.deepEqual(empty.outcome.savedDelays, { found: [] });
 

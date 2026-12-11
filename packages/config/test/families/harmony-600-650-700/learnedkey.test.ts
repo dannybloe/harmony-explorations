@@ -73,7 +73,6 @@ import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
   beginTakeover,
-  buildFromRecipe,
   parse,
   recipe,
   type Container,
@@ -82,6 +81,8 @@ import {
   type TakeoverStep,
 } from '../../../src/node.ts';
 import { pulsesOfRun } from '../../../src/recipe/recipe.ts';
+import { builtConfiguration } from '../../references/built.ts';
+import { referenceBuilt } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 const BUILT_AT = '2026-12-01T12:00:00';
@@ -122,14 +123,13 @@ const KPN_CHANNEL_UP = '20ff00ff';
 /** A document built for its remote, our record left out, read as a container. */
 function built(document: unknown): Container {
 
-  const made = buildFromRecipe(document, {
+  // Made once and kept, `../../references/built.ts`.
+  const made = builtConfiguration(document, {
     builtAt: BUILT_AT,
     record: false,
   });
 
-  assert.equal(made.kind, 'configuration');
-
-  return parse((made as { bytes: Uint8Array }).bytes);
+  return parse(made.bytes);
 
 }
 
@@ -358,7 +358,8 @@ test('every activity where the KPN changes the channels sends the learned record
 
 test('the control: the reference\'s build sends the KPN definition\'s ChannelUp from Channel Up in device mode and both activities, and nothing from Skip', slow(), () => {
 
-  const { kpn, device, activity } = keysOf(built(documents().reference));
+  // The test setup as its reference builds it, which the other tests of the Harmony 650 read too.
+  const { kpn, device, activity } = keysOf(parse(referenceBuilt('h650-test').bytes));
 
   // Channel Up: one step to the KPN, the number its definition's ChannelUp spells.
   const channelUp = device.get('ChannelUp')!;
