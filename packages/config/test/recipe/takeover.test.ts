@@ -153,6 +153,12 @@ function checked(fit: ChoiceFit | 'not-checked'): ChoiceFit {
  * Each reference setup's configuration, built once in this file. Every test that takes a reference over begins from
  * the same build, of the same document at the same moment, and a build of a test setup costs seconds where a takeover
  * costs a fraction of one. Each caller is handed a copy, so no test sees what another did to the bytes.
+ *
+ * **Built here and not read from the build cache**, `../references/built.ts`, on a measurement: a process whose
+ * first work is a takeover, which is what this file's first test does once its reference comes from disk, builds
+ * and takes over more slowly for as long as it runs, a Harmony 650 test setup in about 12.4 seconds where it takes
+ * 11.0 and its takeover in about 640 ms where it takes 385. Most of this file's tests build a changed document
+ * after that first takeover, so with its references read from disk the whole file ran longer than building them.
  */
 const BUILT_REFERENCES = new Map<string, Uint8Array>();
 
@@ -170,10 +176,24 @@ function builtReference(name: string, document: Recipe): Uint8Array {
 
 }
 
-/** A reference setup's document, and the takeover begun from the configuration it builds to. */
+/**
+ * A reference setup's document, and the takeover begun from the configuration it builds to. The takeover is begun
+ * when it is read, so a test that wants the document alone builds nothing for it.
+ */
 function taken(name: string) {
+
   const document = recipe.open(JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Recipe);
-  return { document, takeover: beginTakeover(parse(builtReference(name, document))) };
+
+  return {
+
+    document,
+
+    get takeover(): Takeover {
+      return beginTakeover(parse(builtReference(name, document)));
+    },
+
+  };
+
 }
 
 /** A document's device as a source would hand it to be chosen. */
@@ -1073,10 +1093,9 @@ function screenOnAChange(chosenLg: (lg: CarriedDevice) => CarriedDevice = (lg) =
       activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
     });
   };
-  const built = buildFromRecipe(stated, { builtAt: '2026-11-20T09:00:00' });
-  assert.equal(built.kind, 'configuration');
-
-  return { screen, finish, bytes: (built as { bytes: Uint8Array }).bytes };
+  // The two tests that start here differ in what is chosen at the takeover alone, so the stated document is built
+  // once for both, under a name of its own beside the references, and each is handed a copy.
+  return { screen, finish, bytes: builtReference('one-test with the Screen stated', stated) };
 
 }
 

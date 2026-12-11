@@ -178,7 +178,7 @@ the libraries built on it; there `export *` is the point:
 | `base` | the model table, the trailer checksum, the key codes, `sameBytes`, `durationsAgree` | `./models`, `./trailer`, `./keys`, `./bytes`, `./agreement` |
 | `bench`, `probe`, `silhouettes` | their own lists | `./internal` |
 | `lab` | the locators and the image table | `./cli`, `./ceiling` (the everyday tier's ceiling, a reporter of the test runner) |
-| `testkit` | none | `./touch-recording`, `./fake-touch-remote`, `./fake-file-remote`, `./fake-learner`, `./fake-bus`, `./surface` |
+| `testkit` | none | `./touch-recording`, `./fake-touch-remote`, `./fake-file-remote`, `./fake-learner`, `./fake-bus`, `./surface`, `./build-cache` |
 
 * **Composers stay off a main entry.** An application starts a build from the recipe and the registry.
 * **A subpath is named by what it is** (`./node`, `./build`, `./internal`, `./write`), never by who uses it, and every
@@ -217,7 +217,10 @@ call, with a thin script over it, and none is on a main entry:
 ## Test helpers and the lab
 
 * **What tests share across packages is in `@freeharmony-sdk/testkit`**, only ever a development dependency, and imported by
-  tests alone: the lab readers of a recorded Touch sync, the pretend remotes, and the reader of an entry's names.
+  tests alone: the lab readers of a recorded Touch sync, the pretend remotes, the reader of an entry's names, and
+  `./build-cache`, a build made once and kept on disk for the tests that only look at it. The cache takes the build
+  as a function and the names of the packages it runs through, since the kit stands below the packages that build;
+  the codec's tests ask it through `config/test/references/built.ts`.
   **A script never imports
   the test kit**; what a script needs is a library, as the recorded sync's decoder became `@freeharmony-sdk/usb/touchrecording`.
 * **`@freeharmony-sdk/lab` is a test, bench and script dependency, never a product one.** It locates a private folder of

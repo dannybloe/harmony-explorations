@@ -66,6 +66,7 @@ import { recordContentOf } from '../../../src/recipe/record.ts';
 import { chooseByModel } from '../../../src/families/registry.ts';
 import { FOUR_SLOT_KEYPAD_SCANS, FOUR_SLOT_RECIPE_KEYS } from '../../../src/families/harmony-600-650-700/recipekeys.ts';
 import { NotBuiltError } from '../../../src/support/contract.ts';
+import { builtConfiguration } from '../../references/built.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -96,9 +97,8 @@ function withKeys(chosen: { devices?: Record<string, Json[]>; activities?: Recor
  * between two documents that choose different keys, and the claims here are about the chosen entries alone.
  */
 const configuration = (json: Json): Container => {
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
-  assert.equal(built.kind, 'configuration');
-  return parse((built as { bytes: Uint8Array }).bytes);
+  // Every build here is one a test reads back, so each is made once and kept, `../../references/built.ts`.
+  return parse(builtConfiguration(json, { builtAt: BUILT_AT, record: false }).bytes);
 };
 
 /** The device's setup name as the configuration spells its label. */
@@ -182,15 +182,21 @@ const CHOSEN = {
   },
 };
 
-// The two builds, once for every test here: the slow tier.
-let builds: { base: Container; chosen: Container } | undefined;
-const built = () => {
-  builds ??= {
-    base: configuration(recipeJson('h650-test')),
-    chosen: configuration(withKeys(CHOSEN)),
-  };
-  return builds;
-};
+// The two builds, each made when the first test asks for it and parsed once for every test here: the slow tier.
+// Apart, so that a test reading the build without the choices alone does not wait for the one with them.
+const builds: { base?: Container; chosen?: Container } = {};
+
+const built = () => ({
+
+  get base(): Container {
+    return builds.base ??= configuration(recipeJson('h650-test'));
+  },
+
+  get chosen(): Container {
+    return builds.chosen ??= configuration(withKeys(CHOSEN));
+  },
+
+});
 
 test('without key choices the Harmony 650 test setup builds to the fingerprint its reference recorded', slow(), () => {
   const { base } = built();

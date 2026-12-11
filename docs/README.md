@@ -535,7 +535,13 @@ packages/testkit/               TS: what the tests of several packages share, ar
                                 while reading or at the stop, for the learn tests of packages/usb
                                 and the learn page's of packages/bench. `./fake-bus`, a pretend USB
                                 bus a resolve hook puts in place of node-hid, for the tests that
-                                list or open remotes in packages/usb and packages/remote. And
+                                list or open remotes in packages/usb and packages/remote.
+                                `./build-cache`, `builtOnce`, a build made once and kept under
+                                node_modules/.cache for the tests that only look at what a build
+                                gave, keyed by the document, the build's options and a hash of the
+                                code that builds, test/build-cache.test.ts; the codec's tests ask
+                                it through packages/config/test/references/built.ts, and
+                                HARMONY_NO_BUILD_CACHE=1 makes every ask build. And
                                 `./proof`, `proves`,
                                 the line inside a test that says which requirement it proves for
                                 which bench models and where it was shown on a unit, decision 33;

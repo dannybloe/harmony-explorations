@@ -7,6 +7,7 @@
   // The helpers the tests of several packages share, in a kit of their own so that no product imports them.
   // It references `packages/usb`'s library project and not its tests, `packages/usb/test/tsconfig.json`,
   // which reference this one in turn. `packages/base` for the one byte comparison.
-  "include": ["src/**/*.ts"],
+  // Its own tests are of the helpers that stand on nothing above the kit, so they sit in this project.
+  "include": ["src/**/*.ts", "test/**/*.ts"],
   "references": [{ "path": "../base" }, { "path": "../lab" }, { "path": "../usb" }]
 }

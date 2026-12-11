@@ -54,7 +54,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  buildFromRecipe,
   recipe,
   type ActivityRoleName,
   type CarriedDevice,
@@ -399,11 +398,10 @@ for (const one of CASES) {
       ? { builtAt: BUILT_AT, account: INVENTED_ACCOUNT }
       : { builtAt: BUILT_AT };
 
-    const built = buildFromRecipe(document, sources);
+    // The sync checks and builds the document itself, and writes it to a remote that is not there. Its journal says
+    // what it built, so the build is read there and the document is built once.
+    const journal: string[] = [];
 
-    assert.equal(built.model, one.model);
-
-    // The sync checks and builds the document itself, and writes it to a remote that is not there.
     const outcome = await syncDocument({
       document,
       remote: pretendRemote({
@@ -414,10 +412,24 @@ for (const one of CASES) {
       sources,
       commit: true,
       onEvent: () => {},
-      journal: () => {},
+      journal: (line) => {
+        journal.push(line);
+      },
     });
 
     assert.equal(outcome.result, 'written', outcome.message);
+
+    // Built for the skin the route started from, found from the name alone; a Harmony Touch's build is documents,
+    // which state no skin.
+    const built = journal.filter((line) => /built /.test(line));
+
+    assert.equal(built.length, 1, journal.join('\n'));
+
+    const expected = one.model === 'Harmony Touch'
+      ? /built \d+ documents and \d+ pictures/
+      : new RegExp(`built a configuration of \\d+ bytes for skin ${one.skin},`);
+
+    assert.match(built[0]!, expected);
 
   });
 

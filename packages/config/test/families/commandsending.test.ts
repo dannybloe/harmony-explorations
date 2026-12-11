@@ -83,11 +83,12 @@ import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, type Container, deviceModeMaps, devices, keyCodes, parse } from '../../src/node.ts';
+import { type Container, deviceModeMaps, devices, keyCodes, parse } from '../../src/node.ts';
 import { irBlockWords, irGroups, irHeaderPointers, irSendsPerPress } from '../../src/internal.ts';
 import { familyOfModel, type ModelNamed } from '../../src/families/registry.ts';
 import { recipe } from '../../src/index.ts';
 import { ComposeError } from '../../src/support/refusal.ts';
+import { builtConfiguration } from '../references/built.ts';
 
 type Json = Record<string, any>;
 
@@ -98,21 +99,45 @@ const builtAt = (name: string): string => BUILT.find((one) => one.name === name)
 
 /** A reference with the named device's commands tuned, `RecipeSending` by command name. */
 function tuned(name: string, device: string, sending: Record<string, Json>): Json {
+  return tunedDevices(name, { [device]: sending });
+}
+
+/** A reference with the commands of several of its devices tuned, by the device's name and then the command's. */
+function tunedDevices(name: string, devices: Record<string, Record<string, Json>>): Json {
 
   const json = structuredClone(recipeJson(name));
   json.version = 2;
-  const own = (json.devices as Json[]).find((one) => one.name === device)!;
-  own.commands = Object.fromEntries(Object.entries(sending).map(([command, values]) => [command, { sending: values }]));
+
+  for (const [device, sending] of Object.entries(devices)) {
+    const own = (json.devices as Json[]).find((one) => one.name === device)!;
+    own.commands = Object.fromEntries(Object.entries(sending).map(([command, values]) => [command, { sending: values }]));
+  }
 
   return json;
 
 }
 
-/** The configuration a document builds, our record left out, since it carries the document and so the tuning. */
+/**
+ * The configuration a document builds, our record left out, since it carries the document and so the tuning. Every
+ * build here is one a test reads back, so each is made once and kept, `../references/built.ts`.
+ */
 function configuration(json: Json, at: string): Container {
-  const built = buildFromRecipe(json, { builtAt: at, record: false });
-  assert.equal(built.kind, 'configuration');
-  return parse((built as { bytes: Uint8Array }).bytes);
+  return parse(builtConfiguration(json, { builtAt: at, record: false }).bytes);
+}
+
+/**
+ * A reference's own build, parsed once for the tests of this file, which compare a tuned build with it and only read
+ * it.
+ */
+const UNCHANGED = new Map<string, Container>();
+
+function unchanged(name: string): Container {
+
+  let base = UNCHANGED.get(name);
+  if (base === undefined) UNCHANGED.set(name, base = configuration(recipeJson(name), builtAt(name)));
+
+  return base;
+
 }
 
 /** Every record of every group, in table order, as its blocks' words, `-` for a pointer to nothing. */
@@ -237,7 +262,7 @@ const PLASMA_TUNED = {
 test('on the Harmony 650 each tuned value lands in its command\'s records, read back off the keys that send them, and nothing else moves', slow(), () => {
 
   const at = builtAt('h650-test');
-  const base = configuration(recipeJson('h650-test'), at);
+  const base = unchanged('h650-test');
   const tunedBuild = configuration(tuned('h650-test', PLASMA, PLASMA_TUNED), at);
 
   // 1. The count: two sends a press, where the device states three.
@@ -303,7 +328,7 @@ const HELD_TUNED = {
 test('on the Harmony 650 a held key\'s wait and pace land as the lengths of the record\'s first and held blocks, on the command\'s own record alone', slow(), () => {
 
   const at = builtAt('h650-test');
-  const base = configuration(recipeJson('h650-test'), at);
+  const base = unchanged('h650-test');
   const tunedBuild = configuration(tuned('h650-test', PLASMA, HELD_TUNED), at);
 
   // The record VolumeUp's key sends: the wait and the pace exactly as stated, where the untuned build gives the
@@ -333,7 +358,7 @@ test('on the Harmony 650 a held key\'s wait and pace land as the lengths of the 
 test('on the Harmony One a held key\'s wait and pace land in the record its key sends, and nothing else moves', slow(), () => {
 
   const at = builtAt('one-test');
-  const base = configuration(recipeJson('one-test'), at);
+  const base = unchanged('one-test');
   const tunedBuild = configuration(tuned('one-test', PLASMA, { VolumeUp: HELD_TUNED.VolumeUp }), at);
   const volume = keyRecord(tunedBuild, { name: 'Harmony One', skin: 54 }, PLASMA, 'VolumeUp');
   assert.equal(heldWait(tunedBuild, volume), 600000);
@@ -346,8 +371,7 @@ test('on the Harmony One a held key\'s wait and pace land in the record its key 
 });
 
 test('the control: the comparison finds nothing between a build and itself, and the count read back tells two from three', slow(), () => {
-  const at = builtAt('h650-test');
-  const base = configuration(recipeJson('h650-test'), at);
+  const base = unchanged('h650-test');
   assert.deepEqual(differing(base, base), []);
   // The record of VolumeUp at the device's own count reads 3, so a reading of 2 above is the tuning and not the reader.
   const volume = keyRecord(base, H650, PLASMA, 'VolumeUp');
@@ -357,7 +381,7 @@ test('the control: the comparison finds nothing between a build and itself, and 
 test('on the Harmony One a tuned count lands in the record its key sends, and nothing else moves', slow(), () => {
 
   const at = builtAt('one-test');
-  const base = configuration(recipeJson('one-test'), at);
+  const base = unchanged('one-test');
   const tunedBuild = configuration(tuned('one-test', PLASMA, { VolumeUp: { copies: 2 } }), at);
   const volume = keyRecord(tunedBuild, { name: 'Harmony One', skin: 54 }, PLASMA, 'VolumeUp');
   assert.equal(irSendsPerPress(tunedBuild, recordAt(tunedBuild, volume)), 2);
@@ -372,7 +396,7 @@ test('on the Harmony One a tuned count lands in the record its key sends, and no
 test('on the Harmony 350 a tuned count lands in one record of the device\'s own, and nothing else moves', slow(), () => {
 
   const at = builtAt('h350-test');
-  const base = configuration(recipeJson('h350-test'), at);
+  const base = unchanged('h350-test');
   const tunedBuild = configuration(tuned('h350-test', PLASMA, { VolumeUp: { copies: 2 } }), at);
   const changed = differing(base, tunedBuild);
   assert.equal(changed.length, 1, JSON.stringify(changed));
@@ -404,7 +428,8 @@ function listedAndRefused(json: Json, at: string): { listed: string[]; refused: 
     .map((one) => one.message);
   let refused: string | undefined;
   try {
-    buildFromRecipe(json, { builtAt: at, record: false });
+    // A refusal is thrown as the build throws it and nothing is kept of it; the controls, which build, are kept.
+    builtConfiguration(json, { builtAt: at, record: false });
   } catch (error) {
     if (!(error instanceof ComposeError)) throw error;
     refused = error.message;
@@ -453,16 +478,22 @@ test('what a record cannot hold is listed by the check and refused by the build,
     /command Mute's sending states a hold beside a pace for a held key: a command held for a time is sent once/,
   );
 
-  // The control: a lead in of whole microseconds, and a lead in on the sequence's command on the Harmony One, whose
-  // sequences send the command's own record, are neither listed nor refused.
-  assert.deepEqual(listedAndRefused(tuned('h650-test', PLASMA, { Info: { leadInMs: 12.345 } }), at).listed, []);
-  assert.deepEqual(listedAndRefused(tuned('one-test', 'KPN', { 1: { leadInMs: 100 } }), builtAt('one-test')), { listed: [], refused: undefined });
-  assert.deepEqual(listedAndRefused(withStartStep(tuned('one-test', 'KPN', { 3: { leadInMs: 100 } })), builtAt('one-test')), { listed: [], refused: undefined });
-  // And a command of the same device no step sends keeps its lead in on the Harmony 650.
-  assert.deepEqual(listedAndRefused(withStartStep(tuned('h650-test', 'KPN', { 4: { leadInMs: 100 } })), at), { listed: [], refused: undefined });
-  // And the boundary of the frames: a microsecond longer than them is a silence the block can hold.
-  const longer = tuned('h650-test', PLASMA, { VolumeUp: { heldDelayMs: 308.166, heldPaceMs: 52.856 } });
-  assert.deepEqual(listedAndRefused(longer, at), { listed: [], refused: undefined });
+  // The controls, which are whole builds, so each model's are stated together in one document, every one on a command
+  // of its own: were any of them listed or refused, the words would name its command.
+  //
+  // On the Harmony One, whose sequences and steps send the command's own record: a lead in on the box's 1, which the
+  // Radio sequence sends, and one on its 3, which the start of Plasma kijken sends.
+  const onTheOne = withStartStep(tuned('one-test', 'KPN', { 1: { leadInMs: 100 }, 3: { leadInMs: 100 } }));
+  assert.deepEqual(listedAndRefused(onTheOne, builtAt('one-test')), { listed: [], refused: undefined });
+
+  // On the Harmony 650: a lead in of whole microseconds; a lead in on the box's 4, a command of the device whose 3 the
+  // start sends, which no sequence or step sends itself; and the boundary of the frames, a wait and a pace a
+  // microsecond longer than them, a silence the block can hold.
+  const onThe650 = withStartStep(tunedDevices('h650-test', {
+    [PLASMA]: { Info: { leadInMs: 12.345 }, VolumeUp: { heldDelayMs: 308.166, heldPaceMs: 52.856 } },
+    KPN: { 4: { leadInMs: 100 } },
+  }));
+  assert.deepEqual(listedAndRefused(onThe650, at), { listed: [], refused: undefined });
 
 });
 
@@ -509,7 +540,7 @@ test('a hold is the least the remote sends and less than one frame more, on a co
 test('a count on a code with a short repeat frame is its frame and as many repeat frames, and reads back', slow(), () => {
 
   const at = builtAt('h650-test');
-  const base = configuration(recipeJson('h650-test'), at);
+  const base = unchanged('h650-test');
   const untuned = keyRecord(base, H650, 'LG TV', 'VolumeUp');
   assert.equal(irSendsPerPress(base, recordAt(base, untuned)), 1);
   assert.equal(frameStarts(blocks(base, untuned)[0]!).starts.length, 2);
@@ -526,7 +557,7 @@ test('a count on a code with a short repeat frame is its frame and as many repea
 test('on the Harmony 350 a held key\'s wait and pace land in one record of the device\'s own, and nothing else moves', slow(), () => {
 
   const at = builtAt('h350-test');
-  const base = configuration(recipeJson('h350-test'), at);
+  const base = unchanged('h350-test');
   const tunedBuild = configuration(tuned('h350-test', PLASMA, { VolumeUp: HELD_TUNED.VolumeUp }), at);
   const changed = differing(base, tunedBuild);
   assert.equal(changed.length, 1, JSON.stringify(changed));

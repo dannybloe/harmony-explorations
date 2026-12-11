@@ -714,8 +714,11 @@ test('two entries of one catalogue device build as two devices with their own co
 
   const held = built.kind === 'configuration' ? devices(parse(built.bytes)).map((one) => [one.name, one.codes]) : [];
 
-  assert.deepEqual(held, [['Living_TV', alone(one.entry)], ['Bedroom_TV', alone(one.variant)]]);
-  assert.equal(alone(one.variant), alone(one.entry) + 1);
+  // Each built alone once, and both claims read off the two counts.
+  const [entryAlone, variantAlone] = [alone(one.entry), alone(one.variant)];
+
+  assert.deepEqual(held, [['Living_TV', entryAlone], ['Bedroom_TV', variantAlone]]);
+  assert.equal(variantAlone, entryAlone + 1);
 
   // The Harmony Touch: each device's record holds its own commands, the variant's Ambilight and its Info sending Exit's code.
   const touch = bothOnto({ name: 'Harmony Touch' });

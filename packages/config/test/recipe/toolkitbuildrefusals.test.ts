@@ -37,7 +37,10 @@ import { fileURLToPath } from 'node:url';
 
 import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe, type RecipeActivity } from '../../src/node.ts';
+import {
+  buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe,
+  type Built, type Container, type Recipe, type RecipeActivity,
+} from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
 import { beginTakeover, type Takeover, type TakeoverScreenEntry } from '../../src/recipe/takeover.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, worstQueueRun } from '../../src/container/queue.ts';
@@ -67,6 +70,18 @@ interface Verdicts {
 }
 
 function verdicts(json: Recipe, account: never = ACCOUNT): Verdicts {
+  return judged(json, account).verdicts;
+}
+
+/**
+ * The verdicts of one document, and what the build gave where it took the document, so a test that goes on to read
+ * the configuration back reads the build its verdict came from and the document is built once.
+ */
+function judged(
+  json: Recipe,
+  account: never = ACCOUNT,
+): { readonly verdicts: Verdicts; readonly built: Built | undefined } {
+
   const document = recipe.open(json);
   const errors = recipe
     .check(document)
@@ -74,12 +89,21 @@ function verdicts(json: Recipe, account: never = ACCOUNT): Verdicts {
     .map((problem) => problem.message);
 
   try {
-    buildFromRecipe(document, { builtAt: BUILT_AT, account });
-    return { errors, refusal: undefined };
+    const built = buildFromRecipe(document, { builtAt: BUILT_AT, account });
+    return { verdicts: { errors, refusal: undefined }, built };
   } catch (error) {
-    if (error instanceof ComposeError) return { errors, refusal: error.message };
+    if (error instanceof ComposeError) return { verdicts: { errors, refusal: error.message }, built: undefined };
     throw error;
   }
+
+}
+
+/** The configuration a build gave, parsed, failing the test where the document was refused or built as documents. */
+function configurationOf(built: Built | undefined): Container {
+
+  if (built?.kind !== 'configuration') assert.fail(`no configuration was built: ${built?.kind ?? 'the build refused'}`);
+
+  return parse(built.bytes);
 
 }
 
@@ -323,11 +347,9 @@ function onScreen(name: string, device: string, command: string): Recipe {
 
 }
 
-/** The last entry of the first activity's screen in a build of `json`, read back, and the build read back. */
-function lastEntryBuilt(json: Recipe): { readonly entry: TakeoverScreenEntry; readonly takeover: Takeover } {
-  const built = buildFromRecipe(recipe.open(json), { builtAt: BUILT_AT, account: ACCOUNT });
-  assert.equal(built.kind, 'configuration');
-  const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+/** The last entry of the first activity's screen in a build, read back, and the build read back. */
+function lastEntryBuilt(built: Built | undefined): { readonly entry: TakeoverScreenEntry; readonly takeover: Takeover } {
+  const takeover = beginTakeover(configurationOf(built));
   const screen = takeover.activities[0]!.screen;
   assert.ok(typeof screen !== 'string' && screen.length > 0, 'the first activity has a screen');
   return { entry: screen.at(-1)!, takeover };
@@ -343,9 +365,9 @@ function offOwnScreenTaken(
   shown: readonly string[],
 ): void {
 
-  const pause = onScreen(reference, 'Plasma', 'Pause');
-  assert.deepEqual(verdicts(pause), { errors: [], refusal: undefined }, `${reference} Pause`);
-  const { entry, takeover } = lastEntryBuilt(pause);
+  const pause = judged(onScreen(reference, 'Plasma', 'Pause'));
+  assert.deepEqual(pause.verdicts, { errors: [], refusal: undefined }, `${reference} Pause`);
+  const { entry, takeover } = lastEntryBuilt(pause.built);
   const plasma = takeover.devices.find((one) => one.name === 'Plasma')!;
   assert.ok(plasma.keys !== 'not-read', 'the Plasma\'s own map is read');
   const key = plasma.keys.find((one) => one.key === 'Pause');
@@ -429,8 +451,9 @@ test('a Harmony 650 activity screen command whose label its device\'s own screen
   // Different codes, so the entry read back says which command it runs.
   assert.notEqual(codeOf('SoundMode'), codeOf('0'));
   for (const [command, code] of [['SoundMode', codeOf('SoundMode')], ['Sound Mode', codeOf('0')]] as const) {
-    assert.deepEqual(verdicts(both(command)), { errors: [], refusal: undefined }, command);
-    const { entry, takeover } = lastEntryBuilt(both(command));
+    const found = judged(both(command));
+    assert.deepEqual(found.verdicts, { errors: [], refusal: undefined }, command);
+    const { entry, takeover } = lastEntryBuilt(found.built);
     const step = entry.steps[0]!;
     assert.ok(!('pause' in step) && step.device !== undefined && step.code !== undefined, command);
     assert.equal(entry.label, 'Sound Mode', command);
@@ -601,12 +624,10 @@ test('an activity screen entry\'s label with a letter our face does not hold is 
     assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
     assert.equal(found.refusal, 'activity TV kijken\'s screen shows KPN\'s Teletext as \'\u0174ow\', which it cannot draw: the letters its screens draw hold no \'\u0174\'', name);
     // The control on the document: a label of Czech letters and a device named with French ones are drawn and taken.
-    assert.deepEqual(verdicts(accented(name, '\u017dlu\u0165')), { errors: [], refusal: undefined }, name);
+    const drawn = judged(accented(name, '\u017dlu\u0165'));
+    assert.deepEqual(drawn.verdicts, { errors: [], refusal: undefined }, name);
     // The name the build writes reads back as written, in the name tree, `nameBytes`.
-    const built = buildFromRecipe(accented(name, '\u017dlu\u0165'), { builtAt: BUILT_AT, account: ACCOUNT });
-    assert.equal(built.kind, 'configuration', name);
-    if (built.kind !== 'configuration') continue;
-    assert.ok(devices(parse(built.bytes)).some((one) => one.name === 'T\u00e9l\u00e9'), name);
+    assert.ok(devices(configurationOf(drawn.built)).some((one) => one.name === 'T\u00e9l\u00e9'), name);
     // And on the rule: with it taken out of what the family tells the check, the build still refuses alone.
     withoutRule(model, /which it cannot draw/, () => {
       assert.equal(agree(verdicts(accented(name, '\u0174ow'))), false, name);
@@ -846,15 +867,9 @@ function spreadLetters(name: string, drawn: string, undrawn: string): Recipe {
 
 }
 
-/** The letters beyond ASCII the screens of a configuration built from `document` draw, read back through its fonts. */
-function lettersDrawnBy(document: Recipe): string[] {
-
-  const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
-  assert.equal(built.kind, 'configuration');
-  if (built.kind !== 'configuration') return [];
-
-  return lettersOf(screenStrings(parse(built.bytes)).map((one) => one.text));
-
+/** The letters beyond ASCII the screens of a built configuration draw, read back through its fonts. */
+function lettersDrawnBy(built: Built | undefined): string[] {
+  return lettersOf(screenStrings(configurationOf(built)).map((one) => one.text));
 }
 
 /** The letters of `run`, as `lettersOf` sorts them. */
@@ -875,10 +890,11 @@ test('a document whose undrawn texts hold more than 32 letters beyond ASCII is p
     assert.ok(family.kind === 'compiled', name);
     const sources = { catalogue: carriedCatalogue(document), hardKeys: family.deviceModeKeys };
     assert.deepEqual(drawnLetters(document, sources), sorted(drawn), name);
-    assert.deepEqual(verdicts(document), { errors: [], refusal: undefined }, name);
+    const found = judged(document);
+    assert.deepEqual(found.verdicts, { errors: [], refusal: undefined }, name);
     // The closure: read back off the built configuration's screens, the letters drawn are the twenty, and none of the
     // 36 the build was not asked to draw.
-    assert.deepEqual(lettersDrawnBy(document), sorted(drawn), name);
+    assert.deepEqual(lettersDrawnBy(found.built), sorted(drawn), name);
   }
 });
 
@@ -894,8 +910,9 @@ test('a document whose drawn texts hold exactly 32 letters beyond ASCII is passe
   const drawn = DRAWN_POOL.slice(0, 32);
   for (const name of ['one-test', 'h650-test']) {
     const document = spreadLetters(name, drawn, UNDRAWN_POOL.slice(0, 12));
-    assert.deepEqual(verdicts(document), { errors: [], refusal: undefined }, name);
-    assert.deepEqual(lettersDrawnBy(document), sorted(drawn), name);
+    const found = judged(document);
+    assert.deepEqual(found.verdicts, { errors: [], refusal: undefined }, name);
+    assert.deepEqual(lettersDrawnBy(found.built), sorted(drawn), name);
   }
 });
 
