@@ -27,6 +27,7 @@ import {
   SCREEN_TABLE_SLOT, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE, type ScreenInstruction, screenProgram,
 } from '../../screens/screen.ts';
 import { contentKey } from '../../screens/screencategories.ts';
+import { type Insertion, movedBy } from '../../edit/relocate.ts';
 import { picturesByContent, withBankPictures } from '../../drawing/pictures.ts';
 import { ACTION_LIST_INDEX_OPCODE, handlerSets, modeRecords, type TaggedEntry, taggedList } from '../../container/sections.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
@@ -602,6 +603,47 @@ export function inlineHomes(c: Container): Map<string, number> {
     }
   }
   return homes;
+}
+
+/**
+ * **`homes`, the inline homes of a configuration, as they are once the insertions `moves` have been made**, every
+ * address moved by them, `movedBy`, against `flashBase`. An insertion moves a glyph run but changes no program, so the
+ * runs and which of them is lowest stay as they were.
+ */
+export function movedHomes(
+  homes: ReadonlyMap<string, number>,
+  flashBase: number,
+  moves: readonly Insertion[],
+): Map<string, number> {
+
+  const moved = new Map<string, number>();
+  for (const [key, at] of homes) moved.set(key, flashBase + movedBy(moves, at - flashBase));
+
+  return moved;
+
+}
+
+/**
+ * **`homes` with what mode `mode` of `c` brings**: every run its pages' programs draw inline, where it is lower than
+ * the home `homes` holds for the same codes or there is none. So `homes`, the inline homes of `c` before the mode was
+ * added and moved by its insertions, becomes `inlineHomes(c)` without walking every program again; a page's program
+ * of ours reaches no program but itself.
+ */
+export function withModeHomes(homes: ReadonlyMap<string, number>, c: Container, mode: number): Map<string, number> {
+
+  const out = new Map(homes);
+  for (const page of modeRecords(c)?.[mode]?.pages ?? []) {
+    for (const one of screenProgram(c, page.program) ?? []) {
+      if (one.opcode !== SCREEN_TEXT_INLINE || one.glyphs === undefined) continue;
+      const key = [...one.glyphs].join(',');
+      const at = c.flashBase + one.start + 3;
+      const was = out.get(key);
+      if (was === undefined || at < was) out.set(key, at);
+    }
+  }
+
+  return out;
+
 }
 
 /**

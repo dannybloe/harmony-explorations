@@ -62,7 +62,7 @@ import { appendActionLists, appendNarrowStateVariable, appendValueMap, ComposeEr
 import { STATE_RECORD_HEADER } from '../../container/sections.ts';
 import { Writer } from '../../container/emit.ts';
 import { caseProgram } from '../../shared/menus.ts';
-import { appendMode } from '../../shared/modes.ts';
+import { appendModeWithLook, type CarriedLook } from './carry.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { withWiring } from '../../assembly/wiringparts.ts';
 import { buildWiring, describeWiring } from './wiring.ts';
@@ -82,7 +82,7 @@ import {
   fourSlotOffHelp,
   type HelpCounting,
   type HelpCountingOf,
-  helpProgram,
+  helpProgramWith,
   HELP_RELEASE_TAG,
   idleEntry,
   MODE_ENTER_TAG,
@@ -94,9 +94,12 @@ import {
   ALL_OFF_TAG,
   type BuiltDelayMenu,
   MENU_TAG_TIES,
+  menuScreenCarrier,
+  type MenuScreenLook,
   POP_AND_DROP,
   questionName,
-  screenParts,
+  screenPartsWith,
+  type ScreenWords,
   VARIABLE_FROM_ACCUMULATOR,
 } from './delayfixing.ts';
 
@@ -737,61 +740,75 @@ export function withFourSlotFixOffer(
   const leaving = toList(ALL_OFF_TAG, exitAll);
   const named = new Map(offered.map((one) => [one.device, questionName(current, frame, one.device, [FOUR_SLOT_WORDS.fixOfferPower, FOUR_SLOT_WORDS.fixOfferInput])]));
 
+  // The screens' look, read off the configuration at the first of them and carried from screen to screen,
+  // `appendModeWithLook`, as the delay fixing menu's are.
+  const carrier = menuScreenCarrier(frame);
+  let carried: CarriedLook<MenuScreenLook> | undefined;
+  const place = (mode: number, own: readonly KeyMapEntry[], list: Uint8Array, words: ScreenWords): void => {
+    const placed = appendModeWithLook(
+      current,
+      carried,
+      carrier,
+      mode,
+      own,
+      [list],
+      (look, homes) => [helpProgramWith(homes, screenPartsWith(look, frame, words))],
+    );
+    current = placed.container;
+    carried = placed.carried;
+  };
+
   offered.forEach((one, k) => {
     const lists = offerLists[k] as (typeof offerLists)[number];
     const device = named.get(one.device) as string;
-    current = appendMode(
-      current,
+    place(
       firstMode + k,
       ownOf(POP_AND_DROP, [
         { tag: MODE_ENTER_TAG, operand: (INCREMENT << 8) | (shown[k] as number), opcode: STATE_BAND },
         toList(EXIT_HELP_TAG, lists.exit),
         leaving,
       ]),
-      [menuPageListBytes([{ scan: scan(YES_TAG), list: lists.fix }])],
-      (now) => [helpProgram(now, screenParts(now, frame, {
+      menuPageListBytes([{ scan: scan(YES_TAG), list: lists.fix }]),
+      {
         title: FOUR_SLOT_WORDS.delayFixingTitle,
         lines: one.kind === 'power' ? FOUR_SLOT_WORDS.fixOfferPower(device) : FOUR_SLOT_WORDS.fixOfferInput(device),
         right: FOUR_SLOT_WORDS.fixNow,
         bottom: FOUR_SLOT_WORDS.delayExit,
-      }))],
+      },
     );
   });
-  current = appendMode(
-    current,
+  place(
     turnOff,
     ownOf(POP_MODE, [{ tag: HELP_RELEASE_TAG, ...POP_MODE }, leaving]),
-    [menuPageListBytes([{ scan: scan(NO_TAG), ...POP_MODE }, { scan: scan(YES_TAG), list: exitAll }])],
-    (now) => [helpProgram(now, screenParts(now, frame, {
+    menuPageListBytes([{ scan: scan(NO_TAG), ...POP_MODE }, { scan: scan(YES_TAG), list: exitAll }]),
+    {
       title: FOUR_SLOT_WORDS.delayFixingTitle,
       lines: FOUR_SLOT_WORDS.fixTurnOff,
       left: FOUR_SLOT_WORDS.helpNo,
       right: FOUR_SLOT_WORDS.helpYes,
-    }))],
+    },
   );
-  current = appendMode(
-    current,
+  place(
     prompts,
     ownOf(POP_MODE, [toList(EXIT_HELP_TAG, toTurnOff), toList(ALL_OFF_TAG, leaveBoth)]),
-    [menuPageListBytes([{ scan: scan(NO_TAG), ...POP_MODE }, { scan: scan(YES_TAG), list: stop }])],
-    (now) => [helpProgram(now, screenParts(now, frame, {
+    menuPageListBytes([{ scan: scan(NO_TAG), ...POP_MODE }, { scan: scan(YES_TAG), list: stop }]),
+    {
       title: FOUR_SLOT_WORDS.delayFixingTitle,
       lines: FOUR_SLOT_WORDS.fixPrompts,
       left: FOUR_SLOT_WORDS.delayBack,
       right: FOUR_SLOT_WORDS.fixPromptsOff,
       bottom: FOUR_SLOT_WORDS.delayExit,
-    }))],
+    },
   );
-  current = appendMode(
-    current,
+  place(
     noMore,
     ownOf(POP_MODE, [leaving]),
-    [menuPageListBytes([{ scan: scan(YES_TAG), list: toTurnOff }])],
-    (now) => [helpProgram(now, screenParts(now, frame, {
+    menuPageListBytes([{ scan: scan(YES_TAG), list: toTurnOff }]),
+    {
       title: FOUR_SLOT_WORDS.delayFixingTitle,
       lines: FOUR_SLOT_WORDS.fixNoMore,
       right: FOUR_SLOT_WORDS.delayOk,
-    }))],
+    },
   );
 
   // The wiring built again with Help whole: All Off's list on scan 6, Help's release and repeat in the idle entry as

@@ -58,7 +58,7 @@ import {
   SCAN_CODE_MASK,
 } from '../../inventory/instructions.ts';
 import { tagSlotOrder } from '../../inventory/compilerorder.ts';
-import { appendMode, type ModeProgram } from '../../shared/modes.ts';
+import { type ModeProgram } from '../../shared/modes.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { type MenuPart } from '../../compose/screenparts.ts';
@@ -72,8 +72,10 @@ import {
   SCREEN_TEXT_INLINE,
 } from '../../screens/screen.ts';
 import { type ContainerPiece } from '../../assembly/frame.ts';
+import { appendModeWithLook, type CarriedLook, type LookCarrier, readLook } from './carry.ts';
 import {
   helpProgram,
+  helpProgramWith,
   HELP_HOLD_TAG,
   idleEntry,
   QUESTION_BOTTOM_Y,
@@ -85,9 +87,10 @@ import {
 import { frameBackground, ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
 import {
-  bottomLineParts,
   bottomWord,
   DEVICE_MODE_PROGRAM_TAG,
+  DEVICE_PAGE_BACK_Y,
+  DEVICE_PAGE_BOTTOM_BAR_AT,
   DEVICE_PAGE_TOP_BAR_AT,
   FOUR_SLOT_TITLE_XY,
   fourSlotLabelLines,
@@ -104,6 +107,8 @@ import {
 } from './geometry.ts';
 import {
   FOUR_SLOT_MAX_PAGES,
+  type FourSlotMenuChrome,
+  type FourSlotMenuPageContent,
   fourSlotMenuChrome,
   fourSlotPageList,
   idleDeviceList,
@@ -781,27 +786,51 @@ export function withFourSlotDelayMenu(
   ]);
   const frame = { colour, corner: look.corner };
 
+  // The menu's look, read off the configuration at its first screen and carried from screen to screen,
+  // `appendModeWithLook`, the picker included, which is drawn another way but has to be carried past.
+  const carrier = delayMenuCarrier(frame);
+  let carried: CarriedLook<DelayMenuLook> | undefined;
+  const place = (
+    mode: number,
+    own: readonly KeyMapEntry[],
+    lists: readonly Uint8Array[],
+    programsFor: (look: DelayMenuLook, homes: ReadonlyMap<string, number>, here: Container) => ModeProgram[],
+  ): void => {
+    const placed = appendModeWithLook(
+      current,
+      carried,
+      carrier,
+      mode,
+      own,
+      lists,
+      programsFor,
+    );
+    current = placed.container;
+    carried = placed.carried;
+  };
+  const drawn = (words: ScreenWords) => (menu: DelayMenuLook, homes: ReadonlyMap<string, number>): ModeProgram[] => [
+    helpProgramWith(homes, screenPartsWith(menu.screen, frame, words)),
+  ];
+
   // The confirmation and the picker.
-  current = appendMode(
-    current,
+  place(
     confirm,
     ownOf([{ tag: UNDER_SCREEN_TAG, ...POP_MODE }, leaving]),
     [menuPageListBytes([{ scan: scan(LOWER_LEFT_TAG), ...POP_MODE }, { scan: scan(LOWER_RIGHT_TAG), mode: picker }])],
-    (now) => [helpProgram(now, screenParts(now, frame, {
+    drawn({
       title: FOUR_SLOT_WORDS.delayFixingTitle,
       lines: FOUR_SLOT_WORDS.delayFixingAsk,
       left: FOUR_SLOT_WORDS.helpNo,
       right: FOUR_SLOT_WORDS.helpYes,
       bottom: FOUR_SLOT_WORDS.delayExit,
-    }))],
+    }),
   );
   const pages = pickerPages(current, saves.devices.map((one) => one.name), frame);
-  current = appendMode(
-    current,
+  place(
     picker,
     ownOf([{ tag: UNDER_SCREEN_TAG, ...POP_MODE }, { tag: ALL_OFF_TAG, ...POP_AND_DROP }]),
     pages.map((names, p) => fourSlotPageList(names.map((_, k) => ({ mode: modesOf(4 * p + k).screen })))),
-    (now) => pickerPrograms(now, pages, frame),
+    (_look, _homes, here) => pickerPrograms(here, pages, frame),
   );
 
   // Five screens a device.
@@ -809,49 +838,46 @@ export function withFourSlotDelayMenu(
 
     const modes = modesOf(k);
     const lists = deviceLists[k] as (typeof deviceLists)[number];
-    current = appendMode(
-      current,
+    place(
       modes.screen,
       ownOf([toMode(UNDER_SCREEN_TAG, picker), leaving]),
       [rows({ list: lists.setDefault }, { mode: modes.choice })],
-      (now) => [helpProgram(now, rowParts(now, frame, device.name, [FOUR_SLOT_WORDS.delaySetToDefault, FOUR_SLOT_WORDS.delayChange]))],
+      (menu, homes) => [helpProgramWith(homes, rowPartsWith(menu, frame, device.name, [FOUR_SLOT_WORDS.delaySetToDefault, FOUR_SLOT_WORDS.delayChange]))],
     );
-    current = appendMode(
-      current,
+    place(
       modes.choice,
       ownOf([toMode(UNDER_SCREEN_TAG, modes.screen), leaving]),
       [rows({ list: lists.toPower }, { list: lists.toInter })],
-      (now) => [helpProgram(now, rowParts(now, frame, device.name, [FOUR_SLOT_WORDS.delayPowerOn, FOUR_SLOT_WORDS.delayInterDevice]))],
+      (menu, homes) => [helpProgramWith(homes, rowPartsWith(menu, frame, device.name, [FOUR_SLOT_WORDS.delayPowerOn, FOUR_SLOT_WORDS.delayInterDevice]))],
     );
     const delayScreen = (mode: number, done: number, keys: { less: number; more: number }, title: string, ask: string, program: number): void => {
-      current = appendMode(
-        current,
+      place(
         mode,
         ownOf([toList(UNDER_SCREEN_TAG, done), leaving]),
         [menuPageListBytes([{ scan: scan(LOWER_LEFT_TAG), list: keys.less }, { scan: scan(LOWER_RIGHT_TAG), list: keys.more }])],
-        (now) => [helpProgram(now, screenParts(now, frame, {
+        drawn({
           title,
           lines: ask,
           left: FOUR_SLOT_WORDS.delayLess,
           right: FOUR_SLOT_WORDS.delayMore,
           value: program,
           bottom: FOUR_SLOT_WORDS.delayDone,
-        }))],
+        }),
       );
     };
-    const named = questionName(current, frame, device.name, [FOUR_SLOT_WORDS.delaySetPowerOn, FOUR_SLOT_WORDS.delaySetInterDevice, FOUR_SLOT_WORDS.delayDefaulted]);
+    carried ??= readLook(carrier, current);
+    const named = questionNameWith(carried.look.screen, device.name, [FOUR_SLOT_WORDS.delaySetPowerOn, FOUR_SLOT_WORDS.delaySetInterDevice, FOUR_SLOT_WORDS.delayDefaulted]);
     delayScreen(modes.powerOn, lists.donePower, powerKeys, FOUR_SLOT_WORDS.delayPowerOnTitle, FOUR_SLOT_WORDS.delaySetPowerOn(named), programs.powerOn);
     delayScreen(modes.interDevice, lists.doneInter, interKeys, FOUR_SLOT_WORDS.delayInterDeviceTitle, FOUR_SLOT_WORDS.delaySetInterDevice(named), programs.interDevice);
-    current = appendMode(
-      current,
+    place(
       modes.defaulted,
       ownOf([{ tag: DEVICE_MODE_PROGRAM_TAG, operand: look.corner, opcode: RUN_SCREEN_PROGRAM }, leaving]),
       [menuPageListBytes([{ scan: scan(LOWER_RIGHT_TAG), mode: modes.screen }])],
-      (now) => [helpProgram(now, screenParts(now, frame, {
+      drawn({
         title: FOUR_SLOT_WORDS.delayFixingTitle,
         lines: FOUR_SLOT_WORDS.delayDefaulted(named),
         right: FOUR_SLOT_WORDS.delayOk,
-      }))],
+      }),
     );
 
   });
@@ -947,6 +973,88 @@ export interface ScreenWords {
 }
 
 /** What the menu's screens are drawn with: the title, question and label fonts, the bars and the spelling. */
+type MenuLook = ReturnType<typeof menuLook>;
+
+/**
+ * **What one of the menu's own screens is drawn with, `screenParts`**: the menu's look, the frame's background, and
+ * the bottom line's words spelled as they are, read off a configuration once and carried from screen to screen by
+ * `menuScreenCarrier`. The spelling reads the configuration it was read off, whose glyphs no screen added changes.
+ */
+export interface MenuScreenLook extends MenuLook {
+  readonly background: number;
+  readonly bottomOf: (word: string) => { font: number; codes: number[]; x: number };
+}
+
+/** The menu screens' look over `frame`, `MenuScreenLook`, read off `c`. */
+function menuScreenLook(c: Container, frame: MenuFrame): MenuScreenLook {
+  return {
+    ...menuLook(c),
+    background: frameBackground(c, frame),
+    bottomOf: (word) => bottomWord(c, word),
+  };
+}
+
+/** `look` with its three pictures, the background and the two bars, passed through `moved`. */
+function movedMenuScreenLook(look: MenuScreenLook, moved: (address: number) => number): MenuScreenLook {
+  return {
+    ...look,
+    background: moved(look.background),
+    topBar: moved(look.topBar),
+    bottomBar: moved(look.bottomBar),
+  };
+}
+
+/**
+ * How the menu screens' look over `frame` is read and carried, for a composer of other screens drawn the same way,
+ * `withFourSlotFixOffer`'s and the assistant's: the pictures move with the screens added, the fonts are numbers.
+ */
+export function menuScreenCarrier(frame: MenuFrame): LookCarrier<MenuScreenLook> {
+  return {
+    read: (c) => menuScreenLook(c, frame),
+    move: movedMenuScreenLook,
+  };
+}
+
+/**
+ * **What the delay fixing menu's screens are drawn with**: the screens' look, `MenuScreenLook`, and what a device's
+ * own screen and its choice of delay take besides, the two row device list's chrome, the label fonts smaller than the
+ * menu's and the page builder, reading the configuration it was read off for the spelling.
+ */
+interface DelayMenuLook {
+  readonly screen: MenuScreenLook;
+  readonly rows: FourSlotMenuChrome;
+  readonly smaller: readonly number[];
+  readonly pageParts: (chrome: FourSlotMenuChrome, page: FourSlotMenuPageContent) => MenuPart[];
+}
+
+/** How the delay fixing menu's look over `frame` is read and carried: every picture it names moves. */
+function delayMenuCarrier(frame: MenuFrame): LookCarrier<DelayMenuLook> {
+  return {
+    read: (c) => {
+      const screen = menuScreenLook(c, frame);
+      const map = characterMap(c);
+      if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+      return {
+        screen,
+        rows: fourSlotMenuChrome(c, 'two row device list'),
+        smaller: smallerLabelFonts(c, map, screen.labelFont, new Set()),
+        pageParts: (chrome, page) => menuPageParts(c, chrome, page),
+      };
+    },
+    move: (look, moved) => ({
+      ...look,
+      screen: movedMenuScreenLook(look.screen, moved),
+      rows: {
+        ...look.rows,
+        one: look.rows.one === undefined ? undefined : moved(look.rows.one),
+        several: look.rows.several === undefined ? undefined : moved(look.rows.several),
+        topBar: moved(look.rows.topBar),
+        bottomBar: moved(look.rows.bottomBar),
+      },
+    }),
+  };
+}
+
 function menuLook(c: Container): {
   readonly titleFont: number;
   readonly counterFont: number;
@@ -990,15 +1098,19 @@ function menuLook(c: Container): {
  * corners' words in the label font, and the bottom bar with its word where one is given.
  */
 export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords): MenuPart[] {
+  return screenPartsWith(menuScreenLook(c, frame), frame, words);
+}
 
-  const look = menuLook(c);
+/** One of the menu's own screens as parts, `screenParts`, drawn with `look`. */
+export function screenPartsWith(look: MenuScreenLook, frame: MenuFrame, words: ScreenWords): MenuPart[] {
+
   const lines = questionLines(words.lines, (line) => look.widthOf(line, look.questionFont));
   if (lines === undefined || lines.length > QUESTION_LINES) {
     throw new ComposeError(`'${words.lines}' does not fit the delay fixing screen's ${QUESTION_LINES} lines`);
   }
   const lowerY = FOUR_SLOT_LABEL_Y[1];
   const parts: MenuPart[] = [
-    { op: 'image', address: frameBackground(c, frame) },
+    { op: 'image', address: look.background },
     { op: 'queue', program: frame.corner },
     { op: 'bar', at: DEVICE_PAGE_TOP_BAR_AT, address: look.topBar },
     { op: 'font', font: look.titleFont },
@@ -1052,8 +1164,12 @@ export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords):
     });
   }
   if (words.bottom !== undefined) {
-    const bottom = bottomLineParts(c, look.bottomBar, words.bottom);
-    parts.push(bottom.bar, { op: 'font', font: bottom.font }, bottom.text);
+    const bottom = look.bottomOf(words.bottom);
+    parts.push(
+      { op: 'bar', at: DEVICE_PAGE_BOTTOM_BAR_AT, address: look.bottomBar },
+      { op: 'font', font: bottom.font },
+      { op: 'text', x: bottom.x, y: DEVICE_PAGE_BACK_Y, codes: bottom.codes, role: 'bottom' },
+    );
   }
   parts.push({ op: 'end' });
 
@@ -1061,32 +1177,31 @@ export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords):
 
 }
 
-/** A device's own screen and the choice of delay: a two row page, the device's name its title, the rows' words. */
-function rowParts(c: Container, frame: MenuFrame, device: string, labels: readonly [string, string]): MenuPart[] {
+/**
+ * A device's own screen and the choice of delay: a two row page, the device's name its title, the rows' words, drawn
+ * with the menu's carried look.
+ */
+function rowPartsWith(menu: DelayMenuLook, frame: MenuFrame, device: string, labels: readonly [string, string]): MenuPart[] {
 
-  const look = menuLook(c);
-  const chrome = fourSlotMenuChrome(c, 'two row device list');
+  const look = menu.screen;
   const room = FOUR_SLOT_SCREEN_WIDTH - 2 * FOUR_SLOT_LEFT_X;
   const fits = (text: string): boolean => look.widthOf(text, look.titleFont) <= room;
   const title = fits(device) ? device : longestCut(device, fits);
   if (title === undefined) throw new ComposeError(`the ${device}'s name does not fit a delay fixing screen's title even cut short`);
   if (title !== device) noteCutName({ owner: 'device', name: device, place: 'device-page-title', drawn: [title] });
-  const map = characterMap(c);
-  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
-  const smaller = smallerLabelFonts(c, map, look.labelFont, new Set());
   const label = (text: string): { font: number; lines: number[][] } => {
-    const font = [look.labelFont, ...smaller].find((one) => look.widthOf(text, one) <= room);
+    const font = [look.labelFont, ...menu.smaller].find((one) => look.widthOf(text, one) <= room);
     if (font === undefined) throw new ComposeError(`'${text}' does not fit a row of a delay fixing screen`);
     return { font, lines: [look.codesOf(text, font)] };
   };
 
-  return menuPageParts(c, {
-    ...chrome,
-    one: frameBackground(c, frame),
-    several: frameBackground(c, frame),
+  return menu.pageParts({
+    ...menu.rows,
+    one: look.background,
+    several: look.background,
     corner: frame.corner,
     title: title,
-    bottom: { word: FOUR_SLOT_WORDS.delayBack, ...bottomWord(c, FOUR_SLOT_WORDS.delayBack) },
+    bottom: { word: FOUR_SLOT_WORDS.delayBack, ...look.bottomOf(FOUR_SLOT_WORDS.delayBack) },
   }, {
     number: 1,
     total: 1,
@@ -1163,9 +1278,13 @@ function pickerPrograms(c: Container, pages: readonly (readonly string[])[], fra
  * and otherwise the longest start of it with `..` that does, noted as a cut where a help question is.
  */
 export function questionName(c: Container, frame: MenuFrame, device: string, sentences: readonly ((device: string) => string)[]): string {
-
   void frame;
-  const look = menuLook(c);
+  return questionNameWith(menuLook(c), device, sentences);
+}
+
+/** `questionName` with the menu's look, `look`, already read. */
+function questionNameWith(look: MenuLook, device: string, sentences: readonly ((device: string) => string)[]): string {
+
   const fits = (name: string): boolean => sentences.every((sentence) => {
     const lines = questionLines(sentence(name), (line) => look.widthOf(line, look.questionFont));
     return lines !== undefined && lines.length <= QUESTION_LINES;

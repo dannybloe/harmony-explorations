@@ -69,12 +69,34 @@ export interface AppendModeOptions {
  * by, `movedBy`, and the container `programsFor` is handed is parsed once from the result, byte for byte the one the
  * three insertions make one at a time. The block is the second, handed the census the first carried rather than
  * taking it again, and the swap is written before the one parse of the result.
+ *
+ * `programsFor` is handed, third, the insertions that made the container it is handed out of `start`, so a caller
+ * that carries what it read off `start` can move each address it holds by them, `movedBy`, rather than read it again.
  */
 export function appendMode(
   start: Container, mode: number, own: readonly { tag: number; operand: number; opcode: number }[],
-  lists: readonly Uint8Array[], programsFor: (current: Container, headAt: number) => ModeBlock | ModeProgram[],
+  lists: readonly Uint8Array[], programsFor: ModeProgramsFor,
   options: AppendModeOptions = {},
 ): Container {
+  return appendModeMoved(start, mode, own, lists, programsFor, options).container;
+}
+
+/** What `appendMode` asks for a mode's programs, given the container as steps 1 to 3 left it. */
+export type ModeProgramsFor = (
+  current: Container,
+  headAt: number,
+  moves: readonly Insertion[],
+) => ModeBlock | ModeProgram[];
+
+/**
+ * **`appendMode`, and the insertions it made**, in order, each at an offset as the ones before it left the blob: what
+ * a caller carrying addresses read off `start` moves them by to have them in the result, `movedBy`.
+ */
+export function appendModeMoved(
+  start: Container, mode: number, own: readonly { tag: number; operand: number; opcode: number }[],
+  lists: readonly Uint8Array[], programsFor: ModeProgramsFor,
+  options: AppendModeOptions = {},
+): { container: Container; moves: readonly Insertion[] } {
   const copies = options.copies ?? lists;
   const stale = modeTable(start);
   if (stale === undefined) throw new ComposeError('base slot 6 stopped reading');
@@ -161,7 +183,7 @@ export function appendMode(
   }));
   const base = current.flashBase + blockAt;
   const ownLength = 1 + 4 * own.length;
-  const given = programsFor(current, base + ownLength);
+  const given = programsFor(current, base + ownLength, [tableHole, copyHole, listHole]);
   const block: ModeBlock = Array.isArray(given) ? { pages: given } : given;
   const programs = block.pages;
   if (programs.length !== lists.length) {
@@ -225,7 +247,7 @@ export function appendMode(
   if (grownTable.start !== tableStart) {
     throw new ComposeError(`base slot 6 reads at ${grownTable.start}, where the insertions put it at ${tableStart}`);
   }
-  return swapped;
+  return { container: swapped, moves: [tableHole, copyHole, listHole, blockHole] };
 }
 
 /**

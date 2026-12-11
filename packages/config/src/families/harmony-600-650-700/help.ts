@@ -67,6 +67,7 @@ import { type FontSet, fontSets } from '../../screens/font.ts';
 import { compilerTagOrder } from '../../inventory/compilerorder.ts';
 import type { MenuPart } from '../../compose/screenparts.ts';
 import { appendMode, type ModeProgram } from '../../shared/modes.ts';
+import { appendModeWithLook, type CarriedLook, type LookCarrier, readLook } from './carry.ts';
 import { appendActionLists, appendValueMap, ComposeError } from '../../shared/core.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
@@ -954,7 +955,29 @@ function withHelpScreens(
     { scan: NO_TAG & 0x3f, ...no },
     { scan: YES_TAG & 0x3f, ...yes },
   ]);
-  const drawn = (text: string) => (here: Container): ModeProgram[] => [helpProgram(here, questionParts(here, text, frame))];
+
+  // The look the screens below are drawn in, read off the configuration once, at the first of them, and carried from
+  // screen to screen, `appendModeWithLook`. The attempt's start up screen goes in before it is read, so nothing carried
+  // has to follow that one.
+  const carrier = helpLookCarrier(frame);
+  let carried: CarriedLook<HelpScreenLook> | undefined;
+  const lookNow = (): HelpScreenLook => {
+    carried ??= readLook(carrier, current);
+    return carried.look;
+  };
+  const place = (mode: number, own: KeyMapEntry[], list: Uint8Array, text: string): void => {
+    const placed = appendModeWithLook(
+      current,
+      carried,
+      carrier,
+      mode,
+      own,
+      [list],
+      (look, homes) => [helpProgramWith(homes, questionParts(look, text))],
+    );
+    current = placed.container;
+    carried = placed.carried;
+  };
 
   // The attempt, a start up screen with its own title, whose page binds nothing.
   if (attempt !== undefined && attemptList !== undefined) {
@@ -970,7 +993,7 @@ function withHelpScreens(
         return [helpProgram(now, fixedLineScreenParts(now, startup.startupPicture, startup.startupFont, FOUR_SLOT_WORDS.helpAttempt))];
       },
     );
-    current = appendMode(current, attempt.fixed, ownOf(undefined), [keys({ mode: modesOf(0)[0] }, out)], drawn(FOUR_SLOT_WORDS.helpFixed));
+    place(attempt.fixed, ownOf(undefined), keys({ mode: modesOf(0)[0] }, out), FOUR_SLOT_WORDS.helpFixed);
   }
 
   const words: string[] = [];
@@ -978,15 +1001,15 @@ function withHelpScreens(
 
     const [asked, now, again, fixed] = modesOf(k);
     const lists = questionLists[k] as (typeof questionLists)[number];
-    const forms = questionWords(current, question, frame);
+    const forms = questionWords(lookNow(), question);
     words.push(forms.asked);
 
     const yes = lists.yes === undefined ? after(k) : { list: listAt(lists.yes) };
     const laterYes = lists.laterYes === undefined ? { mode: fixed } : { list: listAt(lists.laterYes) };
-    current = appendMode(current, asked, ownOf(listAt(lists.enter)), [keys({ list: listAt(lists.no) }, yes)], drawn(forms.asked));
-    current = appendMode(current, now, ownOf(undefined), [keys({ list: listAt(lists.nowNo) }, laterYes)], drawn(forms.askedAgain));
-    current = appendMode(current, again, ownOf(undefined), [keys({ list: listAt(lists.againNo) }, laterYes)], drawn(forms.asked));
-    current = appendMode(current, fixed, ownOf(undefined), [keys(after(k), out)], drawn(FOUR_SLOT_WORDS.helpFixed));
+    place(asked, ownOf(listAt(lists.enter)), keys({ list: listAt(lists.no) }, yes), forms.asked);
+    place(now, ownOf(undefined), keys({ list: listAt(lists.nowNo) }, laterYes), forms.askedAgain);
+    place(again, ownOf(undefined), keys({ list: listAt(lists.againNo) }, laterYes), forms.asked);
+    place(fixed, ownOf(undefined), keys(after(k), out), FOUR_SLOT_WORDS.helpFixed);
 
   });
 
@@ -1004,14 +1027,79 @@ const POINTED: ReadonlySet<string> = new Set(['title', 'fixed', 'label', 'bottom
 
 /** A help screen's program from its parts, its texts pointing at their homes in `c`, `menuPageBytes`. */
 export function helpProgram(c: Container, parts: readonly MenuPart[]): ModeProgram {
+  return helpProgramWith(inlineHomes(c), parts);
+}
 
-  const homes = inlineHomes(c);
-
+/** A help screen's program from its parts, its texts pointing at `homes`, the configuration's inline homes. */
+export function helpProgramWith(homes: ReadonlyMap<string, number>, parts: readonly MenuPart[]): ModeProgram {
   return {
     length: menuPageBytes(parts, homes, POINTED, (address) => address).length,
     build: (shifted) => menuPageBytes(parts, homes, POINTED, shifted),
   };
+}
 
+/**
+ * **What a help's question screens are drawn with**: `helpLook`'s frame, fonts and spelling, and the bottom line's
+ * word, read off a configuration once and carried from screen to screen, `helpLookCarrier`. The spelling reads the
+ * configuration it was read off, whose glyphs no screen added changes.
+ */
+interface HelpScreenLook {
+  readonly frame: {
+    readonly single: number | undefined;
+    readonly corner: number;
+    readonly topBar: number;
+    readonly bottomBar: number;
+  };
+  readonly questionFont: number;
+  readonly labelFont: number;
+  readonly codesOf: (text: string, font: number) => number[];
+  readonly widthOf: (text: string, font: number) => number;
+  /** "Exit Help" on the bottom line, `bottomLineParts`: its bar, the font and the word. */
+  readonly bottom: ReturnType<typeof bottomLineParts>;
+}
+
+/**
+ * How the help screens' look over `frame`, or the activity state's, is read and carried: the pictures it names move
+ * with the screens added; the corner is a base slot 11 entry and the fonts are numbers, so neither moves.
+ */
+function helpLookCarrier(frame: HelpFrame | undefined): LookCarrier<HelpScreenLook> {
+  return {
+    read: (c) => {
+      const look = helpLook(c, frame);
+      // The four parts of the frame a help screen draws, and no more of the chrome it was read with, so that every
+      // address carried is one `move` moves.
+      return {
+        ...look,
+        frame: {
+          single: look.frame.single,
+          corner: look.frame.corner,
+          topBar: look.frame.topBar,
+          bottomBar: look.frame.bottomBar,
+        },
+        bottom: bottomLineParts(c, look.frame.bottomBar, FOUR_SLOT_WORDS.helpExit),
+      };
+    },
+    move: (look, moved) => {
+      const bar = look.bottom.bar;
+      if (bar.op !== 'bar') throw new ComposeError('the bottom line\'s bar is not a bar');
+      return {
+        ...look,
+        frame: {
+          ...look.frame,
+          single: look.frame.single === undefined ? undefined : moved(look.frame.single),
+          topBar: moved(look.frame.topBar),
+          bottomBar: moved(look.frame.bottomBar),
+        },
+        bottom: {
+          ...look.bottom,
+          bar: {
+            ...bar,
+            address: moved(bar.address),
+          },
+        },
+      };
+    },
+  };
 }
 
 /**
@@ -1075,9 +1163,8 @@ function helpLook(c: Container, frame: HelpFrame | undefined): {
  * A question's two forms with the device's name whole where both break into `QUESTION_LINES` lines, and otherwise
  * with the longest start of it and `..` that does, noted as a cut at `help-question`.
  */
-function questionWords(c: Container, question: HelpQuestion, frame: HelpFrame | undefined): { asked: string; askedAgain: string } {
+function questionWords(look: HelpScreenLook, question: HelpQuestion): { asked: string; askedAgain: string } {
 
-  const look = helpLook(c, frame);
   const widthOf = (line: string): number => look.widthOf(line, look.questionFont);
   const forms = (device: string): [string, string] => {
     if (question.off === true) return [FOUR_SLOT_WORDS.helpIsOff(device), FOUR_SLOT_WORDS.helpNowOff(device)];
@@ -1116,15 +1203,14 @@ function questionWords(c: Container, question: HelpQuestion, frame: HelpFrame | 
  * A question screen's parts: the activity state's background, its corner program and top bar, the question centred
  * line by line above y 47, No and Yes on the lower corners, and the bottom bar with "Exit Help".
  */
-function questionParts(c: Container, text: string, frame: HelpFrame | undefined): MenuPart[] {
+function questionParts(look: HelpScreenLook, text: string): MenuPart[] {
 
-  const look = helpLook(c, frame);
   const lines = questionLines(text, (line) => look.widthOf(line, look.questionFont));
   if (lines === undefined || lines.length > QUESTION_LINES) {
     throw new ComposeError(`'${text}' does not fit a help screen's ${QUESTION_LINES} lines of ${QUESTION_WIDTH} pixels`);
   }
   if (look.frame.single === undefined) throw new ComposeError('the configuration holds no activity background to draw help on');
-  const bottom = bottomLineParts(c, look.frame.bottomBar, FOUR_SLOT_WORDS.helpExit);
+  const bottom = look.bottom;
   const lowerY = FOUR_SLOT_LABEL_Y[1];
   const line = (one: string, k: number): MenuPart => ({
     op: 'text',
