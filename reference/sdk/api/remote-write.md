@@ -2116,7 +2116,7 @@ Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firm
 
 Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
 
-Setting a running Harmony One's clock to the computer's time and reading it back, through the write of one byte of its data memory, on the units of [`ONE_CLOCK_UNITS`](#one_clock_units).
+Setting a running remote's clock to the computer's time and reading it back, through the write of one byte of its data memory: a Harmony One or a Harmony 600, 650, 665 or 700, a bench unit of [`CLOCK_UNITS`](#clock_units) by its label or a person's own by its adoption record, each write behind the rail that says which architectures it may reach.
 
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
@@ -2131,6 +2131,22 @@ second door beside [`CONFIG_WRITE_UNITS`](#config_write_units): [`AdoptedConfigW
 drop to the restart, was demonstrated on a unit of that model, and whose write end is read in the builds
 [`CONFIG_WRITE_MODELS`](#config_write_models) lists. A Harmony Touch is written through its record too, by an answered sync rather than
 into flash, so it is not here: every model a sync writes through a record is [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
+
+### `AdoptedClockSet`
+
+```ts
+interface AdoptedClockSet extends Omit<ClockSet, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+```
+
+**What a clock set of a person's own remote is given**: what a bench unit's is given but the unit and its record, and
+the adoption record's unit in their place. The model has to be one of [`CLOCK_MODELS`](#clock_models), the build the record states one
+whose clock address was read, and the record's identity one that tells a unit apart, each refused before anything is
+opened; on the cable the remote has to report the model's architecture and a build whose address was read, and its
+identity block has to match the record's, the comparison a bench unit's takes.
+
+Uses [`ClockSet`](#clockset), [`AdoptedUnit`](#adoptedunit).
 
 ### `AdoptedConfigWrite`
 
@@ -2250,6 +2266,147 @@ Refused with [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal) before anythi
 before its run is sent; a store read back otherwise than predicted stops the clear with [`SavedDelaysClearStopped`](#saveddelaysclearstopped).
 
 Uses [`SavedDelaysClear`](#saveddelaysclear), [`SavedDelaysCleared`](#saveddelayscleared).
+
+### `CLOCK_MODELS`
+
+```ts
+const CLOCK_MODELS = {
+  'Harmony One': { architecture: 12 },
+  'Harmony 600': { architecture: 14 },
+  'Harmony 650': { architecture: 14 },
+  'Harmony 665': { architecture: 14 },
+  'Harmony 700': { architecture: 14 },
+} as const satisfies Readonly<Record<string, { readonly architecture: number }>>
+```
+
+**The models whose clock may be set**, with the architecture each reports: the Harmony One and the Harmony 600, 650,
+665 and 700. Which build of each is the table of addresses' to say.
+
+### `CLOCK_UNITS`
+
+```ts
+const CLOCK_UNITS: Readonly<Record<string, { readonly name: string; readonly model: ClockModelName }>>
+```
+
+**The bench units whose clock may be set**, by their records' names: the spare Harmony One and the bench Harmony 600,
+650, 665 and 700, the units the configuration write may write. Never the everyday Harmony One, which has no record
+here. A person's own remote is not added here: it comes through its adoption record, [`AdoptedClockSet`](#adoptedclockset).
+
+### `clockFields`
+
+```ts
+function clockFields(when: Date): Uint8Array
+```
+
+**The seven clock bytes for `when`, in the order of the state variables**: second, minute, hour, the day of the month
+from 0, the weekday from Sunday, the month from 0 and the year less 2000, in the computer's wall clock time, the time
+every stamp of ours is written in, [`localTimestamp`](config.md#localtimestamp). The same encoder as the configuration's clock record, so the clock
+set and the stamp cannot count a field differently, on any of the models. Throws [`ClockRefusal`](#clockrefusal) for a year the clock
+cannot hold.
+
+### `ClockModelName`
+
+```ts
+type ClockModelName = keyof typeof CLOCK_MODELS;
+```
+
+A model whose clock may be set, by its name in [`CLOCK_MODELS`](#clock_models).
+
+Uses [`CLOCK_MODELS`](#clock_models).
+
+### `ClockRefusal`
+
+```ts
+class ClockRefusal extends Error {}
+```
+
+A set that stops before sending anything, with the reason in its message.
+
+### `ClockResult`
+
+```ts
+interface ClockResult {
+  /** `dry run`, nothing sent; `set`, the clock written and read back within a few seconds of the time written. */
+  readonly outcome: 'dry run' | 'set';
+  /** The clock as it was read before anything was written, `YYYY-MM-DDTHH:MM:SS`, or undefined where it is no time. */
+  readonly before: string | undefined;
+  /** The seven bytes read before anything was written. */
+  readonly beforeBytes: readonly number[];
+  /** The time written, on a commit, in the computer's wall clock time as every stamp of ours is. */
+  readonly written?: string;
+  /** The clock read back after the writes, on a commit. */
+  readonly readBack?: string;
+}
+```
+
+What a clock set did.
+
+### `ClockSet`
+
+```ts
+interface ClockSet {
+  /** Which unit, by its record's name; any other is refused before anything is opened. */
+  readonly unit: string;
+  /** The unit's identity block as its record holds it, which the rail compares the remote's with. */
+  readonly permittedUnit: Uint8Array;
+  /** Opens the remote. */
+  readonly open: () => Promise<ClockSetter>;
+  /** The journal: every line the set reports, in order. Required, as every write's is. */
+  readonly line: (text: string) => void;
+  /** Send the writes. Absent or false, the set reads the clock, says what it would write and stops. */
+  readonly commit?: boolean;
+  /** The time to set, asked once just before the first write; the computer's own clock when absent. */
+  readonly now?: () => Date;
+}
+```
+
+What a clock set of a bench unit is asked to do, and with what.
+
+Uses [`ClockSetter`](#clocksetter).
+
+### `ClockSetter`
+
+```ts
+interface ClockSetter {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it. */
+  readUnitIdentity(): Promise<Uint8Array>;
+  /** One byte of the remote's data memory, as `HarmonyRemote.readRam` gives it. */
+  readRam(dataAddress: number): Promise<number>;
+  /** `HarmonyRemote.writeRam`, behind `assertRamWriteAllowed`. */
+  writeRam(
+    p: {
+      readonly architecture?: number | undefined;
+      readonly identityBlock: Uint8Array;
+      readonly permittedUnit: Uint8Array;
+    },
+    dataAddress: number,
+    value: number,
+  ): Promise<void>;
+  close(): Promise<void>;
+}
+```
+
+What setting the clock needs of a remote: the reads that judge it and the one byte write.
+
+### `ClockStopped`
+
+```ts
+class ClockStopped extends Error {}
+```
+
+A set whose clock did not read back as written, with what was read in its message.
+
+### `ClockUnitLabel`
+
+```ts
+type ClockUnitLabel = keyof typeof CLOCK_UNITS;
+```
+
+A label of [`CLOCK_UNITS`](#clock_units).
+
+Uses [`CLOCK_UNITS`](#clock_units).
 
 ### `CONFIG_WRITE_MODELS`
 
@@ -2822,118 +2979,6 @@ before anything is sent, [`FirmwareInstall.stop`](#firmwareinstall) says where. 
 
 Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
 
-### `ONE_CLOCK_UNITS`
-
-```ts
-const ONE_CLOCK_UNITS: readonly ['one_spare']
-```
-
-**The units whose clock may be set**, by their records' names: the spare Harmony One, the one Harmony One the
-configuration write may write. Never the everyday One, which has no record here.
-
-### `oneClockFields`
-
-```ts
-function oneClockFields(when: Date): Uint8Array
-```
-
-**The seven clock bytes for `when`, in the order of the state variables**: second, minute, hour, the day of the month
-from 0, the weekday from Sunday, the month from 0 and the year less 2000, in the computer's wall clock time, the time
-every stamp of ours is written in, [`localTimestamp`](config.md#localtimestamp). The same encoder as the configuration's clock record, so the clock
-set and the stamp cannot count a field differently. Throws [`OneClockRefusal`](#oneclockrefusal) for a year the clock cannot hold.
-
-### `OneClockRefusal`
-
-```ts
-class OneClockRefusal extends Error {}
-```
-
-A set that stops before sending anything, with the reason in its message.
-
-### `OneClockResult`
-
-```ts
-interface OneClockResult {
-  /** `dry run`, nothing sent; `set`, the clock written and read back within a few seconds of the time written. */
-  readonly outcome: 'dry run' | 'set';
-  /** The clock as it was read before anything was written, `YYYY-MM-DDTHH:MM:SS`, or undefined where it is no time. */
-  readonly before: string | undefined;
-  /** The seven bytes read before anything was written. */
-  readonly beforeBytes: readonly number[];
-  /** The time written, on a commit, in the computer's wall clock time as every stamp of ours is. */
-  readonly written?: string;
-  /** The clock read back after the writes, on a commit. */
-  readonly readBack?: string;
-}
-```
-
-What a clock set did.
-
-### `OneClockSet`
-
-```ts
-interface OneClockSet {
-  /** Which unit, by its record's name; any other is refused before anything is opened. */
-  readonly unit: string;
-  /** The unit's identity block as its record holds it, which the rail compares the remote's with. */
-  readonly permittedUnit: Uint8Array;
-  /** Opens the remote. */
-  readonly open: () => Promise<OneClockSetter>;
-  /** The journal: every line the set reports, in order. Required, as every write's is. */
-  readonly line: (text: string) => void;
-  /** Send the writes. Absent or false, the set reads the clock, says what it would write and stops. */
-  readonly commit?: boolean;
-  /** The time to set, asked once just before the first write; the computer's own clock when absent. */
-  readonly now?: () => Date;
-}
-```
-
-What a clock set is asked to do, and with what.
-
-Uses [`OneClockSetter`](#oneclocksetter).
-
-### `OneClockSetter`
-
-```ts
-interface OneClockSetter {
-  /** The version block, as `HarmonyRemote.getVersion` gives it. */
-  getVersion(): Promise<Uint8Array>;
-  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it. */
-  readUnitIdentity(): Promise<Uint8Array>;
-  /** One byte of the remote's data memory, as `HarmonyRemote.readRam` gives it. */
-  readRam(dataAddress: number): Promise<number>;
-  /** `HarmonyRemote.writeRam`, behind `assertRamWriteAllowed`. */
-  writeRam(
-    p: {
-      readonly architecture?: number | undefined;
-      readonly identityBlock: Uint8Array;
-      readonly permittedUnit: Uint8Array;
-    },
-    dataAddress: number,
-    value: number,
-  ): Promise<void>;
-  close(): Promise<void>;
-}
-```
-
-What setting the clock needs of a remote: the reads that judge it and the one byte write.
-
-### `OneClockStopped`
-
-```ts
-class OneClockStopped extends Error {}
-```
-
-A set whose clock did not read back as written, with what was read in its message.
-
-### `OneClockUnitLabel`
-
-```ts
-type OneClockUnitLabel = (typeof ONE_CLOCK_UNITS)[number];
-```
-
-Uses [`ONE_CLOCK_UNITS`](#one_clock_units).
-
 ### `RemoteDiffers`
 
 ```ts
@@ -3024,22 +3069,23 @@ type SavedDelaysClearUnitLabel = (typeof SAVED_DELAYS_CLEAR_UNITS)[number];
 
 Uses [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units).
 
-### `setOneClock`
+### `setClock`
 
 ```ts
-async function setOneClock(request: OneClockSet): Promise<OneClockResult>
+async function setClock(request: ClockSet | AdoptedClockSet): Promise<ClockResult>
 ```
 
-**Set a running Harmony One's clock to the computer's time, and read it back.** Read first, the same in a dry run and
-a commit: the remote's version, which has to be a Harmony One on a build whose addresses were read; its identity
-block, against the record; the seven clock bytes. Then, on a commit: the second set to 0, the other six from the year
-down, the second last, every write through the rail, and the seven bytes read again, which must give a time no
-earlier than the one written and at most a few seconds after it.
+**Set a running remote's clock to the computer's time, and read it back.** Every check that needs no remote first,
+`targetOf`. Then read, the same in a dry run and a commit: the remote's version, which has to report the model's
+architecture on a build whose clock address was read and not be in safe mode; its identity block, against the record;
+the seven clock bytes. Then, on a commit: the second set to 0, the other six from the year down, the second last,
+every write through the rail, and the seven bytes read again, which must give a time no earlier than the one written
+and at most a few seconds after it.
 
-Refused with [`OneClockRefusal`](#oneclockrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws, before
-its write is sent; a clock that does not read back as written stops with [`OneClockStopped`](#oneclockstopped).
+Refused with [`ClockRefusal`](#clockrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws, before
+its write is sent; a clock that does not read back as written stops with [`ClockStopped`](#clockstopped).
 
-Uses [`OneClockSet`](#oneclockset), [`OneClockResult`](#oneclockresult).
+Uses [`ClockSet`](#clockset), [`AdoptedClockSet`](#adoptedclockset), [`ClockResult`](#clockresult).
 
 ### `UnitRecords`
 

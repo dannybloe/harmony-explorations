@@ -561,11 +561,15 @@ chain at `0x26626`, and four of them do nothing there: `0x05`, `0x08`, `0x0A` an
 | `0x0A` | the restart command, below |
 | `0x03` | not in the chain at all |
 
-**Selector `0x07` writes data memory** at the parameter's address, `0x0C414` to `0x0C41C`.
-Nothing it writes survives a power cycle, but the address is sixteen bits and reaches the special function
-registers, which on these parts include the self programming path, `EECON1`, `EECON2`, `TABLAT` and
-`TBLPTR`. So the SDK refuses any address from the register page at `0xF40` up and sends this write to a Harmony
-One alone; whether the firmware bounds the address itself is not read.
+**Selector `0x07` writes data memory**: of the request's four bytes after the selector, the first two are the
+address, high byte first, and **the third is the byte stored**; the fourth is parsed and not used. The arm is
+three instructions, the address into `FSR0` and the byte through `INDF0`, at `0x0C414` to `0x0C41C` on the
+Harmony 700's 2.8, the Harmony 650's 0.4 and the Harmony 665's 0.5, at `0x0C378` on the 600's and 650's 0.2,
+and at `0x266E0` on the Harmony One's 3.4, whose parser fills its own five variables in the same order.
+**The firmware does not bound the address.** Nothing it writes survives a power cycle, but the address reaches
+the special function registers, which on these parts include the self programming path, `EECON1`, `EECON2`,
+`TABLAT` and `TBLPTR`. So the SDK refuses any address from the register page at `0xF40` up, and sends this
+write only to the architectures the rails list for it.
 
 **There is no event injection.** concordance's header names `MISC_QUEUE_ACTION` as `0x03` and
 `MISC_QUEUE_EVENT` as `0x09`; on these remotes `0x03` is unhandled and `0x09` is a no

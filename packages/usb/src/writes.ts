@@ -26,6 +26,7 @@ import {
   ESCAPE,
   MAX_PAYLOAD,
   MISC_INVALIDATE,
+  MISC_RAM,
   GET_VERSION,
   MISC_RESTART,
   MISC_UPDATE_STATUS,
@@ -111,6 +112,27 @@ export function updateStatusWriteRequest(value: number): Uint8Array {
 /** `WRITE_MISC`: a selector, a 16-bit address and a 16-bit value. */
 export function writeMiscRequest(selector: number, address: number, value: number): Uint8Array {
   return encodeRequest(WRITE_MISC, [selector, ...count16(address), ...count16(value)]);
+}
+
+/**
+ * `WRITE_MISC` selector `0x07`: one byte of data memory, `A5 07 <address high> <address low> <value> 00`.
+ *
+ * **The byte the remote stores is the request's fourth, the high byte of `writeMiscRequest`'s value**, so the value
+ * goes there and the fifth byte is 0. Every build read parses the five bytes in order into five variables and the
+ * selector 7 arm stores the fourth through `INDF0`, at the address the second and third make, with no bound: the
+ * Harmony One's 3.4 parses into `0xD23`, `0xD25`, `0xD24`, `0xD27` and `0xD26` from `0x26626` and stores `0xD27` at
+ * `0x266E8`; the Harmony 600's and 650's 0.2 parse into `0xD5D`, `0xD5F`, `0xD5E`, `0xD61` and `0xD60` and store
+ * `0xD61` at `0x0C380`, and the 650's 0.4, the 665's 0.5 and the 700's 2.8 the same at `0x0C41C`. A value in the
+ * low byte, where `writeMiscRequest` puts a value, would store 0 whatever was asked.
+ */
+export function ramWriteRequest(dataAddress: number, value: number): Uint8Array {
+
+  if (!Number.isInteger(value) || value < 0 || value > 0xff) {
+    throw new ProtocolError(`a data memory write stores one byte, and ${value} is not one`);
+  }
+
+  return writeMiscRequest(MISC_RAM, dataAddress, value << 8);
+
 }
 
 /** `0xE0` with one payload byte, which is the byte the protocol is known by as `0xE1`. */

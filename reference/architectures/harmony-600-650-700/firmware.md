@@ -35,7 +35,8 @@ Read on each build named. Where a build is missing it is not read.
 | cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 |
 | restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5; every safe mode image, 600 and 650 0.2, 665 0.5 and 700 2.3, with `0x03` alike |
 | settings store read and write, `0x13 0xB2` and `0x14 0xB3`: the version handler, the parser, the executor, the reply and the store's manager | 600 and 650 0.2; 650 0.4, 665 0.5 and 700 2.8, the same instructions with their data moved but for the gate's third range and the table picker's bounds |
-| clock routines | 600 and 650 0.2 |
+| clock routines | 600 and 650 0.2; the seconds tick, which adds the time elapsed to state variable 0 and raises a minute flag at 60, also on 650 0.4 and 665 0.5 at `0x14832` and 700 2.8 at `0x14A7C`, where 0.2 has it at `0x10562` |
+| `WRITE_MISC` selector `0x07`: the byte after the two address bytes stored at that address through `INDF0`, the address unbounded, [the command page](../../usb-protocol/commands.md#write_misc-and-the-answer-on-event-injection) | 600 and 650 0.2 at `0x0C378`; 650 0.4, 665 0.5 and 700 2.8 at `0x0C414` |
 | state variable seeder | 0.2, 0.4 |
 | update status byte, `WRITE_MISC` selector 6 | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5; every safe mode image, 600 and 650 0.2, 665 0.5 and 700 2.3 |
 | safe mode's `WRITE_MISC` selector chain: cases 1, 2, 5, 6, 7, 8, 10 and 11, where selector `0x0A` starts nothing, [installing firmware](#how-logitechs-client-installs-a-package) | the 700's 2.3 safe mode image, the chain at `0x0396C`; 600 and 650 0.2 at `0x02860`, 665 0.5 at `0x038CE` |

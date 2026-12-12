@@ -1,10 +1,11 @@
 /**
- * One run of `setOneClock` against a pretend Harmony One, for `one-clock.test.ts`.
+ * One run of `setClock` against a pretend remote, a Harmony One or a Harmony 600, 650, 665 or 700, for
+ * `clock.test.ts`.
  *
  * **The pretend remote** stands where `HarmonyRemote` stands, with the methods the set calls, over a data memory of
- * which it keeps the seven clock bytes, and keeps every call in order. **The rail is real**: its `writeRam` asserts
- * `assertRamWriteAllowed` on the permission it is handed, as `HarmonyRemote`'s does, and then stores the byte, unless
- * the scenario has it ignore the write.
+ * which it keeps the seven clock bytes where the build it reports keeps them, and keeps every call in order. **The rail
+ * is real**: its `writeRam` asserts `assertRamWriteAllowed` on the permission it is handed, as `HarmonyRemote`'s does,
+ * and then stores the byte, unless the scenario has it ignore the write.
  *
  * **Started as a process of its own** with the one flag a data memory write needs, `HARMONY_ENABLE_WRITES`, since the
  * rail reads it once, when `rails.ts` loads; a test that needs it shut calls `runClock` in its own process. A scenario
@@ -17,20 +18,39 @@ import { encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
 import { RailError, assertRamWriteAllowed } from '@freeharmony-sdk/usb/rails';
 
 import {
-  OneClockRefusal,
-  OneClockStopped,
-  setOneClock,
-  type OneClockResult,
-  type OneClockSetter,
+  ClockRefusal,
+  ClockStopped,
+  setClock,
+  type ClockResult,
+  type ClockSetter,
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
 import { failIfTheCableWasAsked, refuseTheCable } from './no-hardware.ts';
 
-/** Where the Harmony One's 3.4 keeps state variable 0, the clock's second. */
-export const CLOCK_AT = 0x108;
-
 /** The one flag a data memory write needs, and nothing else of the switches. */
 export const RAM_FLAGS: Readonly<Record<string, string>> = { HARMONY_ENABLE_WRITES: '1' };
+
+/**
+ * Where the pretend remote keeps state variable 0, by the build it reports, as the firmware images give it: the
+ * Harmony One's 3.4 at `0x108`, the 0.2 builds at `0xE10` and the later builds of the Harmony 600 family at `0x900`.
+ * The test's own copy of the facts, so a wrong address in the set reads a clock that is not there.
+ */
+export function clockAt(architecture: number, firmware: number): number {
+
+  if (architecture === 12) return 0x108;
+
+  return firmware === 0x02 ? 0xe10 : 0x900;
+
+}
+
+/** A person's own remote as its adoption record states it, for the door beside the bench list. */
+export interface AdoptedScenario {
+  readonly model: string;
+  /** The firmware build the record states, `3.4` and the like. */
+  readonly firmware: string;
+  /** The record's unit by seed, 1 when absent, the unit `onCable` puts there by default; 0 is an identity of filler. */
+  readonly unit?: number;
+}
 
 /** What a test asks for. Every field absent is the plain case: a Harmony One on 3.4, the recorded unit, a commit. */
 export interface ClockScenario {
@@ -42,8 +62,10 @@ export interface ClockScenario {
   readonly softwareType?: number;
   /** Which unit is on the cable, by seed; 1, the recorded one, when absent. */
   readonly onCable?: number;
-  /** The unit's label the set is given; `one_spare` when absent. */
+  /** The unit's label the set is given; `one_spare` when absent. Ignored where `adopted` is given. */
   readonly unit?: string;
+  /** Set through an adoption record instead of a bench label. */
+  readonly adopted?: AdoptedScenario;
   readonly commit?: boolean;
   /** The seven clock bytes it holds to begin with, second first; its configuration's stamp when absent. */
   readonly clock?: readonly number[];
@@ -59,8 +81,8 @@ export interface ClockScenario {
 export interface ClockRun {
   /** `done`, or `refused: `, `stopped: ` or `rail: ` and the message. */
   readonly outcome: string;
-  readonly result?: OneClockResult;
-  /** Every call the pretend remote saw, in order, a write with its address and value. */
+  readonly result?: ClockResult;
+  /** Every call the pretend remote saw, in order, a read or a write with its address and a write with its value. */
   readonly calls: readonly string[];
   readonly lines: readonly string[];
   /** The seven clock bytes it holds at the end. */
@@ -72,6 +94,7 @@ export async function runClock(scenario: ClockScenario): Promise<ClockRun> {
 
   const firmware = scenario.firmware ?? 0x34;
   const architecture = scenario.architecture ?? 12;
+  const first = clockAt(architecture, firmware);
   const identity = identityFor(scenario.onCable ?? 1);
   // Thursday 1 January 2026 at midnight, the moment a pretend remote's configuration is built at.
   const clock = [...(scenario.clock ?? [0, 0, 0, 0, 4, 0, 26])];
@@ -79,16 +102,16 @@ export async function runClock(scenario: ClockScenario): Promise<ClockRun> {
   const lines: string[] = [];
   let writes = 0;
 
-  const remote: OneClockSetter = {
+  const remote: ClockSetter = {
     async getVersion() {
       calls.push('getVersion');
 
       return encodeVersionBlock({
         firmware,
-        flash: [0x1f, 0xc8],
+        flash: architecture === 12 ? [0x1f, 0xc8] : [0x15, 0x1c],
         architecture,
         softwareType: scenario.softwareType ?? 0,
-        skin: 54,
+        skin: architecture === 12 ? 54 : 66,
       });
     },
     async readUnitIdentity() {
@@ -99,7 +122,7 @@ export async function runClock(scenario: ClockScenario): Promise<ClockRun> {
 
       calls.push(`readRam 0x${dataAddress.toString(16)}`);
 
-      const at = dataAddress - CLOCK_AT;
+      const at = dataAddress - first;
 
       return at >= 0 && at < clock.length ? clock[at]! : 0;
 
@@ -110,7 +133,7 @@ export async function runClock(scenario: ClockScenario): Promise<ClockRun> {
       calls.push(`writeRam 0x${dataAddress.toString(16)} ${value}`);
       writes += 1;
 
-      const at = dataAddress - CLOCK_AT;
+      const at = dataAddress - first;
       if (!scenario.ignoresWrites && at >= 0 && at < clock.length) clock[at] = value;
 
       // The remote's own tick, which moves the second whatever was written.
@@ -132,24 +155,39 @@ export async function runClock(scenario: ClockScenario): Promise<ClockRun> {
     given[5],
   );
 
+  const common = {
+    open: async () => {
+      calls.push('open');
+      return remote;
+    },
+    line: (text: string) => lines.push(text),
+    commit: scenario.commit ?? true,
+    now,
+  };
+
+  const { adopted } = scenario;
+
   let outcome = 'done';
-  let result: OneClockResult | undefined;
+  let result: ClockResult | undefined;
 
   try {
-    result = await setOneClock({
-      unit: scenario.unit ?? 'one_spare',
-      permittedUnit: identityFor(1),
-      open: async () => {
-        calls.push('open');
-        return remote;
-      },
-      line: (text) => lines.push(text),
-      commit: scenario.commit ?? true,
-      now,
-    });
+    result = adopted === undefined
+      ? await setClock({
+        ...common,
+        unit: scenario.unit ?? 'one_spare',
+        permittedUnit: identityFor(1),
+      })
+      : await setClock({
+        ...common,
+        adopted: {
+          model: adopted.model,
+          identity: adopted.unit === 0 ? new Uint8Array(identity.length).fill(0xee) : identityFor(adopted.unit ?? 1),
+          firmware: adopted.firmware,
+        },
+      });
   } catch (error) {
-    if (error instanceof OneClockRefusal) outcome = `refused: ${error.message}`;
-    else if (error instanceof OneClockStopped) outcome = `stopped: ${error.message}`;
+    if (error instanceof ClockRefusal) outcome = `refused: ${error.message}`;
+    else if (error instanceof ClockStopped) outcome = `stopped: ${error.message}`;
     else if (error instanceof RailError) outcome = `rail: ${error.message}`;
     else throw error;
   }

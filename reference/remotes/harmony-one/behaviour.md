@@ -120,7 +120,7 @@ state variable 18 up, `0x11A`, and not the clock, so a clock written over the ca
 as the running one is. The day of the month counts from 0 and the weekday from Sunday. What the
 screen shows of it is [display.md](display.md#the-clock-and-the-strip-along-the-top).
 
-**The SDK sets the clock over the cable**, `setOneClock`: the seven bytes written into data memory, the second
+**The SDK sets the clock over the cable**, `setClock`: the seven bytes written into data memory, the second
 first at 0 so the remote's own tick cannot carry into the others, and read back. A byte written that way runs no
 transition, so the strip along the top shows the new time from the next minute. Not yet seen on a remote.
 

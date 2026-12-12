@@ -74,21 +74,25 @@ export type {
   SavedDelaysCleared,
 } from './cleardelays.ts';
 
-// Setting a running Harmony One's clock to the computer's time and reading it back, through the write of one byte of
-// its data memory, on the units of `ONE_CLOCK_UNITS`.
+// Setting a running remote's clock to the computer's time and reading it back, through the write of one byte of its
+// data memory: a Harmony One or a Harmony 600, 650, 665 or 700, a bench unit of `CLOCK_UNITS` by its label or a
+// person's own by its adoption record, each write behind the rail that says which architectures it may reach.
 export {
-  ONE_CLOCK_UNITS,
-  OneClockRefusal,
-  OneClockStopped,
-  oneClockFields,
-  setOneClock,
-} from './oneclock.ts';
+  CLOCK_MODELS,
+  CLOCK_UNITS,
+  ClockRefusal,
+  ClockStopped,
+  clockFields,
+  setClock,
+} from './clock.ts';
 export type {
-  OneClockResult,
-  OneClockSet,
-  OneClockSetter,
-  OneClockUnitLabel,
-} from './oneclock.ts';
+  AdoptedClockSet,
+  ClockModelName,
+  ClockResult,
+  ClockSet,
+  ClockSetter,
+  ClockUnitLabel,
+} from './clock.ts';
 
 // A reset: the configuration checked first, then the firmware where one is given, the configuration written and the
 // saved delays cleared, in that order.

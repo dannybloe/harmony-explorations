@@ -51,7 +51,7 @@ import {
 } from '../../src/internal.ts';
 import { ARCHITECTURES_WITH_A_WRITE_TARGET, CONFIG_REGION_BASE, WRITABLE_CEILING } from '../../src/rails.ts';
 // By path, because the barrel deliberately does not carry these: `writes.ts` is the rail.
-import { eraseFlashRequest, writeFlashRequest, writeMiscRequest } from '../../src/writes.ts';
+import { eraseFlashRequest, ramWriteRequest, writeFlashRequest, writeMiscRequest } from '../../src/writes.ts';
 import { load, skipUnless } from '@freeharmony-sdk/lab';
 import { parseSysInfo } from '../../src/filepipe.ts';
 
@@ -405,6 +405,20 @@ test('nothing in the library can send a misc write with any selector but RAM', (
   assert.equal((request[0] as number) >> 4, 0xa, 'a WRITE_MISC command');
   assert.equal(request[1], MISC_RAM);
   assert.notEqual(request[1], 0x0a);
+});
+
+test('a data memory write puts its byte where the firmware stores it, the fourth of the five', () => {
+  // Every build read stores the fourth byte of the request at the address the second and third make, the Harmony One's
+  // 3.4 at `0x266E8` and the Harmony 600 family's at `0x0C380` on 0.2 and `0x0C41C` on 0.4, 0.5 and 2.8. The control is
+  // the shape the value had before, in the fifth byte, where those builds store nothing.
+  const request = ramWriteRequest(0x0108, 26);
+
+  assert.equal((request[0] as number) >> 4, 0xa, 'a WRITE_MISC command');
+  assert.deepEqual([...request.slice(1, 6)], [MISC_RAM, 0x01, 0x08, 26, 0x00]);
+  assert.notDeepEqual([...request.slice(1, 6)], [...writeMiscRequest(MISC_RAM, 0x0108, 26).slice(1, 6)]);
+
+  // One byte and no more: a value the fourth byte cannot carry is refused, not cut.
+  for (const value of [256, -1, 1.5]) assert.throws(() => ramWriteRequest(0x0108, value), ProtocolError);
 });
 
 /**

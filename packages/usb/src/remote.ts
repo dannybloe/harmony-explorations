@@ -80,7 +80,7 @@ import {
   escapeRequest,
   invalidateRequest,
   writeFlashRequest,
-  writeMiscRequest,
+  ramWriteRequest,
   updateStatusWriteRequest,
   settingsWriteRequest,
 } from './writes.ts';
@@ -806,6 +806,7 @@ export class HarmonyRemote {
    * special function registers, `EECON1`, `EECON2`, `TABLAT` and `TBLPTR` among them, which are what a PIC18 self
    * programming sequence is made of. Whether the firmware bounds the address is unread, so `assertRamWriteAllowed`
    * bounds it here and the refusal says why. Below the SFR page the write is volatile and a hang resets the device.
+   * The byte travels in the request's fourth byte, which is the one the firmware stores, `ramWriteRequest`.
    */
   async writeRam(
     p: {
@@ -817,7 +818,7 @@ export class HarmonyRemote {
     value: number,
   ): Promise<void> {
     assertRamWriteAllowed(p, dataAddress);
-    const reply = await this.exchange(writeMiscRequest(MISC_RAM, dataAddress, value));
+    const reply = await this.exchange(ramWriteRequest(dataAddress, value));
     if (reply.kind !== 'ack') throw new RemoteError('the RAM write was not acknowledged');
     // The command byte, which `eraseFlash` and this method both omitted: an acknowledgement carries
     // one, and without checking it a reply to some other command satisfies the `kind` test. Cheap

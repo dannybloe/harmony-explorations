@@ -160,10 +160,12 @@ selector 7, on a 650, and the state variables on a 600 as well.
 | `0x744` | bit 0 gates the trailer checksum, loaded at start from setting `0x80` |
 | `0xD2A`, `0xD2F` to `0xD32` | the light level in force, and the configuration's four light levels of parameter group 3 |
 
-### Build 0.4, the Harmony 650's update package
+### Build 0.4, the Harmony 650's update package, and 0.5, the Harmony 665's
 
-Its few data memory addresses read are those of the cache drop and of the state variable
-seeder.
+Their few data memory addresses read are those of the cache drop, of the state variable seeder and of
+the clock. **The state variables are at `0x900 + n`**, as on 2.8, where the store at `0x17BBA`
+puts a variable and the tick at `0x14832` adds the time elapsed to the clock's second, the same instructions on
+both builds.
 
 ### Build 2.8, the Harmony 700
 

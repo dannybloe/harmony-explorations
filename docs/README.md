@@ -1950,12 +1950,14 @@ node packages/remote/bin/clear-saved-delays.ts --unit <label> [--commit]
                        --commit lists them. Each run gets a folder in the lab's reads/ with its
                        journal and, before the first write, the store as found. A write path behind
                        HARMONY_ENABLE_WRITES=1 and HARMONY_SETTINGS_WRITE=1; opens the device.
-node packages/remote/bin/set-one-clock.ts --unit one_spare [--at <YYYY-MM-DDTHH:MM:SS>] [--commit]
-                       sets the spare Harmony One's clock to this computer's time, or the time --at
-                       names, through `setOneClock`, seven bytes of data memory, and reads it back; a
+node packages/remote/bin/set-clock.ts --unit <label> | --adopted <label> [--at <YYYY-MM-DDTHH:MM:SS>] [--commit]
+                       sets a Harmony One's or a Harmony 600, 650, 665 or 700's clock to this computer's
+                       time, or the time --at names, through `setClock`, seven bytes of data memory, and
+                       reads it back: a bench unit by its label, or a unit through its adoption record. A
                        dry run without --commit reads the clock and says what it would write. Each run gets a folder
                        in the lab's reads/ with its journal. A write path behind
-                       HARMONY_ENABLE_WRITES=1; opens the device.
+                       HARMONY_ENABLE_WRITES=1, and behind the rail's list of architectures a data memory
+                       write may reach; opens the device.
 node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] [--commit]
                        installs a firmware file on the bench's Harmony 600, 650, 665 or 700 through
                        `installFirmware`, only the firmware the libraries support on the remote's

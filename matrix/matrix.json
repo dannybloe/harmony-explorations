@@ -6644,7 +6644,7 @@
    "old": [
     "R52"
    ],
-   "notes": "Decided: the clock is set on every remote whose hardware allows it, a person's own adopted remote included. 300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). One: built for the spare by name, to be opened to any adopted One. 600, 650, 665, 700: not built; the rails admit a memory write on the Harmony One alone."
+   "notes": "Decided: the clock is set on every remote whose hardware allows it, a person's own adopted remote included. 300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). One: built, setClock, for a bench unit and for any adopted One. 600, 650, 665, 700: setClock is built and its dry run reads the clock, but the rails admit a data memory write on the Harmony One alone, so the first write is refused. 350: the file protocol has no data memory write; a time service (0xC0) is unread. Touch: the remote refused the time Logitech's client sent in both recorded syncs."
   },
   {
    "id": "read-the-remote-s-own-settings-off-it",
