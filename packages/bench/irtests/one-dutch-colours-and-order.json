@@ -1,0 +1,98 @@
+{
+ "name": "Harmony One in Dutch and in colour, a command taken away and a switch-on order",
+ "summary": "The remote's own words in Dutch, a purple background, pages and buttons in colours of their own, the KPN's Info taken away, and TV kijken switching its devices on in an order of its own.",
+ "description": "The setup states Dutch, a background of #2d1b4e (dark purple), Denon's page Inputs in dark red and TV kijken's page Extra in dark green, TV kijken's row purple, LG TV's row brown, DVR on TV kijken's screen gold with dark text, Denon's Mute dark blue, InputGame1 light grey with dark text and ModeMovie on Extra dark red; the settings screens keep their blue (S61, S65, S66, S90). The KPN's Info is taken away: its Info key sends nothing, where KPN boven, the copy that keeps it, sends the KPN's Info (S8). TV kijken switches on in the order LG TV, Denon, KPN, and puts LG TV on HDMI 1 before Denon on CBL/SAT, where without the order the box came first (S41). Starting it shows \"Bezig met starten\" with its name. Device names on the device list may look blockier than before: the rows differ in colour, so the names are drawn unsmoothed. The last step turns the screen sounds off on the remote itself, which the document states on; the next dry run on the cable should report that change (A15).",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off, wait until it is done"
+  },
+  {
+   "instruction": "Look at the start screen and the device list (Apparaten), then back"
+  },
+  {
+   "instruction": "TV kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "Info"
+    },
+    {
+     "device": "KPN",
+     "command": "PowerToggle"
+    },
+    {
+     "device": "LG TV",
+     "command": "InputHdmi1"
+    },
+    {
+     "device": "Denon",
+     "command": "InputCbl/Sat"
+    }
+   ]
+  },
+  {
+   "instruction": "DVR",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "DVR"
+    }
+   ]
+  },
+  {
+   "instruction": "Extra, ModeMovie",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "ModeMovie"
+    }
+   ]
+  },
+  {
+   "instruction": "Apparaten, Denon, Mute",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "Mute"
+    }
+   ]
+  },
+  {
+   "instruction": "Inputs, InputGame1",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "InputGame1"
+    }
+   ]
+  },
+  {
+   "instruction": "Apparaten, KPN, Info"
+  },
+  {
+   "instruction": "Apparaten, KPN boven, Info",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "Info"
+    }
+   ]
+  },
+  {
+   "instruction": "Opties, look, then Datum en tijd, look, then back"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Opties, Schermgeluiden uitzetten, then put it on the cable"
+  }
+ ]
+}
