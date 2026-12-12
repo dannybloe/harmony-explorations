@@ -51,7 +51,7 @@ import {
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
 import {
-  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeFavourites, type RecipeKey,
+  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, stepsOutsideTheActivity, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeFavourites, type RecipeKey,
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
@@ -988,7 +988,8 @@ function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefi
  * version 2 the Touch's build does not read, as not built, `refuseUnbuiltFields`; a document for
  * another model, favourite channels the build cannot write, `touchFavouritesRefusals`, an activity opening on favourites
  * it does not show,
- * `touchOpeningRefusals`, choices; a device key, `refuseDeviceKey`; a key no place takes,
+ * `touchOpeningRefusals`, choices; a device key, `refuseDeviceKey`; a step sending to a device its activity does not
+ * use, `stepsOutsideTheActivity`; a key no place takes,
  * `refuseUnplaced`; a start screen the
  * Touch's composer does not write; a step running a sequence the activity does not hold, `laidOut`; a document stating no
  * settings or not every row; and whatever `resolveMaps` and the family's maps refuse.
@@ -1010,6 +1011,10 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
   // An input sent every time that the engine cannot be made to send so, in the words the check lists it with.
   const always = touchAlwaysSendRefusals(document, catalogue)[0];
   if (always !== undefined) refuse(always.message);
+  // A step sending to a device its activity does not use, in the words the check lists it with: whether the Touch's
+  // firmware takes one is not read, so the family keeps a step to the activity's own devices.
+  const outside = stepsOutsideTheActivity(document)[0];
+  if (outside !== undefined) refuse(outside.message);
   refuseUnplaced(document);
   const resolved = resolveMaps(TOUCH_MAPS, document.model.skin ?? TOUCH_SKIN, document, catalogue);
   // Each device's commands by their name folded to lower case, as the engine finds a command, for the checks below.

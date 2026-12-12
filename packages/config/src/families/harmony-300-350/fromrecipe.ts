@@ -10,7 +10,7 @@
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { alwaysSentInputRefusals, commandSendingRefusals, devicePowerRefusals, deviceTimingRefusals } from '../../shared/setup.ts';
-import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
+import { recipeToBuild, stepsOutsideTheActivity, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
 import { noScreenFavouritesRefusals } from './favourites.ts';
@@ -77,7 +77,8 @@ export function noScreenSetupOfRecipe(
  * person's count for a command that the composer cannot build on its code, `commandSendingRefusals`, a device's power
  * the composer does not take, `devicePowerRefusals`, and a device Watch TV puts on an input whose inputs the composer
  * does not take, `noScreenInputRefusals`, and an input sent every time that cannot be, `alwaysSentInputRefusals`, each
- * judged on `catalogue`'s definitions where given. `recipe` is the one the build reads, the activities that take no
+ * judged on `catalogue`'s definitions where given; and a step sending to a device its activity does not use,
+ * `stepsOutsideTheActivity`. `recipe` is the one the build reads, the activities that take no
  * part taken out.
  */
 export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: CatalogueSource): BuildRefusal[] {
@@ -102,6 +103,9 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
     ...noScreenInputRefusals(recipe, catalogue),
     ...devicePowerRefusals(recipe, catalogue),
     ...alwaysSentInputRefusals(recipe, catalogue),
+    // A step sending to a device its activity does not use: these remotes have no subscreen sending to any device, so
+    // the family keeps a step to the activity's own devices.
+    ...stepsOutsideTheActivity(recipe),
   ];
 
 }

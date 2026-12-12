@@ -21,7 +21,7 @@ import {
 import type { SyncDocuments } from './documents.ts';
 import { emptyTouchDocuments } from './empty.ts';
 import { composeTouchFavourites, type OwnFavourites, type OwnPicture } from './favourites.ts';
-import type { Recipe } from '../../recipe/recipe.ts';
+import { stepsOutsideTheActivity, type Recipe } from '../../recipe/recipe.ts';
 import { buildTouchDocuments, ourBackground, readTouchDocument, touchHoldRefusals, type TouchAccount } from './fromnothing.ts';
 import { touchLanguages } from './language.ts';
 import { readConfiguration, type Configuration } from './read.ts';
@@ -84,6 +84,9 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...touchHeldNameRefusals(recipe),
     // An input sent every time that the engine cannot be made to send so, as the build refuses it.
     ...touchAlwaysSendRefusals(recipe, catalogue),
+    // A step sending to a device its activity does not use, as the build refuses it: whether the Touch's firmware
+    // takes one is not read.
+    ...stepsOutsideTheActivity(recipe),
     // A command held for a time that something other than its device's own lists also sends, as the build refuses it.
     ...touchHoldRefusals(recipe, catalogue),
   ],

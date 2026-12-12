@@ -3793,6 +3793,57 @@
    "notes": "One: Radio heard (evidence file R37)."
   },
   {
+   "id": "a-sequence-or-a-step-sends-to-a-device-outside-its-activity",
+   "ref": "S91",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "A sequence, or a step at an activity's start or end, sends to a device the activity does not use",
+   "explain": "A button on a screen can send a command of any device of the setup. A sequence can too: a page of the person's own may run a sequence that, for example, turns on the lamp in the hall, a device no activity uses. The same holds for a step at an activity's start or end. A step at the start to a device the activity does not use runs just before the activity switches that device off, unless it is kept on.",
+   "checkedBy": "Run a sequence on a page that sends to a device outside the activity; that device's code is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false,
+     "why": "no screen and no sequence of their own."
+    },
+    "harmony-350": {
+     "can": false,
+     "why": "no screen and no sequence of their own."
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": false,
+     "why": "Kept to the activity's own devices on the Harmony Touch, whose firmware is given its activities as documents and is not read for this."
+    }
+   },
+   "old": [],
+   "notes": "The SDK builds this for the five remotes with subscreens; that their firmware sends such a step is not yet seen on a remote."
+  },
+  {
    "id": "the-chosen-letters-show-on-the-screen",
    "ref": "S63",
    "list": "setup",

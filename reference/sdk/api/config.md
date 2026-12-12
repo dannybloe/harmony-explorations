@@ -3574,7 +3574,7 @@ interface RecipeChannelStep {
 }
 ```
 
-A channel tuned through one of the activity's devices as a step at its start or its end: the channel's digits
+A channel tuned through a device of the document as a step at an activity's start or its end: the channel's digits
 **as text**, so a leading zero survives, as a favourite channel's does, and the device tunes it the way its channel
 tuning says. A step of the activity's own and never of a sequence: a Harmony Touch, the one remote whose documents
 were measured holding one, keeps a channel step among an activity's start steps, and its engine skips a sequence's
@@ -4065,8 +4065,9 @@ interface RecipeSequence {
 ```
 
 A named sequence an activity owns: its id in the document, which the toolkit gives it as it gives a device's,
-its name, and its steps, at least one of them sending a command. It draws on its activity's devices; a key, a
-screen item and an extra step of the same activity name it. Version 2.
+its name, and its steps, at least one of them sending a command. A step sends to any device of the document, and on
+the remotes that keep a step to the activity's own devices that is their family's refusal, `stepsOutsideTheActivity`;
+a key, a screen item and an extra step of the same activity name it. Version 2.
 
 Uses [`RecipeCommandStep`](#recipecommandstep).
 
@@ -5449,8 +5450,9 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `screen-not-compared`: the activity's screen was not read off the remote, [`TakeoverActivity.screen`](#takeoveractivity), or the model's
   screens cannot be asked for before a build, so the document's activity keeps the build's;
 * `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
-  a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
-  the activity does not use. Steps sending to a device that was left out are not said again;
+  a code among them is not read, goes to a device not found or is no command of the device chosen. A step to a device
+  the activity does not use is stated, as a change states one, and `check` lists it where the model's family refuses
+  it. Steps sending to a device that was left out are not said again;
 * `device-key-left-out`: a key of the device's own map, device mode's, by its scan, that does something a build of
   the document would not give it and the document does not state: the key has no word or none the model's device map
   binds, it runs several codes, which a device's map cannot, or a code it sends is not read, goes to a device not

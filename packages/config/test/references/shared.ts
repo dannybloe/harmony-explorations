@@ -111,11 +111,13 @@ export function referenceCutTo(document: Recipe, activities: readonly string[]):
   });
 
   // Every device an activity kept names: those it switches on, those its screen shows a command of, and those its
-  // sequences send to, by the name or the id the document names a device by.
+  // sequences and its steps at its start and end send to, by the name or the id the document names a device by. A
+  // step may send to a device the activity does not switch on, so that device is kept too.
   const used = new Set(kept.flatMap((one) => [
     ...one.devices.map((member) => member.device),
     ...(one.screen ?? []).flatMap((entry) => ('device' in entry ? [entry.device] : [])),
     ...(one.sequences ?? []).flatMap((sequence) => sequence.steps.flatMap((step) => ('device' in step ? [step.device] : []))),
+    ...[...(one.start ?? []), ...(one.end ?? [])].flatMap((step) => ('device' in step ? [step.device] : [])),
   ]));
 
   return {

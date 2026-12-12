@@ -350,8 +350,8 @@ function addSequence(document: Recipe, activity: ActivityId, sequence: NewSequen
 ```
 
 Add a sequence to an activity, last among its sequences, under an id no sequence has carried: its name, once
-within the activity, and its steps, each a command of one of the activity's devices or a pause in tenths of a
-second, at least one sending a command. It sends nothing until a key, a screen entry or an extra step of the same
+within the activity, and its steps, each a command of a device of the document or a pause in tenths of a second, at
+least one sending a command. It sends nothing until a key, a screen entry or an extra step of the same
 activity runs it, by its id.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivityId`](#recipeactivityid), [`recipe.NewSequence`](#recipenewsequence), [`recipe.Change`](#recipechange).
@@ -787,8 +787,9 @@ taking the mark off the activity that had it, which is reported; the order it sw
 an empty list of steps, gives a member back.
 
 **Its devices changed, what names them follows**: a power order loses a device no longer used and puts one newly
-used last; a step of its sequences, or at its start or end, that sends to a device no longer used refuses the change,
-naming the step, since that step is a person's and only they know what replaces it; and each role a device had that
+used last; a step of its sequences, or at its start or end, that sends to a device no longer used stays as it is, as
+a step to a device the activity does not use is written by any change, and [`check`](#recipecheck) lists it where the model's family
+refuses it, `stepsOutsideTheActivity`; and each role a device had that
 no device of the activity has afterwards is an effect at that role, naming the activity and the role, as a removal of
 the device reports it; and every press of the activity whose answer the change made otherwise is an effect at that
 key, saying what it did and does, read off the maps with `sources` as a removal's mark reads them. **No mark is
@@ -1539,8 +1540,9 @@ interface NewSequence {
 ```
 
 A sequence as it is added: its name and its steps. **A sequence is its activity's**: it is added to one
-activity, its steps send to that activity's devices, and a key, a screen entry or an extra step of the same activity
-runs it, by its id.
+activity, its steps send to devices of the document, and a key, a screen entry or an extra step of the same activity
+runs it, by its id. A step to a device the activity does not use is listed by [`check`](#recipecheck) where the model's family
+refuses it, `stepsOutsideTheActivity`.
 
 Uses [`recipe.SequenceStep`](#recipesequencestep).
 

@@ -198,8 +198,8 @@ export interface ActivityStart {
    */
   resume?(screen: ActivityStartScreen, inputs: ListBody): ListBody;
   /**
-   * **Where an activity's extra steps go**, version 2's `RecipeActivity.start` and `end`, each a command of one of the
-   * activity's devices or a pause, composed by the shared composer into the instructions a sequence's steps are,
+   * **Where an activity's extra steps go**, version 2's `RecipeActivity.start` and `end`, each a command of a device
+   * of the document or a pause, composed by the shared composer into the instructions a sequence's steps are,
    * `composeSequenceSends`. Stated by the Harmony 600, 650 and 700's start, `FOUR_SLOT_START`, and the Harmony One's,
    * `ONE_START`, whose families state they build them, `Family.buildsActivitySteps`. Absent where the family builds no
    * extra steps yet.
@@ -487,7 +487,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly buildsSequences?: true;
   /**
    * **Whether the family's build from a recipe builds an activity's extra steps**, version 2's `RecipeActivity.start` and
-   * `end`, each step a command of one of the activity's devices or a pause: at the start in a list of their own, which
+   * `end`, each step a command of a device of the document or a pause: at the start in a list of their own, which
    * the start and picking the activity again call, and at the end in the leave list, where its start puts them,
    * `ActivityStart.steps`, which a family stating this states too. True on the Harmony One's and the Harmony 600, 650
    * and 700's, whose builds put a recipe's activities on through the shared composer, `composeSetupParts`, which

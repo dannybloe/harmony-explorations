@@ -222,8 +222,9 @@ export interface TakeoverChoices {
  * * `screen-not-compared`: the activity's screen was not read off the remote, `TakeoverActivity.screen`, or the model's
  *   screens cannot be asked for before a build, so the document's activity keeps the build's;
  * * `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
- *   a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
- *   the activity does not use. Steps sending to a device that was left out are not said again;
+ *   a code among them is not read, goes to a device not found or is no command of the device chosen. A step to a device
+ *   the activity does not use is stated, as a change states one, and `check` lists it where the model's family refuses
+ *   it. Steps sending to a device that was left out are not said again;
  * * `device-key-left-out`: a key of the device's own map, device mode's, by its scan, that does something a build of
  *   the document would not give it and the document does not state: the key has no word or none the model's device map
  *   binds, it runs several codes, which a device's map cannot, or a code it sends is not read, goes to a device not
@@ -2017,9 +2018,8 @@ function variableMovesAsConfigured(
  * first command of its chosen device that spells it and each pause as it is, and stated whole, `setActivity`.
  *
  * **Steps that cannot be stated are left out whole**, `steps-left-out`, never in part: a start missing one of its codes
- * or pauses would run the rest at other moments than the remote did. A code not read, of no command of the device
- * chosen, or to a device the activity does not use is such a step; a code to a device that was left out is said once
- * already, with the device. Steps not read, on a remote whose family does not say where its compiles keep them, are
+ * or pauses would run the rest at other moments than the remote did. A code not read or of no command of the device
+ * chosen is such a step; a code to a device that was left out is said once already, with the device. Steps not read, on a remote whose family does not say where its compiles keep them, are
  * not looked at and the document states none.
  *
  * **A step running one of the activity's sequences is stated as running a sequence**, read as a run of the steps it
@@ -2945,8 +2945,7 @@ function sameSteps(answered: readonly SequenceStepAnswer[], steps: readonly Sequ
  * **The activity's sequence that runs `steps`**: one it holds already with the same steps, so a key and an entry that
  * run the same steps run one sequence; or one added, `addSequence`, named `name`, or `name` and a number where the
  * activity holds a sequence of that name already. The configuration keeps no name for a sequence on a key, so a key's
- * is named by the key's word, and an entry's by the label it draws. Refused as `addSequence` refuses, a step sending to
- * a device the activity does not use among them.
+ * is named by the key's word, and an entry's by the label it draws. Refused as `addSequence` refuses.
  */
 function sequenceOfSteps(
   document: Recipe,

@@ -363,10 +363,12 @@ test('an activity\'s extra steps at its start and end send, pause, run one of it
       [[{ channel: '7' }], /has no device/],
     ]);
   }
-  // A channel step tunes through one of the activity's devices, as a command step sends to one.
+  // A channel step tunes through a device of the document, as a command step sends to one; whether a model takes one
+  // the activity does not use is its family's to say, so the reader takes it.
   const json = document({ activity: { end: [{ device: 'Player', channel: '7' }] } });
+  assert.throws(() => readRecipe(json), /end step 1 sends to Player, which is no device of the recipe/);
   (json['devices'] as Json[]).push({ name: 'Player', device: 'Sony/BDP-S1500' });
-  assert.throws(() => readRecipe(json), /end step 1 sends to Player, which is not one of the activity's devices/);
+  assert.deepEqual(readBack(json).activities[0]!.end, [{ device: 'Player', channel: '7' }]);
   // A channel step is the activity's own and never a sequence's, whose steps send a command or pause.
   refuses('activity', 'sequences', [[[{ name: 'Films', steps: [{ device: 'Television', channel: '7' }] }], /has a field channel no recipe has/]]);
 });
@@ -435,7 +437,7 @@ test('numbers past the safe whole numbers are refused, in the highest ids and th
   readBack(document({ top: { highestIds: { device: 2 ** 53 - 1 } } }));
 });
 
-test('the steps, screens and keys of version 2 name what the document holds: the activity\'s devices, the document\'s devices and the activity\'s sequences', () => {
+test('the steps, screens and keys of version 2 name what the document holds: the document\'s devices and the activity\'s sequences', () => {
   const three = (on: Parameters<typeof document>[0]): Json => {
     const json = document(on);
     (json['devices'] as Json[]).push({ name: 'Player', device: 'Sony/BDP-S1500' });
@@ -444,11 +446,15 @@ test('the steps, screens and keys of version 2 name what the document holds: the
   const refused = (json: Json, said: RegExp): void => {
     assert.throws(() => readRecipe(json), (error: unknown) => error instanceof RecipeError && said.test(error.message), String(said));
   };
-  // A step sending to a device of the document the activity does not use: in a sequence, at the start, at the end.
+  // A step sending to a device the document does not hold: in a sequence, at the start, at the end.
   const toPlayer = [{ device: 'Player', command: 'Play' }];
-  refused(three({ activity: { sequences: [{ name: 'Films', steps: toPlayer }] } }), /sequence Films's step 1 sends to Player, which is not one of the activity's devices/);
-  refused(three({ activity: { start: toPlayer } }), /start step 1 sends to Player, which is not one of the activity's devices/);
-  refused(three({ activity: { end: toPlayer } }), /end step 1 sends to Player, which is not one of the activity's devices/);
+  refused(document({ activity: { sequences: [{ name: 'Films', steps: toPlayer }] } }), /sequence Films's step 1 sends to Player, which is no device of the recipe/);
+  refused(document({ activity: { start: toPlayer } }), /start step 1 sends to Player, which is no device of the recipe/);
+  refused(document({ activity: { end: toPlayer } }), /end step 1 sends to Player, which is no device of the recipe/);
+  // A step sending to a device of the document the activity does not use reads, as a screen's entry sending to one
+  // does: whether the remote takes it is the model's, and its family's check and build refuse it where it does not.
+  const read = readBack(three({ activity: { sequences: [{ name: 'Films', steps: toPlayer }], start: toPlayer, end: toPlayer } })).activities[0]!;
+  assert.deepEqual([read.sequences![0]!.steps, read.start, read.end], [toPlayer, toPlayer, toPlayer]);
   // A screen naming a device the document does not hold, a device's own and an activity's in version 2.
   refused(document({ device: { screen: [{ device: 'Amplifier', command: 'Up' }] } }), /device Television's screen item 1 names Amplifier, which is no device of the recipe/);
   refused(document({ activity: { screen: [{ device: 'Amplifier', command: 'Up' }] } }), /activity Watch TV's screen item 1 names Amplifier, which is no device of the recipe/);

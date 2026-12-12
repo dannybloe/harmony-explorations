@@ -446,8 +446,9 @@ export type SequenceStep = { readonly device: DeviceId; readonly command: string
 
 /**
  * A sequence as it is added: its name and its steps. **A sequence is its activity's**: it is added to one
- * activity, its steps send to that activity's devices, and a key, a screen entry or an extra step of the same activity
- * runs it, by its id.
+ * activity, its steps send to devices of the document, and a key, a screen entry or an extra step of the same activity
+ * runs it, by its id. A step to a device the activity does not use is listed by `check` where the model's family
+ * refuses it, `stepsOutsideTheActivity`.
  */
 export interface NewSequence {
   readonly name: string;
@@ -2250,30 +2251,31 @@ function renamedSequence(activity: RecipeActivity, from: string, to: string): Re
   };
 }
 
-/** A sequence's steps as the recipe states them, from the ids a caller gave: each to one of the activity's devices. */
-function sequenceSteps(document: Recipe, activity: RecipeActivity, steps: readonly SequenceStep[], place: Place): RecipeCommandStep[] {
+/**
+ * A sequence's steps as the recipe states them, from the ids a caller gave: each to a device of the document. A step to a
+ * device its activity does not use is written as any other: whether the model's remote takes one is its family's to
+ * say, and `check` lists it where the family refuses it, `stepsOutsideTheActivity`.
+ */
+function sequenceSteps(document: Recipe, steps: readonly SequenceStep[], place: Place): RecipeCommandStep[] {
   if (!Array.isArray(steps)) throw new ChangeRefused('invalid', place, 'a sequence\'s steps are not a list');
   return steps.map((step): RecipeCommandStep => {
     if (step !== null && typeof step === 'object' && 'pause' in step) return { pause: step.pause };
     const device = deviceOf(document, step.device);
-    // A step sends to a device its activity switches on: one it does not would be sent to while it may be off.
-    if (!activity.devices.some((used) => used.device === device.name)) {
-      throw new ChangeRefused('invalid', { kind: 'activity-device', activity: activity.id!, device: step.device }, `activity ${activity.name} does not use ${device.name}, so a step of its sequence cannot send to it`);
-    }
     return { device: device.name, command: commandKnown(device, step.device, step.command) };
   });
 }
 
-/** An activity's extra steps as the recipe states them, from the ids a caller gave: each to one of `activity`'s devices or sequences. */
+/**
+ * An activity's extra steps as the recipe states them, from the ids a caller gave: each to a device of the document or
+ * one of `activity`'s sequences. A step to a device the activity does not use is the check's, as a sequence's is,
+ * `sequenceSteps`.
+ */
 function activitySteps(document: Recipe, activity: RecipeActivity, steps: readonly ActivityStep[], place: Place): RecipeActivityStep[] {
   if (!Array.isArray(steps)) throw new ChangeRefused('invalid', place, 'an activity\'s extra steps are not a list');
   return steps.map((step): RecipeActivityStep => {
     if (step !== null && typeof step === 'object' && 'pause' in step) return { pause: step.pause };
     if ('sequence' in step) return { sequence: ownSequence(document, activity, step.sequence).name };
     const device = deviceOf(document, step.device);
-    if (!activity.devices.some((used) => used.device === device.name)) {
-      throw new ChangeRefused('invalid', { kind: 'activity-device', activity: activity.id!, device: step.device }, `activity ${activity.name} does not use ${device.name}, so a step at its start or end cannot send to it`);
-    }
     if ('channel' in step) return { device: device.name, channel: step.channel };
     return { device: device.name, command: commandKnown(device, step.device, step.command) };
   });
@@ -3257,8 +3259,9 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * an empty list of steps, gives a member back.
  *
  * **Its devices changed, what names them follows**: a power order loses a device no longer used and puts one newly
- * used last; a step of its sequences, or at its start or end, that sends to a device no longer used refuses the change,
- * naming the step, since that step is a person's and only they know what replaces it; and each role a device had that
+ * used last; a step of its sequences, or at its start or end, that sends to a device no longer used stays as it is, as
+ * a step to a device the activity does not use is written by any change, and `check` lists it where the model's family
+ * refuses it, `stepsOutsideTheActivity`; and each role a device had that
  * no device of the activity has afterwards is an effect at that role, naming the activity and the role, as a removal of
  * the device reports it; and every press of the activity whose answer the change made otherwise is an effect at that
  * key, saying what it did and does, read off the maps with `sources` as a removal's mark reads them. **No mark is
@@ -3302,24 +3305,6 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   }
   const used = changes.devices === undefined ? now.devices : chosenDevices(document, name, changes.devices);
   const usedNames = new Set(used.map((one) => one.device));
-  if (changes.devices !== undefined) {
-    // A step that sends to a device the activity stops using is refused where it is, not dropped: it is a person's.
-    for (const sequence of now.sequences ?? []) {
-      sequence.steps.forEach((step, k) => {
-        if ('device' in step && !usedNames.has(step.device)) {
-          throw new ChangeRefused('invalid', sequencePlace(now, sequence, k), `activity ${now.name}'s sequence ${sequence.name} still sends to ${step.device} at step ${k + 1}, so the activity keeps using it`);
-        }
-      });
-    }
-    for (const when of ['start', 'end'] as const) {
-      if (changes[when] !== undefined) continue;
-      (now[when] ?? []).forEach((step, k) => {
-        if ('device' in step && !usedNames.has(step.device)) {
-          throw new ChangeRefused('invalid', { kind: 'step', activity, when, step: k }, `activity ${now.name}'s ${when} step ${k + 1} still sends to ${step.device}, so the activity keeps using it`);
-        }
-      });
-    }
-  }
   // The power order: the one given, the family's for `'default'`, or the stated one following the devices.
   let order: readonly string[] | undefined = now.powerOrder;
   if (changes.powerOrder !== undefined) {
@@ -3640,8 +3625,8 @@ export function clearAttention(document: Recipe, activity: ActivityId): Change {
 
 /**
  * Add a sequence to an activity, last among its sequences, under an id no sequence has carried: its name, once
- * within the activity, and its steps, each a command of one of the activity's devices or a pause in tenths of a
- * second, at least one sending a command. It sends nothing until a key, a screen entry or an extra step of the same
+ * within the activity, and its steps, each a command of a device of the document or a pause in tenths of a second, at
+ * least one sending a command. It sends nothing until a key, a screen entry or an extra step of the same
  * activity runs it, by its id.
  */
 export function addSequence(document: Recipe, activity: ActivityId, sequence: NewSequence): Change {
@@ -3653,7 +3638,7 @@ export function addSequence(document: Recipe, activity: ActivityId, sequence: Ne
   // One name is one sequence in an activity, either form, since a key and a screen entry name it by its name underneath.
   const taken = [...(owner.sequences ?? []).map((one) => one.name), ...screenAndSubscreenEntries(owner).flatMap(({ item }) => ('sequence' in item ? [item.sequence] : []))];
   if (taken.includes(name)) throw new ChangeRefused('invalid', place, `activity ${owner.name} already has a sequence named ${name}`);
-  const steps = sequenceSteps(document, owner, sequence.steps, place);
+  const steps = sequenceSteps(document, sequence.steps, place);
   const { id, document: counted } = givenId(document, 'sequence');
   const next = withActivity(counted, { ...owner, sequences: [...(owner.sequences ?? []), { id, name, steps }] });
   return { document: finished(next, place), effects: [] };
@@ -3674,7 +3659,7 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
     const taken = (activity.sequences ?? []).filter((one) => one.id !== sequence).map((one) => one.name);
     if (taken.includes(name)) throw new ChangeRefused('invalid', place, `activity ${activity.name} already has a sequence named ${name}`);
   }
-  const steps = changes.steps === undefined ? now.steps : sequenceSteps(document, activity, changes.steps, place);
+  const steps = changes.steps === undefined ? now.steps : sequenceSteps(document, changes.steps, place);
   let changed: RecipeActivity = { ...activity, sequences: (activity.sequences ?? []).map((one) => (one.id === sequence ? { ...one, steps } : one)) };
   if (name !== now.name) changed = renamedSequence(changed, now.name, name);
   return { document: finished(withActivity(document, changed), place), effects: [] };
@@ -4554,7 +4539,7 @@ export function sequences(document: Recipe): SequenceSummary[] {
     steps: one.steps.map((step): SequenceStep => {
       if ('pause' in step) return { pause: step.pause };
       const id = ids.get(step.device);
-      // A step names one of its activity's devices, and an activity naming a device the document lacks is the check's.
+      // A step names a device of the document, which the reader holds it to as it holds a screen's entries.
       if (id === undefined) throw new RecipeError(`activity ${activity.name}'s sequence ${one.name} sends to ${step.device}, which is no device of the document; the check lists it`);
       return { device: id, command: step.command };
     }),

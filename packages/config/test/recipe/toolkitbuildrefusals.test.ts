@@ -11,7 +11,8 @@
  * and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
  * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
  * and 700 and `oneScreenLabelRefusals` on the One, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
- * Harmony 300 and 350, `devicePageLabelRefusals` for a label of a device's own page, through the same two families'
+ * Harmony 300 and 350, `stepsOutsideTheActivity` for a step sending to a device its activity does not use on the Harmony
+ * Touch and the Harmony 300 and 350, `devicePageLabelRefusals` for a label of a device's own page, through the same two families'
  * judgements of an activity screen's labels, and `drawnNameRefusal` over the family's `nameRefusal` for a device's and an
  * activity's name on the same four. The name grammar's
  * rule, `deviceNameRefusal`, is the one the check asks itself rather than a family, since every compiled build keeps it. Taking one rule's
@@ -38,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import {
-  buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe,
+  buildFromRecipe, chooseByModel, ComposeError, devices, NotBuiltError, parse, recipe,
   type Built, type Container, type Recipe, type RecipeActivity,
 } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
@@ -1307,4 +1308,71 @@ test('the control: with the model of a sequence\'s lists taken off the Harmony 6
     assert.match(pause.refusal ?? '', /a pause is 1 to 255 tenths of a second, not 256$/);
     assert.equal(agree(pause), false);
   });
+});
+
+test('a step sending to a device its activity does not use is listed and refused alike, in the same words, on the Harmony Touch, and listed on the Harmony 350, whose build stops on a step as not built first', () => {
+
+  // On the Harmony Touch: Watch TV, which switches on the LG TV and the Denon, given the Blu-ray's Stop at its start, and
+  // Watch a Blu-ray's sequence given a last step sending to the KPN box, which that activity does not use either.
+  const touch = written('touch-test');
+  const kpn = recipe.commands(recipe.open(touch), 'd5')[0]!.name;
+  const outside: Recipe = {
+    ...touch,
+    activities: touch.activities.map((one): RecipeActivity => {
+      if (one.name === 'Watch TV') return { ...one, start: [{ device: 'Blu-ray', command: 'Stop' }] };
+      if (one.name !== 'Watch a Blu-ray') return one;
+      return {
+        ...one,
+        sequences: one.sequences!.map((sequence) => ({ ...sequence, steps: [...sequence.steps, { device: 'KPN', command: kpn }] })),
+      };
+    }),
+  };
+  const found = verdicts(outside);
+  assert.deepEqual(found.errors, [
+    'activity Watch TV\'s start step 1 sends to Blu-ray, which is not one of the activity\'s devices, and on a Harmony '
+      + 'Touch a step sends only to a device of its own activity',
+    'activity Watch a Blu-ray\'s sequence Test Sequence\'s step 4 sends to KPN, which is not one of the activity\'s '
+      + 'devices, and on a Harmony Touch a step sends only to a device of its own activity',
+  ]);
+  assert.ok(agree(found, 2), JSON.stringify(found));
+  // Each listed where it is: the start's step at its activity, the sequence's at its step.
+  const places = recipe
+    .check(recipe.open(outside))
+    .filter((one) => one.code === 'not-on-this-model')
+    .map((one) => one.place.kind);
+  assert.deepEqual(places, ['activity', 'sequence-step']);
+
+  // The control: with the rule taken out of what the family tells the check, the check passes it and the build still
+  // refuses it.
+  withoutRule('Harmony Touch', /a step sends only to a device of its own activity/, () => {
+    assert.equal(agree(verdicts(outside), 2), false);
+  });
+
+  // On the Harmony 350: TV kijken, which switches on the LG TV, the box and the Denon, given the Kodi's Stop at its
+  // start. The check lists it in the same sentence beside the step not built yet, and the build stops on that first,
+  // since no build of this family composes a step. Steps are of version 2, which the reference is written in before.
+  const h350: Recipe = { ...written('h350-test'), version: 2 };
+  const stepped: Recipe = {
+    ...h350,
+    activities: h350.activities.map((one): RecipeActivity => ({ ...one, start: [{ device: 'Kodi', command: 'Stop' }] })),
+  };
+  const listed = recipe
+    .check(recipe.open(stepped))
+    .filter((one) => one.code === 'not-on-this-model')
+    .map((one) => one.message);
+  assert.deepEqual(listed, [
+    'activity TV kijken\'s start step 1 sends to Kodi, which is not one of the activity\'s devices, and on a Harmony '
+      + '350 a step sends only to a device of its own activity',
+  ]);
+  assert.throws(
+    () => buildFromRecipe(recipe.open(stepped), { builtAt: BUILT_AT }),
+    (error: unknown) => error instanceof NotBuiltError && /steps at its start/.test(error.message),
+  );
+  // The control: a step to one of its own devices is not listed for this rule.
+  const own: Recipe = {
+    ...h350,
+    activities: h350.activities.map((one): RecipeActivity => ({ ...one, start: [{ device: 'KPN', command: '7' }] })),
+  };
+  assert.deepEqual(recipe.check(recipe.open(own)).filter((one) => one.code === 'not-on-this-model'), []);
+
 });

@@ -1961,8 +1961,9 @@ export type RecipeCommandStep = { readonly device: string; readonly command: str
 
 /**
  * A named sequence an activity owns: its id in the document, which the toolkit gives it as it gives a device's,
- * its name, and its steps, at least one of them sending a command. It draws on its activity's devices; a key, a
- * screen item and an extra step of the same activity name it. Version 2.
+ * its name, and its steps, at least one of them sending a command. A step sends to any device of the document, and on
+ * the remotes that keep a step to the activity's own devices that is their family's refusal, `stepsOutsideTheActivity`;
+ * a key, a screen item and an extra step of the same activity name it. Version 2.
  */
 export interface RecipeSequence {
   readonly id?: string;
@@ -1979,7 +1980,7 @@ export interface RecipeSequence {
 export type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string } | RecipeChannelStep;
 
 /**
- * A channel tuned through one of the activity's devices as a step at its start or its end: the channel's digits
+ * A channel tuned through a device of the document as a step at an activity's start or its end: the channel's digits
  * **as text**, so a leading zero survives, as a favourite channel's does, and the device tunes it the way its channel
  * tuning says. A step of the activity's own and never of a sequence: a Harmony Touch, the one remote whose documents
  * were measured holding one, keeps a channel step among an activity's start steps, and its engine skips a sequence's
@@ -1988,6 +1989,72 @@ export type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string
 export interface RecipeChannelStep {
   readonly device: string;
   readonly channel: string;
+}
+
+/**
+ * **The steps of an activity that send to a device the activity does not use**, one refusal per step, in the words a
+ * family's check lists it with and its build refuses it with: a step of one of its sequences, owned by the sequence and
+ * the step, and a step at its start or its end, owned by the activity.
+ *
+ * **Asked by the families whose remote keeps the rule**, the Harmony Touch's and the Harmony 300 and 350's, and by no
+ * other. The reader takes such a step from every model, since whether a remote takes it is the model's to say: on the
+ * remotes with subscreens, the Harmony One and the Harmony 600, 650, 665 and 700, a sequence is a list of codes and a
+ * screen entry already sends a command of any device of the document, so a step does too. On the Harmony Touch, which
+ * is given its activities as documents, whether its firmware takes a step to a device outside the activity is not
+ * read, and the Harmony 300 and 350 have no subscreen to send to any device from either.
+ */
+export function stepsOutsideTheActivity(recipe: Recipe): BuildRefusal[] {
+
+  const model = recipe.model.name;
+  const refused: BuildRefusal[] = [];
+
+  for (const activity of recipe.activities) {
+
+    const used = new Set(activity.devices.map((one) => one.device));
+    // The device a step sends to where the activity does not use it, a command or a channel tuned through it alike.
+    const outside = (step: RecipeActivityStep): string | undefined =>
+      ('device' in step && !used.has(step.device) ? step.device : undefined);
+    const words = (at: string, device: string): string =>
+      `${at} sends to ${device}, which is not one of the activity's devices, `
+        + `and on a ${model} a step sends only to a device of its own activity`;
+
+    for (const sequence of activity.sequences ?? []) {
+      sequence.steps.forEach((step, k) => {
+
+        const device = outside(step);
+        if (device === undefined) return;
+
+        refused.push({
+          owner: {
+            activity: activity.name,
+            sequence: sequence.name,
+            step: k,
+          },
+          code: 'not-on-this-model',
+          message: words(`activity ${activity.name}'s sequence ${sequence.name}'s step ${k + 1}`, device),
+        });
+      });
+    }
+
+    for (const when of ['start', 'end'] as const) {
+      (activity[when] ?? []).forEach((step, k) => {
+
+        const device = outside(step);
+        if (device === undefined) return;
+
+        refused.push({
+          owner: {
+            activity: activity.name,
+          },
+          code: 'not-on-this-model',
+          message: words(`activity ${activity.name}'s ${when} step ${k + 1}`, device),
+        });
+      });
+    }
+  }
+
+  return refused;
+
 }
 
 /**
@@ -3306,18 +3373,20 @@ export function readRecipe(json: unknown): Recipe {
     const subscreens = a.subscreens === undefined ? undefined
       : subscreensOf(a.subscreens, screen, what, (item, at) => screenItem(item, at, version, sequenceNames));
     if (subscreens === undefined) subscreenNamesKnown(screen, undefined, what);
-    const devicesUsed = new Set(used.map((one) => one.device));
-    // The steps of a sequence and those at the start or the end send to the activity's own devices: a device the
-    // activity does not switch on would be sent to while it may be off. All of these are of version 2, so no
-    // document of version 1 meets this.
+    // The steps of a sequence and those at the start or the end send to a device of the document, as a screen's entries
+    // do. Whether a step may send to a device the activity does not switch on is the model's to say, not the reader's:
+    // the remotes with subscreens send a code to any device, and the families that do not take it refuse it in their
+    // check and their build, `stepsOutsideTheActivity`. All of these are of version 2, so no document of version 1
+    // meets this.
     const steps = [
       ...(sequences ?? []).flatMap((one) => one.steps.map((step, j) => ({ step, at: `${what}'s sequence ${one.name}'s step ${j + 1}` }))),
       ...(['start', 'end'] as const).flatMap((when) => (a[when] === undefined ? [] : some(a[when], `${what}'s ${when}`)
         .map((step, j) => ({ step: step as RecipeActivityStep, at: `${what}'s ${when} step ${j + 1}` })))),
     ];
     for (const { step, at } of steps) {
-      if (step !== null && typeof step === 'object' && 'device' in step && typeof step.device === 'string' && !devicesUsed.has(step.device)) {
-        throw new RecipeError(`${at} sends to ${step.device}, which is not one of the activity's devices`);
+      const named = step !== null && typeof step === 'object' && 'device' in step && typeof step.device === 'string';
+      if (named && !devices.some((one) => one.name === step.device)) {
+        throw new RecipeError(`${at} sends to ${step.device}, which is no device of the recipe`);
       }
     }
     const keys = a.keys === undefined ? undefined : keysOf(a.keys, what, version, 'activity');

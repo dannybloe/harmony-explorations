@@ -1025,7 +1025,7 @@ test('on both references a definition fetched again replaces the definition alon
 // Sequences, an activity's own members, and the settings
 // ---------------------------------------------------------------------------------------------------
 
-test('on both references a sequence is added to an activity under the next id, listed with it, and refused with a device its activity does not use or a command its device lacks', () => {
+test('on both references a sequence is added to an activity under the next id, listed with it, and refused with a command its device lacks; a step to a device its activity does not use is written, and the Touch\'s check lists it', () => {
   for (const [model, make] of BOTH) {
     const document = make();
     const before = recipe.sequences(document);
@@ -1036,8 +1036,16 @@ test('on both references a sequence is added to an activity under the next id, l
       id, activity: 'a1', name: 'Late film', steps: [{ device: 'd1', command: 'Mute' }, { pause: 20 }, { device: 'd1', command: 'Mute' }],
     }, model);
     const place = { kind: 'activity', activity: 'a1' };
+    // A step to a device the activity does not use is written on both, as a screen entry sending to one is: the Harmony
+    // One sends it, and the Harmony Touch's check lists it at the step, since its family keeps the activity's devices.
     const unused = document.devices.find((one) => !document.activities[0]!.devices.some((used) => used.device === one.name))!.id!;
-    assert.deepEqual(refused(() => recipe.addSequence(document, 'a1', { name: 'X', steps: [{ device: unused, command: 'Mute' }] })), ['invalid', { kind: 'activity-device', activity: 'a1', device: unused }]);
+    const command = recipe.commands(document, unused)[0]!.name;
+    const outside = kept(document, () => recipe.addSequence(document, 'a1', { name: 'X', steps: [{ device: unused, command }] })).document;
+    const listed = recipe
+      .check(outside)
+      .filter((one) => one.code === 'not-on-this-model' && one.place.kind === 'sequence-step')
+      .map((one) => one.place);
+    assert.deepEqual(listed, model === 'Harmony Touch' ? [{ kind: 'sequence-step', sequence: id, step: 0 }] : [], model);
     assert.deepEqual(refused(() => recipe.addSequence(document, 'a1', { name: 'X', steps: [{ device: 'd1', command: 'Dance' }] })), ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
     assert.deepEqual(refused(() => recipe.addSequence(document, 'a1', { name: 'X', steps: [{ pause: 5 }] })), ['invalid', place]);
     assert.deepEqual(refused(() => recipe.addSequence(added, 'a1', { name: 'Late film', steps: [{ device: 'd1', command: 'Mute' }] })), ['invalid', place]);
@@ -1070,20 +1078,35 @@ test('on both references an activity\'s power order and extra steps are set and 
       ...(model === 'Harmony Touch' ? { opensOn: a1.opensOn ?? 'default' } : {}), powerOrder: 'default', favourites: a1.favourites ?? 'default', start: [], end: 'default',
     }).document;
     assert.deepEqual(back, document, model);
-    // A power order that misses a device, and a step to a device the activity does not use.
+    // A power order that misses a device is refused; a step to a device the activity does not use is written, and the
+    // Harmony Touch's check lists it at the activity, since its family keeps the activity's devices.
     assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { powerOrder: [ids[0]!] })), ['invalid', { kind: 'activity', activity: 'a1' }]);
     const unused = document.devices.find((one) => !a1.devices.some((used) => used.device === one.name))!.id!;
-    assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { start: [{ device: unused, command: 'Mute' }] })), ['invalid', { kind: 'activity-device', activity: 'a1', device: unused }]);
+    const command = recipe.commands(document, unused)[0]!.name;
+    const outside = kept(document, () => recipe.setActivity(document, 'a1', { start: [{ device: unused, command }] })).document;
+    const listed = recipe
+      .check(outside)
+      .filter((one) => one.code === 'not-on-this-model' && /start step 1 sends to/.test(one.message))
+      .map((one) => one.place);
+    assert.deepEqual(listed, model === 'Harmony Touch' ? [{ kind: 'activity', activity: 'a1' }] : [], model);
   }
 });
 
-test('an activity\'s devices changed take its power order along, and a device a step of its still sends to is refused where the step is', () => {
+test('an activity\'s devices changed take its power order along, and a step still sending to a device it no longer uses stays, which the Touch\'s check lists where the step is', () => {
   const document = touchTest();
   // Watch a Blu-ray: the LG TV, the Blu-ray and the Denon, with a sequence sending to the Blu-ray.
   const ordered = recipe.setActivity(document, 'a2', { powerOrder: ['d3', 'd2', 'd1'] }).document;
   const changed = recipe.setActivity(ordered, 'a2', { devices: [{ device: 'd3', roles: ['PlayMovie'] }, { device: 'd1', roles: ['Display'] }, { device: 'd4', roles: [] }] }).document;
   assert.deepEqual(changed.activities[1]!.powerOrder, ['Blu-ray', 'LG TV', 'Plex']);
-  assert.deepEqual(refused(() => recipe.setActivity(document, 'a2', { devices: [{ device: 'd1', roles: ['Display'] }] })), ['invalid', { kind: 'sequence-step', sequence: 's1', step: 0 }]);
+  // The Blu-ray dropped while the sequence still sends to it, at its first and third step: the steps are a person's
+  // and stay, and the Harmony Touch, whose family keeps a step to the activity's devices, has each listed where it is.
+  const dropped = recipe.setActivity(document, 'a2', { devices: [{ device: 'd1', roles: ['Display'] }] }).document;
+  assert.deepEqual(dropped.activities[1]!.sequences, document.activities[1]!.sequences);
+  const listed = recipe
+    .check(dropped)
+    .filter((one) => one.code === 'not-on-this-model' && one.place.kind === 'sequence-step')
+    .map((one) => one.place);
+  assert.deepEqual(listed, [{ kind: 'sequence-step', sequence: 's1', step: 0 }, { kind: 'sequence-step', sequence: 's1', step: 2 }]);
 });
 
 test('on both references the remote\'s settings are set by name and given back, and a name no record can hold is refused', () => {

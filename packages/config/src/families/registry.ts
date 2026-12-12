@@ -69,7 +69,7 @@ export function buildsSequences(family: AnyFamily): boolean {
 
 /**
  * Whether a family's build from a recipe builds an activity's extra steps, version 2's `RecipeActivity.start` and `end`,
- * where each is a command of one of the activity's devices or a pause: the Harmony Touch's documents hold them, and a
+ * where each is a command of a device of the document or a pause: the Harmony Touch's documents hold them, and a
  * compiled family builds them where it states so, `Family.buildsActivitySteps`, the Harmony One's and the Harmony 600,
  * 650 and 700's. A step running a sequence or tuning a channel is another question, which `VERSION_TWO` answers per
  * step. The one place the question is answered, so the

@@ -1,6 +1,6 @@
 /**
- * **An activity's extra steps built on the Harmony 600, 650 and 700**: a pause or a command of one of
- * the activity's devices at its start, and the same at its end, `RecipeActivity.start` and `end`, built where Logitech's
+ * **An activity's extra steps built on the Harmony 600, 650 and 700**: a pause or a command of a device
+ * of the document at its start, and the same at its end, `RecipeActivity.start` and `end`, built where Logitech's
  * compile of a Harmony 650 puts them, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's extra
  * steps", and made of the pieces a sequence is made of, `composeSequenceSends`.
  *
@@ -31,6 +31,11 @@
  *    steps around it. The queue's model
  *    follows that call: a sequence of ten pauses and a command run from the start is 39 in both the model and the built
  *    start, and one of eleven is 42 in the model and refused.
+ * 6. **A step to a device the activity does not use** is built as one to its own devices: a sequence on the screen and
+ *    a step at the start of the setup cut to TV kijken send the Kodi's Stop, the start's step a send list of the
+ *    family's shape sending the one block copy of the record the Kodi's own key sends, and both read back as the
+ *    Kodi's code where the step stands. A screen entry already sends a command of any device of the document, and a
+ *    sequence is a list of codes to the remote, so the check lists nothing for it.
  *
  * **Scope.** Built for the Harmony 650, skin 72, whose reference this is; the Harmony 600 and 700 share the family, its
  * start and its sends, and no compile of theirs holding a step has been read, so the same placement is assumed there.
@@ -55,7 +60,10 @@ import { ComposeError } from '../../../src/support/refusal.ts';
 import { HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE } from '../../../src/container/sections.ts';
 import { HANDLER_TAG_RESUME } from '../../../src/shared/core.ts';
 import { builtConfiguration } from '../../references/built.ts';
-import { referenceBuilt, sharedBuilt, sharedDocument } from '../../references/shared.ts';
+import { FOUR_SLOT_RECIPE_KEYS } from '../../../src/families/harmony-600-650-700/recipekeys.ts';
+import {
+  referenceBuilt, referenceCutTo, referenceDocument, sharedBuilt, sharedDocument,
+} from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -286,5 +294,66 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
   assert.deepEqual(overLimit(long(10)), []);
   const ten = configuration(long(10));
   assert.equal(queueRun(ten, handlers(ten).start)?.peak, 39);
+
+});
+
+test('a sequence on the screen and a step at the start send to a device of the document the activity does not use, as a screen entry does, each sending that device\'s code where the step stands', slow(), () => {
+
+  // The Harmony 650's test setup cut to TV kijken, which switches on the LG TV, the box and the Denon, given a sequence
+  // on its screen sending the Kodi's Stop, a pause and the box's 7, and the Kodi's Stop at its start. The cut keeps the
+  // Kodi since the steps name it, and the activity does not use it: on these remotes a sequence is a list of codes, and
+  // the remote does not ask whose a code is.
+  const whole = referenceDocument('h650-test') as Recipe;
+  const json = structuredClone(referenceCutTo({
+    ...whole,
+    activities: whole.activities.map((one) => (one.name !== 'TV kijken' ? one : {
+      ...one,
+      sequences: [{ name: 'Elders', steps: [{ device: 'Kodi', command: 'Stop' }, { pause: 5 }, { device: 'KPN', command: '7' }] }],
+      screen: [...(one.screen ?? []), { sequence: 'Elders' }],
+      start: [{ device: 'Kodi', command: 'Stop' }],
+    })),
+  }, ['TV kijken'])) as Json;
+  const tv = (json.activities as Json[])[0]!;
+  assert.deepEqual((tv.devices as Json[]).map((one) => one.device), ['LG TV', 'KPN', 'Denon']);
+  assert.ok((json.devices as Json[]).some((one) => one.name === 'Kodi'));
+
+  // The check lists nothing, and the build takes it.
+  const errors = recipe
+    .check(recipe.open(json as Recipe))
+    .filter((one) => one.severity === 'error')
+    .map((one) => one.message);
+  assert.deepEqual(errors, []);
+  const c = configuration(json);
+
+  // The start calls its steps after its inputs and before it switches the Kodi off; the step is a send list of the
+  // family's shape, sending at the Kodi's quantity the one block copy of the record the Kodi's own Stop key sends, as a
+  // step to one of the activity's devices sends its device's.
+  const start = handlers(c).start;
+  assert.deepEqual(rendered(c, start, false).slice(2, 9), [
+    'LG TV.Power=1', 'KPN.Power=1', 'Denon.Power=1', 'LG TV.Input=3', 'Denon.Input=0', 'call *', 'Kodi.Power=0',
+  ]);
+  const kodi = devices(c).find((one) => one.name === 'Kodi')!.group!;
+  const send = c.actionLists()![called(c, called(c, start, 7), 0)]!;
+  assert.deepEqual(send.map((one) => one.opcode), [0x7f, 0x7d, 0x7c]);
+  assert.equal(send[1]!.operand >> 8, kodi);
+  assert.equal(send[2]!.operand, (kodi << 8) | 1);
+  const stopKey = deviceKeypadLists(c, kodi).get(FOUR_SLOT_RECIPE_KEYS.scanOf('Stop')!)!;
+  const own = c.actionLists()![stopKey]!.find((one) => one.opcode === 0x7d)!.operand & 0xff;
+  const copy = send[1]!.operand & 0xff;
+  assert.deepEqual(oneBlockCopy(c, irGroups(c)![kodi]!.addresses, own), { code: copy });
+
+  // Read back by the takeover's reader: the start's step and the screen's sequence each send the Kodi's Stop, and the
+  // sequence then pauses and sends the box's 7, each by the device's group and the number its code spells.
+  const box = devices(c).find((one) => one.name === 'KPN')!.group!;
+  const kodiStop = { device: kodi, number: '77e1a0e9', code: copy };
+  const read = beginTakeover(c).activities.find((one) => one.name === 'TV kijken')!;
+  assert.deepEqual(read.start, [kodiStop]);
+  assert.ok(typeof read.screen !== 'string', 'the activity\'s screen is read');
+  const elders = read.screen.find((one) => one.label === 'Elders');
+  assert.deepEqual(elders?.steps.map((one) => ('pause' in one ? one : { device: one.device, number: one.number })), [
+    { device: kodi, number: '77e1a0e9' },
+    { pause: 5 },
+    { device: box, number: '20ffe817' },
+  ]);
 
 });
