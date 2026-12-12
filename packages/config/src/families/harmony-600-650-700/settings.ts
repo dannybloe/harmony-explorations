@@ -1,11 +1,11 @@
 /**
  * **The Harmony 600, 650 and 700's own settings as a document states them**, `FamilySettings` in
  * `families/settings.ts`: the three MyHarmony offers these models, how long the screen stays lit, the tilt sensor and
- * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers", and the kind of help,
- * `FullHelp`, which MyHarmony does not offer them and Logitech's older software offers the Harmony One and 525, Smart
- * help or Full, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help". A document states them
- * in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of every
- * model alike; `choices` keeps the family's other choices, the look among them.
+ * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers". The kind of help is no
+ * setting: a build of ours makes Smart help, questions about the devices the activity uses, the one kind every compile
+ * of these models holds, `help.ts`. A document states them in `Recipe.settings`, as it states a Harmony Touch's, so
+ * an application asks `settings` and `setSetting` of every model alike; `choices` keeps the family's other choices,
+ * the look among them.
  *
  * **The names are Logitech's**, `GlowTime`, `TiltSensor` and `RemoteAssistant`, as MyHarmony names them: a name of
  * Logitech's where Logitech has one, as a Harmony Touch's settings are named by the rows of its Settings document. The
@@ -33,9 +33,7 @@
  *
  * **What is built.** `RemoteAssistant` switched on builds the Assistant, its screens, chains and gate, `assistant.ts`,
  * on every configuration of ours that holds a device; one of no device builds the off form, for the reason that
- * module's header gives. Full help switched on is not built, which the toolkit and the build say rather than the
- * assembly failing on what it does not have. A setup assembled onto one of Logitech's compiles carries their
- * Assistant, which is why `everyValue` lets that route take every value.
+ * module's header gives. A setup assembled onto one of Logitech's compiles carries their Assistant.
  *
  * **Which architectures**: arch 14, the Harmony 600, 650 and 700, whose wiring is one catalogue, `wiring.ts`.
  */
@@ -45,7 +43,6 @@ import {
   statedSettings,
   yesOrNoRefusal,
   type FamilySettings,
-  type StatedSettingsOptions,
 } from '../settings.ts';
 import {
   ChoiceError,
@@ -59,26 +56,6 @@ import { glowTimeRefusal } from './wiring.ts';
 /** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
 const LONGEST_GLOW_TIME = 0xffff;
 
-/** The yes or no settings whose value on the build does not write yet, the module header: Full help. */
-const ON_WAITS: readonly string[] = ['FullHelp'];
-
-/**
- * The kind of help an activity's Help is, Logitech's Smart help where off: questions about the devices the activity
- * uses, the one kind every compile of these models holds, and the kind a build of ours makes. On, Full help, asking
- * about every device, is not built.
- */
-const FULL_HELP_DEFAULT = false;
-
-/**
- * **The two kinds of help by what each asks about**, since on and off would not say which is which: false Logitech's
- * Smart help, the devices the activity uses, true Full help, every device,
- * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help".
- */
-const HELP_NAMES = [
-  { value: false, name: 'Smart: the activity\'s devices' },
-  { value: true, name: 'Full: every device' },
-];
-
 /**
  * **What the reference leaves open on one of the family's models**: the Harmony 665's own settings are not checked,
  * `reference/remotes/harmony-665/features.md`, "Not checked", where the 600's, the 650's and the 700's are. Said on every
@@ -91,10 +68,9 @@ const DEFAULTS = FOUR_SLOT_CHOICES.settings;
 
 /**
  * **The Harmony 600, 650 and 700's settings as their family states them**: the three rows with the defaults the
- * family's builders use, and the kind of help, Smart by default; the build's own judgement of a value, `glowTimeRefusal`
- * for the light and true or false for the other three; the value not built yet, Full help on; and
- * no row named as not built, since MyHarmony offers these models these three and no other,
- * `reference/remotes/harmony-650/features.md`, and the help a build makes is the Smart kind. No member of the family's choices is
+ * family's builders use; the build's own judgement of a value, `glowTimeRefusal` for the light and true or false for
+ * the other two; every value of each built; and no row named as not built, since MyHarmony offers these models these
+ * three and no other, `reference/remotes/harmony-650/features.md`. No member of the family's choices is
  * named as one the settings set, since the three sit inside its `settings` rather than at the top, where
  * `fourSlotDocumentChoices` refuses them.
  *
@@ -102,9 +78,9 @@ const DEFAULTS = FOUR_SLOT_CHOICES.settings;
  * seconds, the configuration's timer whose duration is how long the screen stays lit, written as 20 and as 10 and timed
  * on a Harmony 650, `reference/config-format/state.md` and `reference/remotes/harmony-650/display.md`; waking when
  * picked up and the Remote Assistant on or off, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony
- * offers"; and the help by what it asks about. **What the reference leaves open is said**, `notKnown`: a light of 0
- * seconds, the module header; the sensor seen on the Harmony 650 alone, `reference/remotes/harmony-600/hardware.md` and
- * the 700's; what Full help shows; and every row on the Harmony 665, whose own settings are not checked.
+ * offers". **What the reference leaves open is said**, `notKnown`: a light of 0 seconds, the module header; the sensor
+ * seen on the Harmony 650 alone, `reference/remotes/harmony-600/hardware.md` and the 700's; and every row on the
+ * Harmony 665, whose own settings are not checked.
  */
 export const FOUR_SLOT_SETTINGS: FamilySettings = {
   rows: [
@@ -143,24 +119,9 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
       unit: { kind: 'on or off' },
       notKnown: NOT_CHECKED_ON_THE_665,
     },
-    {
-      name: 'FullHelp',
-      takes: {
-        kind: 'yes or no',
-        choices: [true, false],
-      },
-      default: FULL_HELP_DEFAULT,
-      label: 'Help',
-      unit: {
-        kind: 'named values',
-        names: HELP_NAMES,
-      },
-      notKnown: `What Full help shows on these models is not known. ${NOT_CHECKED_ON_THE_665}`,
-    },
   ],
   notBuilt: [],
   refusedValue: (name, value) => (name === 'GlowTime' ? glowTimeRefusal(value) : yesOrNoRefusal(name, value)),
-  unbuiltValue: (name, value) => value === true && ON_WAITS.includes(name),
 };
 
 /** The members of the choices' `settings` the document's settings set, refused when the choices state one. */
@@ -200,14 +161,13 @@ export function fourSlotChoicesRefusal(recipe: Recipe, defaults: FourSlotChoices
 /**
  * **What the family's builders compose a document with**: its own choices over `defaults`, `fourSlotDocumentChoices`,
  * with the three wiring settings its remote settings set, each through the family's judgement, `statedSettings`,
- * refusing what the toolkit's check lists. `route` names the build in a refusal; `everyValue` is for a setup assembled
- * onto one of Logitech's compiles, which carries their Assistant.
+ * refusing what the toolkit's check lists. `route` names the build in a refusal. Every value of each setting is built,
+ * so a setup assembled onto one of Logitech's compiles is judged as a build from a document is.
  */
 export function fourSlotRecipeChoices(
   recipe: Recipe,
   defaults: FourSlotChoices,
   route: string,
-  options: StatedSettingsOptions = {},
 ): FourSlotChoices {
 
   const choices = fourSlotDocumentChoices(recipe, defaults);
@@ -216,7 +176,6 @@ export function fourSlotRecipeChoices(
     recipe.model.name,
     recipe.settings,
     route,
-    options,
   );
 
   // Each row's value is of the kind its member holds, the row's `takes` says so and `statedSettings` judged it, which

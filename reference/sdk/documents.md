@@ -57,7 +57,7 @@ interface Recipe {
    * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
    * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
    * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
-   * 650, 665 or 700's four, `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
+   * 650, 665 or 700's three, `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**

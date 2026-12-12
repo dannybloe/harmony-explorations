@@ -4246,9 +4246,9 @@ function remoteSettingsOf(model: RecipeModel, asked: Asked): FamilySettings | un
  *
  * Not built yet, `NotBuiltError`: a setting the remote has that the build does not write yet, such as a Harmony
  * Touch's vibration, `HapticFlag` (a name the remote does not know, `Vibration` among them, is not on this model); a
- * value of a setting the build does not write yet, such as a Harmony One's Remote Assistant at start or a Harmony 650's
- * Full help switched on; and every setting but the default, for a model no family builds for, which `capabilitiesOf`
- * shows by leaving out its `properties.family`.
+ * value of a setting the build does not write yet, such as a Harmony One's Remote Assistant at start; and every
+ * setting but the default, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
+ * `properties.family`.
  */
 export function setSetting(document: Recipe, setting: string, value: number | boolean | string | 'default'): Change {
   changeable(document);
@@ -4710,8 +4710,8 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  *   with white that colour must give, `BackgroundContrast`, the model's while the document states none;
  * * the Harmony One six: `GlowTime`, how long the screen stays lit, `startupAssistant`, `welcomeTour`, `screenSounds`,
  *   `screenSensitivity` and `TwelveHourClock`;
- * * the Harmony 600, 650, 665 and 700 the same four, their family's: MyHarmony's three, `GlowTime`, `TiltSensor` and
- *   `RemoteAssistant`, and the kind of help, `FullHelp`.
+ * * the Harmony 600, 650, 665 and 700 the same three, their family's and MyHarmony's: `GlowTime`, `TiltSensor` and
+ *   `RemoteAssistant`.
  *
  * The keys are those documents carry, Logitech's name where Logitech has one and the family's own where it does not,
  * which is why one model's keys are not written alike; the `label` is what a person reads.

@@ -171,14 +171,12 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   if (!ASSEMBLY_SKINS.has(target.skin) && !ours) {
     throw new AssemblyError(`the assembly takes the ${setup.model.name} on a donor of ours alone, an empty configuration, and this donor is Logitech's`);
   }
-  // The recipe's choices with the wiring settings its remote settings set, `fourSlotRecipeChoices`. Every value a
-  // setting takes is assembled here, since a donor of Logitech's carries the Assistant; the build from a document judges
-  // what a donor of ours cannot hold before it gets here, `fourSlotFromRecipe`.
+  // The recipe's choices with the wiring settings its remote settings set, `fourSlotRecipeChoices`, every value of
+  // each one built on a donor of ours and of Logitech's alike.
   const choices = fourSlotRecipeChoices(
     setup,
     ours ? OUR_FOUR_SLOT_CHOICES : FOUR_SLOT_CHOICES,
     'assembleSetup',
-    { everyValue: true },
   );
 
   if (choices.blendLetters && choices.letters !== 'oxanium') {

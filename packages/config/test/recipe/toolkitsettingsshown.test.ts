@@ -7,7 +7,7 @@
  *
  * * **Each release model answers exactly these settings, by key, label, unit and what is not known**, through the main
  *   entry alone and a document made by the model's name, as an application makes one: the Harmony One six, the Harmony
- *   600, 650, 665 and 700 the same four, their family's, and the Harmony Touch nine. The keys are the ones documents
+ *   600, 650, 665 and 700 the same three, their family's, and the Harmony Touch nine. The keys are the ones documents
  *   already carry and are not renamed; the label is what a person reads.
  * * **The Harmony 300 and 350**, whose family states no settings, answer not built, labels or not, since an empty list
  *   would say what is not known.
@@ -48,7 +48,7 @@ const CLOCK = {
   ],
 };
 
-/** The Harmony 600, 650, 665 and 700's four, their family's, the same on every one of the four models. */
+/** The Harmony 600, 650, 665 and 700's three, their family's, the same on every one of the four models. */
 const NOT_ON_THE_665 = 'The setting is not checked on the Harmony 665.';
 const FOUR_SLOT = [
   {
@@ -69,18 +69,6 @@ const FOUR_SLOT = [
     label: 'Remote Assistant',
     unit: ON_OR_OFF,
     notKnown: NOT_ON_THE_665,
-  },
-  {
-    name: 'FullHelp',
-    label: 'Help',
-    unit: {
-      kind: 'named values',
-      names: [
-        { value: false, name: 'Smart: the activity\'s devices' },
-        { value: true, name: 'Full: every device' },
-      ],
-    },
-    notKnown: `What Full help shows on these models is not known. ${NOT_ON_THE_665}`,
   },
 ];
 
@@ -109,7 +97,7 @@ test('the Harmony One answers its six settings, each with a label and a unit, an
   ]);
 });
 
-test('the Harmony 600, 650, 665 and 700 each answer their family\'s four, with what the reference leaves open said', () => {
+test('the Harmony 600, 650, 665 and 700 each answer their family\'s three, with what the reference leaves open said', () => {
   for (const model of ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700']) {
     assert.deepEqual(shown(model), FOUR_SLOT, model);
   }

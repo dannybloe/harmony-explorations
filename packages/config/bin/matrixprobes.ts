@@ -1679,8 +1679,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
-  'smart-or-full-help-works-as-configured': { ...settingProbe(['FullHelp'], flipped), help: true },
-
   // Favourite channels in an order the base does not hold.
   'favourite-channels-end-up-on-the-remote-in-order-and-tune-their-channe': {
     state(base) {

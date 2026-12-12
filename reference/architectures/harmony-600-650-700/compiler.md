@@ -1084,8 +1084,8 @@ read: none of 82 different configurations of these models, Logitech's compiles a
 remotes alike, asks in an activity's help about a device the activity's start does not use, the three that ask one
 more question than a count of one per input being one setup compiled three times whose input reaches two states,
 both questions about a television the activity uses; and MyHarmony's decompiled client names no setting for the kind
-of help under any spelling of Smart, Full, help type or help mode, nor do its remote settings classes. **Full help is not built**: what its
-screens are, and in which order it asks, would have to be read off a compile with the setting on.
+of help under any spelling of Smart, Full, help type or help mode, nor do its remote settings classes. **A build of ours makes Smart help
+alone**, on every remote; Full help is offered on none.
 
 **Yes counts, per device, the commands that needed sending again**, on every question of every help, an
 activity's and Off's, 464 of 464 on Logitech's 23 compiles for these models: Yes to the first

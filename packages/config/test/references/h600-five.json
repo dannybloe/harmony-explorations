@@ -2405,8 +2405,7 @@
  "settings": {
   "GlowTime": 20,
   "TiltSensor": true,
-  "RemoteAssistant": false,
-  "FullHelp": false
+  "RemoteAssistant": false
  },
  "protocols": [
   {

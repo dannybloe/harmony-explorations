@@ -20,11 +20,10 @@
  * entry was drawn as its circle alone, where the build now puts the key's word on it by default; so that test states
  * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
  * build is the bench file again. **The Harmony 600, 650, 665 and 700 ran before a build gave every activity its Help**,
- * so the test builds those with it left out, `activityHelp` false, and states each document as it was then, without the
- * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name; those with devices ran
- * before a device's identifier was the first of ours plus its number, so each delay variable's name is taken one lower,
- * `IDENTIFIERS_FROM_ZERO`. The Harmony One's two ran before its build gave every activity its own help by default, so
- * the test builds those with it left out too, `BEFORE_ONE_HELP`; a One document states no kind of help. Measured: the
+ * so the test builds those with it left out, `activityHelp` false; those with devices ran before a device's identifier
+ * was the first of ours plus its number, so each delay variable's name is taken one lower, `IDENTIFIERS_FROM_ZERO`. The
+ * Harmony One's two ran before its build gave every activity its own help by default, so the test builds those with it
+ * left out too, `BEFORE_ONE_HELP`. Measured: the
  * Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's test setup in the
  * bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and the Harmony 665's test
  * setup and its empty configuration, both synced. The Harmony
@@ -145,16 +144,15 @@ test('the control: a reference built with another stamp has another fingerprint,
 const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
 
 /**
- * The references a remote ran before a build of the Harmony 600, 650, 665 and 700 gave every activity its Help and
- * before their documents stated the kind of help: built with the help left out, and the setting taken out of the
- * document, which the record of a synced one is made of.
+ * The references a remote ran before a build of the Harmony 600, 650, 665 and 700 gave every activity its Help: built
+ * with the help left out.
  */
 const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright']);
 
 /**
  * The references a Harmony One ran before its build gave every activity its own help by default: built with the help
- * left out. A One document states no kind of help among its settings, so nothing is taken out of it. The empty One
- * holds no activity, so leaving the help out moves no byte of it; it is named because it ran before as well.
+ * left out. The empty One holds no activity, so leaving the help out moves no byte of it; it is named because it ran
+ * before as well.
  */
 const BEFORE_ONE_HELP: ReadonlySet<string> = new Set(['one-empty', 'one-test']);
 
@@ -184,20 +182,6 @@ function identifiersAsRun(bytes: Uint8Array): { bytes: Uint8Array; moved: number
   }
 
   return { bytes: restamped(out), moved };
-
-}
-
-/** `json` as it was before it stated the kind of help: the same document with `FullHelp` taken out of its settings. */
-function withoutHelpKind(json: unknown): unknown {
-
-  const document = json as { settings?: Record<string, unknown> };
-  assert.equal(document.settings?.['FullHelp'], false, 'the reference states Smart help');
-  const { FullHelp: _kind, ...settings } = document.settings ?? {};
-
-  return {
-    ...document,
-    settings,
-  };
 
 }
 
@@ -238,7 +222,6 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     // beside the build's own tests, and the fingerprint above is of the build with it.
     let document: unknown = recipeOf(r.name);
     const beforeHelp = BEFORE_HELP.has(r.name);
-    if (beforeHelp) document = withoutHelpKind(document);
     const asRun = COLOUR_KEYS_AS_RUN[r.name];
     if (asRun !== undefined) {
       const stated = colourKeysBlank(document);

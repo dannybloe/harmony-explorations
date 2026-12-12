@@ -34,8 +34,8 @@
  * **Which questions, in which order**, from the activity's start, `describeActivityHelp`: every device the start
  * switches on, those whose power toggles first, then those switched on by a discrete code, each group in the start's
  * order; then every input the start sets, in its order. **Only the activity's own devices are asked about**, on all 78,
- * which is the help Logitech's manuals call Smart; none asks about a device the activity leaves off, which would be
- * Full, and no compile of these models has Full help to read, `reference/remotes/harmony-650/features.md`.
+ * which is the help Logitech's manuals call Smart, and the only help a build of ours makes,
+ * `reference/remotes/harmony-650/features.md`.
  *
  * **Logitech's compiler asks one question per state an input sets**, "Is the LG TV Screen set to HDMI3?", where the
  * catalogue reaches an input through states of its own. A configuration of ours asks **one question per input**, in the

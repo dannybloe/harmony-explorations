@@ -2900,8 +2900,7 @@
  "settings": {
   "GlowTime": 40,
   "TiltSensor": false,
-  "RemoteAssistant": false,
-  "FullHelp": false
+  "RemoteAssistant": false
  },
  "protocols": [
   {
