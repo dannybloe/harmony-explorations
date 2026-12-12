@@ -3889,9 +3889,9 @@
    "ref": "S90",
    "list": "setup",
    "subject": "Screens",
-   "line": "Each activity and each device can have a background colour of its own on its row",
-   "explain": "The rows of the activity list and of the device list are drawn as boxes in one colour for all activities and one for all devices. A person can give a single activity or device a colour of its own, so a row stands out, for example the television in blue and the receiver in orange.",
-   "checkedBy": "Give two activities and two devices colours of their own; their rows show them and the others keep the chosen colour",
+   "line": "Each button can have a background colour of its own: an activity's row, a device's row, and every command on a screen or a page of the person's own",
+   "explain": "Buttons are drawn as boxes in one colour per kind: one for all activities, one for all devices, one for the commands on a screen. A person can give a single button a colour of its own, so it stands out: the television's row in blue, the receiver's in orange, a Netflix button on an activity's screen in red. The settings screens keep their own colours.",
+   "checkedBy": "Give an activity, a device and two commands on a screen colours of their own; those buttons show them and the others keep the chosen colour",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
