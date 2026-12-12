@@ -105,6 +105,8 @@ function readOffOnce(c: Container): { walks: Record<OneScreenSet, ScreenWalk[]>;
       'activity menu': numbersOf(menu.screen.screens),
       'device lists': numbersOf(lists.screen.screens),
       clock: clock.calls,
+      // No compile of Logitech's holds the Remote Assistant without the tour, the only form this set numbers.
+      assistant: [],
     },
   };
 }

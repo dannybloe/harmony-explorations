@@ -1,13 +1,15 @@
 /**
  * **The Harmony One's own settings as a document states them**, `FamilySettings` in `families/settings.ts`: how long
- * the screen stays lit, whether the Remote Assistant greets the remote at start, whether the configuration keeps the
- * welcome tour and the Assistant at all, whether the remote starts with its screen's sounds on, and the colour behind
+ * the screen stays lit, whether the Remote Assistant greets the remote at start, whether it asks after each activity
+ * starts, whether the configuration keeps the welcome tour, whether the remote starts with its screen's sounds on, and
+ * the colour behind
  * everything the screens draw, `BackgroundColour`, the one taking a colour, `FamilySettings.colours`. A document states
  * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
  * every model alike; `choices` keeps the family's other choices, the look among them.
  *
  * **What the build does with them.** The family's builders compose with one object of choices, `OneChoices`, which
- * holds them as `screenLightSeconds`, `startupAssistant`, `welcomeTour` and `screenSounds`, because every builder from
+ * holds them as `screenLightSeconds`, `startupAssistant`, `activityAssistant`, `welcomeTour` and `screenSounds`, because
+ * every builder from
  * the empty configuration to the composed look reads them there. So a build reads the document's choices,
  * `oneDocumentChoices`, and sets them from its settings, `oneSettingChoices`, both in `oneRecipeChoices`. A document never states them
  * in `choices`: there each is a choice the family does not make, refused as any other name it does not know, by the one
@@ -17,15 +19,19 @@
  * stays lit, because it is the same setting: on both, how many seconds the screen stays lit is the duration of a timer
  * the configuration holds, so an application shows one setting under one name across
  * those models. The range is each family's own: a One's light is refused at 0, which none of Logitech's compiles holds.
- * Logitech's service offers the One no setting at all, `reference/remotes/harmony-one/features.md`, so the other two
+ * Logitech's service offers the One no setting at all, `reference/remotes/harmony-one/features.md`, so the others
  * have no name of Logitech's and keep the family's own: the Assistant at start here is a step of the configuration's
- * start, and the tour a set of screens kept or left out, neither of which is the 600 family's `RemoteAssistant`, whose
- * off leaves the Assistant out of every place it is reached from. A Harmony Touch's `ScreenTimeout` is not the screen
+ * start, the Assistant after an activity starts a step of each activity's start, `activityAssistant`, which Logitech's
+ * compiles switch with the one at start on one variable and ours switch each on its own, and the tour a set of screens
+ * kept or left out, none of which is the 600 family's `RemoteAssistant`, whose off leaves the Assistant out of every
+ * place it is reached from. A Harmony Touch's `ScreenTimeout` is not the screen
  * light: it puts the whole remote to sleep, off USB power alone, and its lock screen takes half of it.
  *
  * **What is not built.** A build from a document starts from the empty configuration of ours, which holds no welcome
- * tour and no Remote Assistant, so either switched on is not built. A setup composed onto one of Logitech's compiles
- * keeps theirs where the setting says so, which is why `everyValue` lets that route take both.
+ * tour, so the tour switched on is not built: its eleven screens draw pictures of Logitech's that ours has no drawing
+ * of. The Remote Assistant is built either way, at start, `emptynumbering.ts`, and after each activity starts,
+ * `activityassistant.ts`. A setup composed onto one of Logitech's compiles keeps theirs where the setting says so,
+ * which is why `everyValue` lets that route take both.
  *
  * **Which architectures**: arch 12, the Harmony One alone.
  */
@@ -50,6 +56,10 @@ import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
 import { oneTourScreenModes } from './tourscreens.ts';
 import { ONE_SENSITIVITY_LEVELS, oneFixedClockHours } from './fixedscreens.ts';
 import { describeOneWiring } from './wiring.ts';
+import { oneActivitiesAsk } from './activityassistant.ts';
+import { activityBindings } from '../../inventory/activities.ts';
+import { describeOneCasePrograms } from './caseprograms.ts';
+import { ScreenRecordError } from '../../compose/screenrecords.ts';
 
 /** The longest screen light a timer holds, the firmware clamping its duration to sixteen bits. */
 const LONGEST_SCREEN_LIGHT = 0xffff;
@@ -58,6 +68,7 @@ const LONGEST_SCREEN_LIGHT = 0xffff;
 const ONE_SETTING_CHOICES = {
   GlowTime: 'screenLightSeconds',
   startupAssistant: 'startupAssistant',
+  activityAssistant: 'activityAssistant',
   welcomeTour: 'welcomeTour',
   screenSounds: 'screenSounds',
   screenSensitivity: 'screenSensitivity',
@@ -131,21 +142,21 @@ function backgroundRefusal(value: unknown): string | undefined {
 
 }
 
-/** The yes or no settings whose value on the build does not write yet, the module header: the Assistant and the tour. */
-const ON_WAITS: readonly string[] = ['startupAssistant', 'welcomeTour'];
+/** The yes or no settings whose value on the build does not write yet, the module header: the tour. */
+const ON_WAITS: readonly string[] = ['welcomeTour'];
 
 /**
- * **The Harmony One's settings as its family states them**: the six rows, each with the default the family's builders
+ * **The Harmony One's settings as its family states them**: the seven rows, each with the default the family's builders
  * use, `ONE_CHOICES`, so a document stating none builds as it did; the build's own judgement of a value,
- * `screenLightRefusal` for the light, `sensitivityRefusal` for the level and true or false for the four switches; the
- * values not built yet, the Assistant at start or the tour switched on; and the members of `OneChoices` they set, which
- * a document never states among its choices.
+ * `screenLightRefusal` for the light, `sensitivityRefusal` for the level and true or false for the five switches; the
+ * value not built yet, the tour switched on; and the members of `OneChoices` they set, which a document never states
+ * among its choices.
  *
  * **How each is shown**, `SettingShown`, every label and unit as `reference/remotes/harmony-one/features.md`,
  * "Settings, and where each lives", states the setting: the screen light in seconds, a light raised to 60 having stayed
- * lit about 60 seconds, `hardware.md`; the Assistant at start, the tour, which Options calls the Tutorial, and the
- * screen sounds on or off; the sensitivity by the names of Options' five levels; and the clock as 12 or 24 hours.
- * Nothing of the six is left unknown by the reference, so none says `notKnown`. **The screen's sounds**,
+ * lit about 60 seconds, `hardware.md`; the Assistant at start and after an activity starts, the tour, which Options
+ * calls the Tutorial, and the screen sounds on or off; the sensitivity by the names of Options' five levels; and the clock as 12 or 24 hours.
+ * Nothing of the seven is left unknown by the reference, so none says `notKnown`. **The screen's sounds**,
  * `screenSounds`, are set at every start, since the firmware keeps them in its data memory and nothing of them in flash,
  * `reference/remotes/harmony-one/features.md`: on, as Logitech's start list sets them, or off, a start as silent as
  * Options' row leaves the remote, `OneWiringSettings.screenSounds`. The name is the family's own, Logitech's service
@@ -178,6 +189,16 @@ export const ONE_SETTINGS: FamilySettings = {
       },
       default: ONE_CHOICES.startupAssistant,
       label: 'Remote Assistant at start',
+      unit: { kind: 'on or off' },
+    },
+    {
+      name: 'activityAssistant',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: ONE_CHOICES.activityAssistant,
+      label: 'Remote Assistant after an activity starts',
       unit: { kind: 'on or off' },
     },
     {
@@ -283,9 +304,12 @@ export function oneSettingChoices(
  * * `GlowTime`, the duration of the screen light pair's first timer, `oneScreenLightTimer`, which is the timer a build
  *   sets from the setting;
  * * `startupAssistant`, true where the start's ladder tests the Assistant's variable and the variable starts below
- *   the value hiding it, `oneStartupVariables`: false on a configuration with no ladder, as every build from a
- *   document and one of Logitech's nineteen compiles are, and on one whose Assistant starts hidden, as a setup composed
- *   with the setting off is;
+ *   the value hiding it, `oneStartupVariables`: false on a configuration with no ladder, as a build from a document with
+ *   the setting off and one of Logitech's nineteen compiles are, and on one whose Assistant starts hidden, as a setup
+ *   composed with the setting off is;
+ * * `activityAssistant`, true where an activity's start reaches a ladder on the same variable, the one Options' row
+ *   writes where no start ladder tests it, and the variable starts below the value hiding it, `oneActivitiesAsk`; left
+ *   out where the configuration holds no activity, as four of the nineteen hold none;
  * * `welcomeTour`, whether the configuration keeps the tour's screens, `oneTourScreenModes`, left out where those
  *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds;
  * * `screenSounds`, whether the start opens the sound gate, and `screenSensitivity`, the level the start sends the touch
@@ -305,6 +329,14 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
   const assistant = oneStartupVariables(c).assistant;
   const first = assistant === undefined ? undefined : stateRecords(c)?.[assistant]?.first;
   out['startupAssistant'] = first !== undefined && first < ASSISTANT_HIDDEN;
+
+  // The check after an activity starts, on the same variable, which Options' row writes where the welcome's ladder
+  // does not test it: read where the configuration holds an activity, and left out where it holds none.
+  const variable = assistant ?? oneAssistantToggle(c);
+  const holdsActivity = activityBindings(c).length > 0;
+  const asks = variable !== undefined && oneActivitiesAsk(c, variable) === true;
+  const shown = variable === undefined ? undefined : stateRecords(c)?.[variable]?.first;
+  if (holdsActivity) out['activityAssistant'] = asks && shown !== undefined && shown < ASSISTANT_HIDDEN;
 
   // The tour's screens are found by their look and words; a configuration whose screens do not read is not judged.
   try {
@@ -333,6 +365,21 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
   }
 
   return out;
+
+}
+
+/**
+ * The variable Options' "Turn Remote Assistant" row writes, its value map's, or undefined where the configuration holds
+ * no such row or its value maps do not read as the One's.
+ */
+function oneAssistantToggle(c: Container): number | undefined {
+
+  try {
+    return describeOneCasePrograms(c, takeApart(c)).spec.assistant?.variable;
+  } catch (error) {
+    if (error instanceof ScreenRecordError) return undefined;
+    throw error;
+  }
 
 }
 

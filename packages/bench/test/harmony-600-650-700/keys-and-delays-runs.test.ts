@@ -91,15 +91,16 @@ import * as lab from '@freeharmony-sdk/lab';
 import type { Run } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
-  PREAMBLE,
   asWalked,
   builtOf,
+  choicesOf,
   documentOf,
   framesInSteps,
   framesOfStep,
   heardCodes,
   heardNames,
   loggedFrames,
+  PREAMBLE,
   runOf,
   walkedCodes,
   type WalkedCodes,
@@ -287,11 +288,11 @@ test('the document is the one the unit held before with a delay after an input c
     assert.equal(after.devices[denon]!.timing?.['inputDelay'], 4000);
     assert.equal(before.devices[denon]!.timing?.['inputDelay'], undefined);
     assert.deepEqual(after.activities[tv]!.sequences, [SEQUENCE]);
-    assert.deepEqual(after.activities[tv]!.keys, [{
+    assert.deepEqual(choicesOf(after, 'activities', tv), [{
       key: 'ChannelUp',
       action: { sequence: 'Twice Mute' },
     }]);
-    assert.deepEqual(after.devices[kpn]!.keys, [{
+    assert.deepEqual(choicesOf(after, 'devices', kpn), [{
       key: 'ChannelUp',
       action: { nothing: true },
     }]);

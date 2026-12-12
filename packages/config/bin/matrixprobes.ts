@@ -1743,7 +1743,7 @@ export const PROBES: Readonly<Record<string, Probe>> = {
 
   'the-motion-sensor-on-or-off-works': settingProbe(['TiltSensor', 'AccelFlag'], flipped),
 
-  'the-remote-assistant-on-or-off-works': { ...settingProbe(['RemoteAssistant', 'startupAssistant'], flipped), help: true },
+  'the-remote-assistant-on-or-off-works': { ...settingProbe(['RemoteAssistant', 'activityAssistant', 'startupAssistant'], flipped), help: true },
 
   'screen-sounds-on-or-off-work': settingProbe(['screenSounds'], flipped),
 
@@ -1792,6 +1792,4 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
     'a step names its device the same way inside the activity and outside it, so the bytes tell the two apart only by the device; the tests of sequences and steps on the Harmony One and the Harmony 650 hold it',
-  'devices-switch-off-in-the-configured-order':
-    'no document field states an order to switch devices off in; a start and All Off switch them off in one list for the whole remote',
 };

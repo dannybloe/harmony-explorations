@@ -46,6 +46,7 @@ import {
   sequenceRefusals,
   unwrittenFavourites,
 } from './setup.ts';
+import { channelStepRefusals } from './channels.ts';
 import { unreadLettersRefusal } from './spelling.ts';
 
 /** Why a place of a screen cannot draw a label, in the words its builder refuses it with; undefined where it can. */
@@ -464,9 +465,18 @@ export function screenRefusalSteps(family: ScreenBuildParts): readonly RefusalSt
     // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the
     // action queue, by the model the queue's rail runs.
     { refused: (recipe) => sequenceRefusals(recipe, sends) },
+    // A channel an activity's step tunes that the remote cannot send, or through a device whose channel tuning the
+    // number sender cannot hold, before the queue's model counts what the channel sends.
+    { refused: (recipe, _skin, catalogue) => channelStepRefusals(recipe, catalogue) },
     // The same rails for an activity's extra steps: a pause too long, and steps too many for the action queue
     // once the start or the leave list runs them.
-    { refused: (recipe) => activityStepRefusals(recipe, { sends, activityStart }) },
+    {
+      refused: (recipe, _skin, catalogue) => activityStepRefusals(
+        recipe,
+        { sends, activityStart },
+        catalogue,
+      ),
+    },
     // A tuning of how a command is sent the composer cannot build, or a lead in a sequence's copy would not carry.
     { refused: (recipe, _skin, catalogue) => commandSendingRefusals(recipe, catalogue, family) },
     // A device's delay or repeat count stated past what the family takes: before its power, whose

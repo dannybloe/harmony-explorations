@@ -12,10 +12,15 @@
  * resolved ones: a person's change to a device's own key changes no activity, because an activity and device mode are
  * two maps of the same keypad, authored separately, `reference/how-a-harmony-works.md`.
  *
- * **What a family does not state is resolve.** Putting the document's choices over the defaults, each entry marked
- * default or chosen, is the same work on every model, so it is written once, here, `resolveMaps`, over the four
- * members; the build and the questions both call it, so what an application is shown is what is built. A member on
- * each family would be a second copy of the same overlay.
+ * **A default map is worked out once, and then it is the document's.** A button keeps what it was given until the
+ * person changes it, so the toolkit writes a device's whole map into the document when the device is added, and an
+ * activity's when the activity is made, `workedOutMaps`; a person asks for it again by resetting the keys. Nothing works
+ * a key out after that: a command taken away, a catalogue entry changed or a device joining an activity moves no key.
+ *
+ * **What a family does not state is resolve.** Reading the document's maps, each entry marked as the worked out one or
+ * not, is the same work on every model, so it is written once, here, `resolveMaps`, over the four members; the build and
+ * the questions both call it, so what an application is shown is what is built. A key the document leaves out does
+ * nothing. A member on each family would be a second copy of the same reading.
  *
  * **Everything is in words and names**, never in a family's own numbers: a key by Logitech's word for it, as the
  * model's drawing names it (`VolumeMute`, `Number1`, `SwipeUp`), a command by its name in the device's definition, a
@@ -211,10 +216,13 @@ export interface MapChoice {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Resolve: the defaults and the document's choices together, once for every family
+// Worked out once, then read: the family's defaults and the document's maps
 // ---------------------------------------------------------------------------------------------------
 
-/** One place and press of an owner's map as the remote will have it: what it does, and whether that is the default. */
+/**
+ * One place and press of an owner's map as the remote will have it: what it does, and whether that is what the family
+ * works out for it.
+ */
 export interface ResolvedKey {
   readonly key: string;
   readonly surface: MapSurface;
@@ -222,7 +230,10 @@ export interface ResolvedKey {
   /** A command of any device of the document, a sequence, or nothing where the place is unbound. */
   readonly action: RecipeKeyAction;
   readonly label?: string;
-  /** True where the family derived it, false where the document chose it. */
+  /**
+   * True where it does what the family works out for the place, which a reset of the owner's keys writes, false where
+   * the document states otherwise. A label goes with a press that does what was worked out, since it is the family's.
+   */
   readonly isDefault: boolean;
 }
 
@@ -261,34 +272,33 @@ export interface ResolvedMaps {
  */
 export const binds = (place: MapPlace, owner: 'device' | 'activity'): boolean => place.boundBy === 'both' || place.boundBy === owner;
 
-/**
- * Every place and press an owner binds, the document's choice where it states one and the default otherwise. A
- * choice on a place the model does not have, or for a press the place lacks, is not here: it is a problem of the
- * document, which the toolkit's check lists, and it builds nothing.
- */
-function resolveKeys(
-  places: readonly MapPlace[], owner: 'device' | 'activity', chosen: readonly RecipeKey[] | undefined,
+/** Every place and press an owner binds, with the family's default for it: a command of a device, or nothing. */
+function workedOutKeys(
+  places: readonly MapPlace[],
+  owner: 'device' | 'activity',
   defaults: readonly ActivityMapBinding[],
 ): ResolvedKey[] {
+
   const out: ResolvedKey[] = [];
+
   for (const place of places) {
     if (!binds(place, owner)) continue;
+
     for (const press of place.presses) {
-      const choice = (chosen ?? []).find((one) => one.key === place.key && (one.press ?? 'short') === press);
-      if (choice !== undefined) {
-        out.push({ key: place.key, surface: place.surface, press, action: choice.action, isDefault: false });
-        continue;
-      }
       const bound = defaults.find((one) => one.key === place.key && one.press === press);
       out.push({
-        key: place.key, surface: place.surface, press,
+        key: place.key,
+        surface: place.surface,
+        press,
         action: bound === undefined ? { nothing: true } : { device: bound.device, command: bound.command },
         ...(bound?.label === undefined ? {} : { label: bound.label }),
         isDefault: true,
       });
     }
   }
+
   return out;
+
 }
 
 /** A device's default screen as resolved entries: its own commands, by the device's name. */
@@ -297,21 +307,23 @@ function deviceScreen(name: string, entries: readonly DeviceMapEntry[]): MapScre
 }
 
 /**
- * **A document's maps as the remote will have them**: every place of every owner with what it does, the document's
- * choices over the family's defaults, each marked default or chosen, and every screen list. What the build reads and
- * what the questions answer, so an application is shown what is built.
+ * **The maps a family works out for a document's owners**: every place and press each device and activity binds, with
+ * what the family's defaults put there, a command or nothing, and every screen list as the document states it or the
+ * family derives it. What the toolkit writes into a document when a device is added or an activity made, and when a
+ * person resets an owner's keys; and what `resolveMaps` holds the document's maps against to say which keys do what
+ * was worked out. Never what a key does: that is the document's, `resolveMaps`.
  *
  * `catalogue` serves each device's definition, the document's carried ones first, `carriedCatalogue`. An activity is
  * derived from its devices' default maps, never their resolved ones, as the module docstring says. Refused, as a
  * `RecipeError`, where an activity names a device the document does not hold, since there is no map to derive from.
  *
- * **One device whose commands cannot be read fails the whole resolve**, with whatever the family's `commands` throws
- * for it, deliberately: the answer is meant to be what is built, and a build of that document fails on the same
- * device, so maps for the rest would show a remote that no build makes. And an activity using the device would have
- * to be left out or derived without it, either of which answers something other than the document says. An
- * application wanting the other devices' maps fixes or removes that device first, as the check tells it to.
+ * **One device whose commands cannot be read fails the whole answer**, with whatever the family's `commands` throws
+ * for it, deliberately: a build of that document fails on the same device, so maps for the rest would show a remote
+ * that no build makes. And an activity using the device would have to be left out or derived without it, either of
+ * which answers something other than the document says. An application wanting the other devices' maps fixes or
+ * removes that device first, as the check tells it to.
  */
-export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, catalogue: CatalogueSource): ResolvedMaps {
+export function workedOutMaps(maps: FamilyMaps, skin: number, document: Recipe, catalogue: CatalogueSource): ResolvedMaps {
   const places = maps.places(skin);
   // Each device's commands and default map once, since every activity that uses a device reads the same.
   const views = new Map<string, MapDeviceView>();
@@ -339,7 +351,7 @@ export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, ca
     return {
       ...(device.id === undefined ? {} : { id: device.id }),
       name: device.name,
-      keys: resolveKeys(places, 'device', device.keys, defaults),
+      keys: workedOutKeys(places, 'device', defaults),
       screen: device.screen === undefined
         ? { items: deviceScreen(device.name, map.screen), isDefault: true }
         : { items: device.screen, isDefault: false },
@@ -350,7 +362,7 @@ export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, ca
     return {
       ...(activity.id === undefined ? {} : { id: activity.id }),
       name: activity.name,
-      keys: resolveKeys(places, 'activity', activity.keys, map.keys),
+      keys: workedOutKeys(places, 'activity', map.keys),
       screen: activity.screen === undefined
         ? { items: map.screen, isDefault: true }
         // A sequence of version 1, stated with its steps where it sits, is shown by its name, as one of version 2 is.
@@ -358,4 +370,138 @@ export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, ca
     };
   });
   return { devices, activities };
+}
+
+/**
+ * **A document's maps as the remote will have them**: every place of every owner with what the document states it
+ * does, and nothing where it states nothing for the place, each marked as what was worked out or not, and every screen
+ * list. What the build reads and what the questions answer, so an application is shown what is built. The family's
+ * defaults only mark a key, `workedOutMaps`; they never put a command on one.
+ *
+ * Refused as `workedOutMaps` refuses, since the marks are read off it.
+ */
+export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, catalogue: CatalogueSource): ResolvedMaps {
+  return documentMaps(document, maps.places(skin), workedOutMaps(maps, skin, document, catalogue));
+}
+
+/** Whether two actions of a key do the same: the same device's same command, the same sequence, or both nothing. */
+export function sameAction(a: RecipeKeyAction, b: RecipeKeyAction): boolean {
+
+  if ('device' in a) return 'device' in b && a.device === b.device && a.command === b.command;
+  if ('sequence' in a) return 'sequence' in b && a.sequence === b.sequence;
+
+  return 'nothing' in b;
+
+}
+
+/**
+ * The document's key for a place and press of an owner, where it states one: a short press where it names none.
+ */
+function statedKey(keys: readonly RecipeKey[] | undefined, key: string, press: RecipePress): RecipeKey | undefined {
+  return (keys ?? []).find((one) => one.key === key && (one.press ?? 'short') === press);
+}
+
+/**
+ * Whether the document states a place at all: a place a person may choose, `MapPlace.built`. A place the remote binds
+ * on its own, a key beside a screen, is answered as the family works it out, since no document can state it.
+ */
+function stated(places: readonly MapPlace[], key: string): boolean {
+  return places.find((one) => one.key === key)?.built !== false;
+}
+
+/**
+ * **The document's keys read over what was worked out for it**, `workedOut`, an answer of `workedOutMaps` or of a
+ * builder that works a model's keys out by building, `RecipeKeyBuilder.workedOut`: each owner's place and press as the
+ * document states it, nothing where it states nothing, marked as what was worked out where it does the same, with the
+ * family's label then. A place no document states, `MapPlace.built` false, keeps what was worked out. A key the
+ * document states on a place or a press the model does not have is not here: it is a problem of the document, which
+ * the toolkit's check lists, and it builds nothing. Screens and the places no press can state are the worked out
+ * answer's.
+ */
+export function documentMaps(document: Recipe, places: readonly MapPlace[], workedOut: ResolvedMaps): ResolvedMaps {
+
+  const read = (owner: ResolvedOwner, keys: readonly RecipeKey[] | undefined): ResolvedOwner => ({
+    ...owner,
+    keys: owner.keys.map((one): ResolvedKey => {
+      if (!stated(places, one.key)) return one;
+
+      const chosen = statedKey(keys, one.key, one.press)?.action ?? { nothing: true };
+      if (sameAction(chosen, one.action)) return one;
+
+      const { label: _label, ...rest } = one;
+      return {
+        ...rest,
+        action: chosen,
+        isDefault: false,
+      };
+    }),
+  });
+
+  return {
+    devices: workedOut.devices.map((owner, at) => read(owner, document.devices[at]?.keys)),
+    activities: workedOut.activities.map((owner, at) => read(owner, document.activities[at]?.keys)),
+  };
+
+}
+
+/**
+ * **What a document's keys ask of a build whose composers lay keys out by the family's rules**, the Harmony One's, the
+ * Harmony 600, 650 and 700's and the Harmony 300 and 350's: the document with each owner's keys turned into what the
+ * composers must change of the layout they make, `workedOut`, so that every key ends as the document states it. A key
+ * that states what was worked out for it is already that, and asks nothing; a key that states otherwise is asked for as
+ * stated; and a key the document leaves out, which does nothing, is asked to do nothing where the layout binds it. A key
+ * on a place the model does not have, or that no document states, is passed on as stated, for the build to refuse as
+ * it refuses any choice it cannot make.
+ *
+ * So the build reads the document's maps and nothing else for what a key does: the layout the composers make is where
+ * they start, and is never what a key ends up doing.
+ */
+export function keysOverLayout(document: Recipe, places: readonly MapPlace[], workedOut: ResolvedMaps): Recipe {
+
+  const asked = (owner: ResolvedOwner | undefined, keys: readonly RecipeKey[] | undefined): readonly RecipeKey[] | undefined => {
+
+    // The worked out press of a key the document states, where the model has it and a document may state it.
+    const layoutOf = (key: RecipeKey): ResolvedKey | undefined => (owner?.keys ?? [])
+      .find((one) => one.key === key.key && one.press === (key.press ?? 'short') && stated(places, one.key));
+
+    // In the document's order, which the build composes a key's sequence in: every key that states something else
+    // than the layout, or that the layout has no press for.
+    const out: RecipeKey[] = (keys ?? []).filter((key) => {
+      const laid = layoutOf(key);
+      return laid === undefined || !sameAction(key.action, laid.action);
+    });
+
+    // Then each press the layout binds and the document leaves out, which does nothing.
+    for (const one of owner?.keys ?? []) {
+      if (!stated(places, one.key) || 'nothing' in one.action) continue;
+      if (statedKey(keys, one.key, one.press) !== undefined) continue;
+
+      out.push({
+        key: one.key,
+        ...(one.press === 'short' ? {} : { press: one.press }),
+        action: { nothing: true },
+      });
+    }
+
+    return out.length === 0 ? undefined : out;
+
+  };
+
+  const devices = document.devices.map((device, at) => {
+    const { keys: _keys, ...rest } = device;
+    const keys = asked(workedOut.devices[at], device.keys);
+    return keys === undefined ? rest : { ...rest, keys };
+  });
+  const activities = document.activities.map((activity, at) => {
+    const { keys: _keys, ...rest } = activity;
+    const keys = asked(workedOut.activities[at], activity.keys);
+    return keys === undefined ? rest : { ...rest, keys };
+  });
+
+  return {
+    ...document,
+    devices,
+    activities,
+  };
+
 }

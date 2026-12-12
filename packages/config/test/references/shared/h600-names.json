@@ -517,7 +517,291 @@
      }
     ]
    },
-   "name": "Television"
+   "name": "Television",
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Television",
+      "command": "Home"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Television",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Television",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Television",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Television",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Television",
+      "command": "."
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Television",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Television",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Television",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Television",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Television",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Television",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Television",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Television",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Television",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Television",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Television",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Television",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Television",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Television",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Television",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Television",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Television",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Television",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Television",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Television",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Television",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Television",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Television",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Television",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Television",
+      "command": "OK"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Television",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Television",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "id": "d2",
@@ -1078,7 +1362,292 @@
       "keycode": "G:PanasonicV2 48 Bit:()(0x400401004E4F)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Plasma",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Plasma",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Plasma",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Plasma",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Plasma",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Plasma",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Plasma",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "device": "Plasma",
+      "command": "ChapterPrev"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Plasma",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Plasma",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Plasma",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Plasma",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Plasma",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Plasma",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Plasma",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Plasma",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Plasma",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Plasma",
+      "command": "ChapterNext"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Plasma",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Plasma",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Plasma",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Plasma",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Plasma",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Plasma",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Plasma",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Plasma",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Plasma",
+      "command": "OK"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Plasma",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "id": "d3",
@@ -1705,7 +2274,286 @@
       "keycode": "G:Sharp 48 Bit 2:()(0x2A4C0280E86A)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Denon",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Denon",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Denon",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Denon",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "device": "Denon",
+      "command": "SkipBack"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Denon",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Denon",
+      "command": "PageUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Denon",
+      "command": "PageDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Denon",
+      "command": "TuneUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Denon",
+      "command": "TuneDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Denon",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Denon",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Denon",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Denon",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Denon",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Denon",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Denon",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Denon",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Denon",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Denon",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Denon",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Denon",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Denon",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Denon",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "id": "d4",
@@ -1899,7 +2747,288 @@
       "keycode": "G:Toshiba 32 Bit:(0x20FF708F)(Repeat)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "KPN",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "KPN",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "KPN",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "KPN",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "KPN",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "KPN",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "KPN",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "KPN",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "KPN",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "KPN",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "KPN",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "KPN",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "KPN",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "KPN",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "KPN",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "KPN",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "KPN",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "KPN",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "KPN",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "KPN",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "KPN",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "KPN",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "KPN",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "KPN",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "KPN",
+      "command": "Select"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "KPN",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "id": "d5",
@@ -2179,7 +3308,291 @@
      }
     ]
    },
-   "name": "Vidéo"
+   "name": "Vidéo",
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Vidéo",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   }
  ],
  "activities": [
@@ -2254,6 +3667,291 @@
       }
      ]
     }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "KPN",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "KPN",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "KPN",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "KPN",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "KPN",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "KPN",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "KPN",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "KPN",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "KPN",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "KPN",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "KPN",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "KPN",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "KPN",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "KPN",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "KPN",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "KPN",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "KPN",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "KPN",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "KPN",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "KPN",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "KPN",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "KPN",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "KPN",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "KPN",
+      "command": "Select"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "KPN",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
    ]
   },
   {
@@ -2280,6 +3978,292 @@
     {
      "device": "Vidéo",
      "command": "Sleep"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
     }
    ]
   },
@@ -2308,6 +4292,292 @@
      "device": "Vidéo",
      "command": "Sleep"
     }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
    ]
   },
   {
@@ -2335,6 +4605,292 @@
      "device": "Vidéo",
      "command": "Sleep"
     }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
    ]
   },
   {
@@ -2361,6 +4917,292 @@
     {
      "device": "Vidéo",
      "command": "Sleep"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
     }
    ]
   },
@@ -2407,6 +5249,292 @@
       }
      ]
     }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Television",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Television",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Television",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    }
    ]
   },
   {
@@ -2447,6 +5575,292 @@
     {
      "device": "Vidéo",
      "command": "Sleep"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Vidéo",
+      "command": "Menu"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Vidéo",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "Red",
+     "action": {
+      "device": "Vidéo",
+      "command": "Red"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Vidéo",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Vidéo",
+      "command": "7"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Vidéo",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Vidéo",
+      "command": "0"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Vidéo",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Vidéo",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Vidéo",
+      "command": "1"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Yellow",
+     "action": {
+      "device": "Vidéo",
+      "command": "Yellow"
+     }
+    },
+    {
+     "key": "Blue",
+     "action": {
+      "device": "Vidéo",
+      "command": "Blue"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Vidéo",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Vidéo",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Vidéo",
+      "command": "6"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Vidéo",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Vidéo",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Vidéo",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Vidéo",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Vidéo",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Vidéo",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Vidéo",
+      "command": "2"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Vidéo",
+      "command": "5"
+     }
+    },
+    {
+     "key": "Green",
+     "action": {
+      "device": "Vidéo",
+      "command": "Green"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Vidéo",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Vidéo",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Vidéo",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
     }
    ]
   }

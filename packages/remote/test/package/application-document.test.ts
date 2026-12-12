@@ -377,15 +377,17 @@ for (const one of CASES) {
     // The name is all the document says of its model, which is the case this test is for.
     assert.deepEqual(document.model, { name: one.model });
 
-    // What it was given is in it: every device, the activity, and the one key chosen.
+    // What it was given is in it: every device, the activity, and the key chosen, stated in its owner's whole map,
+    // which the toolkit wrote when the owner was made.
     assert.equal(recipe.devices(document).length, one.devices.length);
     assert.equal(recipe.activities(document).length, 1);
 
-    const chosen = [...document.devices, ...document.activities].flatMap((owner) => {
-      return owner.keys ?? [];
-    });
+    const owner = one.key.inDeviceMode === undefined
+      ? document.activities[0]!
+      : document.devices.find((device) => device.name === one.key.inDeviceMode)!;
+    const chosen = (owner.keys ?? []).filter((key) => key.key === one.key.key && key.press === undefined);
 
-    assert.equal(chosen.length, 1);
+    assert.deepEqual(chosen.map((key) => key.action), [{ device: one.key.device, command: one.key.command }]);
 
     const errors = recipe
       .check(document)

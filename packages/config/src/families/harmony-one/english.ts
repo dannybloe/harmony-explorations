@@ -148,4 +148,6 @@ export const ONE_ENGLISH: OneWords = {
   ],
   assistantWelcome: ['Welcome to your remote.'],
   assistantDevicesOff: ['Ensure all your devices are', 'off.  If any devices are still on,', 'press "Help" now.'],
+  assistantSetUp: ['The remote has now set up', 'your system for this Activity.'],
+  assistantHelpNow: ['If any devices are not set up', 'correctly, press "Help" now.'],
 };

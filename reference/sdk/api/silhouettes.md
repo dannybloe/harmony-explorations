@@ -705,6 +705,8 @@ const SCAN_SOURCES = {
   't-880-keys-u': 'read by the key page on a unit, each key asked by name, and Glow in its free pressing',
   't-880pro-keys-u': "read by the key page on a contributor's unit, each key asked by name and confirmed in a "
     + 'second pass',
+  't-one-runs-u': 'seen on the spare remote pressing the key in a run on a configuration of ours, its code the '
+    + 'only one that, in that build, reaches what the remote did',
 } as const
 ```
 

@@ -86,7 +86,7 @@ const TOUCH_TYPES = [
 /** The document toolkit, `recipe` on the main entry: the names that exist at run time. */
 const RECIPE_VALUES = [
   'ChangeRefused', 'LEARNED_POWER_ON_DELAY_MS', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands',
-  'commandsToTeach', 'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
+  'commandsToTeach', 'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'resetKeys', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setLook', 'setScreen', 'setSequence',
   'setSetting', 'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];

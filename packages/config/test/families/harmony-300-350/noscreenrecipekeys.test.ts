@@ -37,7 +37,8 @@ import { require_, skipUnless } from '@freeharmony-sdk/lab';
 
 // Our letters and pictures are drawn from the font and icon files the Node resources supply.
 import '../../../src/support/resources.node.ts';
-import { beginTakeover, buildFromRecipe, ComposeError, type Container, devices, parse, payloadOf } from '../../../src/node.ts';
+import { beginTakeover, buildFromRecipe, ComposeError, type Container, devices, parse, payloadOf, type Recipe } from '../../../src/node.ts';
+import { onAnotherModel } from '../../references/shared.ts';
 import { deviceOwnKeys } from '../../../src/families/harmony-300-350/devices.ts';
 
 const BUILT_AT = '2026-11-09T12:00:00';
@@ -45,26 +46,45 @@ const BUILT_AT = '2026-11-09T12:00:00';
 type Json = Record<string, unknown>;
 
 /**
+ * An owner's whole map with `chosen` standing over it: each key and press chosen replaces the map's entry for it where
+ * the map states one, and comes after the rest where it does not, since a key is stated once.
+ */
+function over(map: readonly Json[] | undefined, chosen: readonly Json[]): Json[] {
+  const at = (one: Json): string => `${one.key}/${one.press ?? 'short'}`;
+  const given = new Map(chosen.map((one) => [at(one), one]));
+  return [
+    ...(map ?? []).map((one) => given.get(at(one)) ?? one),
+    ...chosen.filter((one) => !(map ?? []).some((each) => at(each) === at(one))),
+  ];
+}
+
+/**
  * Our Harmony 350 test setup, with `keys` stated on the devices named; on another model where given, its favourite
  * channels cut to the four keys the European Harmony 300 has for them.
  */
 function setup(keys: Readonly<Record<string, readonly Json[]>>, model?: Json): Json {
 
-  const json = JSON.parse(readFileSync(new URL('../../references/h350-test.json', import.meta.url), 'utf8')) as Json;
-  const devicesOf = json.devices as Json[];
+  const read = JSON.parse(readFileSync(new URL('../../references/h350-test.json', import.meta.url), 'utf8')) as Json;
+  const json = model === undefined
+    ? read
+    : JSON.parse(JSON.stringify(onAnotherModel({ ...read, favourites: fourChannels(read) } as unknown as Recipe, model as unknown as Recipe['model']))) as Json;
 
-  for (const one of devicesOf) {
+  for (const one of json.devices as Json[]) {
     const stated = keys[one.name as string];
-    if (stated !== undefined) one.keys = stated;
+    if (stated !== undefined) one.keys = over(one.keys as Json[] | undefined, stated);
   }
 
-  if (model === undefined) return json;
-
-  const favourites = (json.favourites as Json[]).map((one) => ({ ...one, channels: (one.channels as string[]).slice(0, 4) }));
-
-  return { ...json, model, favourites };
+  return json;
 
 }
+
+/** The setup's favourite channels cut to the four keys the European Harmony 300 has for them. */
+function fourChannels(json: Json): Json[] {
+
+  return (json.favourites as Json[]).map((one) => ({ ...one, channels: (one.channels as string[]).slice(0, 4) }));
+
+}
+
 
 /** The configuration a document builds, as bytes. */
 function bytesOf(json: Json): Uint8Array {

@@ -85,6 +85,8 @@ import {
   ChangeRefused,
   check as checkDocument,
   keyNames,
+  keys as keyAnswers,
+  resetKeys,
   setKey,
   setScreen,
   type DeviceId,
@@ -395,10 +397,12 @@ export function copyOnto(
   }).document;
 
   const fresh = added.devices[added.devices.length - 1]!;
+  // The whole map `addDevice` worked out stays, as a device added gets it; the entry's layout is laid over it.
   const device: RecipeDevice = {
     id: fresh.id!,
     name: fresh.name,
     ...content,
+    ...(fresh.keys === undefined ? {} : { keys: fresh.keys }),
   };
 
   const next = finished({ ...added, devices: [...added.devices.slice(0, -1), device] }, whole);
@@ -458,7 +462,7 @@ export function putOnShelf(
   const content = contentOf(now);
   const protocols = protocolsOf(content, document.protocols ?? []);
   const base = options.entry;
-  const own = ownLayout(now);
+  const own = ownLayout(document, now);
   const layouts = base?.layouts === undefined && own.keys === undefined && own.screen === undefined
     ? undefined
     : { ...base?.layouts, [document.model.name]: own };
@@ -885,9 +889,15 @@ function swappedIn(
 
   const device = now.id!;
   const content = placed(document, entry.device, device);
+  // Of the device's own map, the keys the person arranged go across, each stated otherwise than the old device's rules
+  // work it out; the rest is worked out for the new content when the layout is laid, `layingOut`.
+  const worked = workedOutPresses(document, now);
+  const arranged = (now.keys ?? []).filter((one) => !worked.has(`${one.key}/${one.press ?? 'short'}`));
+  const { keys: _keys, ...placeKept } = placeOf(now);
   const replaced = {
-    ...placeOf(now),
+    ...placeKept,
     ...content,
+    ...(arranged.length === 0 ? {} : { keys: arranged }),
   } as RecipeDevice;
 
   const devices = document.devices.map((one) => (one.id === device ? replaced : one));
@@ -895,7 +905,32 @@ function swappedIn(
   const { protocols: _protocols, ...rest } = document;
   const next = finished({ ...rest, devices, ...(protocols.length === 0 ? {} : { protocols }) }, { kind: 'device', device });
 
+  // An entry with no layout lays none: the map is the new content's worked out, the person's arrangement over it.
+  if (entry.layouts === undefined) return { document: withWorkedOutMap(next, device, arranged) };
+
   return layingOut(next, device, entry, kept);
+
+}
+
+/**
+ * `document` with its device's own map worked out by the model's rules, `kept` standing over it where it states a key
+ * and after it where the rules have no such press; as it was where the map cannot be worked out.
+ */
+function withWorkedOutMap(document: Recipe, device: DeviceId, kept: readonly RecipeKey[]): Recipe {
+
+  const now = deviceOf(document, device);
+  const worked = workedOutKeysOf(document, now);
+  if (worked === undefined) return document;
+
+  const same = (a: RecipeKey, b: RecipeKey): boolean => a.key === b.key && (a.press ?? 'short') === (b.press ?? 'short');
+  const keys = [
+    ...worked.map((one) => kept.find((each) => same(each, one)) ?? one),
+    ...kept.filter((each) => !worked.some((one) => same(each, one))),
+  ];
+  const { keys: _keys, ...rest } = now;
+  const changed: RecipeDevice = { ...rest, ...(keys.length === 0 ? {} : { keys }) };
+
+  return finished({ ...document, devices: document.devices.map((one) => (one.id === device ? changed : one)) }, { kind: 'device', device });
 
 }
 
@@ -914,11 +949,11 @@ function arrangedIn(document: Recipe, device: RecipeDevice, entry: Entry): LaidK
   const note = device.copiedFrom;
   const asCopied = note?.asCopied !== undefined
     && note.entry === entry.id
-    && sideOf(device, document.protocols ?? [], ownLayout(device))?.version === note.asCopied;
+    && sideOf(device, document.protocols ?? [], ownLayout(document, device))?.version === note.asCopied;
 
   if (asCopied) return [];
 
-  const keys = (device.keys ?? []).some((one) => layoutAction(one, device.name) !== undefined);
+  const keys = ownLayout(document, device).keys !== undefined;
 
   return [
     ...(keys ? ['keys' as const] : []),
@@ -973,14 +1008,19 @@ function protocolsNamedBy(
 
 /**
  * **A document's device's own layout in device mode**, `Layout`, as the document states it: each key its own map gives
- * one of the device's commands or nothing, in the order of the keys' words and presses, so two documents stating the
- * same choices state the same layout; and its screen where the document states one, the entries of its own commands.
- * A key or a screen entry naming another device of the document is the document's and left out. A device's map says
- * nothing about activities, `reference/how-a-harmony-works.md`, and none of an activity's keys is read.
+ * one of the device's commands or nothing **otherwise than its model's rules work it out**, the person's arrangement,
+ * in the order of the keys' words and presses, so two documents stating the same choices state the same layout; and its
+ * screen where the document states one, the entries of its own commands. A key stating what the rules work out is the
+ * rules' to give again on whichever document the layout is laid, as a device added there gets it, so it is no part of
+ * the layout; where the document's keys cannot be asked, a device without its definition, every key is. A key or a
+ * screen entry naming another device of the document is the document's and left out. A device's map says nothing about
+ * activities, `reference/how-a-harmony-works.md`, and none of an activity's keys is read.
  */
-function ownLayout(device: RecipeDevice): Layout {
+function ownLayout(document: Recipe, device: RecipeDevice): Layout {
 
+  const worked = workedOutPresses(document, device);
   const keys = (device.keys ?? [])
+    .filter((one) => !worked.has(`${one.key}/${one.press ?? 'short'}`))
     .flatMap((one): LayoutKey[] => {
       const action = layoutAction(one, device.name);
       return action === undefined ? [] : [{ key: one.key, ...(one.press === undefined || one.press === 'short' ? {} : { press: one.press }), action }];
@@ -999,6 +1039,44 @@ function ownLayout(device: RecipeDevice): Layout {
     ...(keys.length === 0 ? {} : { keys }),
     ...(screen === undefined ? {} : { screen }),
   };
+
+}
+
+/**
+ * The keys of a document's device as its model's rules work them out, a reset of its map, `resetKeys`, or undefined
+ * where they cannot be, a model whose family works out none or a device whose commands cannot be read.
+ */
+function workedOutKeysOf(document: Recipe, device: RecipeDevice): readonly RecipeKey[] | undefined {
+
+  if (device.id === undefined) return undefined;
+  const id = device.id;
+
+  try {
+    return deviceOf(resetKeys(document, { device: id }).document, id).keys ?? [];
+  } catch (error) {
+    if (error instanceof RecipeError || error instanceof ArchiveError || error instanceof NotBuiltError) return undefined;
+    throw error;
+  }
+
+}
+
+/**
+ * The presses of a document's device, by `key/press`, that state what its model's rules work out, the questions' mark,
+ * `KeyAnswer`: none where they cannot be asked, a device with no id or no definition, or a model whose family works out
+ * no key.
+ */
+function workedOutPresses(document: Recipe, device: RecipeDevice): Set<string> {
+
+  if (device.id === undefined) return new Set();
+
+  try {
+    return new Set(keyAnswers(document, { device: device.id }).flatMap((one) => one.presses
+      .filter((press) => press.isDefault)
+      .map((press) => `${one.key}/${press.press}`)));
+  } catch (error) {
+    if (error instanceof RecipeError || error instanceof ArchiveError || error instanceof ChangeRefused || error instanceof NotBuiltError) return new Set();
+    throw error;
+  }
 
 }
 
@@ -1107,13 +1185,20 @@ function layingOut(
   const now = deviceOf(document, device);
   const others = (now.keys ?? []).filter((one) => keepKeys || layoutAction(one, now.name) === undefined);
   const { keys: _keys, screen: _screen, ...rest } = now;
+  // The device's map starts from what its model's rules work out, as a device added gets it, with the keys the document
+  // keeps over it: every key it states where its keys are kept, and otherwise a key giving another device's command;
+  // where the map cannot be worked out, from those alone.
   const cleared: RecipeDevice = {
     ...rest,
     ...(others.length === 0 ? {} : { keys: others }),
     ...(keepScreen && now.screen !== undefined ? { screen: now.screen } : {}),
   };
 
-  let next = finished({ ...document, devices: document.devices.map((one) => (one.id === device ? cleared : one)) }, { kind: 'device', device });
+  let next = withWorkedOutMap(
+    finished({ ...document, devices: document.devices.map((one) => (one.id === device ? cleared : one)) }, { kind: 'device', device }),
+    device,
+    others,
+  );
   const keysLeft: LayoutKey[] = [];
 
   for (const key of keepKeys ? [] : layout.keys ?? []) {
@@ -1177,7 +1262,7 @@ function noting(
   const now = deviceOf(document, device);
   const asCopied = entry.layouts === undefined || kept.length > 0
     ? undefined
-    : sideOf(now, document.protocols ?? [], ownLayout(now))?.version;
+    : sideOf(now, document.protocols ?? [], ownLayout(document, now))?.version;
   const noted: RecipeDevice = {
     ...now,
     copiedFrom: {
@@ -1354,7 +1439,7 @@ export function compare(
   // it; otherwise its content against the version, which said it all.
   const unchangedHere = note.asCopied === undefined
     ? sideOf(now, held)!.version === note.version
-    : sideOf(now, held, ownLayout(now))!.version === note.asCopied;
+    : sideOf(now, held, ownLayout(document, now))!.version === note.asCopied;
   const unchangedThere = entry.version === note.version
     || (note.asCopied !== undefined && entry.layouts !== undefined && theirs.version === note.asCopied);
 
@@ -1384,8 +1469,8 @@ function changedByTaking(document: Recipe, now: RecipeDevice, entry: Entry): boo
 
   const swapped = swappedIn(document, now, entry, arrangedIn(document, now, entry)).document;
   const taken = deviceOf(swapped, now.id);
-  const after = sideOf(taken, swapped.protocols ?? [], ownLayout(taken));
-  const before = sideOf(now, document.protocols ?? [], ownLayout(now));
+  const after = sideOf(taken, swapped.protocols ?? [], ownLayout(swapped, taken));
+  const before = sideOf(now, document.protocols ?? [], ownLayout(document, now));
 
   return after?.version !== before?.version;
 
@@ -1406,9 +1491,10 @@ function heldAgainst(document: Recipe, now: RecipeDevice, entry: Entry): { reado
     return { ...(mine === undefined ? {} : { mine }), theirs: sideOfEntry(entry) };
   }
 
-  const laid = deviceOf(swappedIn(document, now, entry).document, now.id);
-  const mine = sideOf(now, held, ownLayout(now));
-  const theirs = sideOfEntry(entry, ownLayout(laid));
+  const swapped = swappedIn(document, now, entry).document;
+  const laid = deviceOf(swapped, now.id);
+  const mine = sideOf(now, held, ownLayout(document, now));
+  const theirs = sideOfEntry(entry, ownLayout(swapped, laid));
 
   return { ...(mine === undefined ? {} : { mine }), theirs };
 

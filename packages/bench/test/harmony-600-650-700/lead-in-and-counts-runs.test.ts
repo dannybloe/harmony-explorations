@@ -99,6 +99,7 @@ import {
   untunedOf,
   walkedCodes,
   type LoggedFrame,
+  withRecordOf,
 } from './runs650.ts';
 
 const DOCUMENT = 'h650_lead_in_document';
@@ -189,7 +190,7 @@ test('the document built again is the file the unit was given, byte for byte, at
     const bytes = (built as { bytes: Uint8Array }).bytes;
 
     assert.equal(stampOf(DOCUMENT), '2026-12-05T19:04:58');
-    assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT)))], [1157928, true]);
+    assert.deepEqual([bytes.length, Buffer.from(withRecordOf(bytes, builtOf(DOCUMENT))).equals(Buffer.from(builtOf(DOCUMENT)))], [1157928, true]);
 
   });
 

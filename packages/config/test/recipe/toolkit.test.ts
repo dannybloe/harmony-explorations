@@ -45,12 +45,14 @@ const NOT_BUILT: readonly string[] = ['setLook'];
  * attention mark, `markAttention` and `clearAttention` among them, `toolkitattention.test.ts`, and a device's favourite
  * channels, `favourites` and `setFavourites`, `toolkitfavourites.test.ts`, and a screen's subscreens, `addSubscreen`,
  * `setSubscreen`, `moveEntry` and `removeSubscreen`, `toolkitsubscreens.test.ts`, and a device made of learned commands,
- * `learnedDevice` and `commandsToTeach`, `learneddevice.test.ts`.
+ * `learnedDevice` and `commandsToTeach`, `learneddevice.test.ts`, and the whole maps the toolkit writes and resets,
+ * `resetKeys`, `toolkitwholemaps.test.ts`.
  */
 const BUILT = [
   'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands', 'commandsToTeach',
   'create', 'devices', 'favourites', 'inputs', 'key',
-  'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
+  'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'resetKeys',
+  'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting',
   'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];
@@ -172,6 +174,13 @@ const TIMING = {
  * and its protocol. The power is stated since a build composes every device with one, and the check lists a device
  * whose power it does not take.
  */
+/**
+ * The protocol the made up devices' codes are written in, as the One's test setup carries it from the catalogue: a
+ * device's whole map is worked out from its commands when it is added, which reads each code through its protocol.
+ */
+const SONY = (JSON.parse(readFileSync(new URL('../references/one-test.json', import.meta.url), 'utf8')) as { protocols: Json[] })
+  .protocols.find((one) => one['name'] === 'Sony 12 Bit')!;
+
 const carried = (entry: string): {
   source: string; entry: string;
   definition: { record: Json; commands: { name: string; keycode: string }[] }; protocols: Json[];
@@ -186,13 +195,21 @@ const carried = (entry: string): {
       inputs: { type: 0, list: [{ name: 'HDMI 1', commands: ['InputHdmi1'] }] },
     },
     commands: [
-      { name: 'VolumeUp', keycode: 'G:NEC 32 Bit:()(0x1)():3' },
-      { name: 'VolumeDown', keycode: 'G:NEC 32 Bit:()(0x2)():3' },
-      { name: 'InputHdmi1', keycode: 'G:NEC 32 Bit:()(0x3)():3' },
+      { name: 'VolumeUp', keycode: 'G:Sony 12 Bit:()(0x112)():3' },
+      { name: 'VolumeDown', keycode: 'G:Sony 12 Bit:()(0x113)():3' },
+      { name: 'InputHdmi1', keycode: 'G:Sony 12 Bit:()(0x125)():3' },
     ],
   },
-  protocols: [{ name: 'NEC 32 Bit' }],
+  protocols: [SONY],
 });
+
+/** The whole map in device mode a made up device is given on the Harmony One: its volume keys, and nothing elsewhere. */
+const madeUpKeys = (name: string): Json[] => recipe.keyNames(recipe.create(ONE))
+  .filter((one) => one.boundBy === 'both')
+  .map((one) => ({
+    key: one.key,
+    action: one.key === 'VolumeUp' || one.key === 'VolumeDown' ? { device: name, command: one.key } : { nothing: true },
+  }));
 
 const ONE = { name: 'Harmony One', skin: 54 };
 
@@ -278,7 +295,7 @@ test('a device is added last with its definition and its protocols, under the ne
   const first = recipe.addDevice(fresh, { name: 'Television', device: carried('Made/TV') });
   assert.equal(JSON.stringify(fresh), before);
   assert.deepEqual(first.effects, []);
-  // The definition kept with the source it was fetched from.
+  // The definition kept with the source it was fetched from, and the device's whole map in device mode.
   assert.deepEqual(first.document.devices, [{
     id: 'd1',
     name: 'Television',
@@ -287,12 +304,13 @@ test('a device is added last with its definition and its protocols, under the ne
       ...carried('Made/TV').definition,
       source: 'made up',
     },
+    keys: madeUpKeys('Television'),
   }]);
-  assert.deepEqual(first.document.protocols, [{ name: 'NEC 32 Bit' }]);
+  assert.deepEqual(first.document.protocols, [SONY]);
   const second = recipe.addDevice(first.document, { name: 'Receiver', device: carried('Made/AVR') }).document;
   assert.deepEqual(second.devices.map((one) => [one.id, one.name, one.device]), [['d1', 'Television', 'Made/TV'], ['d2', 'Receiver', 'Made/AVR']]);
   // The protocol both devices name is carried once.
-  assert.deepEqual(second.protocols, [{ name: 'NEC 32 Bit' }]);
+  assert.deepEqual(second.protocols, [SONY]);
   assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(second))), second);
   assert.deepEqual(recipe.devices(second), [
     {
@@ -386,9 +404,11 @@ test('a device is refused under a name taken, with no name, with no definition, 
 
 test('an activity is added last by its devices\' ids, written under their names, and listed back by their ids', () => {
   const document = small();
+  // Its whole map is written with it: the receiver's volume keys, by its role, and nothing elsewhere.
   assert.deepEqual(document.activities, [{
     id: 'a1', name: 'Watch TV', type: 'WatchTV',
     devices: [{ device: 'Television', input: 'HDMI 1', roles: ['Display'] }, { device: 'Receiver', roles: ['Volume'] }],
+    keys: madeUpKeys('Receiver'),
   }]);
   assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(document))), document);
   assert.deepEqual(recipe.activities(document), [{
@@ -422,21 +442,27 @@ test('a key\'s choice is stated in its owner\'s map, replaced by the next, and g
   const document = small();
   const key = { owner: { activity: 'a1' }, key: 'VolumeUp' } as const;
   const chosen = recipe.setKey(document, key, { device: 'd1', command: 'VolumeUp' }).document;
-  // The activity's map and nothing else: the choice names the device as the recipe does, by its name.
-  assert.deepEqual(chosen.activities[0]!.keys, [{ key: 'VolumeUp', action: { device: 'Television', command: 'VolumeUp' } }]);
+  // The activity's map and nothing else, the key where it stood: the choice names the device as the recipe does, by its name.
+  type Keyed = { readonly key: string };
+  const keyed = <T extends Keyed>(keys: readonly T[] | undefined, name: string): T[] => (keys ?? []).filter((one) => one.key === name);
+  const others = <T extends Keyed>(keys: readonly T[] | undefined, ...names: string[]): T[] => (keys ?? []).filter((one) => !names.includes(one.key));
+  assert.deepEqual(keyed(chosen.activities[0]!.keys, 'VolumeUp'), [{ key: 'VolumeUp', action: { device: 'Television', command: 'VolumeUp' } }]);
+  assert.deepEqual(others(chosen.activities[0]!.keys, 'VolumeUp'), others(document.activities[0]!.keys, 'VolumeUp'));
+  assert.deepEqual(chosen.activities[0]!.keys!.map((one) => one.key), document.activities[0]!.keys!.map((one) => one.key));
   assert.deepEqual(chosen.devices, document.devices);
   assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(chosen))), chosen);
   // A second choice for the same key replaces the first, and one for another key stands beside it.
   const again = recipe.setKey(chosen, key, { nothing: true }).document;
-  assert.deepEqual(again.activities[0]!.keys, [{ key: 'VolumeUp', action: { nothing: true } }]);
-  const both = recipe.setKey(again, { owner: { activity: 'a1' }, key: 'VolumeDown' }, { device: 'd2', command: 'VolumeDown' }).document;
-  assert.deepEqual(both.activities[0]!.keys!.map((one) => one.key), ['VolumeUp', 'VolumeDown']);
-  // Given back one at a time, the document is the one before any choice, with no empty field left behind.
+  assert.deepEqual(keyed(again.activities[0]!.keys, 'VolumeUp'), [{ key: 'VolumeUp', action: { nothing: true } }]);
+  const both = recipe.setKey(again, { owner: { activity: 'a1' }, key: 'VolumeDown' }, { device: 'd1', command: 'VolumeDown' }).document;
+  assert.deepEqual(keyed(both.activities[0]!.keys, 'VolumeDown'), [{ key: 'VolumeDown', action: { device: 'Television', command: 'VolumeDown' } }]);
+  assert.deepEqual(keyed(both.activities[0]!.keys, 'VolumeUp'), [{ key: 'VolumeUp', action: { nothing: true } }]);
+  // Given back one at a time, each key does what the family works out again, so the document is the one before any choice.
   const back = recipe.setKey(recipe.setKey(both, key, 'default').document, { owner: { activity: 'a1' }, key: 'VolumeDown' }, 'default').document;
   assert.deepEqual(back, document);
   // A device's own map takes a command of another device: the receiver's volume on the television's volume key.
   const mode = recipe.setKey(document, { owner: { device: 'd1' }, key: 'VolumeUp' }, { device: 'd2', command: 'VolumeUp' }).document;
-  assert.deepEqual(mode.devices[0]!.keys, [{ key: 'VolumeUp', action: { device: 'Receiver', command: 'VolumeUp' } }]);
+  assert.deepEqual(keyed(mode.devices[0]!.keys, 'VolumeUp'), [{ key: 'VolumeUp', action: { device: 'Receiver', command: 'VolumeUp' } }]);
   assert.deepEqual(mode.activities, document.activities);
 });
 
@@ -464,7 +490,10 @@ test('a key\'s choice is refused for an owner, a device, a command or a sequence
   assert.deepEqual(refused(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'Dance' }, { nothing: true })), ['unknown', { kind: 'key', owner: { device: 'd1' }, key: 'Dance' }]);
   assert.throws(() => recipe.setKey(other, { owner: { activity: 'a1' }, key: 'VolumeUp' }, { nothing: true }),
     (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350');
-  assert.equal('keys' in recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, 'default').document.devices[0]!, false);
+  // Given back, the key does what the family works out for it, which on these models is read off a build, and that
+  // needs the device's definition: refused as the questions are without it.
+  assert.throws(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, 'default'),
+    (error: unknown) => error instanceof RecipeError && /carries no definition/.test(error.message));
   // A device that carries no definition takes any command's name, since nothing here can say otherwise: the
   // build, which is given a catalogue, is where that one is refused.
   const bare = recipe.open({ ...least(), model: ONE });
@@ -493,8 +522,8 @@ test('the keys of a document\'s model are its family\'s places as data, 44 on th
   assert.ok(remote.every((one) => typeof one.why === 'string' && one.why.length > 0));
   // Each built place is a key setKey takes, in an activity's map and in a device's own, and none is a number.
   for (const { key: name } of bound) {
-    assert.deepEqual(recipe.setKey(document, { owner: { activity: 'a1' }, key: name }, { nothing: true }).document.activities[0]!.keys, [{ key: name, action: { nothing: true } }]);
-    assert.deepEqual(recipe.setKey(document, { owner: { device: 'd1' }, key: name }, { nothing: true }).document.devices[0]!.keys, [{ key: name, action: { nothing: true } }]);
+    assert.deepEqual(recipe.setKey(document, { owner: { activity: 'a1' }, key: name }, { nothing: true }).document.activities[0]!.keys!.find((one) => one.key === name), { key: name, action: { nothing: true } });
+    assert.deepEqual(recipe.setKey(document, { owner: { device: 'd1' }, key: name }, { nothing: true }).document.devices[0]!.keys!.find((one) => one.key === name), { key: name, action: { nothing: true } });
   }
   // The control: the places no map binds are listed, and setKey refuses each.
   for (const { key: name } of remote) {
@@ -583,7 +612,8 @@ test('the check lists every problem with its place and code, and a document with
   assert.deepEqual(onA650({ key: 'ScreenUpperLeft' }), [['error', 'unknown-key', { kind: 'key', owner: { device: 'd1' }, key: 'ScreenUpperLeft' }]]);
   assert.deepEqual(onA650(), []);
   // Two devices and two activities under one name: the later one of each is the problem.
-  assert.deepEqual(codes(damaged((json) => { json.devices[1]!['name'] = 'Television'; (json.activities[0]!['devices'] as Json[])[1]!['device'] = 'Television'; json.activities[0]!['devices'] = [(json.activities[0]!['devices'] as Json[])[0]]; })),
+  // The keys naming the receiver are taken out with it, since a key naming a device no longer there is a problem of its own.
+  assert.deepEqual(codes(damaged((json) => { json.devices[1]!['name'] = 'Television'; delete json.devices[1]!['keys']; delete json.activities[0]!['keys']; (json.activities[0]!['devices'] as Json[])[1]!['device'] = 'Television'; json.activities[0]!['devices'] = [(json.activities[0]!['devices'] as Json[])[0]]; })),
     [['error', 'name-taken', { kind: 'device', device: 'd2' }]]);
   assert.deepEqual(codes(damaged((json) => { json.activities.push({ ...json.activities[0]!, id: 'a2' }); })),
     [['error', 'name-taken', { kind: 'activity', activity: 'a2' }]]);
@@ -1011,7 +1041,8 @@ test('what uses a device is every place that names it, and removing it settles e
   const change = recipe.remove(document, { device: 'd1' });
   // The effects are the same places, in the same order, and what happened to each.
   assert.deepEqual(change.effects.map((one) => one.place), places);
-  assert.deepEqual(change.effects.map((one) => one.effect), ['removed', 'changed', 'changed', 'removed', 'changed', 'removed', 'removed', 'removed', 'removed', 'changed']);
+  // A key that sent its command stays in its map, doing nothing, so it is changed rather than removed.
+  assert.deepEqual(change.effects.map((one) => one.effect), ['changed', 'changed', 'changed', 'removed', 'changed', 'removed', 'removed', 'changed', 'removed', 'changed']);
   // Each names the television, but the entry that ran the sequence gone with it, which names the sequence.
   for (const one of change.effects.filter((each) => each.place.kind !== 'screen-item' || each.place.item !== 3)) assert.match(one.message, /Television/);
   assert.equal(change.effects[6]!.message, 'activity Watch TV\'s screen entry 4, which runs Alone, goes with that sequence');
@@ -1023,13 +1054,13 @@ test('what uses a device is every place that names it, and removing it settles e
   // as it was.
   assert.equal(mentions(change.document, 'Television'), 1);
   assert.equal(mentions({ ...change.document, activities: change.document.activities.map(({ attention: _, ...rest }) => rest) }, 'Television'), 0);
-  assert.deepEqual(change.document.devices, [{ id: 'd2', name: 'Receiver', device: 'Made/AVR' }]);
+  assert.deepEqual(change.document.devices, [{ id: 'd2', name: 'Receiver', device: 'Made/AVR', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }]);
   assert.deepEqual(change.document.activities[0], {
     id: 'a1', name: 'Watch TV', type: 'WatchTV', devices: [{ device: 'Receiver', roles: ['Volume'] }],
     // The sequence with a step of the receiver's keeps it and its pause; the one left with a pause alone is gone, and
     // so is its entry.
     screen: [{ device: 'Receiver', command: 'Dolby' }, { sequence: 'Both' }],
-    keys: [{ key: 'VolumeDown', action: { device: 'Receiver', command: 'VolumeDown' } }],
+    keys: [{ key: 'VolumeUp', action: { nothing: true } }, { key: 'VolumeDown', action: { device: 'Receiver', command: 'VolumeDown' } }],
     sequences: [{ id: 's1', name: 'Both', steps: [{ pause: 5 }, { device: 'Receiver', command: 'Dolby' }] }],
     attention: change.document.activities[0]!.attention,
   });
@@ -1046,14 +1077,14 @@ test('what uses a device is every place that names it, and removing it settles e
   assert.deepEqual(without.effects, []);
   // The protocol definition that came with it goes with it, so the document is the one before it was added, but for
   // the highest device id given, which it keeps: d3 is not given again, and the next device added is d4.
-  assert.deepEqual(unused.protocols, [{ name: 'NEC 32 Bit' }]);
+  assert.deepEqual(unused.protocols, [SONY]);
   assert.deepEqual(without.document, { ...document, highestIds: { device: 3 } });
   assert.equal(recipe.addDevice(without.document, { name: 'Player', device: carried('Made/BD') }).document.devices[2]!.id, 'd4');
   // The control: the same addition on the document before d3 was given takes d3.
   assert.equal(recipe.addDevice(document, { name: 'Player', device: carried('Made/BD') }).document.devices[2]!.id, 'd3');
   // A definition a device that stays is written in stays, and goes with the last device written in it.
   const one = recipe.remove(small(), { device: 'd1' }).document;
-  assert.deepEqual(one.protocols, [{ name: 'NEC 32 Bit' }]);
+  assert.deepEqual(one.protocols, [SONY]);
   assert.equal('protocols' in recipe.remove(one, { device: 'd2' }).document, false);
   // One the document held for no device of its own is left alone.
   const held = recipe.open({ ...least(), protocols: [{ name: 'Sony 12 Bit' }] });

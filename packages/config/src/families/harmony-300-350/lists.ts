@@ -35,7 +35,7 @@ import { ACCUMULATOR_LOAD_OPCODE } from '../../infrared/ir.ts';
 import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { callingList } from '../../shared/devices.ts';
-import { NUMBER_SENDER_RECORD_LENGTH, NUMBER_SENDER_TABLE_LENGTH } from '../../container/tables.ts';
+import { NUMBER_SENDER_BAND, NUMBER_SENDER_RECORD_LENGTH, NUMBER_SENDER_TABLE_LENGTH } from '../../container/tables.ts';
 import { KEY_TIMERS, POWER_RESETS } from './keys.ts';
 
 /**
@@ -44,9 +44,10 @@ import { KEY_TIMERS, POWER_RESETS } from './keys.ts';
  * this, four in the lab and another owner's archive; `noscreenfavourites.test.ts` holds it on the second compile and
  * on the Harmony 300's, and it was heard sending the channel on a unit. `actions.ts` names `0xF3` as the hand over to
  * base slot 14 from the other families' images; which slot this image's handler reaches is not read here, and the
- * record it sends through is raw slot 11's. Moved here from `favourites.ts` with the channel list's writer.
+ * record it sends through is raw slot 11's. Moved here from `favourites.ts` with the channel list's writer, and the
+ * constant itself to `tables.ts`, since the Harmony One's and the Harmony 650's compiles hand a channel over the same way.
  */
-export const NUMBER_SENDER_BAND = 0xf3;
+export { NUMBER_SENDER_BAND };
 
 /**
  * The longest one `0x7C` wait of a power on delay, in tenths: a delay past it is split, the rest last. The Knoll's 250

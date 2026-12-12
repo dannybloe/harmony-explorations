@@ -27,7 +27,7 @@ import type { Recipe, RecipeSendingValue, SendingRange } from '../recipe/recipe.
 import { ComposeError } from '../shared/core.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import type { DocumentFamily } from './document.ts';
-import type { FamilyMaps, MapPlace, ResolvedMaps } from './maps.ts';
+import { workedOutMaps, type FamilyMaps, type MapPlace, type ResolvedMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityStart, CommonChoices, Family, FamilyTraits, SendShape, TimingRange } from './family.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
@@ -77,6 +77,26 @@ export function buildsSequences(family: AnyFamily): boolean {
  */
 export function buildsActivitySteps(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsActivitySteps === true;
+}
+
+/**
+ * **Whether a family's build reads a device's channel tuning**, version 2's `RecipeDevice.channelTuning`: every
+ * document family's, the Harmony Touch's writing it into the device's record, and a compiled family's where it states
+ * how it writes a number sender, `Family.numberSender`, the Harmony One's and the Harmony 600, 650 and 700's, which put
+ * it in the record a channel is sent through. The one place the question is answered, so the reader's table and the
+ * shared composer cannot come apart.
+ */
+export function buildsChannelTuning(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.numberSender !== undefined;
+}
+
+/**
+ * **Whether a family's build tunes a channel as an activity's extra step**, version 2's `RecipeChannelStep`: every
+ * document family's, and a compiled family's where it builds the extra steps and a number sender both,
+ * `buildsActivitySteps` and `buildsChannelTuning`. The one place the question is answered, as the one above.
+ */
+export function buildsChannelSteps(family: AnyFamily): boolean {
+  return buildsActivitySteps(family) && buildsChannelTuning(family);
 }
 
 /**
@@ -455,19 +475,22 @@ export function mapsOfModel(asked: ModelNamed): ModelMaps | undefined {
 }
 
 /**
- * A model's places and the resolution of a document's keys, for a family whose builder states them and that carries no
- * maps, `builtKeysOfModel`: the same two answers `ModelMaps` gives through `places` and `resolveMaps`.
+ * A model's places and what its family works out for a document's keys, for a family whose builder states them and
+ * that carries no maps, `builtKeysOfModel`: the same two answers `ModelMaps` gives through `places` and `workedOutMaps`.
  */
 export interface ModelBuiltKeys {
   readonly skin: number;
   readonly places: readonly MapPlace[];
-  /** Every owner of `document`, a document of this model, with what each key does, `catalogue` serving its definitions. */
-  resolve(document: Recipe, catalogue: CatalogueSource): ResolvedMaps;
+  /**
+   * Every owner of `document`, a document of this model, with what the family works out for each key, `catalogue`
+   * serving its definitions, `RecipeKeyBuilder.workedOut`.
+   */
+  workedOut(document: Recipe, catalogue: CatalogueSource): ResolvedMaps;
 }
 
 /**
  * **The keys of a model whose family carries no maps but whose builder answers them**: the places of the
- * model's skin and the builder's resolution, `RecipeKeyBuilder.places` and `resolve`, the Harmony 300's and 350's,
+ * model's skin and what the builder works out, `RecipeKeyBuilder.places` and `workedOut`, the Harmony 300's and 350's,
  * whose keys are read off a build. Undefined where the family carries maps, `mapsOfModel` being the answer there, where
  * its builder states neither, and where it names no place on the model's skin; refused as `chooseByModel` refuses a
  * model no family serves. Asked by model, as `mapsOfModel` is.
@@ -479,13 +502,34 @@ export function builtKeysOfModel(asked: ModelNamed): ModelBuiltKeys | undefined 
 
   const builder = family.recipeKeys;
   const places = builder?.places?.(skin);
-  const resolve = builder?.resolve;
-  if (places === undefined || resolve === undefined) return undefined;
+  const workedOut = builder?.workedOut;
+  if (places === undefined || workedOut === undefined) return undefined;
 
   return {
     skin,
     places,
-    resolve: (document, catalogue) => resolve(document, skin, catalogue),
+    workedOut: (document, catalogue) => workedOut(document, skin, catalogue),
+  };
+
+}
+
+/**
+ * **How a model's keys are worked out, by either route**: its family's maps, `workedOutMaps`, or its builder's build,
+ * `builtKeysOfModel`, each with the model's places. What the toolkit writes into a document when a device is added, an
+ * activity made or an owner's keys reset, and what a build and the questions hold the document's maps against.
+ * Undefined for a model whose family works out no key, and refused as `chooseByModel` refuses a model no family serves.
+ */
+export function keyRulesOfModel(asked: ModelNamed): ModelBuiltKeys | undefined {
+
+  const found = mapsOfModel(asked);
+  if (found === undefined) return builtKeysOfModel(asked);
+
+  const { skin, maps } = found;
+
+  return {
+    skin,
+    places: maps.places(skin),
+    workedOut: (document, catalogue) => workedOutMaps(maps, skin, document, catalogue),
   };
 
 }

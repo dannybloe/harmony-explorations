@@ -155,8 +155,13 @@ function documents() {
     'SkipForward',
     { code: recipe.codeOfCapture(MUTE) },
   );
+  // A command added moves no key: the KPN's map and the maps of the activities where it changes the channels are
+  // worked out again, as a person does to put the new command on its key, before TV kijken's Channel Up is stated.
+  let reset = added.document;
+  const users = reset.activities.filter((one) => one.devices.some((used) => used.device === 'KPN' && used.roles.includes('ChannelChanging')));
+  for (const owner of [{ device: id('KPN') }, ...users.map((one) => ({ activity: one.id! }))]) reset = recipe.resetKeys(reset, owner).document;
   const stated = recipe.setKey(
-    added.document,
+    reset,
     { owner: { activity: tv }, key: 'ChannelUp' },
     { device: id('LG TV'), command: 'Mute' },
   );

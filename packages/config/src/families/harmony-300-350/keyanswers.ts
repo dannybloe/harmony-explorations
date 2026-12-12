@@ -1,24 +1,26 @@
 /**
- * **What every key of a Harmony 300's or 350's document does, read off a build of it**, `RecipeKeyBuilder.resolve`:
- * the answer the toolkit's `keys` and `key` give for these two models, "what an application is shown is what is
- * built" taken literally.
+ * **What the Harmony 300's and 350's build works out for every key of a document, read off a build of it**,
+ * `RecipeKeyBuilder.workedOut`: what the toolkit writes into a device's own map when the device is added and when a
+ * person resets its keys, and what the questions hold the document's map against, `documentMaps`, so a key that does
+ * what was worked out is marked so.
  *
  * **Why a build and not a map.** The other families state a device's default map from the device's own commands,
- * `FamilyMaps.deviceMap`, and resolve the document's choices over it. On these remotes a device's own map is not the
- * device's alone: its Input key sends the Input of the device on the TV key, and its volume keys the receiver's on
- * the Harmony 350 and the TV key device's on the Harmony 300, which device that is decided over the whole setup by the
- * devices' types and the model, `volumeSource` and `INPUT_KEY` in `keys.ts`. A map of one device's commands cannot say that, and a second account of the composer's rules beside the
- * composer would be two copies of one derivation. So the document is built by the route a write takes,
- * `noScreenSetupOfRecipe`, and each key of each device's own map is read back: the list its press calls, through the
- * family's reader `deviceOwnKeys`, tied to the device and command whose sends the composer stored in that list,
- * `ComposedNoScreenSetup.sendLists`. Nothing here lays a key.
+ * `FamilyMaps.deviceMap`. On these remotes a device's own map is not the device's alone: its Input key sends the Input
+ * of the device on the TV key, and its volume keys the receiver's on the Harmony 350 and the TV key device's on the
+ * Harmony 300, which device that is decided over the whole setup by the devices' types and the model, `volumeSource`
+ * and `INPUT_KEY` in `keys.ts`. A map of one device's commands cannot say that, and a second account of the composer's
+ * rules beside the composer would be two copies of one derivation. So the document is built by the route a write
+ * takes, `noScreenSetupOfRecipe`, **with no key stated**, so the composer lays every key out by its own rules, and each
+ * key of each device's own map is read back: the list its press calls, through the family's reader `deviceOwnKeys`,
+ * tied to the device and command whose sends the composer stored in that list, `ComposedNoScreenSetup.sendLists`.
+ * Nothing here lays a key. The activities are left out of that build, since an activity's map binds no place on these
+ * remotes and a device's layout reads none of them, so an activity still being put together stops nothing here.
  *
- * **What the answer holds.** A device's places are its printing's keys, each a short press: the document's choice where
- * it states one, marked the person's, which the build binds as stated or refuses; otherwise what the build bound,
- * marked the default, a command of whichever device the list sends, or nothing where the map has no entry for the key.
- * **A key whose list sends no one command** has no press here and is named with why in `ResolvedOwner.unsaid`: the
- * power key, which switches the device's power, and a favourite key holding a channel, which sends its digits. An
- * activity's map binds no place on these remotes, so an activity answers no key. Neither has a screen.
+ * **What the answer holds.** A device's places are its printing's keys, each a short press: what the build bound, a
+ * command of whichever device the list sends, or nothing where the map has no entry for the key. **A key whose list
+ * sends no one command** has no press here and is named with why in `ResolvedOwner.unsaid`: the power key, which
+ * switches the device's power, and a favourite key holding a channel, which sends its digits. An activity answers no
+ * key. Neither has a screen.
  *
  * **What it costs.** One build per document, which the toolkit keeps for as long as the document exists where no
  * archive is given, `resolvedOf`; a document of three devices builds in about a tenth of a second. **A document the
@@ -67,11 +69,12 @@ const POWER_WHY = 'the build binds this key to the device\'s own power: its powe
 const OTHER_WHY = 'the build binds this key to a list that sends no one command of a device';
 
 /**
- * Every owner of `document` with what each key of a device's own map does, read off its build for the printing of
- * `skin`, `catalogue` serving the devices' definitions: the family's `RecipeKeyBuilder.resolve`, as the module docstring
- * says. The devices and activities in the document's order, which is how the toolkit finds an owner's answer.
+ * Every owner of `document` with what the build lays on each key of a device's own map with no key stated, read off
+ * that build for the printing of `skin`, `catalogue` serving the devices' definitions: the family's
+ * `RecipeKeyBuilder.workedOut`, as the module docstring says. The devices and activities in the document's order, which
+ * is how the toolkit finds an owner's answer.
  */
-export function noScreenResolvedKeys(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps {
+export function noScreenWorkedOutKeys(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps {
 
   const printing = NO_SCREEN_KEYS_BY_SKIN[skin];
   if (printing === undefined) throw new RecipeError(`a Harmony 300 or 350 of skin ${skin} names no key a device's map binds`);
@@ -87,7 +90,16 @@ export function noScreenResolvedKeys(document: Recipe, skin: number, catalogue: 
   // Nothing to build where the document holds no device: there is no device's map to read.
   if (document.devices.length === 0) return { devices: [], activities };
 
-  const built = builtFor(document, skin, catalogue);
+  // The layout alone: no key stated and no activity, which binds no place of a device's map.
+  const bare: Recipe = {
+    ...document,
+    devices: document.devices.map((device) => {
+      const { keys: _keys, ...rest } = device;
+      return rest;
+    }),
+    activities: [],
+  };
+  const built = builtFor(bare, skin, catalogue);
   const c = parse(built.bytes);
 
   // Each list a composed command was stored in, turned round: the device and command it sends.
@@ -112,13 +124,6 @@ export function noScreenResolvedKeys(document: Recipe, skin: number, catalogue: 
     const unsaid = new Map<string, string>();
 
     for (const place of printing) {
-
-      // The person's choice, which the build has bound as stated, since it refuses a choice it cannot bind.
-      const chosen = device.keys?.find((one) => one.key === place.key && (one.press ?? 'short') === 'short');
-      if (chosen !== undefined) {
-        keys.push(resolvedKey(place.key, chosen.action, false));
-        continue;
-      }
 
       const entry = laid.find((one) => one.scan === place.scan);
       if (entry === undefined) {

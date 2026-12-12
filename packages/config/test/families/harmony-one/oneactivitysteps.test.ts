@@ -66,7 +66,7 @@ import { HANDLER_TAG_RESUME } from '../../../src/shared/core.ts';
 import { ONE_RECIPE_KEYS } from '../../../src/families/harmony-one/recipekeys.ts';
 import { builtConfiguration } from '../../references/built.ts';
 import {
-  referenceBuilt, referenceCutTo, referenceDocument, sharedBuilt, sharedDocument,
+  choicesIn, referenceBuilt, referenceCutTo, referenceDocument, sharedBuilt, sharedDocument,
 } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
@@ -338,7 +338,11 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
 
   // The start's copy of Radio is the step's own: the activity's Info key runs Radio too, by a list of the key's, which
   // holds what the start's holds and is another list.
-  assert.deepEqual(plasma.keys, [{ key: 'Info', action: { sequence: 'Radio' } }]);
+  const shared = sharedDocument('one-arranged') as Recipe;
+  assert.deepEqual(
+    choicesIn(shared, 'activities', shared.activities.findIndex((one) => one.name === 'Plasma kijken')),
+    [{ key: 'Info', action: { sequence: 'Radio' } }],
+  );
   const set = taggedList(c, handlerSets(c)!.addresses[activities(c).find((one) => one.name === 'Plasma kijken')!.set]!)!;
   const info = set.entries.find((one) => one.tag === (0x80 | ONE_RECIPE_KEYS.scanOf('Info')!))!;
   assert.equal(info.opcode, 0x7f);

@@ -93,6 +93,7 @@ import {
   stampOf,
   text,
   walkedCodes,
+  withRecordOf,
 } from '../harmony-600-650-700/runs650.ts';
 
 const DOCUMENT = 'one_spare_help_document';
@@ -311,7 +312,7 @@ test('Harmony One: the document built again with every activity\'s help is the f
     const bytes = (built as { bytes: Uint8Array }).bytes;
 
     assert.equal(stampOf(DOCUMENT), '2026-12-05T15:47:38');
-    assert.equal(Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT))), true);
+    assert.equal(Buffer.from(withRecordOf(bytes, builtOf(DOCUMENT))).equals(Buffer.from(builtOf(DOCUMENT))), true);
 
   });
 

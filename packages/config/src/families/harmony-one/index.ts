@@ -55,6 +55,9 @@ export const ONE: Family<OneChoices> = {
   // compile of a Harmony One keeps them.
   buildsActivitySteps: true,
   readsActivitySteps: true,
+  // A channel an activity tunes, through the device's number sender record. Flags 4 on every record of Logitech's
+  // Harmony One compiles read, the KPN box's with no channel tuning and the Sony television's with a finish alike.
+  numberSender: { flags: { tuned: 4, untuned: 4 } },
   // A device's own screen as a document states it: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn and rebuilt from them as any device's are.
   buildsDeviceScreens: true,

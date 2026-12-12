@@ -24,6 +24,7 @@
  *
  * What an activity's screen entry shows in place of its text, an icon or nothing, and a colour circle behind it, decision
  * 53, are parts no build of a Harmony Touch reads, its screens being its documents' matter: each is refused as not built.
+ * So are a button's own colour, an activity's, a device's and a screen entry's, and a subscreen's own colour.
  *
  * **Walked from the table.** Every row of `VERSION_TWO` has a case, and every case names a row, so a row added to the
  * table fails here until it has one. A device's timing and power are read member by member, so the members the table
@@ -77,6 +78,11 @@ interface Case {
   readonly expect: Expect;
   /** Where the part the case states is, as `versionTwoFields` says it. */
   readonly where: string;
+  /**
+   * The part the build names in its refusal, where another part of the same field is refused before the one the case
+   * states: a subscreen's colour comes with subscreens, which the Touch's build refuses first.
+   */
+  readonly refusedAs?: string;
   /**
    * A part read that changes nothing built: by design, an activity's attention mark, a note to a person
    * that every build passes over; or on this reference, a device's input sent every time. Its documents are the
@@ -268,7 +274,11 @@ const CASES: Case[] = [
   {
     // A double press exists on a gesture alone.
     row: 'activity keys double', label: 'a double press on an activity\'s gesture', expect: 'read', where: 'the activity Watch TV\'s SwipeUp key, pressed twice',
-    change: (d) => { activity(d, 'Watch TV').keys.push({ key: 'SwipeUp', press: 'double', action: { device: 'LG TV', command: 'Mute' } }); },
+    // The press replaced where the activity's whole map states it, since a key is stated once.
+    change: (d) => {
+      const watch = activity(d, 'Watch TV');
+      watch.keys = [...watch.keys.filter((one: Json) => !(one.key === 'SwipeUp' && one.press === 'double')), { key: 'SwipeUp', press: 'double', action: { device: 'LG TV', command: 'Mute' } }];
+    },
   },
   { row: 'activity enabled', label: 'an activity switched off', expect: 'read', where: 'the activity Listen to Music\'s switch', change: (d) => { activity(d, 'Listen to Music').enabled = false; } },
   {
@@ -290,6 +300,28 @@ const CASES: Case[] = [
     row: 'device subscreens', label: 'a device\'s subscreens', expect: 'not read', where: 'the device Plex\'s subscreens',
     change: (d) => { device(d, 'Plex').subscreens = [{ name: 'More', screen: [{ device: 'Plex', command: 'Info' }] }]; },
   },
+  {
+    // A subscreen's own colour is a part of the subscreens row: refused with them, and named on its own, so a family
+    // that came to draw subscreens and not their colours would still say so.
+    row: 'activity subscreens', label: 'a subscreen\'s own colour', expect: 'not read',
+    where: 'the activity Listen to Music\'s subscreen Extra\'s colour',
+    refusedAs: 'the activity Listen to Music\'s subscreens',
+    change: (d) => { activity(d, 'Listen to Music').subscreens = [{ name: 'Extra', colour: '#204060', screen: [{ device: 'Plex', command: 'Info' }] }]; },
+  },
+  // A button in a colour of its own, an activity's row, a device's row and a screen entry's box: drawn by the Harmony
+  // One's family alone, so the Touch's build refuses each as not built rather than drop the colour unseen.
+  {
+    row: 'activity colour', label: 'an activity\'s button colour', expect: 'not read', where: 'the activity Watch TV\'s colour',
+    change: (d) => { activity(d, 'Watch TV').colour = '#204060'; },
+  },
+  {
+    row: 'device colour', label: 'a device\'s button colour', expect: 'not read', where: 'the device Blu-ray\'s colour',
+    change: (d) => { device(d, 'Blu-ray').colour = '#204060'; },
+  },
+  {
+    row: 'activity screen colour', label: 'a screen entry\'s button colour', expect: 'not read', where: 'the activity Watch TV\'s screen item 1\'s colour',
+    change: (d) => { activity(d, 'Watch TV').screen[0].colour = '#204060'; },
+  },
 ];
 
 const build = (document: Json): string => {
@@ -306,7 +338,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [31, 20, 5]);
+  assert.deepEqual(counts, [31, 24, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -333,11 +365,11 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     one.change(document);
     if (one.expect === 'not read') {
       assert.throws(() => build(document), (error: unknown) => error instanceof NotBuiltError
-        && error.message.includes(one.where), one.label);
+        && error.message.includes(one.refusedAs ?? one.where), one.label);
     } else {
       assert.equal(build(document) !== plain, one.expect === 'read' && one.sameDocuments !== true, one.label);
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [31, 20, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [31, 24, 5]);
 });

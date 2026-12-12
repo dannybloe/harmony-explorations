@@ -83,7 +83,7 @@ import type { Family } from '../../src/families/family.ts';
 import {
   alikeButCodes, asNumber, behaviourOf, compared, deviceModeOf, receivedAlike, type Behaviour, type DeviceMode, type Renames,
 } from '../../bin/takeoverbehaviour.ts';
-import type { RecipeLearnedCode } from '../../src/recipe/recipe.ts';
+import type { RecipeKey, RecipeLearnedCode } from '../../src/recipe/recipe.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
 
@@ -287,9 +287,9 @@ test('Logitech\'s compile of a Harmony One with two devices and no activity kept
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 47, 0], ['none-chosen', 109, 0],
   ]);
-  // Left, only the Assistant at start and the tour the compile keeps, which a build from a document does not write.
+  // Left, only the tour the compile keeps, which a build from a document does not write; its Assistant at start is
+  // stated, which one does.
   assert.deepEqual(finished.left, [
-    { left: 'setting-not-stated', setting: 'startupAssistant' },
     { left: 'setting-not-stated', setting: 'welcomeTour' },
   ]);
 
@@ -340,21 +340,50 @@ test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it 
 
 const H600 = { name: 'Harmony 600' } as const;
 
+/**
+ * The keys an owner's map states otherwise than its model's rules work them out, the person's choices, in the
+ * document's order: every map is whole, so these are what a takeover states where a build would give another.
+ */
+function choicesOf(document: Recipe, owner: recipe.Owner, keys: readonly RecipeKey[] | undefined): RecipeKey[] {
+  const worked = new Set(recipe.keys(document, owner)
+    .flatMap((one) => one.presses.filter((press) => press.isDefault).map((press) => `${one.key}/${press.press}`)));
+  return (keys ?? []).filter((key) => !worked.has(`${key.key}/${key.press ?? 'short'}`));
+}
+
+/** `document` with every press of an owner's map stating nothing given what the model's rules work out for it. */
+function nothingWorkedOut(document: Recipe, owners: readonly recipe.Owner[]): Recipe {
+  let out = document;
+  for (const owner of owners) {
+    const reset = recipe.resetKeys(out, owner).document;
+    const pick = (now: readonly RecipeKey[] | undefined, worked: readonly RecipeKey[] | undefined) => (now ?? []).map((key) => ('nothing' in key.action
+      ? worked?.find((one) => one.key === key.key && (one.press ?? 'short') === (key.press ?? 'short')) ?? key
+      : key));
+    out = {
+      ...out,
+      activities: out.activities.map((one, at) => ('activity' in owner && one.id === owner.activity ? { ...one, keys: pick(one.keys, reset.activities[at]!.keys) } : one)),
+    };
+  }
+  return out;
+}
+
 test('Logitech\'s compile of a Harmony 600 taken over: each device\'s own keys and screen stated where a build gives another, and built and taken over again, every device mode key and screen entry sends the same', skipUnless('h600_before_empty'), () => {
 
   const { finished, document, deviceMode } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true });
 
   // Per device, the keys of its own map and the entries of its own screen the document states.
-  assert.deepEqual(document.devices.map((one) => [one.name, one.keys?.length, one.screen?.length]), [
+  assert.deepEqual(document.devices.map((one) => [one.name, choicesOf(document, { device: one.id! }, one.keys).length, one.screen?.length]), [
     ['TV', 3, 28], ['KPN', 6, 5], ['PS', 12, 23],
   ]);
   assert.deepEqual(finished.left.filter((one) => one.left.startsWith('device-key') || one.left.startsWith('device-screen')), []);
   assert.deepEqual(deviceModeSame(deviceMode), { keys: 98, keysSame: 98, entries: 56, entriesSame: 56 });
 
-  // The control: without the devices' own keys and screens the build gives its own.
+  // The control: with the devices' own keys worked out again and no screen of their own, the build gives its own.
   const control = keptAndBuilt('h600_before_empty', H600, {
     screensToBuild: true,
-    without: (taken) => recipe.open({ ...taken, devices: taken.devices.map(({ keys: _k, screen: _s, ...rest }) => rest) }),
+    without: (taken) => {
+      const opened = recipe.open({ ...taken, devices: taken.devices.map(({ screen: _s, ...rest }) => rest) });
+      return opened.devices.reduce((out, one) => recipe.resetKeys(out, { device: one.id! }).document, opened);
+    },
   });
   assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 104, keysSame: 87, entries: 106, entriesSame: 38 });
 
@@ -364,8 +393,8 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
 
   const { document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true });
 
-  const nothing = (keys: Recipe['activities'][number]['keys']) => (keys ?? []).filter((key) => 'nothing' in key.action);
-  assert.deepEqual(document.activities.map((one) => [one.name, nothing(one.keys).length]), [
+  const nothing = (one: Recipe['activities'][number]) => choicesOf(document, { activity: one.id! }, one.keys).filter((key) => 'nothing' in key.action);
+  assert.deepEqual(document.activities.map((one) => [one.name, nothing(one).length]), [
     ['PS3', 6], ['TV kijken', 0], ['Chromecast', 32],
   ]);
   assert.deepEqual(activityKeysSame(before, after), { keys: 74, same: 74 });
@@ -373,10 +402,10 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
   // The control: without those keys the build binds them, 38 keys sending where the remote's sent nothing.
   const control = keptAndBuilt('h600_before_empty', H600, {
     screensToBuild: true,
-    without: (taken) => recipe.open({
-      ...taken,
-      activities: taken.activities.map((one) => ({ ...one, keys: (one.keys ?? []).filter((key) => !('nothing' in key.action)) })),
-    }),
+    without: (taken) => {
+      const opened = recipe.open(taken);
+      return nothingWorkedOut(opened, opened.activities.map((one) => ({ activity: one.id! })));
+    },
   });
   assert.deepEqual(activityKeysSame(control.before, control.after), { keys: 112, same: 74 });
 
@@ -490,23 +519,26 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
   });
   assert.deepEqual(sharing, [[], [], []]);
   const volume = (device: string) => ['VolumeMute', 'VolumeUp', 'VolumeDown'].map((key) => [key, { device, command: key }]);
-  const stated = document.devices.map((one) => (one.keys ?? []).map((key) => [key.key, key.action]));
+  // By the keys' words, since a whole map states its keys in the order of the model's places.
+  const byWord = (list: unknown[][]): unknown[][] => [...list].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const stated = document.devices.map((one) => byWord(choicesOf(document, { device: one.id! }, one.keys).map((key) => [key.key, key.action])));
   assert.deepEqual(stated, [
-    [volume('TV')[0], ['Play', { device: 'KPN', command: 'Pause' }], volume('TV')[1], volume('TV')[2]],
-    [volume('TV')[0], ['Favorite5', { device: 'TV', command: 'Favorite5' }], volume('TV')[1], volume('TV')[2]],
-    volume('TV'),
+    byWord([volume('TV')[0]!, ['Play', { device: 'KPN', command: 'Pause' }], volume('TV')[1]!, volume('TV')[2]!]),
+    // The television's own volume keys are what its map works out, its mute named by its kept code otherwise.
+    byWord([volume('TV')[0]!, ['Favorite5', { device: 'TV', command: 'Favorite5' }]]),
+    byWord(volume('TV')),
   ]);
 
   // A device's map is its device mode on this remote. A build's keys cannot be asked for on this family, so the document
   // states each key the build would lay otherwise by name: the television's volume and mute on every map, which a build
   // routes by the devices' types and a device kept on its own codes has none of; and the fifth favourite key of the
   // television, which the family lays a command on for a television alone. Every key sends the same, the document
-  // stating the seven a type alone would not give.
+  // stating otherwise than worked out the nine a type alone would not give.
   assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
 
   // The control: taken over without the command each key takes in device mode, a code is named by its role or its
-  // place alone, the build lays none of them on a key by name, and so the document states nearly every key of every
-  // map, 109 where it stated 11, and every key still sends the same. Naming a code by the command the build lays on its
+  // place alone, the build lays fewer of them on a key by name, and so the document states more keys otherwise than
+  // worked out, 15 where it stated 9, and every key still sends the same. Naming a code by the command the build lays on its
   // key is what leaves the document stating only what differs.
   const family = chooseByModel(H350).family;
   const control = keptAndBuilt('h350_programmed_config', H350, {
@@ -520,7 +552,7 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
       }
     },
   });
-  assert.deepEqual(control.document.devices.map((one) => one.keys?.length ?? 0), [35, 38, 36]);
+  assert.deepEqual(control.document.devices.map((one) => choicesOf(control.document, { device: one.id! }, one.keys).length), [6, 3, 6]);
   assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
 
 });
@@ -645,8 +677,8 @@ test('Logitech\'s compiles of a Harmony 300 and 350 kept on their own codes: Wat
  * **The Input key of the device on the TV key**, which every other device's map borrows on this family: the family names
  * the code the TV mode device's own Input key sends by the command its build lays there, `Family.deviceOwnKeys`, so the
  * build lays it on that device's map again and every other map borrows it, and the document states the television's
- * own Input key not at all and the other two maps' as sending the television's `InputNext`. On this compile the
- * television sends a code of its own on the Input key and the other two devices' maps send that code. The control:
+ * own Input key as its `InputNext`, which a build lays there, and the other two maps' as sending it, every map whole.
+ * On this compile the television sends a code of its own on the Input key and the other two devices' maps send that code. The control:
  * taken over with the family naming no command on the key, the code is named by its place, and the document has to
  * state the television's own Input key too, as sending that code, so the three Input keys still come back. The volume
  * and mute one other map borrows from the television, three keys, which a build routes by the devices' types, are
@@ -679,8 +711,9 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: the Input key 
       }
     },
   });
+  // Every map states its Input key, whole: the television's own and the two that borrow it, each its InputNext.
   const inputKeys = (one: Recipe) => one.devices.map((device) => (device.keys ?? []).filter((key) => key.key === 'Input').map((key) => key.action));
-  assert.deepEqual(inputKeys(document), [[], [{ device: 'TV', command: 'InputNext' }], [{ device: 'TV', command: 'InputNext' }]]);
+  assert.deepEqual(inputKeys(document), [[{ device: 'TV', command: 'InputNext' }], [{ device: 'TV', command: 'InputNext' }], [{ device: 'TV', command: 'InputNext' }]]);
   assert.deepEqual(inputKeys(control.document), [[{ device: 'TV', command: 'Input' }], [{ device: 'TV', command: 'Input' }], [{ device: 'TV', command: 'Input' }]]);
   assert.deepEqual(input(control.deviceMode), [[true, true, true], [true, true, true]]);
 

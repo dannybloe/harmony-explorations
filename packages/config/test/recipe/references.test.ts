@@ -55,6 +55,7 @@ import {
   buildFromRecipe, builtDigest, parse, recipe, SCREEN_COLOUR_KEYS, saveEdits, unstatedChoices, type Built, type Recipe,
 } from '../../src/node.ts';
 import { restamped } from '../../src/shared/core.ts';
+import { ourRecordExtent } from '../../src/container/ourrecord.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 
@@ -254,13 +255,25 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     if (IDENTIFIERS_FROM_ZERO.has(r.name)) {
       assert.equal(asRunIds.moved, 2 * (document as { devices: unknown[] }).devices.length, `${r.name}'s delay names`);
     }
-    const written = asRunIds.bytes;
+    let written = asRunIds.bytes;
     const bench = join(LAB!, r.benchFile!);
     assert.ok(existsSync(bench), `${r.name}: ${r.benchFile} is in the lab`);
     // Compared as a length and a count of differing bytes: a deep comparison of two files near a megabyte that differ
     // builds its message from a diff of both, which runs the test process out of memory, past seven gigabytes, and
     // has it killed with nothing reported.
     const onFile = new Uint8Array(readFileSync(bench));
+    // Compared outside our record: the record carries the document's checksum, which moves with any change of the
+    // document, so the bench file's record is put in its place and the trailer taken again, and what is held is that
+    // the reference builds every other byte the bench unit holds.
+    if (r.synced === true) {
+      const ours = ourRecordExtent(parse(written));
+      const theirs = ourRecordExtent(parse(onFile));
+      assert.ok(ours !== undefined && theirs !== undefined, `${r.name}: both carry our record`);
+      assert.deepEqual([ours.start, ours.length], [theirs.start, theirs.length], `${r.name}: our record's place`);
+      const swapped = new Uint8Array(written);
+      swapped.set(onFile.subarray(theirs.start, theirs.start + theirs.length), ours.start);
+      written = restamped(swapped);
+    }
     assert.equal(written.length, onFile.length, `${r.name} against ${r.benchFile}: its length`);
     let differing = 0;
     for (let i = 0; i < written.length; i += 1) if (written[i] !== onFile[i]) differing += 1;

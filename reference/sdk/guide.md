@@ -840,16 +840,23 @@ assert.throws(() => {
   );
 }, refused);
 
-// Removing a device settles everything that used it and says so. The activity
-// is kept, and marked as needing attention with every key whose answer
-// changed, until the application clears the mark.
+// Removing a device settles everything that used it and says so. A key that
+// sent its commands stays in its map, sending nothing now. The activity is
+// kept, and marked as needing attention with every key whose answer changed,
+// until the application clears the mark.
 const removal = recipe.remove(document, {
   device: receiver!.id,
 });
 
 const touched = removal.effects.map((effect) => effect.place.kind);
 
-assert.deepEqual(touched, ['activity-device', 'role', 'attention']);
+assert.deepEqual(touched, [
+  'activity-device',
+  'role',
+  'key',
+  'key',
+  'attention',
+]);
 
 const [marked] = recipe.activities(removal.document);
 

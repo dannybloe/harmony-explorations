@@ -24,11 +24,12 @@
  *   colour at the stated contrast and refuse it below, a contrast the stated colour does not give is refused in the
  *   colour's words, and the contrast is written into no document of the remote's.
  * * **The same holds for the Harmony One and the Harmony 650**, whose families state their settings too: the One's
- *   screen light, Assistant at start and tour, and the 600, 650 and 700's glow time, tilt sensor and Remote Assistant,
- *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the One's
- *   tour or its Assistant, is not built with its requirement in all three; the 600, 650 and 700's Remote Assistant on
- *   builds, as the off form where the document holds no device. `settings` answers each family's settings,
- *   the One's six and the 650's four, the reference's stated values as the person's. How an interface shows each, its
+ *   screen light, Remote Assistant at start and after an activity starts, and tour, and the 600, 650 and 700's glow
+ *   time, tilt sensor and Remote Assistant, each over the empty configuration's reference, where a switch the empty
+ *   configuration of ours cannot hold, the One's tour, is not built with its requirement in all three; the One's two
+ *   Remote Assistant switches and the 600, 650 and 700's on build, as the off form where the document holds no device.
+ *   `settings` answers each family's settings, the One's eight and the 650's three, the reference's stated values as the
+ *   person's. How an interface shows each, its
  *   label and unit, is `toolkitsettingsshown.test.ts`'s.
  * * **A setting stated among the choices is refused, by the check and the build in the same words**, on the Harmony
  *   One and the Harmony 650: it is a choice the family does not make, a member of the 650's choices' `settings` among
@@ -287,16 +288,16 @@ test('settings answers every row the build writes, the default where none is sta
   assert.deepEqual(recipe.settings(touchWith(undefined))[0]!.takes, { kind: 'yes or no', choices: [true, false] });
 });
 
-test('the Harmony One and the Harmony 650 answer their families\' settings, seven and three, a reference\'s stated values as the person\'s', () => {
+test('the Harmony One and the Harmony 650 answer their families\' settings, eight and three, a reference\'s stated values as the person\'s', () => {
   const answered = (name: string) => recipe.settings(recipe.open(reference(name))).map((one) => [one.name, one.value, one.isDefault, one.default]);
-  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['welcomeTour', false, false, false], ['screenSounds', true, false, true], ['screenSensitivity', 0, false, 0], ['TwelveHourClock', true, false, true], ['BackgroundColour', undefined, true, undefined]]);
+  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['activityAssistant', false, false, false], ['welcomeTour', false, false, false], ['screenSounds', true, false, true], ['screenSensitivity', 0, false, 0], ['TwelveHourClock', true, false, true], ['BackgroundColour', undefined, true, undefined]]);
   assert.deepEqual(answered('h650-test'), [
     ['GlowTime', 20, false, 20],
     ['TiltSensor', true, false, true],
     ['RemoteAssistant', false, false, false],
   ]);
   // The control: with nothing stated each is its family's default, so the stated answers above could differ.
-  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true, true, true, true, true]);
+  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true, true, true, true, true, true]);
   const ranges = recipe.settings(referenceWith('h650-empty', undefined)).map((one) => one.takes);
   assert.deepEqual(ranges[0], { kind: 'whole number', min: 0, max: 65535 });
   assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined))[0]!.takes, { kind: 'whole number', min: 1, max: 65535 });
@@ -426,12 +427,13 @@ test('the change, the check and the build agree on every setting: every row in a
 test('the change, the check and the build agree on every setting of the Harmony One and the Harmony 650 too', () => {
   const one = disagreements(ONE_SETTINGS, (settings) => referenceWith('one-empty', settings));
   assert.deepEqual(one.differing, []);
-  // The light of two values taken and six refused, its text among them since a configuration holds a number; each
-  // switch off taken, on not built, and four other values refused; the screen's sounds both ways, and four refused; the
+  // The light of two values taken and six refused, its text among them since a configuration holds a number; the
+  // Remote Assistant at start and after an activity starts both ways, and four refused each; the tour off taken, on not
+  // built, and four other values refused; the screen's sounds both ways, and four refused; the
   // sensitivity at both ends of 0 to 5 taken, and six refused as the light's are; the clock's twelve hours and twenty
   // four both taken, and four refused; the background's colour with two taken and four refused, as the Touch's; three
   // names the One does not have.
-  assert.deepEqual(one.counted, { ok: 12, invalid: 32, 'not built': 2, 'not-on-this-model': 3 });
+  assert.deepEqual(one.counted, { ok: 15, invalid: 36, 'not built': 1, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
   // The glow time from 0; the tilt sensor and the Assistant both ways; every value of each built.

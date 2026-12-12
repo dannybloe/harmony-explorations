@@ -24,8 +24,10 @@ import {
   devices,
   irGroups,
   parse,
+  recipe,
   type Container,
   type Pulse,
+  type Recipe,
   type TakeoverActivityStep,
 } from '@freeharmony-sdk/config/node';
 import {
@@ -36,8 +38,10 @@ import {
   irGroupCount,
   irHeaderPointers,
   irSendsPerPress,
+  ourRecordExtent,
   pulsesOfWords,
 } from '@freeharmony-sdk/config/internal';
+import { TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/base/trailer';
 import * as lab from '@freeharmony-sdk/lab';
 
 import { CodeBook, framesOfTrain } from '../../src/irmonitor.ts';
@@ -73,6 +77,118 @@ export function builtOf(document: string): Uint8Array {
   assert.ok(existsSync(path), `${lab.IMAGES[document]!}.built.bin is in the lab`);
 
   return new Uint8Array(readFileSync(path));
+
+}
+
+/**
+ * **`built` with the record of ours `given` carries in place of its own**, the trailer checksum taken again: what a
+ * build of a document is compared with the file a unit was given by, outside our record. The record carries the
+ * checksum of the document it was built from, which moves with any change of the document, the whole key maps a
+ * document now states among them, so what is held is every other byte. `built` as it is where either carries no record
+ * or the two sit at other places, so the comparison then fails on them.
+ */
+export function withRecordOf(built: Uint8Array, given: Uint8Array): Uint8Array {
+
+  const ours = ourRecordExtent(parse(built));
+  const theirs = ourRecordExtent(parse(given));
+  if (ours === undefined || theirs === undefined || ours.start !== theirs.start || ours.length !== theirs.length) return built;
+
+  const out = new Uint8Array(built);
+  out.set(given.subarray(theirs.start, theirs.start + theirs.length), ours.start);
+  const sum = trailerChecksum(out);
+  const at = out.length - TRAILER_CHECKSUM_OFFSET;
+  out[at] = sum & 0xff;
+  out[at + 1] = sum >> 8;
+
+  return out;
+
+}
+
+/**
+ * **The keys an owner of a document states otherwise than its model's rules work them out**, the person's choices, in
+ * the document's order: every map is whole, so a document's own choices are these, and a key a choice was taken off
+ * states what the rules give it. Read by the questions' mark on the document opened; every key where its keys cannot
+ * be asked, or where the owner states none.
+ */
+export function choicesOf(
+  document: unknown,
+  kind: 'devices' | 'activities',
+  at: number,
+): Recipe['devices'][number]['keys'] {
+
+  const opened = recipe.open(document);
+  const owner = opened[kind][at];
+  if (owner === undefined || owner.keys === undefined) return undefined;
+  const id = owner.id!;
+
+  let worked: Set<string>;
+  try {
+    worked = new Set(recipe.keys(opened, kind === 'devices' ? { device: id } : { activity: id })
+      .flatMap((one) => one.presses.filter((press) => press.isDefault).map((press) => `${one.key}/${press.press}`)));
+  } catch {
+    worked = new Set();
+  }
+
+  const chosen = ((document as Recipe)[kind][at]!.keys ?? []).filter((key) => !worked.has(`${key.key}/${key.press ?? 'short'}`));
+
+  return chosen.length === 0 ? undefined : chosen;
+
+}
+
+/**
+ * **A document with each owner's keys cut to the person's choices**, `choicesOf`, and none stated where it chose none:
+ * what two documents chose compared, whatever each states of the rest. A document filled with whole maps since states
+ * a key a command added later works out, which the one before, filled or not, does not.
+ */
+export function choicesAlone<T>(document: T): T {
+
+  const copy = structuredClone(document) as { devices: { keys?: unknown }[]; activities: { keys?: unknown }[] };
+  for (const kind of ['devices', 'activities'] as const) {
+    copy[kind].forEach((owner, at) => {
+      const chosen = choicesOf(document, kind, at);
+      if (chosen === undefined) delete owner.keys;
+      else owner.keys = chosen;
+    });
+  }
+
+  return copy as T;
+
+}
+
+/**
+ * **A document written by hand or converted from an older form, with each owner's whole map**, as the toolkit writes
+ * one when the owner is made: the keys the document states first, where they are, since a build composes the sequences
+ * its keys run in the document's order, and after them every other key as the model's rules work it out,
+ * `recipe.resetKeys`. A document that states only the keys a
+ * person changed has every other key doing nothing; this gives it what it was built with. Nothing else changes, not its
+ * ids; an owner whose keys cannot be worked out is left as it is.
+ */
+export function withWholeMaps<T extends Recipe>(document: T): T {
+
+  const opened = recipe.open(document);
+  type Key = NonNullable<Recipe['devices'][number]['keys']>[number];
+  const at = (one: Key): string => `${one.key}/${one.press ?? 'short'}`;
+  const workedOut = (owner: recipe.Owner): readonly Key[] | undefined => {
+    try {
+      const reset = recipe.resetKeys(opened, owner).document;
+      return ('device' in owner
+        ? reset.devices.find((one) => one.id === owner.device)!.keys
+        : reset.activities.find((one) => one.id === owner.activity)!.keys) ?? [];
+    } catch {
+      return undefined;
+    }
+  };
+  const merged = (stated: readonly Key[] | undefined, worked: readonly Key[] | undefined): readonly Key[] | undefined => {
+    if (worked === undefined) return stated;
+    const given = new Set((stated ?? []).map((one) => at(one)));
+    return [...(stated ?? []), ...worked.filter((one) => !given.has(at(one)))];
+  };
+
+  return {
+    ...document,
+    devices: document.devices.map((one, k) => ({ ...one, keys: merged(one.keys, workedOut({ device: opened.devices[k]!.id! })) })),
+    activities: document.activities.map((one, k) => ({ ...one, keys: merged(one.keys, workedOut({ activity: opened.activities[k]!.id! })) })),
+  };
 
 }
 

@@ -77,6 +77,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // compile of a Harmony 650 keeps them.
   buildsActivitySteps: true,
   readsActivitySteps: true,
+  // A channel an activity tunes, through the device's number sender record. On Logitech's Harmony 650 compiles the
+  // KPN box's record, whose device states no channel tuning, has flags 0, and the LG television's, whose finish is OK,
+  // flags 4; the Harmony 600, 665 and 700 hold no record to compare.
+  numberSender: { flags: { tuned: 4, untuned: 0 } },
   // A device's own screen as a document states it: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn from them as any device's are.
   buildsDeviceScreens: true,

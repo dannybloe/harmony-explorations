@@ -46,7 +46,7 @@ import { IconError } from '../../drawing/icons.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
 import { notBuilt } from '../../support/contract.ts';
 import {
-  resolveMaps, type ActivityMap, type ActivityMapBinding, type DeviceMap, type DeviceMapBinding, type DeviceMapEntry,
+  binds, resolveMaps, type ActivityMap, type ActivityMapBinding, type DeviceMap, type DeviceMapBinding, type DeviceMapEntry,
   type FamilyMaps, type MapActivity, type MapCommand, type MapDeviceView, type MapPlace, type MapScreenEntry,
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
@@ -527,6 +527,37 @@ function refuseUndrawnChoice(place: PadPlace, key: ResolvedKey, deviceSpelling: 
   if (!place.draws.includes(spelt!)) {
     refuse(`${what} puts ${action.device}'s ${spelt!} on the pad's ${place.key}, and the pad draws on that key only a command named ${place.draws.join(', ')}; a command of any other name is on no key of the pad`);
   }
+}
+
+/**
+ * **The keys a document leaves held or pressed twice with nothing on their press**, each a refusal in the words the
+ * build refuses it with, `buttonsOf`: the documents name a button's action by its short press, so a button cannot carry
+ * a held or a double press without one. A document reaches this where the press it states does nothing, a key taken
+ * out of a map or a command taken away leaving it so, since a key keeps what it was given and is never worked out again
+ * by itself. Read off the document's own keys, a press left out doing nothing, so the check lists what the build refuses.
+ */
+export function touchPresslessRefusals(recipe: Recipe): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+  const statedAt = (keys: readonly RecipeKey[] | undefined, key: string, press: RecipePress): boolean => (keys ?? [])
+    .some((one) => one.key === key && (one.press ?? 'short') === press && !('nothing' in one.action));
+  const judge = (keys: readonly RecipeKey[] | undefined, owner: BuildRefusal['owner'], what: string): void => {
+    for (const place of touchPlaces()) {
+      if (!place.built || statedAt(keys, place.key, 'short')) continue;
+      if (!statedAt(keys, place.key, 'held') && !statedAt(keys, place.key, 'double')) continue;
+      refused.push({
+        owner,
+        code: 'invalid',
+        message: `${what}'s ${place.key} is held or pressed twice and sends nothing on a press, which a button of a Harmony Touch cannot carry`,
+      });
+    }
+  };
+
+  for (const device of recipe.devices) judge(device.keys, { device: device.name }, `the device ${device.name}`);
+  for (const activity of recipe.activities) judge(activity.keys, { activity: activity.name }, `the activity ${activity.name}`);
+
+  return refused;
+
 }
 
 /**
@@ -1146,16 +1177,18 @@ function bindingsOf(buttons: readonly (SetupButton | OwnButton)[], own: string |
   return out;
 }
 
-/** The choices that make `derived` bind as `given` does, in the order of the places and their presses. */
-function keyChoices(given: Bindings, derived: Bindings): RecipeKey[] {
+/**
+ * **The whole map `given` binds, as a document states it**: every place and press an owner of `owner`'s kind binds
+ * and a document may state, in the order of the places and their presses, with what `given` binds there or nothing. A
+ * key keeps what it was given, so a setup read back into a document states every key, and the family's rules, which
+ * gave the defaults a document of the earlier form left out, are read once, here, and never again.
+ */
+function keyChoices(given: Bindings, owner: 'device' | 'activity'): RecipeKey[] {
   const out: RecipeKey[] = [];
   for (const place of touchPlaces()) {
+    if (!place.built || !binds(place, owner)) continue;
     for (const press of place.presses) {
-      const at = `${place.key}/${press}`;
-      const g = given.get(at);
-      const d = derived.get(at);
-      if (JSON.stringify(g) === JSON.stringify(d)) continue;
-      out.push({ key: place.key, ...(press === 'short' ? {} : { press }), action: g ?? { nothing: true } });
+      out.push({ key: place.key, ...(press === 'short' ? {} : { press }), action: given.get(`${place.key}/${press}`) ?? { nothing: true } });
     }
   }
   return out;
@@ -1250,7 +1283,8 @@ export function typedSetting(name: string, value: string): RecipeSetting {
  * **An old document with a Touch's own block, as the smallest document of version 2 that says the same**. The block's
  * setup, `setupOfEarlierSetupFile` over the records `catalogueOfEarlierSetupFile` writes from `catalogue`, is compared
  * with the setup the family derives from a document stating only the devices, the activities and the settings, and
- * every field of version 2 is stated where the two differ and left out where they agree.
+ * every field of version 2 is stated where the two differ and left out where they agree; but the keys, each owner's
+ * whole map as the block binds it, since a key keeps what it was given, `keyChoices`.
  *
  * **What it cannot state, and so leaves for the comparison to list**: a control port, which the family writes as 0; two
  * list entries stacked on one place, `sameList`; a pad entry's label, which the family gives; a key's group; the numbers
@@ -1303,7 +1337,8 @@ export const TOUCH_DOCUMENT_IDS = {
  * **A Touch's setup as the smallest document of version 2 that says the same**, over `base`: the document stating only
  * the devices, the activities and the settings, whose devices are `given`'s in the same order and whose activities are
  * named as `given`'s. The setup the family derives from `base` is compared with `given`, and every field of version 2
- * is stated where the two differ and left out where they agree. The ids come from `base`, but a sequence's, which comes
+ * is stated where the two differ and left out where they agree, but the keys, each owner's whole map as `given` binds
+ * it, `keyChoices`. The ids come from `base`, but a sequence's, which comes
  * from `given` and has to be one a document's id gives back, `TOUCH_DOCUMENT_IDS`. What it cannot state is
  * `describeTouchDocument`'s list, and its refusals are those below it.
  *
@@ -1328,7 +1363,7 @@ export function touchDocumentOfSetup(base: Recipe, given: TouchSetup, catalogue:
     if (g.power?.onDelayMs !== undefined && g.power.onDelayMs !== d.power?.onDelayMs) timing.powerOnDelay = g.power.onDelayMs;
     if (g.inputDelayMs !== undefined && g.inputDelayMs !== d.inputDelayMs) timing.inputDelay = g.inputDelayMs;
     const channelTuning = tuningChoicesOf(g.channelTuning, device, catalogue, what);
-    const keys = keyChoices(bindingsOf(g.buttons, device.name, what), bindingsOf(d.buttons, device.name, what));
+    const keys = keyChoices(bindingsOf(g.buttons, device.name, what), 'device');
     const list = listOf(g.buttons);
     const screen = sameList(list, listOf(d.buttons)) ? undefined : screenOf(list, device.name, what);
     return {
@@ -1361,7 +1396,7 @@ export function touchDocumentOfSetup(base: Recipe, given: TouchSetup, catalogue:
       id: toolkitId('sequence', s.id, `${what}'s sequence ${s.name}`), name: s.name,
       steps: s.steps.map((step) => ('delaySeconds' in step ? documentStepOf(step, `${what}'s sequence ${s.name}`) as { pause: number } : step)),
     }));
-    const keys = keyChoices(bindingsOf(g.buttons ?? [], undefined, what), bindingsOf(d.buttons ?? [], undefined, what));
+    const keys = keyChoices(bindingsOf(g.buttons ?? [], undefined, what), 'activity');
     const list = listOf(g.buttons ?? []);
     const screen = sameList(list, listOf(d.buttons ?? [])) ? undefined : screenOf(list, undefined, what);
     return {

@@ -518,7 +518,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 885, whose family builds nothing from a document yet: who reads it is told by the model's family,
   // `buildsAlwaysSentInput`, and on the Harmony One it is read by its compiled build.
   'device.alwaysSendInput': { on: { top: { model: H885 }, device: { alwaysSendInput: true } }, parts: 1 },
-  'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, parts: 1 },
+  // On the Harmony 350, whose family sends no channel through a number sender of a device's own: who reads a channel
+  // tuning is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One its compiled build reads it.
+  'device.channelTuning': { on: { top: { model: H350 }, device: { channelTuning: { fixedDigits: 2 } } }, parts: 1 },
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
   'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, parts: 1 },
@@ -691,8 +693,21 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // label by the Harmony One's, whose family draws it, the device's inputs and states by the Harmony One's, whose
   // family composes a person's inputs over the catalogue's and the states they set, its delay between commands and
   // repeat count by the Harmony One's, whose family writes both, the command taken away by the Harmony One's, whose
-  // family leaves it out, and the activity's power order by the Harmony One's, whose family switches the devices on in it.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end', 'timing', 'powerOrder'];
+  // family leaves it out, the activity's power order by the Harmony One's, whose family switches the devices on in it,
+  // and the device's channel tuning by the Harmony One's, whose family sends a channel through the device's number sender.
+  const passedOver = [
+    'highestIds',
+    'definition',
+    'enabled',
+    'attention',
+    'settings',
+    'sequences',
+    'start',
+    'end',
+    'timing',
+    'powerOrder',
+    'channelTuning',
+  ];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
@@ -700,7 +715,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // The sequences and the screens, of the device and of the activity, the held key's pace, and the inputs and states.
   assert.deepEqual(unbuiltFields(all).filter((one) => ['sequences', 'screen', 'inputs', 'states'].includes(one.field)), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('heldPaceMs')), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 18);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 19);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('taken away')), []);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
@@ -728,18 +743,24 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
       assert.equal(read.version, 2);
       // Exactly the thirteen parts of what the converter writes for the bench setup, each where it is stated: Watch TV's
       // hold on the favourites among them, since no rule gives them to an activity, and the channel the
-      // Switch Box tunes at its start a part of its own beside its other steps there, since no compiled family builds a
-      // step tuning a channel while the Harmony One's and the 600, 650 and 700's build its commands and pauses.
+      // Switch Box tunes at its start a part of its own beside its other steps there, since the families that build a
+      // step tuning a channel and those that build its commands and pauses are told apart. Beside them the swipes and
+      // the tap pressed twice of every activity, which the Touch's rules give them and their whole maps state.
       assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where]), [
         ['settings', 'the remote\'s settings'], ['channelTuning', 'the device LG TV\'s channel tuning'],
         ['timing', 'the device Denon AV Receiver\'s delays'], ['timing', 'the device KPN\'s delays'],
         ['opensOn', 'the activity Watch TV\'s opening screen'], ['favourites', 'the activity Watch TV\'s hold on the favourites'],
+        ['keys', 'the activity Watch TV\'s SwipeUp key, pressed twice'], ['keys', 'the activity Watch TV\'s SwipeDown key, pressed twice'], ['keys', 'the activity Watch TV\'s SwipeLeft key, pressed twice'], ['keys', 'the activity Watch TV\'s SwipeRight key, pressed twice'], ['keys', 'the activity Watch TV\'s Tap key, pressed twice'],
         ['opensOn', 'the activity Watch a Blu-ray\'s opening screen'],
         ['sequences', 'the activity Watch a Blu-ray\'s sequences'], ['screen', 'the activity Watch a Blu-ray\'s screen item 1\'s label'],
         ['screen', 'the activity Watch a Blu-ray\'s screen item 9, the sequence Test Sequence'],
+        ['keys', 'the activity Watch a Blu-ray\'s SwipeUp key, pressed twice'], ['keys', 'the activity Watch a Blu-ray\'s SwipeDown key, pressed twice'], ['keys', 'the activity Watch a Blu-ray\'s SwipeLeft key, pressed twice'], ['keys', 'the activity Watch a Blu-ray\'s SwipeRight key, pressed twice'], ['keys', 'the activity Watch a Blu-ray\'s Tap key, pressed twice'],
+        ['keys', 'the activity Listen to Music\'s SwipeUp key, pressed twice'], ['keys', 'the activity Listen to Music\'s SwipeDown key, pressed twice'], ['keys', 'the activity Listen to Music\'s SwipeLeft key, pressed twice'], ['keys', 'the activity Listen to Music\'s SwipeRight key, pressed twice'], ['keys', 'the activity Listen to Music\'s Tap key, pressed twice'],
         ['start', 'the activity Switch Box\'s steps at its start'],
         ['start', 'the activity Switch Box\'s step 3 at its start, tuning the channel 7 through KPN'],
         ['end', 'the activity Switch Box\'s steps at its end'],
+        ['keys', 'the activity Switch Box\'s SwipeUp key, pressed twice'], ['keys', 'the activity Switch Box\'s SwipeDown key, pressed twice'], ['keys', 'the activity Switch Box\'s SwipeLeft key, pressed twice'], ['keys', 'the activity Switch Box\'s SwipeRight key, pressed twice'], ['keys', 'the activity Switch Box\'s Tap key, pressed twice'],
+        ['keys', 'the activity Play a Game\'s SwipeUp key, pressed twice'], ['keys', 'the activity Play a Game\'s SwipeDown key, pressed twice'], ['keys', 'the activity Play a Game\'s SwipeLeft key, pressed twice'], ['keys', 'the activity Play a Game\'s SwipeRight key, pressed twice'], ['keys', 'the activity Play a Game\'s Tap key, pressed twice'],
       ], file);
       assert.deepEqual(unbuiltFields(read), [], file);
       continue;

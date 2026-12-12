@@ -1492,10 +1492,21 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * every other compiled family's, and then every route refuses a document stating one as not built, `VERSION_TWO`,
    * rather than building the activity without it. **A step running one of the activity's sequences** is built where the
    * family builds sequences too, `buildsSequences`, as a call of a copy of the sequence's list: Logitech's software
-   * offers no such step, so no compile shows one and the call is ours, not measured on a unit. A step tuning a channel
-   * no compiled family builds yet. The question is the registry's, `buildsActivitySteps`, which the reader's table asks.
+   * offers no such step, so no compile shows one and the call is ours, not measured on a unit. **A step tuning a
+   * channel** is built where the family states its number sender too, `numberSender`. The question is the registry's,
+   * `buildsActivitySteps`, which the reader's table asks.
    */
   readonly buildsActivitySteps?: true;
+  /**
+   * **How the family's build writes a number sender record**, base slot 16, the method a device's channel numbers are
+   * sent through: a channel an activity tunes at its start or its end is its number handed to the device's record, or
+   * its digits spelled out where it has a leading zero, `shared/channels.ts`, with the device's channel tuning, the
+   * catalogue's and the document's over it, in the record. True of the Harmony One's and the Harmony 600, 650 and 700's
+   * compiles alike but for the flags, which is what this states. **Absent where the build tunes no channel**, and then
+   * every route refuses a document stating a channel step or a device's channel tuning as not built, `VERSION_TWO`. The
+   * questions are the registry's, `buildsChannelSteps` and `buildsChannelTuning`, which the reader's table asks.
+   */
+  readonly numberSender?: NumberSenderShape;
   /**
    * **Whether the family's build from a recipe builds a device's favourite channels**, `Recipe.favourites`: true on the
    * Harmony 300 and 350's, whose build composes them onto each device's map, `composeNoScreenFavourites`. **Absent where
@@ -2015,7 +2026,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](config.md#recipesendingvalue), [`SendingRanges`](#sendingranges), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`NumberSenderShape`](#numbersendershape), [`RecipeSendingValue`](config.md#recipesendingvalue), [`SendingRanges`](#sendingranges), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyColour`
 
@@ -2614,6 +2625,22 @@ One page of a mode: a tagged list of its own and the screen program that draws i
 The firmware looks a tag up in `list` first and falls back to the mode record's list when it
 finds nothing, so a page overrides rather than replaces. `program` goes straight to the screen
 interpreter, `0x1879C` on the Harmony 600, 650 and 700 and `0x295AC` on the Harmony One.
+
+### `NumberSenderShape`
+
+```ts
+interface NumberSenderShape {
+  /**
+   * The record's flags byte, for a device whose channel tuning states something and for one whose states nothing.
+   * Bit 2 arms the prefix at a hundred; with the prefix NULL, as on every record read, it sends nothing either way,
+   * so the value is copied from the compiles and changes nothing a remote does.
+   */
+  readonly flags: { readonly tuned: number; readonly untuned: number };
+}
+```
+
+**What differs between families in a number sender record they build**, [`Family.numberSender`](#family). Everything else of
+the record is the same on Logitech's compiles of the Harmony One and the Harmony 650, [`shared/channels.ts`](../../../packages/config/src/shared/channels.ts).
 
 ### `OwnActivity`
 
@@ -3227,15 +3254,17 @@ interface RecipeKeyBuilder {
    */
   places?(skin: number): readonly MapPlace[] | undefined;
   /**
-   * **What every key of every owner does, read off a build of `document`**, for a family whose defaults no map can
-   * state: the Harmony 300's and 350's device's own map takes keys of another device of the document, the Input of the
-   * device on the TV key and the volume of the receiver, which a map of one device's commands cannot say. So the answer
-   * is the build's own, each key read back to the device and command whose list it calls, and the document's choices
-   * marked as the person's; a key whose list sends no one command, a power switch or a favourite channel, is left out
-   * of the owner's keys and named with why in `ResolvedOwner.unsaid`. Refused, as a `RecipeError` with the build's
-   * sentence, where the build refuses the document. **Optional**, beside `places`: both or neither.
+   * **What the family works out for every key of every owner, read off a build of `document` with no key stated**, for
+   * a family whose defaults no map can state: the Harmony 300's and 350's device's own map takes keys of another device
+   * of the document, the Input of the device on the TV key and the volume of the receiver, which a map of one device's
+   * commands cannot say. So the answer is the build's own layout, each key read back to the device and command whose
+   * list it calls; a key whose list sends no one command, a power switch or a favourite channel, is left out of the
+   * owner's keys and named with why in `ResolvedOwner.unsaid`. What the toolkit writes into the document when a device
+   * is added and a person resets its keys, and what `documentMaps` holds the document's maps against. Refused, as a
+   * `RecipeError` with the build's sentence, where the build refuses the document. **Optional**, beside `places`: both
+   * or neither.
    */
-  resolve?(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps;
+  workedOut?(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps;
 }
 ```
 
@@ -3297,12 +3326,16 @@ interface ResolvedKey {
   /** A command of any device of the document, a sequence, or nothing where the place is unbound. */
   readonly action: RecipeKeyAction;
   readonly label?: string;
-  /** True where the family derived it, false where the document chose it. */
+  /**
+   * True where it does what the family works out for the place, which a reset of the owner's keys writes, false where
+   * the document states otherwise. A label goes with a press that does what was worked out, since it is the family's.
+   */
   readonly isDefault: boolean;
 }
 ```
 
-One place and press of an owner's map as the remote will have it: what it does, and whether that is the default.
+One place and press of an owner's map as the remote will have it: what it does, and whether that is what the family
+works out for it.
 
 Uses [`MapSurface`](#mapsurface), [`RecipePress`](config.md#recipepress), [`RecipeKeyAction`](config.md#recipekeyaction).
 

@@ -309,6 +309,11 @@ activity has, with a device the document does not hold or names twice, and with 
 not judged here: whether a device has it is the check's to say, so an activity can be put together before every
 choice is made.
 
+**Its whole map is written with it**: every key the model has for an activity's map, with the command its rules
+put there from the devices it is made with and their roles, or with nothing, as [`resetKeys`](#reciperesetkeys) writes it. A device given
+to it later moves no key; a person resets its keys for the rules' answer then. None on a model whose activities bind
+no key, the Harmony 300 and 350, or whose family works out none.
+
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.NewActivity`](#recipenewactivity), [`recipe.Change`](#recipechange).
@@ -338,6 +343,12 @@ device is built with its own; the same definition is carried under the same name
 [`RecipeDevice.key`](config.md#recipedevice): each key's short press in the order of their places, then each key's long press, as
 `capabilitiesOf(model).properties.deviceKeys` lists them, so a document made device by device builds as it grows;
 [`setDevice`](#recipesetdevice) moves it. Refused over the limit where every press of every device key holds a device.
+
+**Its whole map in device mode is written with it**: every key the model has for a device's own map, with the
+command the model's rules put there or with nothing, as [`resetKeys`](#reciperesetkeys) writes it, so each key keeps that until a person
+changes it. Worked out over the document's other devices too, since on a Harmony 300 or 350 a device's volume and
+Input keys send another device's command; refused as the rules refuse, on those two a document whose build stops.
+None on a model whose family works out no key.
 
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
@@ -677,10 +688,10 @@ the places [`uses`](#recipeuses) lists. Every removal keeps the highest id given
 * **A device** leaves the activities that used it, which stay, with their other devices or with none, and their
   power orders; each role it had in an activity that no other device of the activity has is an effect at that role,
   naming the activity and the role, since what followed the role (an activity's volume keys following its volume
-  device, on a family whose keys do) has no device left to follow; a key's choice that sent one of its commands goes
-  back to the key's default; an entry of any screen that showed one goes; a step at a start or an end that sent to it
+  device, on a family whose keys do) has no device left to follow; a key that sent one of its commands stays in its
+  map doing nothing, until a person gives it something else; an entry of any screen that showed one goes; a step at a start or an end that sent to it
   goes; a sequence loses the steps that sent to it, and goes with its last step that sends a command, as then does
-  every key, entry and step that ran it; and its favourite channels go with it. The protocol definitions its commands
+  every entry and step that ran it, every key that ran it doing nothing; and its favourite channels go with it. The protocol definitions its commands
   were written in go too, unless a device that stays is written in them; one the document held for no device of its
   own is left alone. **Last, every activity that used it is marked as needing attention**, with
   every press of its keys whose answer the removal changed and what each did and does, read off the maps before and
@@ -690,8 +701,8 @@ the places [`uses`](#recipeuses) lists. Every removal keeps the highest id given
   and a sync leave it out from then on, an effect at the activity after its mark.
 * **An activity** goes with its sequences; nothing else names an activity, and its one effect beyond itself is the
   hold on the favourite channels, where it held them: they are then held by no activity, reported at the document.
-* **A sequence** goes from its activity, and every key that ran it goes back to its default, every screen entry and
-  extra step that ran it goes.
+* **A sequence** goes from its activity, and every key that ran it does nothing, every screen entry and extra step
+  that ran it goes.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Removable`](#reciperemovable), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
 
@@ -706,6 +717,23 @@ alone, which nothing would reach any more, each an effect of its own. The owner'
 entry that opened it.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.Change`](#recipechange).
+
+### `recipe.resetKeys`
+
+```ts
+function resetKeys(document: Recipe, owner: Owner, sources?: QuestionSources): Change
+```
+
+**Work an owner's keys out again**, a device's own map or an activity's, and write the whole map into the document:
+every key the model has for that owner, with the command the model's rules put there or with nothing, as [`addDevice`](#recipeadddevice)
+and [`addActivity`](#recipeaddactivity) write it. The one step that moves keys to what the rules give now: a command taken away, a
+catalogue entry changed and a device joining an activity move no key by themselves. Every press it changes is an
+effect at that key, saying what it did and does.
+
+`sources` serves a device the document carries no definition of. Refused where the rules refuse, a device whose
+commands cannot be read. Not built yet: a model whose family works out no key, which [`keyNames`](#recipekeynames) answers as not built.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
 
 ### `recipe.SavedDelayFound`
 
@@ -791,9 +819,11 @@ used last; a step of its sequences, or at its start or end, that sends to a devi
 a step to a device the activity does not use is written by any change, and [`check`](#recipecheck) lists it where the model's family
 refuses it, `stepsOutsideTheActivity`; and each role a device had that
 no device of the activity has afterwards is an effect at that role, naming the activity and the role, as a removal of
-the device reports it; and every press of the activity whose answer the change made otherwise is an effect at that
-key, saying what it did and does, read off the maps with `sources` as a removal's mark reads them. **No mark is
-set**: the person making the change is looking at the activity.
+the device reports it. **Its keys stay as the document states them**: a device joining moves no key, and a key
+sending to a device that left stays, as a step does, until a person changes it or resets the activity's keys,
+[`resetKeys`](#reciperesetkeys); a press whose answer the change made otherwise is still an effect at that key, read off the maps with
+`sources`, which a change of the devices alone no longer makes. **No mark is set**: the person making the change is
+looking at the activity.
 **Whether it is switched on**: false keeps it out of every build and sync, true switches it on again, the same
 activity under the same id, refused as over the limit where the model takes no more activities that take part.
 **Its devices all dropped**, it is kept and takes no part: a build and a sync leave it out, which is an
@@ -870,8 +900,8 @@ which has the device's definition to judge it by.
 
 **A command of the device's definition taken away** is marked in the document, [`RecipeCommand.removed`](config.md#recipecommand), and the
 definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
-removal of the device settles what sent the device's commands, each an effect at its place: a key's choice goes back
-to its default; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
+removal of the device settles what sent the device's commands, each an effect at its place: a key that sent it
+stays in its map doing nothing, never given the next command the rules prefer; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
 goes with every key, entry and step that ran it; a step at an activity's start or end is taken out; and a step of the
 person's power, channel tuning or inputs is taken out of its list. A code or a tuning the document gave the
 command goes with it. A list of the definition's own power, channel tuning or inputs that still sends it, where the
@@ -922,14 +952,16 @@ Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recip
 ### `recipe.setKey`
 
 ```ts
-function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'default'): Change
+function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'default', sources?: QuestionSources): Change
 ```
 
 Say what a key does, in an activity, or for a device in device mode, for each press the key has on the
 model: `short`, absent, the first command; `held`, the long press; `double`, a gesture pressed twice. What it
 does: a command of any device of the document, a sequence of the activity's own by its id, or nothing; `'default'`
-gives that press back to what the family derives. Judged by the model's places, the ones [`keyNames`](#recipekeynames) lists and the
-build binds by:
+writes what the family works out for that press now, as [`resetKeys`](#reciperesetkeys) does for the whole map, with `sources` serving a
+device the document carries no definition of, and takes the press out, which does nothing, on a model whose family
+works out no key. The key keeps its place among the owner's keys. Judged by the model's places, the ones [`keyNames`](#recipekeynames)
+lists and the build binds by:
 
 * **not on this model**, [`ChangeRefused`](#recipechangerefused) `not-on-this-model`: a press the key does not have, a held press on a Harmony
   One; a key only the other kind of owner binds, a gesture in a device's own map; and a choice the model's family
@@ -945,10 +977,13 @@ no map, so a key's word there is one of either printing's and the build holds it
 choice on a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
 `properties.family`.
 
-Giving a press back is judged by none of these, so a document that holds a choice can always be put right. **This
-writes the document**: whether the model's build takes a held press or a sequence on a key is what [`check`](#recipecheck) lists.
+Giving a press back is judged by none of these, so a document that holds a choice can always be put right; it is
+refused only where what the family works out cannot be read, as the questions are, a device carrying no definition
+with no archive given, or on a Harmony 300 or 350 a document whose build stops. A press stated as the family works it
+out is never refused as the family's choice beyond its places, since it is the family's own. **This writes the
+document**: whether the model's build takes a held press or a sequence on a key is what [`check`](#recipecheck) lists.
 
-Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.KeyAction`](#recipekeyaction), [`recipe.Change`](#recipechange).
+Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.KeyAction`](#recipekeyaction), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
 
 ### `recipe.setLanguage`
 

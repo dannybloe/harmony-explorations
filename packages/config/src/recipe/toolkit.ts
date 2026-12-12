@@ -31,10 +31,17 @@
  * returns every problem, each with its place and a code an application can act on, and a build or a sync refuses while
  * the list holds an error.
  *
- * **A person's choice is a deviation from a default.** What a key does, what a screen shows, how a device is
- * powered: the builders derive each from the catalogue and from which device has which role. The document states
- * only where a person chose otherwise, and every such setter takes `'default'` to put the choice back, so "what the
- * remote would do anyway" is never copied into the document, where it would go stale.
+ * **A key keeps what it was given until the person changes it.** A device's whole map in device mode is worked out
+ * when the device is added, and an activity's when it is made, from the catalogue and from which device has which role,
+ * and written into the document: every key the model has, with its command or with nothing. From then on the document
+ * says what each key does, and the build reads only that: a command taken away leaves its key doing nothing, and a
+ * catalogue entry that changes or a device that joins an activity moves no key. Working a map out again is a step a
+ * person takes, `resetKeys`, and `setKey` with `'default'` does it for one press.
+ *
+ * **Everything else a person chooses is a deviation from a default.** What a screen shows and how a device is powered:
+ * the builders derive each from the catalogue and from which device has which role. The document states only where a
+ * person chose otherwise, and every such setter takes `'default'` to put the choice back, so "what the remote would do
+ * anyway" is never copied into the document, where it would go stale.
  *
  * **What is built and what refuses.** A fresh document and opening one; a device, an activity and a sequence added,
  * renamed, changed, moved and removed, with everything that named them settled through every field of version 2; a
@@ -69,7 +76,7 @@ import type {
   DeviceTiming,
   DriveStep,
 } from '../catalogue/driving.ts';
-import type { ArchiveProtocol } from '../catalogue/archive.ts';
+import { ArchiveError, type ArchiveProtocol } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import { carriedCatalogue, carriedClash, carriedClashMessage, carriedName } from '../catalogue/carried.ts';
@@ -80,11 +87,12 @@ import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
 import { outgrownBuild, type BuildSources } from '../families/fromrecipe.ts';
 import {
-  binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
+  binds, documentMaps, resolveMaps, sameAction, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps,
+  type ResolvedOwner,
 } from '../families/maps.ts';
 import {
-  buildsActivityKeys, buildsFavourites, buildsSequences, builtKeysOfModel, chooseByModel, mapsOfModel, NoFamilyError, sendingRange, settingsOfModel,
-  type ModelChoice, type ModelMaps,
+  buildsActivityKeys, buildsFavourites, buildsSequences, builtKeysOfModel, chooseByModel, keyRulesOfModel, mapsOfModel, NoFamilyError, sendingRange,
+  settingsOfModel, type ModelChoice, type ModelMaps,
 } from '../families/registry.ts';
 import {
   settingValue,
@@ -1013,7 +1021,7 @@ function keysToAnswer(document: Recipe, contract: string): KeysToAnswer {
   if (built !== undefined) {
     return {
       places: built.places,
-      resolve: (catalogue) => built.resolve(document, catalogue),
+      resolve: (catalogue) => documentMaps(document, built.places, built.workedOut(document, catalogue)),
     };
   }
 
@@ -1030,6 +1038,76 @@ function keysToAnswer(document: Recipe, contract: string): KeysToAnswer {
 function builtPlacesOf(model: RecipeModel, asked: Asked): readonly MapPlace[] | undefined {
   servedBy(model, asked);
   return builtKeysOfModel(model)?.places;
+}
+
+/**
+ * **What the family works out for one owner's keys, written as a document states them**: every place and press the
+ * owner binds that a document may state, `MapPlace.built`, with the command the model's rules put there or nothing, in
+ * the order of the places, `keyRulesOfModel`. What `addDevice`, `addActivity` and `resetKeys` write, so a key keeps it
+ * until a person changes it. Undefined for a model whose family works out no key.
+ *
+ * A device's map is worked out with every device of the document and no activity, since a device's map reads none, and
+ * an activity's with that activity alone, so the answer costs one owner and not the whole document. The definitions
+ * are the document's carried ones, then the archive given. Refused as the rules refuse: a device whose commands cannot
+ * be read, and on a Harmony 300 or 350, whose layout is read off a build, a document the build refuses.
+ */
+function workedOutKeysOf(document: Recipe, owner: Owner, sources: QuestionSources | undefined): RecipeKey[] | undefined {
+
+  const rules = keyRulesOfModel(document.model);
+  if (rules === undefined) return undefined;
+
+  const catalogue = carriedCatalogue(document, sources?.archive) ?? NO_CATALOGUE;
+  let found: ResolvedOwner | undefined;
+  if ('device' in owner) {
+    const device = deviceOf(document, owner.device);
+    const answer = rules.workedOut({ ...document, activities: [] }, catalogue);
+    found = answer.devices[document.devices.indexOf(device)];
+  } else {
+    const activity = activityOf(document, owner.activity);
+    found = rules.workedOut({ ...document, activities: [activity] }, catalogue).activities[0];
+  }
+
+  const statable = new Set(rules.places.filter((one) => one.built).map((one) => one.key));
+
+  return (found?.keys ?? [])
+    .filter((one) => statable.has(one.key))
+    .map((one): RecipeKey => ({
+      key: one.key,
+      ...(one.press === 'short' ? {} : { press: one.press }),
+      action: one.action,
+    }));
+
+}
+
+/**
+ * **What the family works out for a new owner's keys, where it can be worked out now**, `workedOutKeysOf` over the
+ * definitions the document carries: undefined, so no key is written, where it cannot, a device of the document carrying
+ * no definition, `RecipeError` or `ArchiveError`, or on a Harmony 300 or 350, whose layout is read off a build, a
+ * document the build still refuses, `BuildStopsAnswer`. An owner is added whatever its keys, as an unfinished document is allowed;
+ * its keys then do nothing until a person resets them, `resetKeys`, once the document builds.
+ */
+function workedOutWhereKnown(document: Recipe, owner: Owner): RecipeKey[] | undefined {
+  try {
+    return workedOutKeysOf(document, owner, undefined);
+  } catch (error) {
+    if (error instanceof RecipeError || error instanceof ArchiveError) return undefined;
+    throw error;
+  }
+}
+
+/** `document` with the keys of `owner` stated as `keys`, none being no field; nothing else of it changed. */
+function withOwnerKeys(document: Recipe, owner: Owner, keys: readonly RecipeKey[] | undefined): Recipe {
+
+  const field = keys === undefined || keys.length === 0 ? undefined : keys;
+
+  if ('device' in owner) {
+    const device = deviceOf(document, owner.device);
+    return withDevice(document, { ...without(device, 'keys'), ...stated('keys', field) });
+  }
+
+  const activity = activityOf(document, owner.activity);
+  return withActivity(document, { ...without(activity, 'keys'), ...stated('keys', field) });
+
 }
 
 /**
@@ -2438,6 +2516,12 @@ export function open(json: unknown): Recipe {
  * `capabilitiesOf(model).properties.deviceKeys` lists them, so a document made device by device builds as it grows;
  * `setDevice` moves it. Refused over the limit where every press of every device key holds a device.
  *
+ * **Its whole map in device mode is written with it**: every key the model has for a device's own map, with the
+ * command the model's rules put there or with nothing, as `resetKeys` writes it, so each key keeps that until a person
+ * changes it. Worked out over the document's other devices too, since on a Harmony 300 or 350 a device's volume and
+ * Input keys send another device's command; refused as the rules refuse, on those two a document whose build stops.
+ * None on a model whose family works out no key.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  */
 export function addDevice(document: Recipe, device: NewDevice): Change {
@@ -2468,7 +2552,9 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
     ...(commands === undefined ? {} : { commands }),
   };
   const next: Recipe = { ...counted, devices: [...counted.devices, added], ...stated('protocols', protocols.length === 0 ? undefined : protocols) };
-  return { document: finished(next, whole), effects: [] };
+  // Its whole map in device mode, worked out once, now: from here on every key does what the document states.
+  const mapped = withOwnerKeys(next, { device: id }, workedOutWhereKnown(next, { device: id }));
+  return { document: finished(mapped, whole), effects: [] };
 }
 
 /**
@@ -2747,8 +2833,8 @@ export function takeSavedDelays(document: Recipe, found: readonly SavedDelayFoun
  *
  * **A command of the device's definition taken away** is marked in the document, `RecipeCommand.removed`, and the
  * definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
- * removal of the device settles what sent the device's commands, each an effect at its place: a key's choice goes back
- * to its default; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
+ * removal of the device settles what sent the device's commands, each an effect at its place: a key that sent it
+ * stays in its map doing nothing, never given the next command the rules prefer; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
  * goes with every key, entry and step that ran it; a step at an activity's start or end is taken out; and a step of the
  * person's power, channel tuning or inputs is taken out of its list. A code or a tuning the document gave the
  * command goes with it. A list of the definition's own power, channel tuning or inputs that still sends it, where the
@@ -2982,18 +3068,18 @@ function definitionSendsWords(
  * command is settled the way a removal of the device settles what sent the device's commands, `removedDevice`, each an
  * effect, so the two cannot settle differently. In order:
  *
- * * every place a person's choice names the command, `commandUses`: a key's choice goes back to its default, `removed`;
+ * * every place the document names the command, `commandUses`: a key that sent it sends nothing now, `changed`;
  *   a screen entry is taken off, `removed`; a step at an activity's start or end is taken out, `removed`; a step of the
  *   device's own power, channel tuning or inputs is taken out of its list, `changed`; and a step of a sequence, said
  *   once per sequence, `changed` where the sequence keeps a step that sends and `removed` where it goes, followed by
- *   every key, entry and step that ran it, `removed`;
+ *   every entry and step that ran it, `removed`, and every key that ran it, which sends nothing now, `changed`;
  * * a code or a tuning the document gave the command, which goes with it, `removed`; for a command the document
  *   added, the command itself, said once in the same place;
  * * each list of the definition's own power, channel tuning or inputs that still sends the command, where the person
  *   states none over it, `missing`, `definitionListsSending`: the definition is left as it came, so nothing here takes
  *   that step out, and `check` lists it until the person states that list or gives the command back;
  * * last, every press of the device's own map and of each activity using the device whose answer is otherwise now,
- *   read off the maps before and after, `changed`, but those already said as a choice going back to its default.
+ *   read off the maps before and after, `changed`, but those already said at the key.
  *
  * **No activity is marked as needing attention**: the mark is what a removal of a device sets, and a command taken
  * away tells its effects as a change of an activity itself does, `pressEffects`.
@@ -3021,8 +3107,8 @@ function commandTakenAway(
       case 'key':
         effects.push({
           place: use.place,
-          effect: 'removed',
-          message: `${use.where} sent ${what} and goes back to its default`,
+          effect: 'changed',
+          message: `${use.where} sent ${what} and sends nothing now`,
         });
         break;
       case 'screen-item':
@@ -3068,11 +3154,18 @@ function commandTakenAway(
           });
         if (goes) {
           for (const run of runsOf(owner, sequence.name, true)) {
-            effects.push({
-              place: run.place,
-              effect: 'removed',
-              message: `${run.where} goes with that sequence`,
-            });
+            // A key that ran it stays in the map, doing nothing; an entry or a step goes with it.
+            effects.push(run.place.kind === 'key'
+              ? {
+                place: run.place,
+                effect: 'changed',
+                message: `${run.where} ran that sequence and sends nothing now`,
+              }
+              : {
+                place: run.place,
+                effect: 'removed',
+                message: `${run.where} goes with that sequence`,
+              });
           }
         }
         break;
@@ -3117,7 +3210,8 @@ function commandTakenAway(
   }
   const devices = document.devices.map((one): RecipeDevice => {
     const device = one.id === id ? settled : one;
-    const keys = device.keys?.filter((key) => !sends(key.action));
+    // A key that sent it stays in the map, doing nothing, until a person gives it something else.
+    const keys = device.keys?.map((key) => (sends(key.action) ? { ...key, action: { nothing: true } as const } : key));
 
     return {
       ...without(device, 'keys', 'screen', 'subscreens'),
@@ -3184,6 +3278,11 @@ function commandTakenAway(
  * not judged here: whether a device has it is the check's to say, so an activity can be put together before every
  * choice is made.
  *
+ * **Its whole map is written with it**: every key the model has for an activity's map, with the command its rules
+ * put there from the devices it is made with and their roles, or with nothing, as `resetKeys` writes it. A device given
+ * to it later moves no key; a person resets its keys for the rules' answer then. None on a model whose activities bind
+ * no key, the Harmony 300 and 350, or whose family works out none.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  */
 export function addActivity(document: Recipe, activity: NewActivity): Change {
@@ -3209,7 +3308,10 @@ export function addActivity(document: Recipe, activity: NewActivity): Change {
   const devices = chosenDevices(document, name, activity.devices);
   const { id, document: counted } = givenId(document, 'activity');
   const added: RecipeActivity = { id, name, type: activity.type, devices };
-  return { document: finished({ ...counted, activities: [...counted.activities, added] }, whole), effects: [] };
+  const next: Recipe = { ...counted, activities: [...counted.activities, added] };
+  // Its whole map, worked out once, now, from the devices it is made with: a device joining it later moves no key.
+  const mapped = withOwnerKeys(next, { activity: id }, workedOutWhereKnown(next, { activity: id }));
+  return { document: finished(mapped, whole), effects: [] };
 }
 
 /**
@@ -3269,9 +3371,11 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * a step to a device the activity does not use is written by any change, and `check` lists it where the model's family
  * refuses it, `stepsOutsideTheActivity`; and each role a device had that
  * no device of the activity has afterwards is an effect at that role, naming the activity and the role, as a removal of
- * the device reports it; and every press of the activity whose answer the change made otherwise is an effect at that
- * key, saying what it did and does, read off the maps with `sources` as a removal's mark reads them. **No mark is
- * set**: the person making the change is looking at the activity.
+ * the device reports it. **Its keys stay as the document states them**: a device joining moves no key, and a key
+ * sending to a device that left stays, as a step does, until a person changes it or resets the activity's keys,
+ * `resetKeys`; a press whose answer the change made otherwise is still an effect at that key, read off the maps with
+ * `sources`, which a change of the devices alone no longer makes. **No mark is set**: the person making the change is
+ * looking at the activity.
  * **Whether it is switched on**: false keeps it out of every build and sync, true switches it on again, the same
  * activity under the same id, refused as over the limit where the model takes no more activities that take part.
  * **Its devices all dropped**, it is kept and takes no part: a build and a sync leave it out, which is an
@@ -3675,8 +3779,10 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
  * Say what a key does, in an activity, or for a device in device mode, for each press the key has on the
  * model: `short`, absent, the first command; `held`, the long press; `double`, a gesture pressed twice. What it
  * does: a command of any device of the document, a sequence of the activity's own by its id, or nothing; `'default'`
- * gives that press back to what the family derives. Judged by the model's places, the ones `keyNames` lists and the
- * build binds by:
+ * writes what the family works out for that press now, as `resetKeys` does for the whole map, with `sources` serving a
+ * device the document carries no definition of, and takes the press out, which does nothing, on a model whose family
+ * works out no key. The key keeps its place among the owner's keys. Judged by the model's places, the ones `keyNames`
+ * lists and the build binds by:
  *
  * * **not on this model**, `ChangeRefused` `not-on-this-model`: a press the key does not have, a held press on a Harmony
  *   One; a key only the other kind of owner binds, a gesture in a device's own map; and a choice the model's family
@@ -3692,10 +3798,13 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
  * choice on a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`.
  *
- * Giving a press back is judged by none of these, so a document that holds a choice can always be put right. **This
- * writes the document**: whether the model's build takes a held press or a sequence on a key is what `check` lists.
+ * Giving a press back is judged by none of these, so a document that holds a choice can always be put right; it is
+ * refused only where what the family works out cannot be read, as the questions are, a device carrying no definition
+ * with no archive given, or on a Harmony 300 or 350 a document whose build stops. A press stated as the family works it
+ * out is never refused as the family's choice beyond its places, since it is the family's own. **This writes the
+ * document**: whether the model's build takes a held press or a sequence on a key is what `check` lists.
  */
-export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'default'): Change {
+export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'default', sources?: QuestionSources): Change {
   changeable(document);
   given(key, 'a key', { kind: 'document' });
   ownerGiven(key.owner);
@@ -3760,18 +3869,61 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
         return known === undefined ? undefined : [...known];
       },
     });
-    if (why !== undefined) throw new ChangeRefused('not-on-this-model', place, why);
+    // A choice of what the family works out for the press is the family's own, which its build takes.
+    const stating = chosen;
+    const ownDefault = why === undefined ? false : workedOutKeysOf(document, key.owner, sources)
+      ?.some((one) => one.key === key.key && (one.press ?? 'short') === press && sameAction(one.action, stating)) === true;
+    if (why !== undefined && !ownDefault) throw new ChangeRefused('not-on-this-model', place, why);
   }
-  /** The owner's choices with this key and press replaced, or taken out for the default; none left is no field. */
+  // Given back, the press does what the family works out for it, written as any choice is, so it stays that until a
+  // person changes it; on a model whose family works out no key, the press is taken out and does nothing.
+  if (chosen === undefined) {
+    chosen = workedOutKeysOf(document, key.owner, sources)
+      ?.find((one) => one.key === key.key && (one.press ?? 'short') === press)
+      ?.action;
+  }
+  /** The owner's keys with this key and press replaced where it stands, or added last; none left is no field. */
   const replaced = (keys: readonly RecipeKey[] | undefined): readonly RecipeKey[] | undefined => {
-    const others = (keys ?? []).filter((one) => !(one.key === key.key && (one.press ?? 'short') === press));
-    const next = chosen === undefined ? others : [...others, { key: key.key, ...(press === 'short' ? {} : { press }), action: chosen }];
-    return next.length === 0 ? undefined : next;
+    const now = keys ?? [];
+    const at = now.findIndex((one) => one.key === key.key && (one.press ?? 'short') === press);
+    const others = now.filter((_, index) => index !== at);
+    if (chosen === undefined) return others.length === 0 ? undefined : others;
+    const one: RecipeKey = { key: key.key, ...(press === 'short' ? {} : { press }), action: chosen };
+    return at === -1 ? [...now, one] : now.map((each, index) => (index === at ? one : each));
   };
-  const next = 'device' in key.owner
-    ? withDevice(document, { ...without(owner as RecipeDevice, 'keys'), ...stated('keys', replaced(owner.keys)) })
-    : withActivity(document, { ...without(owner as RecipeActivity, 'keys'), ...stated('keys', replaced(owner.keys)) });
+  const next = withOwnerKeys(document, key.owner, replaced(owner.keys));
   return { document: finished(next, place), effects: [] };
+}
+
+/**
+ * **Work an owner's keys out again**, a device's own map or an activity's, and write the whole map into the document:
+ * every key the model has for that owner, with the command the model's rules put there or with nothing, as `addDevice`
+ * and `addActivity` write it. The one step that moves keys to what the rules give now: a command taken away, a
+ * catalogue entry changed and a device joining an activity move no key by themselves. Every press it changes is an
+ * effect at that key, saying what it did and does.
+ *
+ * `sources` serves a device the document carries no definition of. Refused where the rules refuse, a device whose
+ * commands cannot be read. Not built yet: a model whose family works out no key, which `keyNames` answers as not built.
+ */
+export function resetKeys(document: Recipe, owner: Owner, sources?: QuestionSources): Change {
+  changeable(document);
+  ownerGiven(owner);
+  const place: Place = 'device' in owner ? { kind: 'device', device: owner.device } : { kind: 'activity', activity: owner.activity };
+  const target = 'device' in owner ? deviceOf(document, owner.device) : activityOf(document, owner.activity);
+  const keys = workedOutKeysOf(document, owner, sources);
+  if (keys === undefined) return notBuilt(`recipe.resetKeys for the ${document.model.name}`);
+  const effects = keys.flatMap((one): Effect[] => {
+    const press = one.press ?? 'short';
+    const was = (target.keys ?? []).find((each) => each.key === one.key && (each.press ?? 'short') === press)?.action ?? { nothing: true };
+    if (sameAction(was, one.action)) return [];
+    return [{
+      place: { kind: 'key', owner, key: one.key, press },
+      effect: 'changed',
+      message: `${'device' in owner ? `${target.name}'s own map's` : `activity ${target.name}'s`} ${pressWords({ key: one.key, press })} `
+        + `sent ${actionWords(was)} and sends ${actionWords(one.action)} now`,
+    }];
+  });
+  return { document: finished(withOwnerKeys(document, owner, keys), place), effects };
 }
 
 /**
@@ -4180,8 +4332,44 @@ export function setFavourites(document: Recipe, device: DeviceId, favourites: re
     ? [...kept, { device: name, channels }]
     : [...kept.slice(0, at), { device: name, channels }, ...kept.slice(at)];
   const next: Recipe = { ...without(document, 'favourites'), ...stated('favourites', placed) };
+  const { document: freed, effects } = withoutKeysTaken(next, device);
 
-  return { document: finished(next, { kind: 'favourite', device, favourite: 0 }), effects: [] };
+  return { document: finished(freed, { kind: 'favourite', device, favourite: 0 }), effects };
+
+}
+
+/**
+ * **`document` with the keys of the device's own map that its favourite channels now take out of it**: on a model whose
+ * favourites go on keys of the device's map, the Harmony 300 and 350, a key holding a channel binds no command a press
+ * can state, `ResolvedOwner.unsaid`, so a key the document states there would be refused by the build. Each key taken
+ * out is an effect at it. Read off the model's rules, so a model whose favourites take no key, or whose layout cannot
+ * be worked out yet, a document whose build still stops, takes none out.
+ */
+function withoutKeysTaken(document: Recipe, device: DeviceId): { readonly document: Recipe; readonly effects: Effect[] } {
+
+  const owner = deviceOf(document, device);
+  const rules = keyRulesOfModel(document.model);
+  if (rules === undefined || owner.keys === undefined) return { document, effects: [] };
+
+  let unsaid: ReadonlyMap<string, string> | undefined;
+  try {
+    const answer = rules.workedOut({ ...document, activities: [] }, carriedCatalogue(document) ?? NO_CATALOGUE);
+    unsaid = answer.devices[document.devices.indexOf(owner)]?.unsaid;
+  } catch (error) {
+    if (error instanceof RecipeError) return { document, effects: [] };
+    throw error;
+  }
+
+  const taken = owner.keys.filter((one) => unsaid?.has(one.key) === true);
+  if (taken.length === 0) return { document, effects: [] };
+
+  const effects = taken.map((one): Effect => ({
+    place: { kind: 'key', owner: { device }, key: one.key, ...(one.press === undefined ? {} : { press: one.press }) },
+    effect: 'removed',
+    message: `${owner.name}'s own map's ${one.key} key holds a favourite channel now, which takes it out of the map`,
+  }));
+
+  return { document: withOwnerKeys(document, { device }, owner.keys.filter((one) => !taken.includes(one))), effects };
 
 }
 
@@ -4321,10 +4509,10 @@ export function setSetting(document: Recipe, setting: string, value: number | bo
  * * **A device** leaves the activities that used it, which stay, with their other devices or with none, and their
  *   power orders; each role it had in an activity that no other device of the activity has is an effect at that role,
  *   naming the activity and the role, since what followed the role (an activity's volume keys following its volume
- *   device, on a family whose keys do) has no device left to follow; a key's choice that sent one of its commands goes
- *   back to the key's default; an entry of any screen that showed one goes; a step at a start or an end that sent to it
+ *   device, on a family whose keys do) has no device left to follow; a key that sent one of its commands stays in its
+ *   map doing nothing, until a person gives it something else; an entry of any screen that showed one goes; a step at a start or an end that sent to it
  *   goes; a sequence loses the steps that sent to it, and goes with its last step that sends a command, as then does
- *   every key, entry and step that ran it; and its favourite channels go with it. The protocol definitions its commands
+ *   every entry and step that ran it, every key that ran it doing nothing; and its favourite channels go with it. The protocol definitions its commands
  *   were written in go too, unless a device that stays is written in them; one the document held for no device of its
  *   own is left alone. **Last, every activity that used it is marked as needing attention**, with
  *   every press of its keys whose answer the removal changed and what each did and does, read off the maps before and
@@ -4334,8 +4522,8 @@ export function setSetting(document: Recipe, setting: string, value: number | bo
  *   and a sync leave it out from then on, an effect at the activity after its mark.
  * * **An activity** goes with its sequences; nothing else names an activity, and its one effect beyond itself is the
  *   hold on the favourite channels, where it held them: they are then held by no activity, reported at the document.
- * * **A sequence** goes from its activity, and every key that ran it goes back to its default, every screen entry and
- *   extra step that ran it goes.
+ * * **A sequence** goes from its activity, and every key that ran it does nothing, every screen entry and extra step
+ *   that ran it goes.
  */
 export function remove(document: Recipe, what: Removable, sources?: QuestionSources): Change {
   changeable(document);
@@ -4343,10 +4531,10 @@ export function remove(document: Recipe, what: Removable, sources?: QuestionSour
   if ('sequence' in what) {
     const { activity, sequence } = sequenceOf(document, what.sequence);
     const place: Place = { kind: 'sequence', sequence: what.sequence };
-    const effects = runsOf(activity, sequence.name, true).map((one): Effect => ({
-      place: one.place, effect: 'removed',
-      message: one.place.kind === 'key' ? `${one.where} goes back to its default, since ${sequence.name} is removed` : `${one.where} goes with it`,
-    }));
+    // A key that ran it stays in the map, doing nothing; an entry or a step goes with it.
+    const effects = runsOf(activity, sequence.name, true).map((one): Effect => (one.place.kind === 'key'
+      ? { place: one.place, effect: 'changed', message: `${one.where} sends nothing now, since ${sequence.name} is removed` }
+      : { place: one.place, effect: 'removed', message: `${one.where} goes with it` }));
     const changed = settledActivity(activity, undefined, new Set([sequence.name]));
     return { document: finished(keptHighest(document, withActivity(document, changed)), place), effects };
   }
@@ -4373,21 +4561,23 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
       case 'part': return { place: one.place, effect: 'changed', message: `${one.where} no longer uses ${name}` };
       case 'role': return { place: one.place, effect: 'changed', message: roleLeftMessage(one.where, name) };
       case 'order': return { place: one.place, effect: 'changed', message: `${one.where} no longer switches ${name}` };
-      case 'key': return { place: one.place, effect: 'removed', message: `${one.where} sent a command of ${name} and goes back to its default` };
+      case 'key': return { place: one.place, effect: 'changed', message: `${one.where} sent a command of ${name} and sends nothing now` };
       case 'screen': return { place: one.place, effect: 'removed', message: `${one.where} showed a command of ${name}, which is taken off it` };
       case 'sequence': return one.goes === true
         ? { place: one.place, effect: 'removed', message: `${one.where} sent commands to ${name} alone and goes with it` }
         : { place: one.place, effect: 'changed', message: `${one.where} loses the steps that sent a command of ${name}` };
-      case 'runs': return { place: one.place, effect: 'removed', message: `${one.where} goes with that sequence` };
+      case 'runs': return one.place.kind === 'key'
+        ? { place: one.place, effect: 'changed', message: `${one.where} ran that sequence and sends nothing now` }
+        : { place: one.place, effect: 'removed', message: `${one.where} goes with that sequence` };
       case 'activity-step': return { place: one.place, effect: 'removed', message: `${one.where} sent to ${name}, and is taken out` };
       case 'shown': return { place: one.place, effect: 'changed', message: `${one.where} showed ${name}'s favourite channels, which go with it, and shows none now` };
       case 'opening': return { place: one.place, effect: 'changed', message: `${one.where} opened on the favourite channels, and opens on its default screen now` };
       default: return { place: one.place, effect: 'removed', message: `${name}'s ${one.where} go with it` };
     }
   });
-  /** An owner's choices without the ones that sent the gone device's commands; none left is no field. */
+  /** An owner's keys with each that sent the gone device's commands doing nothing; none is no field. */
   const keysLeft = (keys: readonly RecipeKey[] | undefined): readonly RecipeKey[] | undefined => {
-    const left = (keys ?? []).filter((one) => !('device' in one.action && one.action.device === name));
+    const left = (keys ?? []).map((one) => ('device' in one.action && one.action.device === name ? { ...one, action: { nothing: true } as const } : one));
     return left.length === 0 ? undefined : left;
   };
   const devices = document.devices.filter((one) => one.id !== gone.id).map((one): RecipeDevice => ({
@@ -4458,7 +4648,8 @@ function settledActivity(
     return goneNames.has(item.sequence) ? undefined : item;
   });
   const runsGone = (item: object): boolean => 'sequence' in item && goneNames.has((item as { sequence: string }).sequence);
-  const keys = activity.keys?.filter((one) => !sends(one.action) && !runsGone(one.action));
+  // A key that sent it stays in the map, doing nothing, until a person gives it something else.
+  const keys = activity.keys?.map((one) => (sends(one.action) || runsGone(one.action) ? { ...one, action: { nothing: true } as const } : one));
   const steps = (when: 'start' | 'end'): readonly RecipeActivityStep[] | undefined => {
     const left = activity[when]?.filter((step) => !sends(step) && !runsGone(step));
     return left === undefined || left.length === 0 ? undefined : left;
@@ -5275,6 +5466,25 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   // model's family has no maps yet, where the builder's words above are all there is to hold a choice to.
   const modelMaps = mapsOf(document.model, asked);
   const places = modelMaps?.maps.places(modelMaps.skin);
+  // What the family works out for each owner's keys, asked once and only of a model whose family states its maps: a
+  // key stated as worked out is the family's own, which its build takes, so the family's refusal of a person's choice
+  // is not asked of it. Undefined where a device's commands cannot be read, which the check lists elsewhere.
+  let workedOut: ResolvedMaps | undefined;
+  if (modelMaps !== undefined) {
+    try {
+      workedOut = resolveMaps(modelMaps.maps, modelMaps.skin, document, carriedCatalogue(document, sources?.archive) ?? NO_CATALOGUE);
+    } catch {
+      workedOut = undefined;
+    }
+  }
+  /** Whether `key` of `owner` states what the family works out for it, by the resolved answer's mark. */
+  const asWorkedOut = (owner: Owner, key: RecipeKey): boolean => {
+    const answers = 'device' in owner
+      ? workedOut?.devices.find((one) => one.id === owner.device)
+      : workedOut?.activities.find((one) => one.id === owner.activity);
+    const press = key.press ?? 'short';
+    return answers?.keys.some((one) => one.key === key.key && one.press === press && one.isDefault && sameAction(one.action, key.action)) === true;
+  };
   // Where the family has no maps, the places its builder states, which say which keys the remote binds outside them.
   const builtPlaces = places === undefined ? builtPlacesOf(document.model, asked) : undefined;
   const forms = keyFormsBuilt(document.model, asked);
@@ -5378,7 +5588,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       }
       // What the model's family refuses beyond its places, asked only of a choice its places take and whose action the
       // document holds, as `setKey` asks it last.
-      if (onAPlace && held && places !== undefined) {
+      if (onAPlace && held && places !== undefined && !asWorkedOut(owner, key)) {
         const why = modelMaps!.maps.refusedChoice?.(modelMaps!.skin, {
           owner: kindOf(owner), what, key: key.key, press: key.press ?? 'short', action: key.action,
           commandsOf: (name) => { const found = commandsOf(name); return found === undefined ? undefined : [...found]; },

@@ -166,20 +166,22 @@ test('a build states the skin the remote reports, either printing of the documen
 
 test('a recipe\'s choices reach the Harmony One, and a reference recipe can say it states them all', () => {
   // Every choice and every setting stated at its default builds as none stated; one changed changes the bytes. The
-  // One's screen light, Assistant at start, tour, screen sounds, screen sensitivity and clock's hours are settings, named as the settings name them, so the choices that
-  // carry them in the family's builders are no choices of a document's.
-  const settingChoices = ['screenLightSeconds', 'startupAssistant', 'welcomeTour', 'screenSounds', 'screenSensitivity', 'twelveHourClock'];
+  // One's screen light, Assistant at start and after an activity starts, tour, screen sounds, screen sensitivity and clock's hours are settings, named as the settings
+  // name them, so the choices that carry them in the family's builders are no choices of a document's. So is the
+  // screens' background, the setting BackgroundColour, which has no row and so is never listed as left to its default.
+  const settingChoices = ['screenLightSeconds', 'startupAssistant', 'activityAssistant', 'welcomeTour', 'screenSounds', 'screenSensitivity', 'twelveHourClock', 'background'];
   const look = Object.fromEntries(Object.entries(ONE_CHOICES).filter(([name]) => !settingChoices.includes(name)));
   const atDefaults = {
     GlowTime: ONE_CHOICES.screenLightSeconds,
     startupAssistant: ONE_CHOICES.startupAssistant,
+    activityAssistant: ONE_CHOICES.activityAssistant,
     welcomeTour: ONE_CHOICES.welcomeTour,
     screenSounds: ONE_CHOICES.screenSounds,
     screenSensitivity: ONE_CHOICES.screenSensitivity,
     TwelveHourClock: ONE_CHOICES.twelveHourClock,
   };
   const plain = bytesOf(empty('Harmony One', 54));
-  const one = { ...(empty('Harmony One', 54) as object), version: 2, choices: look, settings: atDefaults };
+  const one = { ...(empty('Harmony One', 54) as object), version: 2, choices: look, settings: { ...atDefaults, BackgroundColour: ONE_CHOICES.background } };
   assert.deepEqual(bytesOf(one), plain);
   assert.notDeepEqual(bytesOf({ ...(empty('Harmony One', 54) as object), version: 2, settings: { GlowTime: 30 } }), plain);
   assert.throws(() => bytesOf({ ...(empty('Harmony One', 54) as object), choices: { screenLight: 30 } }), /makes no choice called screenLight/);

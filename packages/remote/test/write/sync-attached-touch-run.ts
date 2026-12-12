@@ -231,10 +231,15 @@ export function doubleKeysTouchDocument(): Recipe {
 export function heldKeysTouchDocument(): Recipe {
   const json = JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')) as { devices: { name: string; keys?: unknown[] }[] };
   const first = json.devices[0]!;
-  first.keys = [
-    ...(first.keys ?? []),
+  // Each press replaced where the device's whole map states it, since a key is stated once.
+  const given = [
     { key: 'VolumeUp', press: 'held', action: { device: first.name, command: 'Mute' } },
     { key: 'VolumeDown', press: 'held', action: { device: first.name, command: 'Mute' } },
+  ];
+  const at = (one: unknown): string => `${(one as { key: string }).key}/${(one as { press?: string }).press ?? 'short'}`;
+  first.keys = [
+    ...(first.keys ?? []).filter((one) => !given.some((each) => at(each) === at(one))),
+    ...given,
   ];
   return recipe.open(json);
 }

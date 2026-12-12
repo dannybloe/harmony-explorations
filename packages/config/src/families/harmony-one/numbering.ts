@@ -46,6 +46,7 @@ import { type HelpDevice, helpScreens } from './helpscreens.ts';
 import { activityMenuScreen, activityMenuSlotRoles } from './activitymenu.ts';
 import { type DeviceListShape, deviceListScreen, deviceListSlotRoles } from './devicelists.ts';
 import { oneClockHeaderTemplates } from './clockheader.ts';
+import { oneStartupAssistantTemplates } from './tourscreens.ts';
 import { LIGHT_5_OFF, LIGHT_7_OFF, LIST, PAGE_KEYS_OFF, RUN, type Step, TIMER_START, named, stepKinds, templateNumberSlots, type TemplateScreen } from './screentemplate.ts';
 
 // ---------------------------------------------------------------------------------------------------------
@@ -62,8 +63,11 @@ export type SlotRole =
   | { kind: 'list key'; key: string }
   | { kind: 'content'; step: Step };
 
-/** The screen sets the numbering covers, by their builders' modules. */
-export type OneScreenSet = 'firmware' | 'fixed' | 'status' | 'help' | 'activity menu' | 'device lists' | 'clock';
+/**
+ * The screen sets the numbering covers, by their builders' modules; `assistant` is the Remote Assistant's five at
+ * start, which `tourscreens.ts` builds, numbered only where a configuration of ours holds them without the tour.
+ */
+export type OneScreenSet = 'firmware' | 'fixed' | 'status' | 'help' | 'activity menu' | 'device lists' | 'clock' | 'assistant';
 
 /** The wiring's list a role names, by the wiring's catalogue name. */
 const WIRING_LISTS: Readonly<Record<string, string>> = {
@@ -71,6 +75,9 @@ const WIRING_LISTS: Readonly<Record<string, string>> = {
   'light 5 on': 'keyLights.4.1.1', 'options light 5 on': 'keyLights.4.1.1',
   'light 7 on': 'keyLights.5.1.1', 'light 4 on': 'keyLights.6.1.1',
   events: 'events', lights: 'lights', 'boot 3': 'boot.3', 'boot 4': 'boot.4', 'settle 1': 'settle.1',
+  // The Remote Assistant's: where leaving it goes while charging, and the key lights hiding it sets, on every compile
+  // that keeps it whose tour is not gone on to, read off `one_spare_20260830`.
+  'assistant leaves': 'ready', 'hide keys': 'boot.keys.0',
 };
 
 /** The clock header's program a run names, by its place in the header handler or the chrome; 19 of 19. */
@@ -93,6 +100,8 @@ const MAPS: Readonly<Record<string, string>> = {
   'select route map': 'select route on location', 'working route map': 'working route on location',
   'clock grid map': 'grid on clock picker', 'clock column map': 'column on clock picker',
   'options key map': 'page on bootVar5', 'options sound map': 'sound on buttonSound', 'options assistant map': 'assistant on assistantStep',
+  // Leaving the Remote Assistant looks the activity menu's value map up on the location, read off `one_spare_20260830`.
+  'assistant leaves map': 'menu on location',
 };
 
 /**
@@ -100,7 +109,7 @@ const MAPS: Readonly<Record<string, string>> = {
  * lists' timers and maps, and the off lists' variables, whose key lights differ between the two.
  */
 const SET_ROLES: Readonly<Record<OneScreenSet, Readonly<Record<string, string>>>> = {
-  firmware: {}, fixed: {}, status: {}, clock: {},
+  firmware: {}, fixed: {}, status: {}, clock: {}, assistant: {},
   help: {
     'attempt timer': 'timer of help:attempt', 'question timer': 'timer of help:after', 'three second timer': 'timer show3',
     map: 'map menu on location',
@@ -254,6 +263,10 @@ export interface ScreenSetForms {
   activities: readonly string[];
   deviceLists: readonly DeviceListShape[];
   hours: 12 | 24;
+  /** Whether Options holds the Remote Assistant's row without the tour's, `oneFixedScreenTemplates`; not unless given. */
+  optionsAssistant?: boolean;
+  /** Whether the Remote Assistant's five at start are there without the tour, `oneStartupAssistantTemplates`; not unless given. */
+  startupAssistant?: boolean;
 }
 
 /**
@@ -277,7 +290,8 @@ export function screenSetWalks(forms: ScreenSetForms): Record<OneScreenSet, Scre
   const clock = oneClockHeaderTemplates(forms.hours).calls;
   return {
     firmware: ONE_FIRMWARE_SCREENS.map((id, mode) => firmwareWalk(mode, id)),
-    fixed: oneFixedScreenTemplates(forms.year, forms.tour, forms.hours).map((screen) => templateWalk('fixed', screen, `fixed:${screen.name}`)),
+    fixed: oneFixedScreenTemplates(forms.year, forms.tour, forms.hours, forms.optionsAssistant === true)
+      .map((screen) => templateWalk('fixed', screen, `fixed:${screen.name}`)),
     status: oneStatusTemplates().map((screen) => templateWalk('status', screen, 'status:every')),
     help: helpScreens(forms.helpDevices).map((screen) => templateWalk('help', screen, 'help:after')),
     'activity menu': [rolesWalk('activity menu', activityMenuScreen(forms.activities), activityMenuSlotRoles(forms.activities), 'activity menu')],
@@ -289,6 +303,10 @@ export function screenSetWalks(forms: ScreenSetForms): Record<OneScreenSet, Scre
       set: 'clock' as const, name: call.what, items: [{ step: call.step, called: false }],
       roleAt: (step: Step) => templateRole('clock', 'none', call.what)(step),
     })),
+    // Each screen starts its own class's timer, keyed by the screen as `emptynumbering.ts` keys it.
+    assistant: forms.startupAssistant === true
+      ? oneStartupAssistantTemplates().map((screen) => templateWalk('assistant', screen, `assistant:${screen.name.replace(/^Assistant /, '')}`))
+      : [],
   };
 }
 

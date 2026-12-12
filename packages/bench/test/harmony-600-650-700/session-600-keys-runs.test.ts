@@ -83,6 +83,7 @@ import {
   PREAMBLE,
   asWalked,
   builtOf,
+  choicesOf,
   committedJournal,
   documentOf,
   documentStepsOf,
@@ -175,9 +176,11 @@ interface Chosen {
 /** The keys the session's first document chooses in an activity or for a device, by its name. */
 function chosenIn(kind: 'activities' | 'devices', name: string): readonly Chosen[] {
 
-  const document = documentOf(DOCUMENT) as unknown as { [kind: string]: { name: string; keys?: Chosen[] }[] };
+  // The person's choices alone: the document is filled with its whole maps, every other key as the rules give it.
+  const document = documentOf(DOCUMENT) as unknown as { [kind: string]: { name: string }[] };
+  const at = document[kind]!.findIndex((one) => one.name === name);
 
-  return document[kind]!.find((one) => one.name === name)!.keys ?? [];
+  return (choicesOf(document, kind, at) ?? []) as readonly Chosen[];
 
 }
 

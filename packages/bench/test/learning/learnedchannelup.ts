@@ -66,6 +66,7 @@ import { documentCodes, namesOf } from '../irmonitor/documentcodes.ts';
 import { bytesApart, keyMapDifferences, volumeRerouted } from '../harmony-300-350/volumerouting.ts';
 import {
   builtOf,
+  choicesAlone,
   codesOfFrame,
   documentOf,
   framesOfStep,
@@ -76,6 +77,7 @@ import {
   stampOf,
   text,
   type LoggedFrame,
+  withRecordOf,
 } from '../harmony-600-650-700/runs650.ts';
 
 /** The KPN box's own remote, heard by the same receiver in the Harmony 650's learn test of the same key. */
@@ -218,11 +220,13 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
       assert.notEqual(recipe.codeOfCapture(kept).held, undefined);
       assert.equal(before.devices[kpnAt]!.commands, undefined);
 
-      // With the command taken out, the two documents are the same.
-      const without = structuredClone(after);
+      // With the command taken out, the two documents are the same, in what each chose of its keys: the document
+      // given to the unit is filled with its whole maps, which bind the ChannelUp the learn added, and a document
+      // the toolkit changes binds no key to a command added later.
+      const without = choicesAlone(after);
       delete without.devices[kpnAt]!.commands;
 
-      assert.deepEqual(without, before);
+      assert.deepEqual(without, choicesAlone(before));
 
     });
 
@@ -241,8 +245,9 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
       });
       assert.equal(built.kind, 'configuration');
 
-      const bytes = (built as { bytes: Uint8Array }).bytes;
       const written = builtOf(unit.document);
+      // Outside our record, which carries the checksum of the document, filled with its whole key maps since.
+      const bytes = withRecordOf((built as { bytes: Uint8Array }).bytes, written);
 
       // The file the unit was given, byte for byte, but where a build now routes a Harmony 300's volume to the TV key's
       // device and that file to the receiver, `volumerouting.ts`: those entries alone, and no other byte apart.

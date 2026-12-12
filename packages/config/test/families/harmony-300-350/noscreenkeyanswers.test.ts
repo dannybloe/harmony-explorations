@@ -69,6 +69,10 @@ function threeDevices(model: string): Recipe {
   const kpn = document.devices[1]!.id!;
   document = recipe.setFavourites(document, kpn, [{ channel: '7' }, { channel: '12' }]).document;
 
+  // Each device's map worked out again over the three: a device's map is worked out when it is added, and on these
+  // remotes the television's volume keys go to the receiver added after it only once a person resets them.
+  for (const one of document.devices) document = recipe.resetKeys(document, { device: one.id! }).document;
+
   return document;
 
 }

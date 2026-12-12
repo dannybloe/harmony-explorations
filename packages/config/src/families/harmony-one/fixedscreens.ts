@@ -369,15 +369,45 @@ const soundRow = (y: number): FixedPart => ({
   then: [],
 });
 
+/** The Remote Assistant's row, "Turn Remote Assistant" over "On" where it is hidden and "Off" where it shows. */
+const assistantRow = (then: readonly FixedPart[]): FixedPart => ({
+  op: 'switch', role: 'options assistant variable',
+  arms: [{ match: 3, parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.on, 25]) },
+    { match: [0, 2], parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.off, 25]) }],
+  then,
+});
+
 /**
  * Options. **As Logitech's compiles hold it**, measured on the sixteen English compiles of skin 54, two pages:
  * "Turn Remote Assistant On" or "Off", "Tutorial" and "Date and Time", then "Turn Screen Sounds Off" or "On" and
  * "Screen Sensitivity". **Without the welcome tour and the Remote Assistant**, our form,
  * the first two rows are gone and the three left are one page in the same order: so its own key map swallows the page
- * arrows, as every one page screen's does, and it draws no page count and no page number. Which form a
- * configuration holds is its Options' page count, `optionsForm`.
+ * arrows, as every one page screen's does, and it draws no page count and no page number.
+ *
+ * **With the Remote Assistant and without the tour**, `assistant`, a form of ours no compile holds: Logitech's two
+ * pages with the Tutorial's row taken out, so the Assistant's row stays first on the first page, as theirs, and Date
+ * and Time moves up into the Tutorial's place; the second page is theirs. Both pages are then two rows over the left
+ * key, the hit page Logitech's second page is touched through, so nothing is drawn or touched that their compiles do
+ * not hold. Which form a configuration holds is its Options' page count and its first page's bindings, `optionsForm`.
  */
-function optionsScreen(tour: boolean): FixedScreen {
+function optionsScreen(tour: boolean, assistant = false): FixedScreen {
+  if (!tour && assistant) {
+    return {
+      name: 'Options',
+      own: OPTIONS_OWN,
+      chrome: chrome(ONE_WORDS.optionsTitle, 2),
+      pages: [
+        {
+          list: [[press(48), named(MAP, 'options assistant map')], [press(49), OPTIONS_DATE], [press(50), OPTIONS_KEY_MAP]],
+          parts: [{ op: 'chrome' }, assistantRow([...row(92, [ONE_WORDS.dateAndTime, 19]), optionsKey(1)])],
+        },
+        {
+          list: [[press(48), OPTIONS_SOUND_MAP], [press(49), OPTIONS_SENSITIVITY], [press(50), OPTIONS_KEY_MAP]],
+          parts: [{ op: 'chrome' }, { ...soundRow(38), then: [...row(92, [ONE_WORDS.screenSensitivity, 19]), optionsKey(2)] } as FixedPart],
+        },
+      ],
+    };
+  }
   if (!tour) {
     const sounds = soundRow(92);
     return {
@@ -399,15 +429,10 @@ function optionsScreen(tour: boolean): FixedScreen {
       {
         list: [[press(48), named(MAP, 'options assistant map')], [press(49), owns(CLICK, ASSISTANT_ON)], [press(50), OPTIONS_DATE],
           [press(51), OPTIONS_KEY_MAP]],
-        parts: [{ op: 'chrome' }, {
-          op: 'switch', role: 'options assistant variable',
-          arms: [{ match: 3, parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.on, 25]) },
-            { match: [0, 2], parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.off, 25]) }],
-          then: [
-            ...row(92, [ONE_WORDS.tutorial, 19]), picture(6, 146), text(ONE_WORDS.dateAndTime, { in: [6, 164] }, 165),
-            optionsKey(1),
-          ],
-        }],
+        parts: [{ op: 'chrome' }, assistantRow([
+          ...row(92, [ONE_WORDS.tutorial, 19]), picture(6, 146), text(ONE_WORDS.dateAndTime, { in: [6, 164] }, 165),
+          optionsKey(1),
+        ])],
       },
       {
         list: [[press(48), OPTIONS_SOUND_MAP], [press(49), OPTIONS_SENSITIVITY], [press(50), OPTIONS_KEY_MAP]],
@@ -419,12 +444,13 @@ function optionsScreen(tour: boolean): FixedScreen {
 
 /**
  * The twenty three screens, in the order a description lists them; `year` is the build year the Year picker
- * is centred on, `tour` whether Options holds the Remote Assistant's and the Tutorial's rows, and `hours` the clock's.
+ * is centred on, `tour` whether Options holds the Remote Assistant's and the Tutorial's rows, `hours` the clock's,
+ * and `assistant` whether Options holds the Remote Assistant's row without the tour's, `optionsScreen`.
  * On a twenty four hour clock, as Logitech's two European compiles of skin 59 hold it, the Hour picker offers "00" to
  * "23" on four pages and enters the Minute picker without moving the hour by twelve, and a minute sets the clock and
  * enters Options as AM and PM do, so there is no Time of Day picker and twenty two screens.
  */
-function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedScreen[] {
+function fixedScreens(year: number, tour = true, hours: ClockHours = 12, assistant = false): FixedScreen[] {
   const leap = leapYearOffered(year);
   const confirmation = (level: string, word: string): FixedScreen => ({
     name: `Sensitivity ${level}`,
@@ -463,7 +489,7 @@ function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedS
   const longBack = leap === undefined ? 'Month' : LEAP_MONTH;
   return [
     { ...statusScreen<FixedScreenFont>(DISPLAY_TEST_CODE, { title: 'title', body: 'body' }), name: 'LCD Module Failed' },
-    optionsScreen(tour),
+    optionsScreen(tour, assistant),
     picker('Screen Sensitivity', ONE_WORDS.sensitivityTitle,
       [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_5_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)], SCAN_38, [TAG_HEADER, HEADER]],
       SENSITIVITY.map(([level, writes], i) => ({ word: ONE_WORDS.sensitivityLevels[i] as string, step: owns(CLICK, k(0x3f, writes), to(`Sensitivity ${level}`)) })),
@@ -523,8 +549,13 @@ export type ClockHours = 12 | 24;
  * The twenty three as templates for a build year and a form of Options, in the order a description lists them, for a
  * configuration numbered from nothing, `numbering.ts`: twenty five where the Year picker offers a leap year, `oneFixedScreenNames`.
  */
-export function oneFixedScreenTemplates(year: number, tour: boolean, hours: ClockHours = 12): TemplateScreen<FixedScreenFont>[] {
-  return fixedScreens(year, tour, hours);
+export function oneFixedScreenTemplates(
+  year: number,
+  tour: boolean,
+  hours: ClockHours = 12,
+  assistant = false,
+): TemplateScreen<FixedScreenFont>[] {
+  return fixedScreens(year, tour, hours, assistant);
 }
 
 /**
@@ -535,11 +566,13 @@ export function oneFixedScreenTemplates(year: number, tour: boolean, hours: Cloc
  * it fills, six, four, two or one; a blank screen's page of no area. Each page's hit page on all sixteen English
  * compiles of skin 54, `test/families/harmony-one/onenumbering.test.ts`.
  */
-export function oneFixedHitPages(year: number, tour: boolean, hours: ClockHours = 12): string[][] {
+export function oneFixedHitPages(year: number, tour: boolean, hours: ClockHours = 12, assistant = false): string[][] {
   const filled: Readonly<Record<number, string>> = { 6: 'six buttons', 5: 'five buttons', 4: 'four buttons', 2: 'two buttons', 1: 'one button' };
-  return fixedScreens(year, tour, hours).map((screen) => {
+  // Options with the Remote Assistant's row and not the tour's is two rows on each of its pages, `optionsScreen`.
+  const options = tour ? ['three rows', 'two rows'] : assistant ? ['two rows', 'two rows'] : ['three rows'];
+  return fixedScreens(year, tour, hours, assistant).map((screen) => {
     if (screen.name === 'LCD Module Failed') return ['message'];
-    if (screen.name === 'Options') return tour ? ['three rows', 'two rows'] : ['three rows'];
+    if (screen.name === 'Options') return options;
     if (screen.name === 'Screen Sensitivity') return ['sensitivity'];
     if (screen.name.startsWith('Sensitivity ')) return ['confirmation'];
     if (screen.name === 'Year') return ['three rows'];
@@ -745,6 +778,11 @@ export interface OneFixedScreensSpec extends TemplateScreensSpec<FixedScreenFont
   tour: boolean;
   /** The clock's hours, which say whether the Hour picker offers twelve or twenty four and whether Time of Day is there. */
   hours: ClockHours;
+  /**
+   * Whether Options holds the Remote Assistant's row without the tour's, two pages of two rows, a form of ours,
+   * `optionsScreen`; absent where it does not.
+   */
+  assistant?: boolean;
 }
 
 export interface OneFixedScreensDescribed extends Omit<TemplateScreensDescribed<FixedScreenFont>, 'spec'> {
@@ -764,20 +802,29 @@ export function describeOneFixedScreens(
   const year = Number(c.builtAt?.slice(0, 4));
   if (!Number.isInteger(year)) throw new ScreenRecordError('the configuration states no build year');
   const modes = oneFixedScreenModes(c);
-  const tour = optionsForm(c, modes);
+  const { tour, assistant } = optionsForm(c, modes);
   const hours = oneFixedClockHours(c);
-  const d = describeTemplateScreens(c, layout, fixedScreens(year, tour, hours), modes, FIXED_SCREEN_FONTS, read);
-  return { ...d, spec: { ...d.spec, year, tour, hours } };
+  const d = describeTemplateScreens(c, layout, fixedScreens(year, tour, hours, assistant), modes, FIXED_SCREEN_FONTS, read);
+  return { ...d, spec: { ...d.spec, year, tour, hours, ...(assistant ? { assistant } : {}) } };
 }
+
+/** How many bindings the first page of Options binds in Logitech's form: three rows and the left key. */
+const TOUR_FIRST_PAGE_BINDINGS = 4;
 
 /**
  * Which Options a configuration holds, by its page count: two pages with the Remote Assistant's and the Tutorial's
- * rows, as Logitech's compiles hold it, or one without them, ours, `optionsScreen`. Refuses any other count.
+ * rows, as Logitech's compiles hold it, or one without them, ours, `optionsScreen`. Two pages whose first binds two
+ * rows and the left key rather than three rows are ours with the Remote Assistant's row alone. Refuses any other count.
  */
-function optionsForm(c: Container, modes: readonly number[]): boolean {
-  const pages = (modeRecords(c) ?? [])[modes[ONE_FIXED_SCREENS.indexOf('Options')] as number]?.pages.length;
+function optionsForm(c: Container, modes: readonly number[]): { tour: boolean; assistant: boolean } {
+  const record = (modeRecords(c) ?? [])[modes[ONE_FIXED_SCREENS.indexOf('Options')] as number];
+  const pages = record?.pages.length;
   if (pages !== 1 && pages !== 2) throw new ScreenRecordError(`Options has ${pages} pages, where it has two with the tour's rows and one without`);
-  return pages === 2;
+  if (pages === 1) return { tour: false, assistant: false };
+  const page = record?.pages[0];
+  const first = page === undefined ? undefined : taggedList(c, page.list)?.entries.length;
+  const tour = first === TOUR_FIRST_PAGE_BINDINGS;
+  return { tour, assistant: !tour };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -791,7 +838,7 @@ export type BuiltOneFixedScreens = BuiltTemplateScreens;
  * text holds it inline. Everything but the description's numbers is generated.
  */
 export function buildOneFixedScreens(c: Container, spec: OneFixedScreensSpec): BuiltOneFixedScreens {
-  return buildTemplateScreens(c, spec, fixedScreens(spec.year, spec.tour, spec.hours));
+  return buildTemplateScreens(c, spec, fixedScreens(spec.year, spec.tour, spec.hours, spec.assistant === true));
 }
 
 /** A layout with these screens swapped for the built ones, where the configuration's sat. */

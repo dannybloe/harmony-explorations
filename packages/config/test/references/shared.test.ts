@@ -17,7 +17,7 @@ import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import { builtDigest, recipe, type Recipe } from '../../src/node.ts';
 import {
-  referenceBuilt, referenceDocument, SHARED_DOCUMENTS, SHARED_REMOTES, sharedBuilt, sharedDocument, type SharedDocument,
+  choicesIn, referenceBuilt, referenceDocument, SHARED_DOCUMENTS, SHARED_REMOTES, sharedBuilt, sharedDocument, type SharedDocument,
 } from './shared.ts';
 
 const FOLDER = new URL('./shared/', import.meta.url);
@@ -125,9 +125,11 @@ test('the Harmony One\'s arranged document states each of its cases on a device 
   // activity a test reads for one nobody arranged, as its reference setup states it.
   const reference = referenceDocument('one-test') as Recipe;
   const shared = sharedDocument('one-arranged') as Recipe;
-  const arranged = (one: object): string[] => Object
+  // Every map is whole, so a device arranges its keys where it states one otherwise than the rules work it out.
+  const arranged = (one: object, at: number): string[] => Object
     .keys(one)
-    .filter((member) => ['keys', 'screen', 'subscreens', 'sequences', 'start', 'end'].includes(member));
+    .filter((member) => ['keys', 'screen', 'subscreens', 'sequences', 'start', 'end'].includes(member))
+    .filter((member) => member !== 'keys' || choicesIn(shared, 'devices', at) !== undefined);
 
   assert.deepEqual(
     shared.activities.find((one) => one.name === 'Muziek'),
@@ -135,7 +137,7 @@ test('the Harmony One\'s arranged document states each of its cases on a device 
   );
 
   // Each device states its own keys or its own screen and pages, never both, and three state nothing.
-  assert.deepEqual(shared.devices.map((one) => [one.name, arranged(one)]), [
+  assert.deepEqual(shared.devices.map((one, at) => [one.name, arranged(one, at)]), [
     ['LG TV', ['keys']],
     ['Plasma', ['screen', 'subscreens']],
     ['Denon', ['screen', 'subscreens']],

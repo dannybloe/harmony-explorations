@@ -7,11 +7,20 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, removedCommands, sendingRangeRefusal, SENDING_VALUES, type StatedKey,
   statedKeys,
 } from '../recipe/recipe.ts';
-import { buildsActivitySteps, buildsPowerOrder, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
+import {
+  buildsActivitySteps,
+  buildsChannelSteps,
+  buildsPowerOrder,
+  buildsSequences,
+  familyOf,
+  sendsOf,
+} from '../families/registry.ts';
+import { channelCommands, channelKey, channelRefusal, channelTuningOf, channelTuningRefusal, composeChannel } from './channels.ts';
+import { NUMBER_SENDER_DIGITS } from '../container/tables.ts';
 import { saveEdits } from '../edit/edit.ts';
 import { coverage } from '../container/coverage.ts';
 import { trailerAgrees } from '../edit/growth.ts';
@@ -211,17 +220,17 @@ export function composeSetupParts(
   }
 
   // 1a'. An activity's extra steps, checked before anything is composed: built where the family's start places
-  //      them, `buildsActivitySteps`, each step a command, a pause or one of the activity's sequences where the family
-  //      builds sequences too, and only on an activity composed here, since the donor's is not composed and so takes
-  //      no step.
+  //      them, `buildsActivitySteps`, each step a command, a pause, one of the activity's sequences where the family
+  //      builds sequences too, or a channel where it builds a number sender, `buildsChannelSteps`, and only on an
+  //      activity composed here, since the donor's is not composed and so takes no step.
   const stepping = setup.activities.filter((one) => (one.start ?? []).length > 0 || (one.end ?? []).length > 0);
   let unbuiltStep: string | undefined;
   for (const one of stepping) {
     if (!buildsActivitySteps(parts.family)) unbuiltStep ??= `the activity ${one.name}'s steps on ${parts.family.name}`;
     for (const when of ['start', 'end'] as const) {
-      // A step tuning a channel, or running a sequence where the family builds none, which the guard of version 2
+      // A step tuning a channel or running a sequence where the family builds none, which the guard of version 2
       // stops first on every route here.
-      const at = (one[when] ?? []).findIndex((step) => 'channel' in step
+      const at = (one[when] ?? []).findIndex((step) => ('channel' in step && !buildsChannelSteps(parts.family))
         || ('sequence' in step && !buildsSequences(parts.family)));
       if (at >= 0) unbuiltStep ??= `the activity ${one.name}'s step ${at + 1} at its ${when}`;
     }
@@ -757,9 +766,12 @@ function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: S
  * The composer's own rail, `assertQueueFits` over the activity it composed, judges the same lists after the build.
  *
  * **Which steps**: those a build composes, the commands, the pauses and the sequences run of each activity's start and
- * end, a sequence run as a call of a copy of its list, which the model follows into, `SequenceQueueOptions.called`; a
- * start or an end holding a step that tunes a channel is not judged, since the build stops on it as not built first,
- * `VERSION_TWO`. **Which devices a pause names, and which the start switches off**, as a build from a document composes
+ * end, a sequence run as a call of a copy of its list, which the model follows into, `SequenceQueueOptions.called`; and
+ * the channels tuned, each as a call of a list sending the commands the number sender queues for it, `channelCommands`,
+ * with the device's channel tuning read off `catalogue`: the record queues every digit and the finish at once, as a
+ * called list puts its calls in the queue at once, and the queue's own model does not follow the hand over to the
+ * record. A start or an end holding a channel the build refuses, `channelStepRefusals`, is not judged, since that
+ * refusal comes first. **Which devices a pause names, and which the start switches off**, as a build from a document composes
  * them: every device of the activity, and every other device of the document but one kept on between activities, each
  * having a power variable, as `sequenceRefusals` says of a pause. `family` states its sends and its start, and a family
  * whose start places no extra step is refused nothing here, since the guard of version 2 stops its build first.
@@ -770,6 +782,7 @@ function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: S
 export function activityStepRefusals(
   recipe: Recipe,
   family: { readonly sends: SendShape; readonly activityStart: ActivityStart },
+  catalogue?: CatalogueSource,
 ): BuildRefusal[] {
 
   const placing = family.activityStart.steps;
@@ -788,8 +801,17 @@ export function activityStepRefusals(
     for (const when of ['start', 'end'] as const) {
 
       const steps = activity[when] ?? [];
-      if (steps.length === 0 || steps.some((step) => 'channel' in step)) continue;
-      const ownSteps = steps as readonly (RecipeCommandStep | { readonly sequence: string })[];
+      // The channel tuning of each device a step tunes a channel through, and a channel the build refuses first.
+      const tuningOf = (name: string) => {
+        const device = recipe.devices.find((one) => one.name === name);
+        return device === undefined ? undefined : channelTuningOf(device, catalogue);
+      };
+      const refusedChannel = steps.some((step) => 'channel' in step && (
+        !deviceOf.has(step.device)
+        || channelRefusal(step.channel, tuningOf(step.device)) !== undefined
+        || channelTuningRefusal(tuningOf(step.device)) !== undefined));
+      if (steps.length === 0 || refusedChannel) continue;
+      const ownSteps = steps;
 
       const long = ownSteps.findIndex((step) => 'pause' in step && step.pause > PAUSE_TENTHS_MAX);
       if (long >= 0) {
@@ -819,6 +841,12 @@ export function activityStepRefusals(
       // moment. The sequence's own pause too long is `sequenceRefusals`' to list.
       const called: SequenceStep[][] = [];
       const counted = ownSteps.map((step): SequenceStep => {
+        // A channel, a call of the list of what the number sender queues for it, `channelCommands`.
+        if ('channel' in step) {
+          const commands = channelCommands(step.channel, tuningOf(step.device));
+          called.push(commands.map((command) => countedCommand({ device: step.device, command })));
+          return { call: called.length - 1 };
+        }
         if (!('sequence' in step)) return countedCommand(step);
 
         const sequence = activity.sequences?.find((one) => one.name === step.sequence)?.steps ?? [];
@@ -1461,6 +1489,9 @@ type CommandList = (device: string, command: string, at: Container, where: strin
 /** An activity's extra step running one of its own sequences by its name, `RecipeActivityStep`. */
 type RunsSequence = { readonly sequence: string };
 
+/** Any of an activity's extra steps the composer builds, `RecipeActivityStep`, as composeSetupActivity names them. */
+type OwnStep = RecipeCommandStep | RunsSequence | RecipeChannelStep;
+
 /**
  * The steps of the activity's own sequence named `name`, `RecipeActivity.sequences`, whose steps name commands; or
  * undefined where it has none of that name.
@@ -1572,7 +1603,7 @@ function composeSetupActivity(
    * sequence too large hung a Harmony One, the `writing-a-config` skill.
    */
   const resolveSteps = (
-    steps: readonly (RecipeCommandStep | RunsSequence)[],
+    steps: readonly OwnStep[],
     what: string,
     label: string,
     calls: ReadonlyMap<string, number> = new Map(),
@@ -1586,6 +1617,12 @@ function composeSetupActivity(
       if ('sequence' in step) {
         const list = calls.get(step.sequence);
         if (list === undefined) throw new AssemblyError(`${label}: step ${at + 1} runs the sequence ${step.sequence}, which was not composed`);
+        return { call: list };
+      }
+      // A step tuning a channel, a call of the channel's list composed for it already, `calls` by `channelKey`.
+      if ('channel' in step) {
+        const list = calls.get(channelKey(step));
+        if (list === undefined) throw new AssemblyError(`${label}: step ${at + 1} tunes the channel ${step.channel}, which was not composed`);
         return { call: list };
       }
       const group = groupOfDevice(c, labelOf(step.device), step.device, composedDevices);
@@ -1612,7 +1649,7 @@ function composeSetupActivity(
    * names the list of each sequence a step runs, for an activity's extra steps.
    */
   const composeAsSequence = (
-    steps: readonly (RecipeCommandStep | RunsSequence)[],
+    steps: readonly OwnStep[],
     what: string,
     label: string,
     calls?: ReadonlyMap<string, number>,
@@ -1704,15 +1741,53 @@ function composeSetupActivity(
   // goes is the family's, `ActivityStart.steps`, which `composeActivity` asks. A step running one of the activity's
   // sequences is a call of a copy of that sequence's list, one copy for each sequence the start or the end runs, composed
   // as a key's copy is, `composeNamed`, before the steps that call it: no compile of Logitech's holds such a step, since
-  // their software offers none, so the call is ours and not measured on a unit. Only commands, pauses and sequences get
-  // here, `composeSetupParts` having stopped any other step as not built.
-  const ownSteps = (when: 'start' | 'end'): readonly (RecipeCommandStep | RunsSequence)[] =>
-    (activity[when] ?? []) as readonly (RecipeCommandStep | RunsSequence)[];
+  // their software offers none, so the call is ours and not measured on a unit. A step tuning a channel is a call of a
+  // list of its own too, handing the number to the device's number sender record or spelling its digits, composed
+  // before the steps that call it, `composeChannel`: no compile of Logitech's for these remotes holds a channel at an
+  // activity's start or end either, so that call is ours as well, of a list in the shape their favourite channels take.
+  // `composeSetupParts` has stopped any step the family does not build as not built.
+  const composeChannelOf = (step: RecipeChannelStep, what: string): number => {
+
+    const shape = parts.family.numberSender;
+    const device = setup.devices.find((one) => one.name === step.device);
+    if (shape === undefined) throw new AssemblyError(`${what} tunes a channel, and ${parts.family.name} builds no number sender`);
+    if (device === undefined) throw new AssemblyError(`${what} tunes a channel through ${step.device}, which is no device of the setup`);
+
+    // The device's own lists, each the one its key for that command runs, as the number senders of Logitech's compiles
+    // call them; the tuning the catalogue's with the document's members over it.
+    const tuning = channelTuningOf(device, options.archive);
+    const where = `${what}, tuning the channel ${step.channel} through ${step.device},`;
+    const digitLists = Array.from({ length: NUMBER_SENDER_DIGITS }, (_, d) => commandList(
+      step.device,
+      String(d),
+      c,
+      where,
+    ));
+    const finish = tuning?.finish?.[0];
+    const finishList = finish?.kind === 'send' ? commandList(step.device, finish.command, c, where) : undefined;
+
+    const made = composeChannel(c, {
+      channel: step.channel,
+      tuning,
+      digitLists,
+      ...(finishList === undefined ? {} : { finishList }),
+      shape,
+    });
+    c = made.container;
+
+    return made.list;
+
+  };
+  const ownSteps = (when: 'start' | 'end'): readonly OwnStep[] => activity[when] ?? [];
   const callsOf = (when: 'start' | 'end', what: string): Map<string, number> => {
 
     const calls = new Map<string, number>();
 
     for (const step of ownSteps(when)) {
+      if ('channel' in step) {
+        if (!calls.has(channelKey(step))) calls.set(channelKey(step), composeChannelOf(step, what));
+        continue;
+      }
       if (!('sequence' in step) || calls.has(step.sequence)) continue;
 
       const steps = sequenceNamed(activity, step.sequence);

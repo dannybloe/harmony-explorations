@@ -87,14 +87,15 @@ import { judge, testDefinitions, type Verdict } from '../../src/irsession.ts';
 import { codeBytes, type Step } from '../takeover/takeoverbench.ts';
 import {
   builtOf,
+  choicesOf,
   codesOfFrame,
   documentOf,
   framesOfStep,
+  type LoggedFrame,
   loggedFrames,
   pressesOf,
   runOf,
   walkedCodes,
-  type LoggedFrame,
 } from './runs650.ts';
 
 const DOCUMENT = 'h650_learned_key_document';
@@ -181,6 +182,7 @@ interface Document {
     readonly id: string;
     readonly name: string;
     commands?: Record<string, { readonly code?: unknown }>;
+    keys?: unknown;
   }[];
   readonly activities: {
     readonly id: string;
@@ -221,11 +223,11 @@ test('the document puts TV kijken\'s Channel Up back to its default and gives th
     assert.equal(before.devices[kpnAt]!.commands?.['SkipForward'], undefined);
 
     // TV kijken's Channel Up stated the sequence before and states nothing now.
-    assert.deepEqual(before.activities[tvAt]!.keys, [{
+    assert.deepEqual(choicesOf(before, 'activities', tvAt), [{
       key: 'ChannelUp',
       action: { sequence: 'Twice Mute' },
     }]);
-    assert.equal(after.activities[tvAt]!.keys, undefined);
+    assert.equal(choicesOf(after, 'activities', tvAt), undefined);
 
     // With those two taken out of both, the documents are the same.
     const without = (document: Document): Document => {
@@ -234,6 +236,8 @@ test('the document puts TV kijken\'s Channel Up back to its default and gives th
 
       delete copy.activities[tvAt]!.keys;
       delete copy.devices[kpnAt]!.commands?.['SkipForward'];
+      // The box's own map, which the rules worked out over the command added, its Skip key sending it now.
+      delete copy.devices[kpnAt]!.keys;
 
       return copy;
 

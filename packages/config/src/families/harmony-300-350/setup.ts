@@ -99,7 +99,7 @@ export interface ComposedNoScreenSetup {
    * the lists `composeNoScreenDevice` stored the device's sends in, which every key of a device's own map that sends
    * one command calls, its own or another device's (a borrowed Input, a volume routed to the receiver). The one place a
    * list is tied back to the device and command it sends, so what a key does can be answered from the built file
-   * rather than by a second account of how the composer lays keys, `noScreenResolvedKeys`.
+   * rather than by a second account of how the composer lays keys, `noScreenWorkedOutKeys`.
    */
   readonly sendLists: ReadonlyMap<string, ReadonlyMap<string, number>>;
 }

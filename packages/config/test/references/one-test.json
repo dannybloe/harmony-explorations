@@ -516,7 +516,263 @@
       "keycode": "G:Toshiba 32 Bit:(0x20DFC639)(Repeat)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "LG TV",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "LG TV",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "LG TV",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "LG TV",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "LG TV",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "LG TV",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "LG TV",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "LG TV",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "LG TV",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "LG TV",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "LG TV",
+      "command": "."
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "LG TV",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "LG TV",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "LG TV",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "LG TV",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "LG TV",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "LG TV",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "LG TV",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "LG TV",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "LG TV",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "LG TV",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "LG TV",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "LG TV",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "LG TV",
+      "command": "OK"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "LG TV",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "LG TV",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "LG TV",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "LG TV",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "LG TV",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "LG TV",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "LG TV",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "LG TV",
+      "command": "Home"
+     }
+    }
+   ]
   },
   {
    "name": "Plasma",
@@ -1076,7 +1332,264 @@
       "keycode": "G:PanasonicV2 48 Bit:()(0x400401004E4F)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Plasma",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Plasma",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Plasma",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "device": "Plasma",
+      "command": "ChapterPrev"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Plasma",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Plasma",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Plasma",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Plasma",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Plasma",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Plasma",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Plasma",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Plasma",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Plasma",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Plasma",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Plasma",
+      "command": "ChapterNext"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Plasma",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Plasma",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Plasma",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Plasma",
+      "command": "OK"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Plasma",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Plasma",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Plasma",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Plasma",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Plasma",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Plasma",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Plasma",
+      "command": "Menu"
+     }
+    }
+   ]
   },
   {
    "name": "Denon",
@@ -1702,7 +2215,261 @@
       "keycode": "G:Sharp 48 Bit 2:()(0x2A4C0280E86A)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Denon",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Denon",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "device": "Denon",
+      "command": "SkipBack"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Denon",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Denon",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Denon",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Denon",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Denon",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Denon",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Denon",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Denon",
+      "command": "TuneUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Denon",
+      "command": "TuneDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Denon",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Denon",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Denon",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Denon",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Denon",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Denon",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Denon",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Denon",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Denon",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Denon",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Denon",
+      "command": "PageUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Denon",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "name": "KPN",
@@ -1895,7 +2662,260 @@
       "keycode": "G:Toshiba 32 Bit:(0x20FF708F)(Repeat)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "KPN",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "KPN",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "KPN",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "KPN",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "KPN",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "KPN",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "KPN",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "KPN",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "KPN",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "KPN",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "KPN",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "KPN",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "KPN",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "KPN",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "KPN",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "KPN",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "KPN",
+      "command": "Select"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "KPN",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "KPN",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "KPN",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "KPN",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "KPN",
+      "command": "Menu"
+     }
+    }
+   ]
   },
   {
    "name": "Kodi",
@@ -2174,7 +3194,263 @@
       "keycode": "G:Toshiba 32 Bit:(0x77E120F9)(Repeat)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Kodi",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Kodi",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Kodi",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Kodi",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Kodi",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Kodi",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Kodi",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Kodi",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Kodi",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Kodi",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Kodi",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Kodi",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Kodi",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Kodi",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Kodi",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Kodi",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Kodi",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Kodi",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Kodi",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Kodi",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Kodi",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Kodi",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Kodi",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Kodi",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Kodi",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Kodi",
+      "command": "Menu"
+     }
+    }
+   ]
   },
   {
    "name": "Switch",
@@ -2281,7 +3557,234 @@
       "keycode": "G:Toshiba 32 Bit:(0x807F3AC5)(Repeat)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Switch",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Switch",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Switch",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "nothing": true
+     }
+    }
+   ]
   },
   {
    "name": "Sony HT",
@@ -2556,7 +4059,265 @@
       "keycode": "G:Sony 15 Bit:()(0x240A)():3"
      }
     ]
-   }
+   },
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Sony HT",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Sony HT",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Sony HT",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Sony HT",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Sony HT",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "device": "Sony HT",
+      "command": "ChapterPrev"
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Sony HT",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Sony HT",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Sony HT",
+      "command": "Display"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Sony HT",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "device": "Sony HT",
+      "command": "NumberEnter"
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Sony HT",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Sony HT",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Sony HT",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Sony HT",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Sony HT",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Sony HT",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Sony HT",
+      "command": "ChapterNext"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Sony HT",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Sony HT",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Sony HT",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Sony HT",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Sony HT",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Sony HT",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Sony HT",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Sony HT",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "Sony HT",
+      "command": "Return"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Sony HT",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Sony HT",
+      "command": "Menu"
+     }
+    }
+   ]
   }
  ],
  "activities": [
@@ -2593,6 +4354,263 @@
     {
      "device": "KPN",
      "command": "DVR"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "KPN",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "KPN",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "KPN",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "KPN",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "KPN",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "KPN",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "KPN",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "KPN",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "KPN",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "KPN",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "KPN",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "KPN",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "KPN",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "KPN",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "KPN",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "KPN",
+      "command": "Select"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "KPN",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "KPN",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "KPN",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "KPN",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "KPN",
+      "command": "Menu"
+     }
     }
    ]
   },
@@ -2634,6 +4652,264 @@
      "device": "Kodi",
      "command": "Sleep"
     }
+   ],
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Kodi",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Kodi",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Denon",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Kodi",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Kodi",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Kodi",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Denon",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Kodi",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Kodi",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Kodi",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Kodi",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Kodi",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Kodi",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Kodi",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Kodi",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Kodi",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Kodi",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Kodi",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Kodi",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Kodi",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Kodi",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Kodi",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Kodi",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Kodi",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Kodi",
+      "command": "Menu"
+     }
+    }
    ]
   },
   {
@@ -2658,6 +4934,264 @@
     {
      "device": "Kodi",
      "command": "Sleep"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Kodi",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Kodi",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Sony HT",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Sony HT",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Kodi",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Kodi",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Kodi",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Sony HT",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Kodi",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Kodi",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Kodi",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Kodi",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Kodi",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Kodi",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Kodi",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Kodi",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Kodi",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Kodi",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Kodi",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Kodi",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Kodi",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Kodi",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Kodi",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Kodi",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Kodi",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Kodi",
+      "command": "Menu"
+     }
     }
    ]
   },
@@ -2689,6 +5223,264 @@
     {
      "device": "Kodi",
      "command": "Sleep"
+    }
+   ],
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "Kodi",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "Kodi",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "LG TV",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "LG TV",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "Kodi",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "Kodi",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "Kodi",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "LG TV",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "Kodi",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "device": "Kodi",
+      "command": "Clear"
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "Kodi",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "Kodi",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "Kodi",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "Kodi",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "Kodi",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "Kodi",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "Kodi",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "device": "Kodi",
+      "command": "SkipForward"
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "Kodi",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "Kodi",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "Kodi",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "Kodi",
+      "command": "Enter"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "Kodi",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "Kodi",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "Kodi",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "Kodi",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "Kodi",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "Kodi",
+      "command": "Menu"
+     }
     }
    ]
   },
@@ -2744,6 +5536,263 @@
        "command": "2"
       }
      ]
+    }
+   ],
+   "keys": [
+    {
+     "key": "Number4",
+     "action": {
+      "device": "KPN",
+      "command": "4"
+     }
+    },
+    {
+     "key": "Exit",
+     "action": {
+      "device": "KPN",
+      "command": "Exit"
+     }
+    },
+    {
+     "key": "VolumeUp",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeUp"
+     }
+    },
+    {
+     "key": "VolumeDown",
+     "action": {
+      "device": "Plasma",
+      "command": "VolumeDown"
+     }
+    },
+    {
+     "key": "Rewind",
+     "action": {
+      "device": "KPN",
+      "command": "Rewind"
+     }
+    },
+    {
+     "key": "SkipBack",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Record",
+     "action": {
+      "device": "KPN",
+      "command": "Record"
+     }
+    },
+    {
+     "key": "Number1",
+     "action": {
+      "device": "KPN",
+      "command": "1"
+     }
+    },
+    {
+     "key": "VolumeMute",
+     "action": {
+      "device": "Plasma",
+      "command": "Mute"
+     }
+    },
+    {
+     "key": "Info",
+     "action": {
+      "device": "KPN",
+      "command": "Info"
+     }
+    },
+    {
+     "key": "DirectionLeft",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionLeft"
+     }
+    },
+    {
+     "key": "NumberPlus",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Enter",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Number0",
+     "action": {
+      "device": "KPN",
+      "command": "0"
+     }
+    },
+    {
+     "key": "Number9",
+     "action": {
+      "device": "KPN",
+      "command": "9"
+     }
+    },
+    {
+     "key": "Number8",
+     "action": {
+      "device": "KPN",
+      "command": "8"
+     }
+    },
+    {
+     "key": "Number6",
+     "action": {
+      "device": "KPN",
+      "command": "6"
+     }
+    },
+    {
+     "key": "Guide",
+     "action": {
+      "device": "KPN",
+      "command": "Guide"
+     }
+    },
+    {
+     "key": "ChannelUp",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelUp"
+     }
+    },
+    {
+     "key": "ChannelDown",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelDown"
+     }
+    },
+    {
+     "key": "FastForward",
+     "action": {
+      "device": "KPN",
+      "command": "FastForward"
+     }
+    },
+    {
+     "key": "SkipForward",
+     "action": {
+      "nothing": true
+     }
+    },
+    {
+     "key": "Stop",
+     "action": {
+      "device": "KPN",
+      "command": "Stop"
+     }
+    },
+    {
+     "key": "Number3",
+     "action": {
+      "device": "KPN",
+      "command": "3"
+     }
+    },
+    {
+     "key": "Number5",
+     "action": {
+      "device": "KPN",
+      "command": "5"
+     }
+    },
+    {
+     "key": "DownArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "DirectionUp",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Select",
+     "action": {
+      "device": "KPN",
+      "command": "Select"
+     }
+    },
+    {
+     "key": "DirectionDown",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionDown"
+     }
+    },
+    {
+     "key": "Play",
+     "action": {
+      "device": "KPN",
+      "command": "Play"
+     }
+    },
+    {
+     "key": "Pause",
+     "action": {
+      "device": "KPN",
+      "command": "Pause"
+     }
+    },
+    {
+     "key": "Number2",
+     "action": {
+      "device": "KPN",
+      "command": "2"
+     }
+    },
+    {
+     "key": "DirectionRight",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionRight"
+     }
+    },
+    {
+     "key": "PrevChannel",
+     "action": {
+      "device": "KPN",
+      "command": "ChannelPrev"
+     }
+    },
+    {
+     "key": "UpArrow",
+     "action": {
+      "device": "KPN",
+      "command": "DirectionUp"
+     }
+    },
+    {
+     "key": "Number7",
+     "action": {
+      "device": "KPN",
+      "command": "7"
+     }
+    },
+    {
+     "key": "Menu",
+     "action": {
+      "device": "KPN",
+      "command": "Menu"
+     }
     }
    ]
   }
@@ -2845,6 +5894,7 @@
  },
  "settings": {
   "GlowTime": 10,
+  "activityAssistant": false,
   "startupAssistant": false,
   "welcomeTour": false,
   "screenSounds": true,

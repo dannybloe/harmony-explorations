@@ -86,10 +86,12 @@ test('the reports a sync of the Harmony One\'s reference through its record puts
     full: { sent: 18856, answered: 151233 },
     fast: { sent: 16753, answered: 25715 },
   });
-  // The reference again at a later moment: three blocks written.
+  // The reference again at a later moment: three blocks written. Measured again once its document stated whole key
+  // maps and the activity assistant's setting, which our record's checksum of the document carries: one report more
+  // answered on the full path.
   assert.deepEqual(costOf(again), {
     erased: [3, 3],
-    full: { sent: 4072, answered: 56552 },
+    full: { sent: 4072, answered: 56553 },
     fast: { sent: 3323, answered: 3470 },
   });
 });

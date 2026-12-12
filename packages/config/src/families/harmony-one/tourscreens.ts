@@ -20,7 +20,9 @@
  * **Which screens a configuration gets is the wiring's to say**: the start's ladder on the assistant's variable,
  * `OneWiringSettings.startupAssistant`, is on 18 of Logitech's 19 compiles, and the one without it, the everyday One's
  * `one_config`, holds none of the five and still holds the tour. So the five are described and built exactly when the
- * wiring keeps the ladder, and the tour whenever the choice `OneChoices.welcomeTour` keeps it. **The start choice does
+ * wiring keeps the ladder, and the tour whenever the choice `OneChoices.welcomeTour` keeps it. A configuration of ours
+ * holds the five without the tour where a document switches the welcome at start on, `oneStartupAssistantTemplates`,
+ * a form no compile holds, read and built here by the same templates. **The start choice does
  * not take them out**: `withoutStartupAssistant` starts the variable at 3, so the remote starts past the assistant,
  * but the ladder still enters the welcome at 1 and "Ensure all your devices are off" at 2, and the configuration
  * writes those values from Options' "Turn Remote Assistant On" value map, the leftover entry's scan 34 press and, on
@@ -64,7 +66,7 @@ import {
   ARROWS, ASSISTANT_ON, BAND, type BuiltTemplateScreens, CALL, CLICK, ENTER, type Entry, HEADER, LIGHT_5_OFF, LIGHT_7_OFF, LIST, MAP,
   PAGE_KEYS_OFF, type Part, SCREEN_WIDTH, SWALLOW, type Step, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TEST, TIMER_CANCEL, TIMER_START,
   type TemplateScreen, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, centred, chrome,
-  describeTemplateScreens, font as fontPart, k, leftHalf, owns, picture, press, rightHalf, text, write,
+  describeTemplateScreens, font as fontPart, k, leftHalf, named, owns, picture, press, rightHalf, text, write,
 } from './screentemplate.ts';
 import { describeOneWiring } from './wiring.ts';
 import { perLanguage } from '../../shared/language.ts';
@@ -214,6 +216,22 @@ const LINE_PITCH = 12;
 const BLOCK_CENTRE = 111;
 
 /**
+ * The wiring's on list of the light an off list switches off, by role: channel 5's `keyLights.4.1.1` and channel 7's
+ * `keyLights.5.1.1`, the lists every compile's assistant screens light them with, so a screen numbered from roles,
+ * `numbering.ts`, calls the wiring's own.
+ */
+const LIGHT_ON = new Map<Step, Step>([[LIGHT_5_OFF, named(LIST, 'light 5 on')], [LIGHT_7_OFF, named(LIST, 'light 7 on')]]);
+
+/**
+ * The lines of a screen of the Remote Assistant's: "Remote Assistant:" over its rows, centred as `assistant` says.
+ * The check after an activity starts draws its lines the same way, `activityassistant.ts`.
+ */
+export const assistantBlock = <F extends string>(rows: readonly string[]): Part<F>[] => {
+  const top = BLOCK_CENTRE + LINE_PITCH / 2 - (LINE_PITCH / 2) * (rows.length + 1);
+  return [assistantHead(), ...rows].map((row, r) => centred(row, top + LINE_PITCH * r));
+};
+
+/**
  * An assistant screen: its handlers, a timer and lists of the configuration's; the other keys it binds; its
  * page list; and its lines, "Remote Assistant:" first, centred on the screen twelve pixels apart as a block
  * centred on y 111, so n lines start at `117 - 6n` (on all five, and on the Dutch compile's blocks of 4, 5, 6 and
@@ -224,8 +242,7 @@ function assistant(
   below: readonly TourPart[],
 ): TourScreen {
   // Entering, the wiring's on lists, a number each; leaving, the off lists of the same lights, built here.
-  const lists = Array<Step>(leave.length).fill(LIST);
-  const top = BLOCK_CENTRE + LINE_PITCH / 2 - (LINE_PITCH / 2) * (rows.length + 1);
+  const lists = leave.map((off) => LIGHT_ON.get(off) ?? LIST);
   return {
     name,
     own: [...ARROWS, [TAG_ENTER, owns(TIMER_START, ...lists)], [TAG_LEAVE, owns(TIMER_CANCEL, ...leave)], ...keys,
@@ -233,31 +250,34 @@ function assistant(
     chrome: chrome<TourScreenFont>(assistantTitle(), 1, { title: 'title', count: 'title' }),
     pages: [{
       list,
-      parts: [{ op: 'chrome' }, font('body'), ...[assistantHead(), ...rows].map((row, r) => centred(row, top + LINE_PITCH * r)),
-        font('ok'), ...below],
+      parts: [{ op: 'chrome' }, font('body'), ...assistantBlock<TourScreenFont>(rows), font('ok'), ...below],
     }],
   };
 }
 
 const ok = (): readonly TourPart[] => [rightHalf(ONE_WORDS.ok, KEYS_Y)];
 
+/** The Remote Assistant's variable, which the start's ladder tests and its screens write, `startupassistant.ts`. */
+const ASSISTANT_WRITE = (value: number): Step => named(write(value), 'assistant variable');
+
 /**
  * The lists below the assistant's buttons. Leaving the assistant: `1F FB01`, a comparison of the
- * firmware's variable 13, the wiring's list that leaves for the activities (a number) and the location's value
- * map looked up; "Hide Question"'s "Yes" and "Hidden"'s OK each run a copy of their own.
+ * firmware's variable 13, the charger, the wiring's `ready` where it is charging and the activity menu's value map
+ * looked up on the location where it is not; "Hide Question"'s "Yes" and "Hidden"'s OK each run a copy of their own,
+ * as on every compile that keeps the assistant, so each call makes lists of its own.
  */
-const LEAVE_ASSISTANT = owns(k(BAND, 0xfb01), owns(k(0x71, 0x800d), LIST, MAP));
+const leaveAssistant = (): Step => owns(k(BAND, 0xfb01), owns(k(0x71, 0x800d), named(LIST, 'assistant leaves'), named(MAP, 'assistant leaves map')));
 /**
  * "Devices Off Again"'s OK: the same opening, then where the assistant has not been hidden the Remote Assistant
  * turned on, `ASSISTANT_ON`, with two variables written 1, and the location's value map looked up.
  */
-const DEVICES_OFF_AGAIN = owns(k(BAND, 0xfb01), owns(k(0x71, 0x800d), LIST,
+const DEVICES_OFF_AGAIN = owns(k(BAND, 0xfb01), owns(k(0x71, 0x800d), named(LIST, 'assistant leaves'),
   owns(k(BAND, 0xfb00), owns(TEST(0x80), owns(ASSISTANT_ON, write(1), write(1)), MAP))));
 /**
  * Hiding the assistant, "Hide Question"'s "No": the key light lists the wiring's `e4.0x17.keys` calls, two of them
  * copies of the wiring's `boot.keys.2` and `boot.keys.0` of their own, and one the wiring's.
  */
-const HIDE = owns(owns(k(BAND, 0xfb02), k(0x0f, 0xffe1)), LIST, k(0x0f, 0xffe3), k(0x0f, 0xffe3), owns(k(BAND, 0xfb00), k(0x0f, 0xffe1)));
+const HIDE = owns(owns(k(BAND, 0xfb02), k(0x0f, 0xffe1)), named(LIST, 'hide keys'), k(0x0f, 0xffe3), k(0x0f, 0xffe3), owns(k(BAND, 0xfb00), k(0x0f, 0xffe1)));
 
 /**
  * The five, in the order a description lists them. "Devices Off" is the one the start's ladder enters, whose OK
@@ -267,19 +287,20 @@ const HIDE = owns(owns(k(BAND, 0xfb02), k(0x0f, 0xffe1)), LIST, k(0x0f, 0xffe3),
  */
 const assistantScreens = (onToTour: boolean): readonly TourScreen[] => [
   assistant('Hide Question', [LIGHT_5_OFF, LIGHT_7_OFF], [],
-    [[touch(50), owns(CLICK, LEAVE_ASSISTANT)], [touch(49), owns(CLICK, write(3), HIDE, ENTER)]],
+    [[touch(50), owns(CLICK, leaveAssistant())],
+      [touch(49), owns(CLICK, ASSISTANT_WRITE(3), HIDE, named(ENTER, 'mode Assistant Hidden'))]],
     ONE_WORDS.assistantHideQuestion, [leftHalf(ONE_WORDS.yes, KEYS_Y), rightHalf(ONE_WORDS.no, KEYS_Y)]),
   assistant('Hidden', [LIGHT_7_OFF], [],
-    [[touch(49), owns(CLICK, LEAVE_ASSISTANT)]],
+    [[touch(49), owns(CLICK, leaveAssistant())]],
     ONE_WORDS.assistantHidden, ok()),
-  assistant('Welcome', [LIGHT_7_OFF], [[press(34), write(1)]],
-    [[touch(49), owns(CLICK, write(1), ENTER)]],
+  assistant('Welcome', [LIGHT_7_OFF], [[press(34), ASSISTANT_WRITE(1)]],
+    [[touch(49), owns(CLICK, ASSISTANT_WRITE(1), named(ENTER, 'mode Assistant Devices Off Again'))]],
     ONE_WORDS.assistantWelcome, ok()),
   assistant('Devices Off', [LIGHT_7_OFF], [],
-    [[touch(49), owns(CLICK, ENTER)]],
+    [[touch(49), owns(CLICK, named(ENTER, 'mode Assistant Hide Question'))]],
     ONE_WORDS.assistantDevicesOff, ok()),
   assistant('Devices Off Again', [LIGHT_7_OFF], [],
-    [[touch(49), owns(CLICK, onToTour ? DEVICES_OFF_AGAIN : LEAVE_ASSISTANT)]],
+    [[touch(49), owns(CLICK, onToTour ? DEVICES_OFF_AGAIN : leaveAssistant())]],
     ONE_WORDS.assistantDevicesOff, ok()),
 ];
 
@@ -288,10 +309,22 @@ export const ONE_TOUR_SCREENS: readonly string[] = TOUR().map((one) => `Tour ${o
 export const ONE_ASSISTANT_SCREENS: readonly string[] = assistantScreens(true).map((one) => `Assistant ${one.name}`);
 
 /**
+ * The Remote Assistant's five as a configuration of ours without the tour holds them, `OneChoices.startupAssistant`:
+ * "Devices Off Again"'s OK leaves as "Hidden"'s does, the form five of the sixteen English compiles of skin 54 hold,
+ * since there is no tour to go on to. Named as a description names them, for a numbering from nothing,
+ * `emptynumbering.ts`.
+ */
+export function oneStartupAssistantTemplates(): TemplateScreen<TourScreenFont>[] {
+  return tourScreens(true, false, false);
+}
+
+/**
  * The template's screens for a configuration with or without the Remote Assistant, and with "Devices Off
  * Again"'s OK going on to the tour or not.
  */
 function tourScreens(withAssistant: boolean, onToTour: boolean, tour = true): TourScreen[] {
+  // No tour to go on to where there is none.
+  if (onToTour && !tour) throw new ScreenRecordError('Assistant Devices Off Again\'s OK goes on to a tour the configuration does not hold');
   const name = (prefix: string) => (one: TourScreen): TourScreen => ({ ...one, name: `${prefix} ${one.name}` });
   return [...(tour ? TOUR().map(name('Tour')) : []), ...(withAssistant ? assistantScreens(onToTour).map(name('Assistant')) : [])];
 }
@@ -385,6 +418,8 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
     if (at >= 0) add(ONE_TOUR_SCREENS[at] as string, mode);
   });
 
+  // The tour is there where any of its eleven is: every compile of Logitech's holds it, and ours only where chosen.
+  const tour = ONE_TOUR_SCREENS.some((name) => found.has(name));
   if (withAssistant) {
     // The OK or Yes of an assistant screen, touch 49, and the screen it enters.
     const ok = (mode: number | undefined): number | undefined => {
@@ -399,12 +434,13 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
       ['Assistant Devices Off', devicesOff], ['Assistant Devices Off Again', ok(welcome)],
     ];
     for (const [name, mode] of linked) if (mode !== undefined) add(name, mode);
-  } else if (ONE_TOUR_SCREENS.every((name) => !found.has(name))) {
+  } else if (!tour) {
     // Ours without the tour as well: none of the eleven, which no compile of Logitech's is.
     return { modes: [], assistant: false, tour: false };
   }
 
-  const names = [...ONE_TOUR_SCREENS, ...(withAssistant ? ONE_ASSISTANT_SCREENS : [])];
+  // Ours may hold the assistant's five without the tour's eleven, `OneChoices.startupAssistant`.
+  const names = [...(tour ? ONE_TOUR_SCREENS : []), ...(withAssistant ? ONE_ASSISTANT_SCREENS : [])];
   const modes = names.map((name) => {
     const at = found.get(name) ?? [];
     if (at.length !== 1) throw new ScreenRecordError(`the configuration holds ${at.length} screens of the look of ${name}, not one`);
@@ -412,7 +448,7 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
   });
   if (new Set(modes).size !== modes.length) throw new ScreenRecordError('two of the tour\'s and the Remote Assistant\'s screens are one mode');
 
-  return { modes, assistant: withAssistant, tour: true };
+  return { modes, assistant: withAssistant, tour };
 
 }
 
@@ -444,8 +480,9 @@ export function describeOneTourScreens(c: Container, layout: ContainerLayout, re
   const { modes, assistant, tour } = oneTourScreenModes(c, layout);
   const roles = [...(tour ? TOUR_FONTS : []), ...(assistant ? ASSISTANT_FONTS : [])];
   const reader = read ?? blobReader(c);
+  const first = tour ? ONE_TOUR_SCREENS.length : 0;
   const setting = assistant
-    ? readOnToTour(c, modes[ONE_TOUR_SCREENS.length + ONE_ASSISTANT_SCREENS.indexOf('Assistant Devices Off Again')] as number, reader)
+    ? readOnToTour(c, modes[first + ONE_ASSISTANT_SCREENS.indexOf('Assistant Devices Off Again')] as number, reader)
     : undefined;
   const d = describeTemplateScreens(c, layout, tourScreens(assistant, setting?.onToTour ?? false, tour), modes, roles, reader);
   // The setting's byte is the description's, inside a list the screens build.

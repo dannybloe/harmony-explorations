@@ -1,25 +1,36 @@
 /**
- * The maps a family carries, `families/maps.ts`: four members a family states and one resolve for every
- * family. The resolve is held here against a family made up for the test, small enough
- * to read whole: three places, a device rule that binds a key to the command of its own name, and an activity rule
- * that takes the volume key from the device holding `Volume`, and everything else, its screen included, from the one
+ * The maps a family carries, `families/maps.ts`: four members a family states, the maps worked out from them once, and
+ * one reading of a document's maps for every family. Held here against a family made up for the test, small enough to
+ * read whole: three places, a device rule that binds a key to the command of its own name, and an activity rule that
+ * takes the volume key from the device holding `Volume`, and everything else, its screen included, from the one
  * changing channels.
  *
- * What is held: every place an owner binds is answered, bound or not, each marked default or chosen; a choice stands
- * over the default and only on its own press, a choice of nothing on a place with no default included, and a choice
- * for a press the place lacks is not answered; an activity is derived from its devices' **default** maps, keys and
- * screen, so a choice in a device's own map changes no activity, `reference/how-a-harmony-works.md`; a screen stated
- * is the document's whole and an absent one the family's; a device whose commands cannot be read fails the whole
- * resolve; a place no owner's map binds is answered for none, and a touch key keeps its surface; and the lookup by model
- * answers the maps of the families that state them.
+ * What is held: the worked out maps answer every place an owner binds, bound or not, from the devices' **default**
+ * maps, so a key a device's own map states changes no activity's worked out map, `reference/how-a-harmony-works.md`;
+ * the document's maps are what a key does, a key it leaves out doing nothing, each marked as what was worked out or
+ * not, and a key on a place or a press the model lacks not answered; a place no document states keeps what was worked
+ * out; what a build whose composers lay keys out is asked to change of that layout; a screen stated is the document's
+ * whole and an absent one the family's; a device whose commands cannot be read fails the whole answer; a place no
+ * owner's map binds is answered for none, and a touch key keeps its surface; and the lookup by model answers the maps
+ * of the families that state them.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import type { CatalogueSource } from '../../src/catalogue/catalogue.ts';
-import { resolveMaps, type ActivityMap, type DeviceMap, type FamilyMaps, type MapCommand, type MapPlace } from '../../src/families/maps.ts';
+import {
+  keysOverLayout,
+  resolveMaps,
+  workedOutMaps,
+  type ActivityMap,
+  type DeviceMap,
+  type FamilyMaps,
+  type MapCommand,
+  type MapPlace,
+  type ResolvedOwner,
+} from '../../src/families/maps.ts';
 import { mapsOfModel, NoFamilyError } from '../../src/families/registry.ts';
-import { readRecipe, RecipeError } from '../../src/recipe/recipe.ts';
+import { readRecipe, RecipeError, type Recipe, type RecipeKey } from '../../src/recipe/recipe.ts';
 
 const PLACES: readonly MapPlace[] = [
   { key: 'VolumeUp', surface: 'keypad', presses: ['short', 'held'], boundBy: 'both', built: true },
@@ -81,12 +92,33 @@ function document(overrides: { device?: Record<string, unknown>; activity?: Reco
   });
 }
 
-test('every place an owner binds is answered, bound or not, and a device\'s own map is its default where nothing is chosen', () => {
-  const { devices } = resolveMaps(MADE_UP, 54, document(), NO_CATALOGUE);
+/** An owner's keys as rows of key, press, action and whether it is what was worked out. */
+const rows = (owner: ResolvedOwner): unknown[] => owner.keys.map((one) => [one.key, one.press, one.action, one.isDefault]);
+
+/** `document` with every owner's worked out keys written in, as the toolkit writes them when an owner is made. */
+function whole(made: Recipe): Recipe {
+
+  const worked = workedOutMaps(MADE_UP, 54, made, NO_CATALOGUE);
+  const keysOf = (owner: ResolvedOwner): RecipeKey[] => owner.keys.map((one) => ({
+    key: one.key,
+    ...(one.press === 'short' ? {} : { press: one.press }),
+    action: one.action,
+  }));
+
+  return {
+    ...made,
+    devices: made.devices.map((device, at) => ({ ...device, keys: keysOf(worked.devices[at]!) })),
+    activities: made.activities.map((activity, at) => ({ ...activity, keys: keysOf(worked.activities[at]!) })),
+  };
+
+}
+
+test('the worked out maps answer every place an owner binds, bound or not, a device\'s own map from its commands', () => {
+  const { devices } = workedOutMaps(MADE_UP, 54, document(), NO_CATALOGUE);
   const tv = devices[0]!;
   assert.equal(tv.id, 'd1');
-  // The gesture is the activity's alone; the held volume key is unbound by default; a command not carried is not shown.
-  assert.deepEqual(tv.keys.map((one) => [one.key, one.press, one.action, one.isDefault]), [
+  // The gesture is the activity's alone; the held volume key is unbound; a command not carried is not shown.
+  assert.deepEqual(rows(tv), [
     ['VolumeUp', 'short', { device: 'Television', command: 'VolumeUp' }, true],
     ['VolumeUp', 'held', { nothing: true }, true],
     ['Play', 'short', { device: 'Television', command: 'Play' }, true],
@@ -95,60 +127,91 @@ test('every place an owner binds is answered, bound or not, and a device\'s own 
   assert.deepEqual(devices[1]!.keys.find((one) => one.key === 'Play')?.action, { nothing: true });
 });
 
-test('a choice stands over the default on its own press only, and changes no activity, which derives from its devices\' default maps', () => {
-  const chosen = document({
-    device: {
-      keys: [{ key: 'VolumeUp', action: { device: 'Receiver', command: 'VolumeUp' } }, { key: 'VolumeUp', press: 'held', action: { device: 'Television', command: 'Guide' } }],
+test('a key the document leaves out does nothing, and one it states as worked out is marked so', () => {
+  // Nothing stated: every key does nothing, and a key the rules bind is marked as not what was worked out.
+  const bare = resolveMaps(MADE_UP, 54, document(), NO_CATALOGUE).devices[0]!;
+  assert.deepEqual(rows(bare), [
+    ['VolumeUp', 'short', { nothing: true }, false],
+    ['VolumeUp', 'held', { nothing: true }, true],
+    ['Play', 'short', { nothing: true }, false],
+  ]);
+  // The control: the whole map written in, every key does what was worked out.
+  const filled = resolveMaps(MADE_UP, 54, whole(document()), NO_CATALOGUE).devices[0]!;
+  assert.deepEqual(rows(filled), rows(workedOutMaps(MADE_UP, 54, document(), NO_CATALOGUE).devices[0]!));
+});
+
+test('a key stated otherwise stands on its own press only, and changes no activity\'s worked out map', () => {
+  const made = whole(document());
+  const tv = made.devices[0]!;
+  const chosen: Recipe = {
+    ...made,
+    devices: [{
+      ...tv,
+      keys: (tv.keys ?? []).map((one): RecipeKey => {
+        if (one.key !== 'VolumeUp') return one;
+        return one.press === 'held'
+          ? { ...one, action: { device: 'Television', command: 'Guide' } }
+          : { ...one, action: { device: 'Receiver', command: 'VolumeUp' } };
+      }),
       screen: [{ device: 'Receiver', command: 'Surround', label: 'Sound' }],
-    },
-  });
+    }, made.devices[1]!],
+  };
   const { devices, activities } = resolveMaps(MADE_UP, 54, chosen, NO_CATALOGUE);
-  assert.deepEqual(devices[0]!.keys.map((one) => [one.key, one.press, one.action, one.isDefault]), [
+  assert.deepEqual(rows(devices[0]!), [
     ['VolumeUp', 'short', { device: 'Receiver', command: 'VolumeUp' }, false],
     ['VolumeUp', 'held', { device: 'Television', command: 'Guide' }, false],
     ['Play', 'short', { device: 'Television', command: 'Play' }, true],
   ]);
   assert.deepEqual(devices[0]!.screen, { items: [{ device: 'Receiver', command: 'Surround', label: 'Sound' }], isDefault: false });
-  // The activity's Play still follows the television's default map, and its volume the receiver's.
-  const watch = activities[0]!;
-  assert.deepEqual(watch.keys.filter((one) => one.press === 'short').map((one) => [one.key, one.action, one.isDefault]), [
-    ['VolumeUp', { device: 'Receiver', command: 'VolumeUp' }, true],
-    ['Play', { device: 'Television', command: 'Play' }, true],
-    ['SwipeUp', { device: 'Receiver', command: 'VolumeUp' }, true],
+  // The activity's worked out map still follows the television's default map, and its volume the receiver's.
+  const watch = workedOutMaps(MADE_UP, 54, chosen, NO_CATALOGUE).activities[0]!;
+  assert.deepEqual(watch.keys.filter((one) => one.press === 'short').map((one) => [one.key, one.action]), [
+    ['VolumeUp', { device: 'Receiver', command: 'VolumeUp' }],
+    ['Play', { device: 'Television', command: 'Play' }],
+    ['SwipeUp', { device: 'Receiver', command: 'VolumeUp' }],
   ]);
   assert.deepEqual(watch.screen, { items: [{ device: 'Television', command: 'Guide' }], isDefault: true });
-  // The control: the same document with nothing chosen gives the activity the same keys and screen, the whole of it,
-  // so neither the device's chosen keys nor its chosen screen reached the activity.
-  assert.deepEqual(resolveMaps(MADE_UP, 54, document(), NO_CATALOGUE).activities[0], watch);
+  // The control: the document with nothing stated otherwise works the activity out the same, the whole of it, so
+  // neither the device's keys nor its screen reached the activity.
+  assert.deepEqual(workedOutMaps(MADE_UP, 54, made, NO_CATALOGUE).activities[0], watch);
+  assert.deepEqual(resolveMaps(MADE_UP, 54, chosen, NO_CATALOGUE).activities[0], resolveMaps(MADE_UP, 54, made, NO_CATALOGUE).activities[0]);
 });
 
-test('a choice of nothing stands on a place with no default, and a choice for a press the place lacks is not answered', () => {
-  // The receiver carries no Play, so its own map binds the key to nothing by default; a choice of nothing there is
-  // the person's, marked so. Play has no held press, so a choice for one is not a place at all.
-  const chosen = document({ device: { keys: [{ key: 'Play', press: 'held', action: { device: 'Television', command: 'Guide' } }] } });
-  const receiver = { ...chosen.devices[1]!, keys: [{ key: 'Play', action: { nothing: true as const } }] };
-  const { devices } = resolveMaps(MADE_UP, 54, { ...chosen, devices: [chosen.devices[0]!, receiver] }, NO_CATALOGUE);
-  assert.deepEqual(devices[1]!.keys.find((one) => one.key === 'Play'), { key: 'Play', surface: 'keypad', press: 'short', action: { nothing: true }, isDefault: false });
+test('a key on a press the place lacks is not answered, and nothing on a place the rules leave unbound is what was worked out', () => {
+  const made = whole(document());
+  const tv = made.devices[0]!;
+  const chosen: Recipe = { ...made, devices: [{ ...tv, keys: [...(tv.keys ?? []), { key: 'Play', press: 'held', action: { device: 'Television', command: 'Guide' } }] }, made.devices[1]!] };
+  const { devices } = resolveMaps(MADE_UP, 54, chosen, NO_CATALOGUE);
   assert.deepEqual(devices[0]!.keys.filter((one) => one.key === 'Play').map((one) => [one.press, one.isDefault]), [['short', true]]);
-  // The control: without the choice the receiver's Play is the same nothing, by default.
-  assert.deepEqual(resolveMaps(MADE_UP, 54, document(), NO_CATALOGUE).devices[1]!.keys.find((one) => one.key === 'Play')?.isDefault, true);
+  // The receiver carries no Play, so the rules leave its Play unbound, and the document's nothing is that.
+  assert.deepEqual(devices[1]!.keys.find((one) => one.key === 'Play'), { key: 'Play', surface: 'keypad', press: 'short', action: { nothing: true }, isDefault: true });
 });
 
-test('a device whose commands cannot be read fails the whole resolve, not that device alone', () => {
+test('a device whose commands cannot be read fails the whole answer, not that device alone', () => {
   const bare = document({ device: { definition: undefined } });
-  assert.throws(() => resolveMaps(MADE_UP, 54, bare, NO_CATALOGUE), (error: unknown) => error instanceof RecipeError && /Television carries no definition/.test(error.message));
+  for (const answer of [workedOutMaps, resolveMaps]) {
+    assert.throws(() => answer(MADE_UP, 54, bare, NO_CATALOGUE), (error: unknown) => error instanceof RecipeError && /Television carries no definition/.test(error.message));
+  }
 });
 
-test('an activity\'s choice stands over its default, a gesture\'s second press among them, and its screen is the document\'s where stated', () => {
-  const chosen = document({
-    activity: {
-      keys: [{ key: 'Play', action: { nothing: true } }, { key: 'SwipeUp', press: 'double', action: { device: 'Television', command: 'Guide' } }],
+test('an activity\'s keys are the document\'s, a gesture\'s second press among them, and its screen is the document\'s where stated', () => {
+  const made = whole(document());
+  const activity = made.activities[0]!;
+  const chosen: Recipe = {
+    ...made,
+    activities: [{
+      ...activity,
+      keys: (activity.keys ?? []).map((one): RecipeKey => {
+        if (one.key === 'Play') return { ...one, action: { nothing: true } };
+        if (one.key === 'SwipeUp' && one.press === 'double') return { ...one, action: { device: 'Television', command: 'Guide' } };
+        return one;
+      }),
       sequences: [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }],
       screen: [{ device: 'Television', command: 'Guide', label: 'TV guide' }, { sequence: 'Films' }],
-    },
-  });
+    }],
+  };
   const watch = resolveMaps(MADE_UP, 54, chosen, NO_CATALOGUE).activities[0]!;
-  assert.deepEqual(watch.keys.map((one) => [one.key, one.press, one.action, one.isDefault]), [
+  assert.deepEqual(rows(watch), [
     ['VolumeUp', 'short', { device: 'Receiver', command: 'VolumeUp' }, true],
     ['VolumeUp', 'held', { nothing: true }, true],
     ['Play', 'short', { nothing: true }, false],
@@ -156,17 +219,42 @@ test('an activity\'s choice stands over its default, a gesture\'s second press a
     ['SwipeUp', 'double', { device: 'Television', command: 'Guide' }, false],
   ]);
   assert.deepEqual(watch.screen, { items: [{ device: 'Television', command: 'Guide', label: 'TV guide' }, { sequence: 'Films' }], isDefault: false });
-  // A choice for a place the model does not have builds nothing and is the check's to list, so it is not answered.
+  // A key for a place the model does not have builds nothing and is the check's to list, so it is not answered.
   const elsewhere = document({ activity: { keys: [{ key: 'Red', action: { nothing: true } }] } });
   assert.equal(resolveMaps(MADE_UP, 54, elsewhere, NO_CATALOGUE).activities[0]!.keys.some((one) => one.key === 'Red'), false);
 });
 
+test('a build that lays keys out is asked for each key the document states otherwise, in its order, and nothing where it leaves one out', () => {
+  const made = whole(document());
+  const worked = workedOutMaps(MADE_UP, 54, made, NO_CATALOGUE);
+  // A whole map as it was worked out asks nothing of the layout.
+  const same = keysOverLayout(made, PLACES, worked);
+  assert.deepEqual([...same.devices, ...same.activities].map((one) => one.keys), [undefined, undefined, undefined]);
+  // Play stated otherwise, VolumeUp left out, a held press stated as worked out and a key the model lacks: the
+  // layout is asked for Play as stated, for the model's lacking key as stated, and for VolumeUp to do nothing.
+  const tv = made.devices[0]!;
+  const keys: RecipeKey[] = [
+    { key: 'Red', action: { nothing: true } },
+    { key: 'Play', action: { device: 'Television', command: 'Guide' } },
+    { key: 'VolumeUp', press: 'held', action: { nothing: true } },
+  ];
+  const asked = keysOverLayout({ ...made, devices: [{ ...tv, keys }, made.devices[1]!] }, PLACES, worked);
+  assert.deepEqual(asked.devices[0]!.keys, [
+    { key: 'Red', action: { nothing: true } },
+    { key: 'Play', action: { device: 'Television', command: 'Guide' } },
+    { key: 'VolumeUp', action: { nothing: true } },
+  ]);
+  // The control: the other owners, stated whole, ask nothing.
+  assert.equal(asked.devices[1]!.keys, undefined);
+});
+
 /**
- * A place no device's or activity's map binds, `remote`, is answered for no owner, even where the document chooses it,
- * since no owner's map says what it does; and a touch key, the `touch` surface, is answered like any other place for the
- * owners that bind it, its surface carried through. The family is the made up one with two places more.
+ * A place no device's or activity's map binds, `remote`, is answered for no owner, even where the document states it,
+ * since no owner's map says what it does; a place no document states, `built` false, keeps what was worked out; and a
+ * touch key, the `touch` surface, is answered like any other place for the owners that bind it, its surface carried
+ * through. The family is the made up one with two places more.
  */
-test('a remote place is answered for no owner, even where chosen, and a touch key keeps its surface in the answer', () => {
+test('a remote place is answered for no owner, even where stated, and a touch key keeps its surface in the answer', () => {
   const more: FamilyMaps = {
     ...MADE_UP,
     places: () => [
@@ -184,11 +272,16 @@ test('a remote place is answered for no owner, even where chosen, and a touch ke
   assert.deepEqual(devices[0]!.keys.find((one) => one.key === 'SoftLeft'),
     { key: 'SoftLeft', surface: 'touch', press: 'short', action: { nothing: true }, isDefault: true });
   assert.equal(activities[0]!.keys.some((one) => one.key === 'SoftLeft'), false);
-  // The control: the same place bound by both owners is answered for each, so it is the binder that leaves it out.
-  const bound: FamilyMaps = { ...more, places: () => more.places(54).map((one) => (one.key === 'Off' ? { ...one, boundBy: 'both' as const } : one)) };
+  // The control: the same place bound by both owners and stated by a document is answered for each as stated.
+  const bound: FamilyMaps = { ...more, places: () => more.places(54).map((one) => (one.key === 'Off' ? { ...one, boundBy: 'both' as const, built: true } : one)) };
   const answered = resolveMaps(bound, 54, chosen, NO_CATALOGUE);
   assert.deepEqual(answered.devices[0]!.keys.find((one) => one.key === 'Off')?.action, { device: 'Television', command: 'Guide' });
   assert.deepEqual(answered.activities[0]!.keys.find((one) => one.key === 'Off')?.action, { nothing: true });
+  // A place bound by both and stated by no document, `built` false, keeps what was worked out, whatever the document says.
+  const unstated: FamilyMaps = { ...more, places: () => more.places(54).map((one) => (one.key === 'Off' ? { ...one, boundBy: 'both' as const } : one)) };
+  const kept = resolveMaps(unstated, 54, chosen, NO_CATALOGUE);
+  assert.deepEqual(kept.devices[0]!.keys.find((one) => one.key === 'Off')?.action, { nothing: true });
+  assert.equal(kept.devices[0]!.keys.find((one) => one.key === 'Off')?.isDefault, true);
 });
 
 test('an activity using a device the document does not hold is refused, since there is no map to derive from', () => {

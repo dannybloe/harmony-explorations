@@ -90,7 +90,7 @@ import { chooseByModel } from '../../../src/families/registry.ts';
 import { readEarlierTouchSetupFile } from '../../../src/families/harmony-touch/earlierform.ts';
 import { NotBuiltError } from '../../../src/support/contract.ts';
 import { builtConfiguration } from '../../references/built.ts';
-import { referenceCutTo, sharedBuilt, sharedDocument } from '../../references/shared.ts';
+import { choicesIn, referenceCutTo, sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -99,6 +99,19 @@ const BUILT_AT = '2026-10-24T10:23:01';
 /** `one-test`'s fingerprint as `references.json` records it. */
 const ONE_TEST_SHA256 = (JSON.parse(readFileSync(new URL('references.json', REFERENCES), 'utf8')) as Json[])
   .find((one) => one.name === 'one-test')?.sha256 as string;
+
+/**
+ * An owner's whole map with `chosen` standing over it: each key and press chosen replaces the map's entry for it where
+ * the map states one, and comes after the rest where it does not, since a key is stated once.
+ */
+function over(map: readonly Json[] | undefined, chosen: readonly Json[]): Json[] {
+  const at = (one: Json): string => `${one.key}/${one.press ?? 'short'}`;
+  const given = new Map(chosen.map((one) => [at(one), one]));
+  return [
+    ...(map ?? []).map((one) => given.get(at(one)) ?? one),
+    ...chosen.filter((one) => !(map ?? []).some((each) => at(each) === at(one))),
+  ];
+}
 
 /**
  * The test setup with keys chosen: per device or activity by name, the keys its map is given; and per activity by name,
@@ -110,9 +123,9 @@ function withKeys(
 ): Json {
 
   const json = structuredClone(recipeJson(name));
-  for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = chosen.devices[device.name];
+  for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = over(device.keys, chosen.devices[device.name]!);
   for (const activity of json.activities as Json[]) {
-    if (chosen.activities?.[activity.name] !== undefined) activity.keys = chosen.activities[activity.name];
+    if (chosen.activities?.[activity.name] !== undefined) activity.keys = over(activity.keys, chosen.activities[activity.name]!);
     if (chosen.screens?.[activity.name] !== undefined) activity.screen = [...(activity.screen ?? []), ...chosen.screens[activity.name]!];
   }
 
@@ -213,17 +226,21 @@ const arranged = (): Container => parsedOnce('one-arranged', () => sharedBuilt('
  */
 const unarranged = (): Container => built().base;
 
-/** The keys a document chooses, by the device or activity that states them: each key's word and what it does. */
+/**
+ * The keys a document chooses, by the device or activity that states them: each key's word and what it does, of the
+ * keys its whole map states otherwise than the model's rules work them out.
+ */
 function keysStated(json: Json): Record<string, [string, unknown][]> {
 
+  const document = json as unknown as Recipe;
   const out: Record<string, [string, unknown][]> = {};
-  const kinds = [['device', json.devices], ['activity', json.activities]] as const;
+  const kinds = [['device', 'devices'], ['activity', 'activities']] as const;
 
-  for (const [kind, owners] of kinds) {
-    for (const owner of owners as Json[]) {
-      if (owner.keys === undefined) continue;
-      out[`${kind} ${owner.name}`] = (owner.keys as Json[]).map((one) => [one.key, one.action]);
-    }
+  for (const [kind, member] of kinds) {
+    document[member].forEach((owner, at) => {
+      const chosen = choicesIn(document, member, at);
+      if (chosen !== undefined) out[`${kind} ${owner.name}`] = chosen.map((one) => [one.key, one.action]);
+    });
   }
 
   return out;
@@ -429,8 +446,10 @@ test('a held press answers not built, and a scan no map binds, an unknown device
 test('a sequence of the activity\'s own on its Info key is the only key of the activity that changes, and runs what the Radio entry runs', slow(), () => {
   // Plasma kijken in the shared document: its Info key runs Radio, the reference's own sequence, which its screen's
   // Radio entry runs too.
-  const stated = (arrangedDocument().activities as Json[]).find((one) => one.name === 'Plasma kijken')!;
-  assert.deepEqual(stated.keys, [{ key: 'Info', action: { sequence: 'Radio' } }]);
+  const document = arrangedDocument() as unknown as Recipe;
+  const at = document.activities.findIndex((one) => one.name === 'Plasma kijken');
+  const stated = (document.activities as unknown as Json[])[at]!;
+  assert.deepEqual(choicesIn(document, 'activities', at), [{ key: 'Info', action: { sequence: 'Radio' } }]);
   assert.ok((stated.screen as Json[]).some((one) => one.sequence === 'Radio'));
   assert.deepEqual(stated.sequences[0], { name: 'Radio', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] });
 

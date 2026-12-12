@@ -119,6 +119,7 @@ import * as lab from '@freeharmony-sdk/lab';
 
 import { CodeBook, type HeardFrame } from '../../src/irmonitor.ts';
 import { judge, type Expectation, type Run, type RunPress } from '../../src/irsession.ts';
+import { choicesOf, withWholeMaps } from '../harmony-600-650-700/runs650.ts';
 
 const DOCUMENT = 'one_key_choices_document';
 const BASE = 'one_spare_sync_base';
@@ -186,7 +187,9 @@ const documentByWord = (): Recipe => {
     if (activity.screen !== undefined) activity.screen = (activity.screen as Json[]).filter((item) => item.steps === undefined);
   }
 
-  const lookup = readRecipe(aside);
+  // Each owner's whole map, as the record's keys were built over the rules' layout, so a key it leaves out answers
+  // what the build laid there.
+  const lookup = readRecipe(withWholeMaps(aside as unknown as Recipe));
   const commandOf = (device: string, scan: number): string => {
     const id = lookup.devices.find((one) => one.name === device)?.id;
     assert.ok(id !== undefined, device);
@@ -203,7 +206,7 @@ const documentByWord = (): Recipe => {
     delete item.steps;
   }
 
-  return readRecipe(json);
+  return readRecipe(withWholeMaps(readRecipe(json)));
 };
 
 /**
@@ -241,6 +244,13 @@ const documentAsSynced = (): { document: Recipe; blank: number } => {
     });
     document = recipe.setScreen(document, owner, items).document;
   }
+  // The sync ran before the Harmony One's build carried the activity assistant and USB Connected's notice by default:
+  // the file on the remote has neither, so the document states both off, as the spare's later documents do.
+  document = {
+    ...document,
+    choices: { ...document.choices, usbNotice: false },
+    settings: { ...document.settings, activityAssistant: false },
+  } as Recipe;
   return { document, blank };
 };
 
@@ -318,9 +328,10 @@ test('the document states four key choices by scan, two that send a command of t
   ]);
   // As a recipe reads it once each scan is the family's word, and nothing else of the document changed.
   const document = documentByWord();
+  // The keys it states otherwise than the rules work them out, its maps being whole.
   const chosen = [
-    ...document.devices.flatMap((one) => (one.keys ?? []).map((key) => ({ device: one.name, ...key }))),
-    ...document.activities.flatMap((one) => (one.keys ?? []).map((key) => ({ activity: one.name, ...key }))),
+    ...document.devices.flatMap((one, at) => (choicesOf(document, 'devices', at) ?? []).map((key) => ({ device: one.name, ...key }))),
+    ...document.activities.flatMap((one, at) => (choicesOf(document, 'activities', at) ?? []).map((key) => ({ activity: one.name, ...key }))),
   ];
   assert.deepEqual(chosen, [
     { device: 'LG TV', key: 'VolumeUp', action: { device: 'Denon', command: 'VolumeUp' } },

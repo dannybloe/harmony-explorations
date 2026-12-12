@@ -41,7 +41,7 @@ import { placeOfGroup } from './setup.ts';
 import { deviceModeScans, deviceOwnKeys } from './devices.ts';
 import { deviceDigits, deviceFavourites } from './favourites.ts';
 import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
-import { noScreenResolvedKeys } from './keyanswers.ts';
+import { noScreenWorkedOutKeys } from './keyanswers.ts';
 import { readWatchTv } from './activity.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
@@ -135,7 +135,7 @@ export const NO_SCREEN_FAMILY: Family = {
   buildsFavourites: true,
   // The keys a document chooses otherwise in a device's own map; an activity has none here. What every key does is
   // read off a build of the document, `keyanswers.ts`, since a device's map here takes keys of other devices.
-  recipeKeys: { ...NO_SCREEN_RECIPE_KEYS, resolve: noScreenResolvedKeys },
+  recipeKeys: { ...NO_SCREEN_RECIPE_KEYS, workedOut: noScreenWorkedOutKeys },
   composeDeviceScreen: refuses(NO_SCREEN),
   activityMenu: refuses(NO_SCREEN),
   menuMarkerWriter: refuses(NO_SCREEN),

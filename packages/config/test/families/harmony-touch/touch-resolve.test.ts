@@ -74,6 +74,7 @@ import { NotBuiltError } from '../../../src/support/contract.ts';
 import { ComposeRefusal } from '../../../src/families/harmony-touch/compose.ts';
 // The block's route draws our background picture, which needs the codec's deflate.
 import '../../../src/support/resources.node.ts';
+import { withWholeMaps } from '../../references/shared.ts';
 
 type Json = any;
 
@@ -257,13 +258,13 @@ test('the control: a document with one stated field taken out and one changed gi
     { where: 'order / devices / 3', block: 'Plex', document: 'KPN' },
     { where: 'order / devices / 4', block: 'KPN', document: 'Plex' },
   ]);
-  // And a document stating no choice at all, the devices, activities and settings alone, differs in 70 fields, a
-  // button or a step missing whole counting as one, on every map of the twelve: the comparison is blind to no kind of
-  // field the converter states.
+  // And a document stating no choice at all, the devices, activities and settings alone with each map as the family
+  // works it out, differs in 70 fields, a button or a step missing whole counting as one, on every map of the twelve:
+  // the comparison is blind to no kind of field the converter states.
   const bare = copy(converted()) as Json;
   for (const d of bare.devices) for (const k of ['keys', 'timing', 'channelTuning', 'screen']) delete d[k];
   for (const a of bare.activities) for (const k of ['keys', 'screen', 'opensOn', 'start', 'end', 'sequences']) delete a[k];
-  const none = roundTrip(readRecipe(bare)).differences;
+  const none = roundTrip(readRecipe(withWholeMaps(readRecipe(bare)))).differences;
   const perMap: Record<string, number> = {};
   for (const one of none) {
     const map = one.where.split(' / ').slice(0, 2).join(' / ');
@@ -277,7 +278,7 @@ test('the control: a document with one stated field taken out and one changed gi
   });
 });
 
-test('the converted document states the default maps\' differences and the person\'s fields, and nothing the family derives', () => {
+test('the converted document states every map whole and the person\'s fields, and nothing else the family derives', () => {
   const document = converted();
   assert.equal(document.version, 2);
   assert.equal((document as { touch?: unknown }).touch, undefined);
@@ -285,20 +286,22 @@ test('the converted document states the default maps\' differences and the perso
   assert.deepEqual(readRecipe(copy(document)), document);
   const stated = (owner: Json, given: readonly string[]): string[] => Object.keys(owner).filter((k) => !given.includes(k));
   assert.deepEqual(Object.fromEntries(document.devices.map((d) => [d.id, stated(d, ['id', 'name', 'device', 'definition', 'poweredOnBetweenActivities'])])), {
-    d1: ['keys', 'channelTuning'], d2: ['keys', 'timing'], d3: [], d4: [], d5: ['timing'], d6: ['keys'], d7: [],
+    d1: ['keys', 'channelTuning'], d2: ['keys', 'timing'], d3: ['keys'], d4: ['keys'], d5: ['keys', 'timing'], d6: ['keys'], d7: ['keys'],
   });
   assert.deepEqual(Object.fromEntries(document.activities.map((a) => [a.id, stated(a, ['id', 'name', 'type', 'devices'])])), {
     // Watch TV states the favourites its block gives it: no rule of the family gives them to an activity.
-    a1: ['screen', 'keys', 'opensOn', 'favourites'], a2: ['screen', 'keys', 'opensOn', 'sequences'], a3: ['screen'], a4: ['screen', 'keys', 'start', 'end'], a5: ['screen', 'keys'],
+    a1: ['screen', 'keys', 'opensOn', 'favourites'], a2: ['screen', 'keys', 'opensOn', 'sequences'], a3: ['screen', 'keys'], a4: ['screen', 'keys', 'start', 'end'], a5: ['screen', 'keys'],
   });
-  // The device keys: the score's device differences, the Denon's Info and Red, the Xbox's Exit and the LG TV's Menu held.
-  const keys = (owner: { keys?: readonly Json[] }): string[] => (owner.keys ?? []).map((k) => `${k.key} ${k.press ?? 'short'}: ${'nothing' in k.action ? 'nothing' : 'sequence' in k.action ? `the sequence ${k.action.sequence}` : `${k.action.device} ${k.action.command}`}`);
-  assert.deepEqual(document.devices.flatMap(keys), [
+  // The device keys stated otherwise than the family works them out, the questions' mark: the score's device
+  // differences, the Denon's Info and Red, the Xbox's Exit and the LG TV's Menu held.
+  const resolved = resolveMaps(TOUCH_MAPS, 99, document, carriedCatalogue(document)!);
+  const keys = (owner: { keys: readonly Json[] }): string[] => owner.keys.filter((k) => !k.isDefault).map((k) => `${k.key} ${k.press}: ${'nothing' in k.action ? 'nothing' : 'sequence' in k.action ? `the sequence ${k.action.sequence}` : `${k.action.device} ${k.action.command}`}`);
+  assert.deepEqual(resolved.devices.flatMap(keys), [
     'Menu held: LG TV Home', 'Info short: Denon AV Receiver ModeJazzClub', 'Info held: Denon AV Receiver ModeMatrix',
     'Red short: Denon AV Receiver InputTuner', 'Exit short: nothing',
   ]);
   // The activity keys: the score's differences end to end, Watch TV's Menu held being the LG TV's own difference again.
-  assert.deepEqual(document.activities.flatMap(keys), [
+  assert.deepEqual(resolved.activities.flatMap(keys), [
     'Menu held: LG TV Home', 'Guide short: Blu-ray TopMenu', 'Guide held: Blu-ray Subtitle', 'Yellow short: the sequence Test Sequence',
     'Yellow held: Blu-ray Yellow', 'FastForward held: nothing', 'Exit short: Xbox Clear',
   ]);
@@ -480,7 +483,7 @@ test('an activity derives from its devices\' default maps and never from a key a
   const catalogue = carriedCatalogue(document)!;
   // A person's choice on the LG TV's Channel up key changes the LG TV's own map and not Watch TV's.
   const chosen = copy(document) as Json;
-  chosen.devices[0].keys = [...chosen.devices[0].keys, { key: 'ChannelUp', action: { device: 'LG TV', command: 'InputHdmi1' } }];
+  chosen.devices[0].keys = [...chosen.devices[0].keys.filter((one: Json) => !(one.key === 'ChannelUp' && one.press === undefined)), { key: 'ChannelUp', action: { device: 'LG TV', command: 'InputHdmi1' } }];
   const before = resolveMaps(TOUCH_MAPS, 99, document, catalogue);
   const after = resolveMaps(TOUCH_MAPS, 99, readRecipe(chosen), catalogue);
   const at = (keys: readonly Json[]) => keys.find((one) => one.key === 'ChannelUp' && one.press === 'short');
@@ -509,7 +512,9 @@ test('a choice on a pad place is taken only where the pad draws the chosen comma
   const padOf = (setup: TouchSetup, owner: 'devices' | 'activities', name: string) =>
     ((setup[owner] as readonly Json[]).find((one) => one.name === name)!.buttons as Json[]).filter((b) => b.group === PAD_GROUP)
       .map((b) => [b.index, b.entry, typeof b.press === 'string' ? b.press : JSON.stringify(b.press)]);
-  const withDeviceKey = (key: Json) => (j: Json): void => { j.devices[0].keys = [...j.devices[0].keys, key]; };
+  const withDeviceKey = (key: Json) => (j: Json): void => {
+    j.devices[0].keys = [...j.devices[0].keys.filter((one: Json) => !(one.key === key.key && one.press === key.press)), key];
+  };
   // Taken: the LG TV's dash left of 0, where the pad draws a dash, over the rule's dot; nothing on 5, which leaves 5 out.
   const dash = padOf(builtWith(withDeviceKey({ key: 'NumberPlus', action: { device: 'LG TV', command: '-' } })), 'devices', 'LG TV');
   assert.deepEqual(dash.find((one) => one[0] === 9), [9, 'NumberPlus', '-']);
@@ -517,7 +522,9 @@ test('a choice on a pad place is taken only where the pad draws the chosen comma
   assert.equal(noFive.some((one) => one[0] === 4), false);
   assert.equal(noFive.length, padOf(builtWith(() => undefined), 'devices', 'LG TV').length - 1);
   // Taken on an activity: Switch Box's 5 sending the LG TV's 5, where its default sends the KPN's.
-  const switchBox = padOf(builtWith((j) => { j.activities[3].keys = [...j.activities[3].keys, { key: 'Number5', action: { device: 'LG TV', command: '5' } }]; }), 'activities', 'Switch Box');
+  const switchBox = padOf(builtWith((j) => {
+    j.activities[3].keys = [...j.activities[3].keys.filter((one: Json) => one.key !== 'Number5'), { key: 'Number5', action: { device: 'LG TV', command: '5' } }];
+  }), 'activities', 'Switch Box');
   assert.deepEqual(switchBox.find((one) => one[0] === 4), [4, '5', '{"device":"LG TV","command":"5"}']);
   // Refused: another command's name on a digit, a digit on another digit, a name the pad draws on the other key beside
   // 0, a name it draws nowhere beside 0, a sequence, and a command the device does not have.

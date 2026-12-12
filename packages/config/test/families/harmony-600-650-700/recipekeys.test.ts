@@ -76,15 +76,28 @@ const REFERENCE = (JSON.parse(readFileSync(new URL('references.json', REFERENCES
 const BUILT_AT = REFERENCE.builtAt as string;
 
 /**
+ * An owner's whole map with `chosen` standing over it: each key and press chosen replaces the map's entry for it where
+ * the map states one, and comes after the rest where it does not, since a key is stated once.
+ */
+function over(map: readonly Json[] | undefined, chosen: readonly Json[]): Json[] {
+  const at = (one: Json): string => `${one.key}/${one.press ?? 'short'}`;
+  const given = new Map(chosen.map((one) => [at(one), one]));
+  return [
+    ...(map ?? []).map((one) => given.get(at(one)) ?? one),
+    ...chosen.filter((one) => !(map ?? []).some((each) => at(each) === at(one))),
+  ];
+}
+
+/**
  * The test setup with keys chosen: per device or activity by name, the keys its map is given; and per activity by name,
  * sequences added to its own, so a key may run one by its name.
  */
 function withKeys(chosen: { devices?: Record<string, Json[]>; activities?: Record<string, Json[]>; sequences?: Record<string, Json[]> }): Json {
 
   const json = structuredClone(recipeJson('h650-test'));
-  for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = chosen.devices[device.name];
+  for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = over(device.keys, chosen.devices[device.name]!);
   for (const activity of json.activities as Json[]) {
-    if (chosen.activities?.[activity.name] !== undefined) activity.keys = chosen.activities[activity.name];
+    if (chosen.activities?.[activity.name] !== undefined) activity.keys = over(activity.keys, chosen.activities[activity.name]!);
     if (chosen.sequences?.[activity.name] !== undefined) activity.sequences = [...(activity.sequences ?? []), ...chosen.sequences[activity.name]!];
   }
 

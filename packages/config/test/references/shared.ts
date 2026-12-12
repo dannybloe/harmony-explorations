@@ -17,7 +17,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-import type { Recipe } from '../../src/node.ts';
+import { recipe, type Recipe } from '../../src/node.ts';
 import { builtConfiguration, type BuiltConfiguration } from './built.ts';
 
 /**
@@ -147,5 +147,87 @@ export function sharedRemoteOf(reference: string): SharedRemote {
   if (found === undefined) throw new Error(`no shared document is made from ${reference}`);
 
   return found;
+
+}
+
+/**
+ * **A document written by hand with each owner's whole map**, as the toolkit writes one when the owner is made: every
+ * key worked out by the model's rules, `recipe.resetKeys`, with the keys the document states standing over them where
+ * they are and any other it states after them. For a test that writes a document stating only the keys it is about,
+ * where a key it leaves out would now do nothing. Nothing else of the document changes, not its ids; a model whose
+ * family works out no key, or a document whose keys cannot be worked out, is given back as it is.
+ */
+export function withWholeMaps<T extends Recipe>(document: T): T {
+
+  const opened = recipe.open(document);
+  type Key = NonNullable<Recipe['devices'][number]['keys']>[number];
+  /** An owner's keys as a reset writes them, or undefined where they cannot be worked out. */
+  const keysOf = (owner: { readonly device: string } | { readonly activity: string }): readonly Key[] | undefined => {
+    try {
+      const reset = recipe.resetKeys(opened, owner).document;
+      return 'device' in owner
+        ? reset.devices.find((one) => one.id === owner.device)!.keys ?? []
+        : reset.activities.find((one) => one.id === owner.activity)!.keys ?? [];
+    } catch {
+      return undefined;
+    }
+  };
+  const merged = (stated: readonly Key[] | undefined, worked: readonly Key[] | undefined): readonly Key[] | undefined => {
+    if (worked === undefined) return stated;
+    const at = (one: Key): string => `${one.key}/${one.press ?? 'short'}`;
+    const given = new Map((stated ?? []).map((one) => [at(one), one]));
+    const out = worked.map((one) => given.get(at(one)) ?? one);
+    const rest = (stated ?? []).filter((one) => !worked.some((each) => at(each) === at(one)));
+    return [...out, ...rest];
+  };
+
+  return {
+    ...document,
+    devices: document.devices.map((one, k) => {
+      const keys = merged(one.keys, keysOf({ device: opened.devices[k]!.id! }));
+      return keys === undefined ? one : { ...one, keys };
+    }),
+    activities: document.activities.map((one, k) => {
+      const keys = merged(one.keys, keysOf({ activity: opened.activities[k]!.id! }));
+      return keys === undefined ? one : { ...one, keys };
+    }),
+  };
+
+}
+
+/**
+ * **The keys an owner of a document states otherwise than its model's rules work them out**, the person's choices, in
+ * the document's order, or undefined where it states none: every map is whole, so a test about what a document
+ * chose reads these. By the questions' mark on the document opened; every key where its keys cannot be asked.
+ */
+export function choicesIn(document: Recipe, kind: 'devices' | 'activities', at: number): Recipe['devices'][number]['keys'] {
+
+  const opened = recipe.open(document);
+  const id = opened[kind][at]!.id!;
+  let worked: Set<string>;
+  try {
+    worked = new Set(recipe.keys(opened, kind === 'devices' ? { device: id } : { activity: id })
+      .flatMap((one) => one.presses.filter((press) => press.isDefault).map((press) => `${one.key}/${press.press}`)));
+  } catch {
+    worked = new Set();
+  }
+
+  const chosen = (document[kind][at]!.keys ?? []).filter((key) => !worked.has(`${key.key}/${key.press ?? 'short'}`));
+
+  return chosen.length === 0 ? undefined : chosen;
+
+}
+
+/**
+ * **A document on another model**, every map worked out again by that model's rules, since the maps are whole: the
+ * Harmony 350's state its fifth favourite key, which the European Harmony 300's printing does not have. Opened.
+ */
+export function onAnotherModel(document: Recipe, model: Recipe['model']): Recipe {
+
+  let moved = recipe.open({ ...document, model });
+  for (const one of moved.devices) moved = recipe.resetKeys(moved, { device: one.id! }).document;
+  for (const one of moved.activities) moved = recipe.resetKeys(moved, { activity: one.id! }).document;
+
+  return moved;
 
 }

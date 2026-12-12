@@ -109,7 +109,10 @@ interface RecipeDevice {
    * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
    */
   readonly key?: RecipeDeviceKey;
-  /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
+  /**
+   * **This device's own map in device mode, whole**: every key the model has for it with what it does, a command or
+   * nothing, as the toolkit writes it when the device is added and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
@@ -214,7 +217,10 @@ interface RecipeActivity {
    */
   readonly devices: readonly RecipeActivityDevice[];
   readonly screen?: readonly RecipeScreenItem[];
-  /** The keys a person chose otherwise in this activity's map; absent is none. */
+  /**
+   * **This activity's map, whole**: every key the model has for it with what it does, a command, a sequence or nothing,
+   * as the toolkit writes it when the activity is made and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The screen the activity opens on, by the word the model's family names it by; absent is the family's

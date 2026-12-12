@@ -33,7 +33,7 @@ import {
   TOUCH_MAPS,
   touchFavouritesRefusals,
   touchFavouritesShownNote,
-  touchOpeningRefusals, touchTypeRefusals,
+  touchOpeningRefusals, touchPresslessRefusals, touchTypeRefusals,
 } from './recipemaps.ts';
 
 /** The Harmony Touch's own types, as `DocumentFamily` asks for them. */
@@ -89,6 +89,8 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...stepsOutsideTheActivity(recipe),
     // A command held for a time that something other than its device's own lists also sends, as the build refuses it.
     ...touchHoldRefusals(recipe, catalogue),
+    // A key held or pressed twice whose press the document leaves doing nothing, as the build refuses it.
+    ...touchPresslessRefusals(recipe),
   ],
   // A command's hold, written as the Duration of each step of its device's own lists that sends it, `hold.ts`; the
   // other values of how one command is sent have no form per command in the documents.

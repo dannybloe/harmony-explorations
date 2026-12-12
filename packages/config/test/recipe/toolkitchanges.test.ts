@@ -157,7 +157,8 @@ test('on both references a device renamed follows it into every field that names
   for (const [model, document, id, name] of [['Harmony One', oneStated(), 'd4', 'KPN'], ['Harmony Touch', touchTest(), 'd5', 'KPN'], ['Harmony Touch', touchTest(), 'd3', 'Blu-ray']] as const) {
     const before = mentions(document, name);
     // The control for the count: the old name stands where it was counted, the new one nowhere.
-    assert.equal(before, ({ 'Harmony One KPN': 15, 'Harmony Touch KPN': 7, 'Harmony Touch Blu-ray': 14 } as Record<string, number>)[`${model} ${name}`], `${model}: ${name} is named ${before} times`);
+    // Every key of a whole map sending one of its commands names it, which most of these are.
+    assert.equal(before, ({ 'Harmony One KPN': 103, 'Harmony Touch KPN': 77, 'Harmony Touch Blu-ray': 67 } as Record<string, number>)[`${model} ${name}`], `${model}: ${name} is named ${before} times`);
     assert.equal(mentions(document, 'Kabel'), 0);
     const change = kept(document, () => recipe.setDevice(document, id, { name: 'Kabel' }));
     assert.deepEqual(change.effects, []);
@@ -192,7 +193,15 @@ test('on both references an activity renamed changes its name alone, a name anot
  * activity that used the device: which keys do otherwise is read off the maps, not the walk, and held by
  * `toolkitattention.test.ts`.
  */
-const ONE_KPN_NAMED_AT: readonly Place[] = [
+/**
+ * The keys of an activity's whole map that send one of the KPN's commands, in the map's order, read off the document:
+ * each a place naming the KPN, which the walk lists after the activity's other places.
+ */
+const kpnKeysOf = (document: Recipe, activity: string): Place[] => (document.activities.find((one) => one.id === activity)!.keys ?? [])
+  .filter((one) => 'device' in one.action && one.action.device === 'KPN')
+  .map((one): Place => ({ kind: 'key', owner: { activity }, key: one.key }));
+
+const oneKpnNamedAt = (document: Recipe): readonly Place[] => [
   { kind: 'key', owner: { device: 'd1' }, key: 'Guide' },
   { kind: 'screen-item', owner: { device: 'd1' }, item: 0 },
   { kind: 'activity-device', activity: 'a1', device: 'd4' },
@@ -204,21 +213,26 @@ const ONE_KPN_NAMED_AT: readonly Place[] = [
   { kind: 'key', owner: { activity: 'a1' }, key: 'Info' },
   { kind: 'step', activity: 'a1', when: 'start', step: 0 },
   { kind: 'step', activity: 'a1', when: 'start', step: 2 },
+  ...kpnKeysOf(document, 'a1'),
   { kind: 'activity-device', activity: 'a5', device: 'd4' },
   { kind: 'role', activity: 'a5', role: 'ChannelChanging' },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 0 },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 1 },
   { kind: 'sequence', sequence: 's1' },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 3 },
+  ...kpnKeysOf(document, 'a5'),
   { kind: 'attention', activity: 'a1' },
   { kind: 'attention', activity: 'a5' },
 ];
 
 test('on both references removing a device settles exactly the places uses lists, a sequence sending to it alone going with everything that ran it', () => {
   // The two answers come from one walk, so their agreement alone could not fail: on the One both are also held to the
-  // places written out by hand, `ONE_KPN_NAMED_AT`, which a walk that missed or invented a place would not match.
-  assert.deepEqual(recipe.uses(oneStated(), { device: 'd4' }), ONE_KPN_NAMED_AT);
-  assert.deepEqual(recipe.remove(oneStated(), { device: 'd4' }).effects.map((one) => one.place), ONE_KPN_NAMED_AT);
+  // places written out by hand and the keys read off the document, `oneKpnNamedAt`, which a walk that missed or
+  // invented a place would not match. The keys of the activities' maps that send the KPN's commands are 29 and 30.
+  const stated = oneStated();
+  assert.deepEqual([kpnKeysOf(stated, 'a1').length, kpnKeysOf(stated, 'a5').length], [29, 30]);
+  assert.deepEqual(recipe.uses(stated, { device: 'd4' }), oneKpnNamedAt(stated));
+  assert.deepEqual(recipe.remove(stated, { device: 'd4' }).effects.map((one) => one.place), oneKpnNamedAt(stated));
   const cases = [['Harmony One', oneStated(), 'd4', 'KPN', 'Zappen'], ['Harmony Touch', touchTest(), 'd3', 'Blu-ray', 'Test Sequence']] as const;
   for (const [model, document, id, name, sequence] of cases) {
     const places = recipe.uses(document, { device: id });
@@ -247,9 +261,10 @@ test('on the One what stays after a removal is what did not name the device: the
   assert.deepEqual(activity.start, [{ pause: 5 }]);
   assert.deepEqual(activity.end, [{ device: 'LG TV', command: 'PowerToggle' }]);
   assert.deepEqual(activity.powerOrder, ['Denon', 'LG TV']);
-  // The LG TV's own map loses its key sending the KPN's Guide, and its stated screen, a person's list, is kept empty.
+  // The LG TV's own map keeps its key that sent the KPN's Guide, doing nothing, and its stated screen, a person's list,
+  // is kept empty.
   const tv = recipe.remove(document, { device: 'd4' }).document.devices[0]!;
-  assert.equal(tv.keys, undefined);
+  assert.deepEqual(tv.keys?.find((one) => one.key === 'Guide')?.action, { nothing: true });
   assert.deepEqual(tv.screen, []);
 });
 
@@ -323,25 +338,24 @@ test('on both references setActivity dropping a device reports each role no devi
     const now = document.activities[activity]!;
     const left = devicesOf(document, activity).filter((one) => one.device !== document.devices.find((d) => d.name === receiver)!.id);
     const dropped = kept(document, () => recipe.setActivity(document, now.id!, { devices: left }));
-    // The role, and then each press of the activity that does otherwise now, and no mark, since a change
-    // a person makes is one they see: here the volume keys that sent the receiver's commands send nothing now.
-    assert.deepEqual(dropped.effects[0]!.place, { kind: 'role', activity: now.id, role: 'Volume' }, model);
+    // The role and nothing else, and no mark, since a change a person makes is one they see: the keys stay as the
+    // document states them, the volume keys still naming the receiver, until the person resets them.
+    assert.deepEqual(dropped.effects.map((one) => one.place), [{ kind: 'role', activity: now.id, role: 'Volume' }], model);
     assert.deepEqual(dropped.document.activities[activity]!.attention, undefined, model);
-    const pressed = dropped.effects.slice(1);
-    assert.ok(pressed.length > 0, model);
-    for (const one of pressed) assert.deepEqual([one.place.kind, 'owner' in one.place && one.place.owner], ['key', { activity: now.id }], model);
-    const volumeUp = pressed.find((one) => one.place.kind === 'key' && one.place.key === 'VolumeUp' && one.place.press === 'short');
-    assert.match(volumeUp!.message, new RegExp(`^activity ${now.name}'s VolumeUp sent ${receiver}'s \\w+ and sends nothing now$`), model);
+    assert.deepEqual(dropped.document.activities[activity]!.keys, now.keys, model);
     assert.deepEqual(dropped.effects[0], {
       place: { kind: 'role', activity: now.id, role: 'Volume' }, effect: 'changed',
       message: `activity ${now.name}'s role Volume was ${receiver}'s, and no device of the activity has it now`,
     }, model);
-    // The control: the device that stays takes the volume, and no role is left with no device. The keys that sent the
-    // receiver's commands go to it instead, so each is still an effect, and the VolumeUp names the keeper now.
+    // Reset, the volume keys that sent the receiver's commands send nothing, each said at its key.
+    const reset = recipe.resetKeys(dropped.document, { activity: now.id! });
+    const volumeUp = reset.effects.find((one) => one.place.kind === 'key' && one.place.key === 'VolumeUp' && one.place.press === 'short');
+    assert.match(volumeUp!.message, new RegExp(`^activity ${now.name}'s VolumeUp sent ${receiver}'s \\w+ and sends nothing now$`), model);
+    // The control: the device that stays takes the volume, and no role is left with no device, and no key moves either.
     const taken = devicesOf(document, activity, { [keeper]: [...now.devices.find((one) => one.device === keeper)!.roles, 'Volume'] })
       .filter((one) => one.device !== document.devices.find((d) => d.name === receiver)!.id);
     const given = kept(document, () => recipe.setActivity(document, now.id!, { devices: taken })).effects;
-    assert.ok(given.length > 0 && given.every((one) => one.place.kind === 'key'), model);
+    assert.deepEqual(given, [], model);
   }
 });
 
@@ -449,8 +463,8 @@ test('setKey answers not on this model for a press the key lacks, a gesture in a
     message = error.message;
   }
   assert.match(message, /the pad draws on that key only a command named 1/);
-  assert.deepEqual(recipe.setKey(touch, { owner: { device: 'd5' }, key: 'Number1' }, { device: 'd5', command: '1' }).document.devices[4]!.keys,
-    [{ key: 'Number1', action: { device: 'KPN', command: '1' } }]);
+  assert.deepEqual(recipe.setKey(touch, { owner: { device: 'd5' }, key: 'Number1' }, { device: 'd5', command: '1' }).document.devices[4]!.keys!.find((one) => one.key === 'Number1'),
+    { key: 'Number1', action: { device: 'KPN', command: '1' } });
   // A key the remote binds itself is unknown to every map, with the family's reason.
   assert.deepEqual(refused(() => recipe.setKey(touch, { owner: { device: 'd5' }, key: 'Off' }, { nothing: true })), ['unknown', at({ device: 'd5' }, 'Off')]);
   // A sequence on a device's own map, and one of another activity, are refused on both models.
@@ -632,12 +646,12 @@ test('on both references one command\'s code and tuning are set, answered, and p
       device: 'd1',
       command: 'Kids',
     };
-    const settledAt = [[{ kind: 'key', ...info }, 'removed'], [kidsAt, 'removed']];
+    const settledAt = [[{ kind: 'key', ...info }, 'changed'], [kidsAt, 'removed']];
 
-    // The key goes back to its default and the command with its code: the document before either was added. The
-    // control is the unused command, which settles nothing but itself.
+    // The key stays in the map doing nothing, and the command goes with its code: the document before either was
+    // added, but for that key. The control is the unused command, which settles nothing but itself.
     assert.deepEqual(settled.effects.map((one) => [one.place, one.effect]), settledAt, model);
-    assert.deepEqual(settled.document, document, model);
+    assert.deepEqual(settled.document, recipe.setKey(document, info, { nothing: true }).document, model);
     const unused = recipe.setDeviceCommand(added, 'd1', 'Kids', 'removed');
     assert.deepEqual(unused.effects.map((one) => [one.place, one.effect]), [[kidsAt, 'removed']], model);
     assert.deepEqual(unused.document, document, model);
@@ -679,20 +693,20 @@ function oneInfoEverywhere(): Recipe {
 /**
  * Where taking the KPN's Info away settles something on `oneInfoEverywhere`, written out by hand from what that document
  * holds rather than from the toolkit's walk: the KPN's own screen entry and the step of its power; Zappen, which keeps
- * its ChannelUp, and Info alone, which goes with the Guide key running it; the first step at TV kijken's start; the
- * tuning; and last the presses whose default followed, the KPN's own Info and Plasma kijken's, TV kijken's Info being a
- * person's choice of a sequence and its Guide already said.
+ * its ChannelUp, and Info alone, which goes, the Guide key running it staying and doing nothing; the first step at TV
+ * kijken's start; the tuning; and the keys sending it, the KPN's own Info and Plasma kijken's, each in the walk's place
+ * and doing nothing now, TV kijken's Info being a person's choice of a sequence.
  */
 const ONE_INFO_SETTLED_AT: readonly (readonly [Place, string])[] = [
+  [{ kind: 'key', owner: { device: 'd4' }, key: 'Info' }, 'changed'],
   [{ kind: 'screen-item', owner: { device: 'd4' }, item: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Info' }, 'changed'],
   [{ kind: 'sequence', sequence: 's2' }, 'changed'],
   [{ kind: 'sequence', sequence: 's3' }, 'removed'],
-  [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'removed'],
+  [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'changed'],
   [{ kind: 'step', activity: 'a1', when: 'start', step: 0 }, 'removed'],
+  [{ kind: 'key', owner: { activity: 'a5' }, key: 'Info' }, 'changed'],
   [{ kind: 'command', device: 'd4', command: 'Info' }, 'removed'],
-  [{ kind: 'key', owner: { device: 'd4' }, key: 'Info', press: 'short' }, 'changed'],
-  [{ kind: 'key', owner: { activity: 'a5' }, key: 'Info', press: 'short' }, 'changed'],
 ];
 
 test('on the One a command of the definition taken away settles every place that sent it, each an effect, as a removal of the device settles its commands', () => {
@@ -712,10 +726,11 @@ test('on the One a command of the definition taken away settles every place that
   const zappen = [{ device: 'KPN', command: 'ChannelUp' }, { pause: 3 }];
   assert.deepEqual(watch.sequences?.map((one) => [one.name, one.steps]), [['Zappen', zappen]]);
   assert.deepEqual(watch.start, [{ pause: 5 }, { device: 'KPN', channel: '07' }]);
-  assert.equal(watch.keys?.some((one) => one.key === 'Guide'), false);
-  // The command is named nowhere a person chose it: no use of it is left for the check to find.
-  assert.deepEqual(JSON.stringify(change.document).match(/"command":"Info"/g), null);
-  assert.ok((JSON.stringify(document).match(/"command":"Info"/g) ?? []).length > 0);
+  // The key that ran Info alone stays in the map, doing nothing.
+  assert.deepEqual(watch.keys?.find((one) => one.key === 'Guide')?.action, { nothing: true });
+  // The command is named nowhere: no use of it is left for the check to find.
+  assert.deepEqual(JSON.stringify(change.document).match(/"device":"KPN","command":"Info"/g), null);
+  assert.ok((JSON.stringify(document).match(/"device":"KPN","command":"Info"/g) ?? []).length > 0);
 });
 
 /**
@@ -755,11 +770,11 @@ function oneKidsEverywhere(): Recipe {
  * and no default named a command the definition does not have.
  */
 const ONE_KIDS_SETTLED_AT: readonly (readonly [Place, string])[] = [
-  [{ kind: 'key', owner: { device: 'd4' }, key: 'Info' }, 'removed'],
+  [{ kind: 'key', owner: { device: 'd4' }, key: 'Info' }, 'changed'],
   [{ kind: 'screen-item', owner: { device: 'd4' }, item: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Kids' }, 'changed'],
   [{ kind: 'sequence', sequence: 's2' }, 'removed'],
-  [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'removed'],
+  [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'changed'],
   [{ kind: 'sequence', sequence: 's3' }, 'changed'],
   [{ kind: 'step', activity: 'a1', when: 'start', step: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Kids' }, 'removed'],
@@ -783,7 +798,8 @@ test('on the One a command the document added is taken away as one of the defini
   assert.deepEqual(kpn.screen, [{ device: 'KPN', command: 'Guide' }]);
   assert.deepEqual(sequences, [['Mixed', [{ device: 'KPN', command: 'ChannelUp' }]]]);
   assert.deepEqual(watch.start, [{ pause: 5 }]);
-  assert.equal(watch.keys?.some((one) => one.key === 'Guide') ?? false, false);
+  // The key that ran the sequence gone with it stays in the map, doing nothing.
+  assert.deepEqual(watch.keys?.find((one) => one.key === 'Guide')?.action, { nothing: true });
 
   // Named nowhere afterwards, so the check finds nothing that names it; the control is the document before.
   assert.equal(JSON.stringify(change.document).includes('Kids'), false);
@@ -981,10 +997,13 @@ test('on both references a command taken away is offered by no key, listed as ta
     assert.deepEqual(lacking.effects.map((one) => [one.place, one.effect]), [[info, 'missing']], model);
     assert.deepEqual(unknownCommands, [info], model);
 
-    // Given back, the defaults offer it again and the document holds no mark.
+    // Given back, the document holds no mark, and its keys stay doing nothing until the person resets them, when each
+    // owner's map offers it again.
     const back = recipe.setDeviceCommand(gone, id, 'Info', 'original').document;
     assert.equal(back.devices.find((one) => one.id === id)!.commands?.['Info'], undefined, model);
-    assert.equal(sending(back, 'Info'), owners.length, model);
+    assert.equal(sending(back, 'Info'), 0, model);
+    const reset = owners.reduce((d, owner) => recipe.resetKeys(d, owner).document, back);
+    assert.equal(sending(reset, 'Info'), owners.length, model);
   }
 });
 
@@ -1016,7 +1035,8 @@ test('on both references a definition fetched again replaces the definition alon
     assert.deepEqual(now, { ...fewer.definition, source: 'test' }, model);
     assert.deepEqual(change.document.activities, document.activities, model);
     // What is reported is what the check now lists, place for place.
-    assert.equal(change.effects.length, ({ 'Harmony One': 4, 'Harmony Touch': 2 } as Record<string, number>)[model], `${model}: ${JSON.stringify(change.effects)}`);
+    // The keys the reference's whole maps state sending Info are among them: the KPN's own Info and an activity's.
+    assert.equal(change.effects.length, ({ 'Harmony One': 6, 'Harmony Touch': 4 } as Record<string, number>)[model], `${model}: ${JSON.stringify(change.effects)}`);
     assert.ok(change.effects.every((one) => one.effect === 'missing'), model);
     const listed = recipe.check(change.document).filter((one) => one.code === 'unknown-command').map((one) => one.place);
     assert.deepEqual(new Set(listed.map((one) => JSON.stringify(one))), new Set(change.effects.map((one) => JSON.stringify(one.place))), model);

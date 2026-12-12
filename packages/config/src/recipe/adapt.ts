@@ -49,12 +49,14 @@
  *
  * Loads anywhere, like the rest of the main entry: nothing here imports a Node module.
  */
+import { ArchiveError } from '../catalogue/archive.ts';
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
 import { chooseByModel } from '../families/registry.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import { deviceVersion } from './library.ts';
+import { RecipeError } from './recipe.ts';
 import type {
   Recipe,
   RecipeActivity,
@@ -70,10 +72,13 @@ import {
   addSequence,
   check,
   devices,
+  keys as keyAnswers,
   open,
+  resetKeys,
   setActivity,
   setDevice,
   setDeviceCommand,
+  setFavourites,
   setKey,
   setScreen,
   type ActivityChanges,
@@ -475,6 +480,9 @@ class Adapter {
 
     this.addDevices(chosen);
     for (const device of chosen) this.carryDevice(device);
+    // Each device's own map and screen once every device is carried whole: on a Harmony 300 or 350 a device's map is
+    // worked out over the whole setup, which builds only once every device sits on its device key.
+    for (const device of chosen) this.carryDeviceMap(device);
 
     for (const activity of this.source.activities) {
       if (activityIds.includes(activity.id!)) this.carryActivity(activity);
@@ -583,7 +591,8 @@ class Adapter {
 
   /**
    * Everything a device states beyond its definition, through the toolkit's changes: its commands' codes and tuning,
-   * each member of `DeviceChanges` on its own, its commands taken away, then its own map's keys and its own screen. A
+   * each member of `DeviceChanges` on its own, and its commands taken away; its own map's keys and its own screen
+   * follow once every device is carried, `carryDeviceMap`. A
    * device for which the person chose the target's own takes nothing of the source's.
    */
   private carryDevice(device: RecipeDevice): void {
@@ -636,8 +645,16 @@ class Adapter {
       );
     }
 
-    this.carryKeys({ device: from }, { device: id }, device.keys, undefined);
-    this.carryScreen({ device: from }, { device: id }, device.screen, undefined);
+  }
+
+  /** A carried device's own map's keys and its own screen, after every device's other parts, `carry`. */
+  private carryDeviceMap(device: RecipeDevice): void {
+
+    const fate = this.fateOf(device.name);
+    if (fate.fate !== 'carried' || this.alreadyHeld.has(device.name)) return;
+
+    this.carryKeys({ device: device.id! }, { device: fate.id }, device.keys, undefined);
+    this.carryScreen({ device: device.id! }, { device: fate.id }, device.screen, undefined);
 
   }
 
@@ -867,9 +884,12 @@ class Adapter {
   // -------------------------------------------------------------------------------------------------
 
   /**
-   * An owner's keys, each press through `setKey` on its own, so each one refused is said at its key. A press naming a
-   * device or a sequence that went is not said again; one naming a device that is not imported is said as
-   * unknown, since the toolkit would refuse it as one the document does not hold.
+   * An owner's keys: first the target's own map, worked out by its model's rules, `resetKeys`, as on a device or an
+   * activity made there; then each press the source states otherwise than its own model's rules work out, the person's
+   * choices, through `setKey` on its own, so each one refused is said at its key. A press stating what the source's
+   * rules work out is the target's rules' to give. A press naming a device or a sequence that went is not said again;
+   * one naming a device that is not imported is said as unknown, since the toolkit would refuse it as one the document
+   * does not hold. The keys end in the order of the target's places.
    */
   private carryKeys(
     from: Owner,
@@ -878,9 +898,33 @@ class Adapter {
     sequences: ReadonlyMap<string, SequenceId | 'gone'> | undefined,
   ): void {
 
+    // A model whose family works out no key, or a device whose commands cannot be read, keeps the keys as they are.
+    const reset = attempt(() => {
+      try {
+        return resetKeys(this.document, to);
+      } catch (error) {
+        if (error instanceof RecipeError || error instanceof ArchiveError) return undefined;
+        throw error;
+      }
+    });
+    if ('done' in reset && reset.done !== undefined) this.document = reset.done.document;
+    // The order of the target's places, as its reset wrote them, which the carried keys are put back in.
+    const placesOrder = 'done' in reset && reset.done !== undefined ? this.keysOf(to) : undefined;
+
+    // The presses of the source that state what its own model's rules work out, which the target's rules give instead.
+    // Where the target's map cannot be worked out, a Harmony 300's or 350's whose build stops, a source of the same
+    // model is carried as it states it, its rules being the target's; one of another model carries the person's
+    // choices alone, its rules being no answer for the target, and the rest waits for a reset.
+    const sameModel = this.source.model.name === this.document.model.name;
+    const workedOut = placesOrder === undefined && sameModel ? new Set<string>() : this.workedOutPresses(from);
+
     for (const key of keys ?? []) {
 
       const press = key.press ?? 'short';
+      // A key stating what the source's rules work out is no choice of the person's: the target's rules give it, as
+      // they give every key of a device or an activity made there.
+      if (workedOut.has(`${key.key}/${press}`)) continue;
+
       const said = (why: AdaptedWhy): AdaptedLeft => ({ left: 'key', owner: from, key: key.key, press, ...why });
       let action: KeyAction;
 
@@ -910,6 +954,60 @@ class Adapter {
       this.change(() => setKey(this.document, place, action), said);
 
     }
+
+    if (placesOrder !== undefined) this.inOrder(to, placesOrder);
+
+  }
+
+  /** The keys the document being built states for an owner of the target. */
+  private keysOf(to: Owner): readonly { readonly key: string; readonly press?: string }[] {
+    const owner = 'device' in to
+      ? this.document.devices.find((one) => one.id === to.device)
+      : this.document.activities.find((one) => one.id === to.activity);
+    return owner?.keys ?? [];
+  }
+
+  /**
+   * The presses of the source's owner, by `key/press`, whose action is what its model's rules work out, `KeyAnswer`'s
+   * mark: no person's choice, so the target's rules give that key. Empty where the source's keys cannot be asked, a
+   * model whose family works out none or a device without its definition, so every key the source states is carried.
+   */
+  private workedOutPresses(from: Owner): Set<string> {
+
+    try {
+      return new Set(keyAnswers(this.source, from).flatMap((one) => one.presses
+        .filter((press) => press.isDefault)
+        .map((press) => `${one.key}/${press.press}`)));
+    } catch (error) {
+      if (error instanceof RecipeError || error instanceof ArchiveError || error instanceof ChangeRefused || error instanceof NotBuiltError) return new Set();
+      throw error;
+    }
+
+  }
+
+  /**
+   * **The owner's keys in the order of the target's places**, `order`, the order its reset wrote them in, a key on no
+   * place of it last: every map the toolkit writes is in that order, so an import gives the same list whichever model
+   * the source was of. `setKey` keeps a key where it stands, so this only orders a key the reset did not write. No
+   * toolkit change orders a map, so the order is written here.
+   */
+  private inOrder(to: Owner, order: readonly { readonly key: string; readonly press?: string }[]): void {
+
+    const words = order.map((one) => `${one.key}/${one.press ?? 'short'}`);
+    const rank = (one: { readonly key: string; readonly press?: string }): number => {
+      const at = words.indexOf(`${one.key}/${one.press ?? 'short'}`);
+      return at === -1 ? words.length : at;
+    };
+    const sorted = <T extends { readonly key: string; readonly press?: string }>(list: readonly T[]): T[] => list
+      .map((one, at) => ({ one, at }))
+      .sort((a, b) => (rank(a.one) - rank(b.one)) || (a.at - b.at))
+      .map((each) => each.one);
+
+    this.document = {
+      ...this.document,
+      devices: this.document.devices.map((one) => ('device' in to && one.id === to.device && one.keys !== undefined ? { ...one, keys: sorted(one.keys) } : one)),
+      activities: this.document.activities.map((one) => ('activity' in to && one.id === to.activity && one.keys !== undefined ? { ...one, keys: sorted(one.keys) } : one)),
+    };
 
   }
 
@@ -1060,7 +1158,21 @@ class Adapter {
     }
 
     const kept = carried.filter((one) => !refused.has(one.id));
-    if (kept.length > 0) this.document = { ...this.document, favourites: stated(kept) };
+    if (kept.length === 0) return;
+
+    // Through `setFavourites` where the model's build writes them, so a key of the device's own map a channel now sits
+    // on goes out of the map, as it does when a person sets them; as stated otherwise.
+    let next: Recipe = this.document;
+    for (const one of kept) {
+      const favourites = one.channels.map((channel) => (typeof channel === 'string' ? { channel } : { ...channel }));
+      const made = attempt(() => setFavourites(next, one.id, favourites));
+      if (!('done' in made)) {
+        next = this.document;
+        break;
+      }
+      next = made.done.document;
+    }
+    this.document = next === this.document ? { ...this.document, favourites: stated(kept) } : next;
 
   }
 

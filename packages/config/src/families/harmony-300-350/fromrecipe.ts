@@ -40,7 +40,7 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
 
 /**
  * **A recipe that holds a device composed whole**, the composer's own account with the bytes: the route
- * `noScreenFromRecipe` takes, shared with the toolkit's questions about keys, `noScreenResolvedKeys`, so what a
+ * `noScreenFromRecipe` takes, shared with the toolkit's questions about keys, `noScreenWorkedOutKeys`, so what a
  * question answers is read off the same build a write sends. `recipe` is the one the build reads, `recipeToBuild`'s.
  * Refused, as a `ComposeError` in the words the toolkit's check lists it with, where the person has something to
  * settle first, `noScreenBuildRefusals`.

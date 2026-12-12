@@ -156,6 +156,7 @@ import { withCentredPadLabels } from './centring.ts';
 import { type WithGenerated, withNumberSenderTable, withOneInsertedSection } from './smalltables.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
 import { withoutTourAndAssistant } from './withouttour.ts';
+import { withOneActivityAssistant } from './activityassistant.ts';
 import { oneOurPictures, withOnePictures } from './pictures.ts';
 import { PictureError } from '../../drawing/pictures.ts';
 
@@ -408,7 +409,12 @@ export function withOneComposedBuilders(
   // already, so neither step runs on it.
   const ours = options.donorOfOurs === true;
   const start = choices.welcomeTour || ours ? c : building('tour and Remote Assistant', () => withoutTourAndAssistant(c).container);
-  const built = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
+  const rebuilt = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
+  // The Remote Assistant's check after each activity of ours starts, where chosen, onto the activities as built: no
+  // builder rebuilds it, so it comes after them.
+  const built = choices.activityAssistant
+    ? { ...rebuilt, container: building('activity screens', () => withOneActivityAssistant(rebuilt.container)) }
+    : rebuilt;
   if (choices.logitechPictures || ours) return built;
   const container = building('pictures', () => withOnePictures(built.container, choices).container);
   return { container, built: [...built.built, 'pictures'] };

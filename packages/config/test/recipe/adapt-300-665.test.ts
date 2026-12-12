@@ -107,10 +107,25 @@ function without(document: Recipe, ...members: string[]): Record<string, unknown
 
 }
 
-/** What an import carries of a document, its devices and activities with what they bring: the rest is the target's. */
+/**
+ * What an import carries of a document, its devices and activities with what they bring: the rest is the target's.
+ * Each owner's keys are the person's choices, the presses stated otherwise than the model's rules work them out, since
+ * every map is whole and the rest of it is each model's own rules' answer, which an import leaves to the target.
+ */
 function carried(document: Recipe): Record<string, unknown> {
 
-  const { devices, activities, favourites, protocols } = document;
+  const { favourites, protocols } = document;
+  const choices = (owner: recipe.Owner, keys: Recipe['devices'][number]['keys']): unknown => {
+    try {
+      return recipe.keys(document, owner).flatMap((one) => one.presses
+        .filter((press) => !press.isDefault)
+        .map((press) => `${one.key} ${press.press}: ${JSON.stringify(press.action)}`));
+    } catch {
+      return keys;
+    }
+  };
+  const devices = document.devices.map((one) => ({ ...one, keys: choices({ device: one.id! }, one.keys) }));
+  const activities = document.activities.map((one) => ({ ...one, keys: choices({ activity: one.id! }, one.keys) }));
 
   return {
     devices,
@@ -119,6 +134,12 @@ function carried(document: Recipe): Record<string, unknown> {
     protocols,
   };
 
+}
+
+/** An activity without its keys, for one imported into another model, whose map is that model's. */
+function withoutKeys(activity: Recipe['activities'][number]): Record<string, unknown> {
+  const { keys: _keys, ...rest } = activity;
+  return rest;
 }
 
 /** A document's whole setup imported into an empty document of `model`, with only its first activity chosen. */
@@ -260,7 +281,9 @@ test('a copy into an empty 665 document brings an activity\'s devices, a whole s
   assert.deepEqual(first.document.model, H665);
   assert.deepEqual(first.document.devices.map((device) => `${device.id} ${device.name}`), ['d1 LG TV', 'd2 Denon', 'd3 KPN']);
   assert.deepEqual(first.ids, { devices: { d1: 'd1', d3: 'd2', d4: 'd3' }, activities: { a1: 'a1' }, sequences: {} });
-  assert.deepEqual(first.document.activities, [one.activities[0]]);
+  // The activity as the One's states it, its keys the 665's own map worked out, since none of the One's is a choice.
+  assert.deepEqual(first.document.activities.map((activity) => withoutKeys(activity)), [withoutKeys(one.activities[0]!)]);
+  assert.deepEqual(recipe.resetKeys(first.document, { activity: 'a1' }).effects, []);
   assert.deepEqual(errors(first.document), []);
 
   // The 650's whole setup, by its five activities: seven devices, the sequence one of them holds, nothing left.

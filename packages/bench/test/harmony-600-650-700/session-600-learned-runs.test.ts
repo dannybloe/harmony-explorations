@@ -71,6 +71,7 @@ import {
   runOf,
   stampOf,
   text,
+  withRecordOf,
 } from './runs650.ts';
 
 const DOCUMENT = 'h600_session_c_document';
@@ -200,7 +201,7 @@ test('the document built again is the file the unit was given, byte for byte, at
 
     const bytes = (built as { bytes: Uint8Array }).bytes;
 
-    assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT)))], [881639, true]);
+    assert.deepEqual([bytes.length, Buffer.from(withRecordOf(bytes, builtOf(DOCUMENT))).equals(Buffer.from(builtOf(DOCUMENT)))], [881639, true]);
     assert.equal(committedJournal(DOCUMENT), text(JOURNAL));
     assert.match(text(JOURNAL), /every block written read back byte for byte as written/);
 

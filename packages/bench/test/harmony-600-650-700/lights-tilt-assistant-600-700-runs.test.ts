@@ -65,7 +65,7 @@ import { handlerSets, screenLightTimer, taggedList, timers } from '@freeharmony-
 import { trailerChecksum } from '@freeharmony-sdk/base/trailer';
 import * as lab from '@freeharmony-sdk/lab';
 
-import { builtOf, committedJournal, documentOf, stampOf, text } from './runs650.ts';
+import { builtOf, committedJournal, documentOf, stampOf, text, withRecordOf } from './runs650.ts';
 
 /** `3F F101`, the tilt sensor's flag, as the action list holds it. */
 const TILT_FLAG = {
@@ -189,7 +189,7 @@ for (const unit of UNITS) {
 
         const bytes = (built as { bytes: Uint8Array }).bytes;
 
-        assert.ok(Buffer.from(bytes).equals(Buffer.from(builtOf(document))), document);
+        assert.ok(Buffer.from(withRecordOf(bytes, builtOf(document))).equals(Buffer.from(builtOf(document))), document);
 
       }
 

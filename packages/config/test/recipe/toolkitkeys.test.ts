@@ -1,19 +1,20 @@
 /**
  * **The document toolkit's questions about keys and screens**, the same for every model: `keys`, `key` and `screen` answer,
- * before anything is built, what every place of an owner's map does, whether that is the default or a person's choice,
- * which device's command it sends and the settings it is sent with, each marked default or the person's, from the same
- * derivation the build uses, `resolveMaps` over the model's family's maps.
+ * before anything is built, what every place of an owner's map does as the document states it, whether that is what the
+ * family works out for it, which device's command it sends and the settings it is sent with, each marked default or the
+ * person's, from the same reading the build uses, `resolveMaps` over the model's family's maps.
  *
  * **What is claimed, on the two kinds of family, with nothing attached and no archive**:
  *
- * * **The Harmony One**, on the references' test setup `one-test`, seven devices and five activities: every owner
- *   answers its 37 places, with the exact counts of bound and unbound below; a key changed through `setKey` answers the
- *   person's choice and every other key as before, and given back it answers as before whole.
+ * * **The Harmony One**, on the references' test setup `one-test`, seven devices and five activities, each stating its
+ *   whole map: every owner answers its 37 places, with the exact counts of bound and unbound below; a key changed
+ *   through `setKey` answers the person's choice and every other key as before, and given back it answers as before
+ *   whole.
  * * **The Harmony Touch**, on the old bench document `touch-test` converted to the one shape by
  *   `describeTouchDocument`: a device answers 38 places and 64 presses, an activity 43 and 79, with the exact counts
- *   below; the keys the converted document states, five on devices and seven on activities, answer the person's
- *   choice and every other press the default, closed against the document's own list of choices; a gesture answers its
- *   three presses, and a held press stands beside the short one.
+ *   below; the converted document states every press of every owner, each answering as stated, closed against the
+ *   document's own list, five on devices and seven on activities otherwise than worked out; a gesture answers its three
+ *   presses, and a held press stands beside the short one.
  * * **The sending**: a device whose timing the document states, the Denon and the KPN of the converted Touch
  *   document, answers each stated member as the person's with its value and every other as the catalogue's, the
  *   catalogue's value read here from the carried record's own JSON rather than through the reader the toolkit uses;
@@ -21,8 +22,9 @@
  * * **The same derivation as the build**, held two ways that cover different ground. **The behavioural comparison
  *   holds the answers**: every press and screen entry of every owner on both references, its action, label, order and
  *   mark, is the one `resolveMaps` answers. **The guard on the source holds only imports and calls**: of everything
- *   under `families/` the toolkit imports `binds`, `resolveMaps`, the registry's lookups and the capabilities and
- *   nothing else, and it calls none of the maps' members `deviceMap`, `activityMap` and `commands` itself. An ordering,
+ *   under `families/` the toolkit imports `binds`, `documentMaps`, `resolveMaps`, `sameAction`, the registry's lookups,
+ *   `keyRulesOfModel` among them for the maps it writes, and the capabilities and nothing else, and it calls none of
+ *   the maps' members `deviceMap`, `activityMap` and `commands` itself. An ordering,
  *   a label or a fallback written inline in the toolkit would pass the guard; it is the comparison that would see it,
  *   on the two references. That the One's resolved maps are what its build binds is
  *   `test/families/harmony-one/onerecipemaps.test.ts`'s, and is not repeated here.
@@ -36,8 +38,8 @@
  *   the other kind of owner binds is not on this model, a key the remote binds itself unknown.
  * * **What an answer says, and what it leaves alone**: the questions answer the document, so on a Harmony One a stated
  *   timing and a command's tuning answer as the person's while `check` lists each the model's build does not read, the
- *   delays and the pace of a held key, and not the count, which the One's build reads; a choice
- *   equal to the default is the person's; a key choice naming a device the document does not hold stops that owner's
+ *   delays and the pace of a held key, and not the count, which the One's build reads; a key stated as worked out is
+ *   marked so; a key choice naming a device the document does not hold stops that owner's
  *   keys and that key, and nothing else; a device's key changed in device mode changes no activity's answer; the wait
  *   after power on is left out where neither the catalogue nor the document states one; and every answer is an object
  *   of the caller's own, sharing nothing with another answer or the document.
@@ -224,29 +226,29 @@ const statedOf = (document: Recipe, owner: Owner): Map<string, string> => {
 const chosenOf = (answers: readonly KeyAnswer[]): Map<string, string> => new Map(answers.flatMap((one) => one.presses
   .filter((p) => !p.isDefault).map((p) => [`${one.key}/${p.press}`, actionText(p.action)] as const)));
 
-test('on the converted Touch document the presses the document states answer the person\'s choice and every other the default', () => {
+/** Every press of an answer, by `key/press`, with the action as text. */
+const actionsOf = (answers: readonly KeyAnswer[]): Map<string, string> => new Map(answers.flatMap((one) => one.presses
+  .map((p) => [`${one.key}/${p.press}`, actionText(p.action)] as const)));
+
+test('on the converted Touch document every press answers what the document states, twelve of them otherwise than worked out', () => {
   const document = touchTest();
-  let stated = 0;
+  let chosen = 0;
   for (const { owner } of ownersOf(document)) {
-    const own = statedOf(document, owner);
-    stated += own.size;
-    // Closed against the document's own list: the person's presses are exactly the stated ones, with their actions.
-    assert.deepEqual(differences(chosenOf(recipe.keys(document, owner)), own), []);
+    const answers = recipe.keys(document, owner);
+    // Closed against the document's own list: every press it states, with its action, and no press it does not state.
+    assert.deepEqual(differences(actionsOf(answers), statedOf(document, owner)), []);
+    chosen += chosenOf(answers).size;
   }
-  // Five on the devices and seven on the activities, the converter's own count.
-  assert.equal(stated, 12);
+  // Five on the devices and seven on the activities differ from what the family works out, the converter's own count.
+  assert.equal(chosen, 12);
 });
 
-test('the control: a stated press answered as the default, or a default as stated, is seen by the closure', () => {
+test('the control: a press answered otherwise than the document states it is seen by the closure', () => {
   const document = touchTest();
   const owner: Owner = { activity: 'a2' };
   const answers = copy(recipe.keys(document, owner));
-  const guide = answers.find((one) => one.key === 'Guide')!.presses[0] as { isDefault: boolean };
-  guide.isDefault = true;
-  assert.deepEqual(differences(chosenOf(answers), statedOf(document, owner)), ['Guide/short: undefined against d3.TopMenu']);
-  guide.isDefault = false;
-  (answers.find((one) => one.key === 'Red')!.presses[0] as { isDefault: boolean }).isDefault = false;
-  assert.equal(differences(chosenOf(answers), statedOf(document, owner)).length, 1);
+  (answers.find((one) => one.key === 'Guide')!.presses[0] as { action: unknown }).action = { nothing: true };
+  assert.deepEqual(differences(actionsOf(answers), statedOf(document, owner)), ['Guide/short: nothing against d3.TopMenu']);
 });
 
 test('on the Touch a gesture answers its three presses, and a held press stands beside the short one, each with its own mark', () => {
@@ -269,12 +271,13 @@ test('on the Touch a gesture answers its three presses, and a held press stands 
   assert.deepEqual(yellow.sequence, { id: 's1', name: 'Test Sequence', steps: [{ device: 'd3', command: 'Stop' }, { pause: 10 }, { device: 'd3', command: 'TopMenu' }] });
 });
 
-test('the control: with the activity\'s choices taken out, the held press answers the default and differs', () => {
+test('the control: with the activity\'s keys taken out, the held press does nothing and differs', () => {
   const json = copy(touchTest()) as Json;
   delete json.activities[0].keys;
   const menu = recipe.key(recipe.open(json), { owner: { activity: 'a1' }, key: 'Menu' });
-  assert.deepEqual(menu.presses.map((one) => one.isDefault), [true, true]);
-  assert.notEqual(actionText(menu.presses[1]!.action), 'd1.Home');
+  assert.deepEqual(menu.presses.map((one) => actionText(one.action)), ['nothing', 'nothing']);
+  // The short press is the family's own Menu, so taken out it is no longer what was worked out.
+  assert.deepEqual(menu.presses.map((one) => one.isDefault), [false, true]);
 });
 
 // ---------------------------------------------------------------------------------------------------
@@ -412,7 +415,8 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
   // The one judgement of a build too large for its remote, which the check lists in the build's own words when it is
   // given the sources to build with: the generic build entry's function, no family's rule.
   ['../families/fromrecipe.ts', ['outgrownBuild']],
-  ['../families/maps.ts', ['binds', 'resolveMaps']],
+  // The reading of a document's maps, and whether two keys do the same, which `resetKeys` says a change by.
+  ['../families/maps.ts', ['binds', 'documentMaps', 'resolveMaps', 'sameAction']],
   // Whether a model's build takes a sequence on a key, the registry's one answer, which the reader's table asks too;
   // whether it builds a device's favourite channels, the registry's answer of the same kind off a family's flag; and
   // whether it puts an activity on a key a document states, the same kind of answer off the family's key editor.
@@ -426,6 +430,9 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
       // registry's one answer, which hands the family's own reading on without the toolkit naming the family.
       'builtKeysOfModel',
       'chooseByModel',
+      // How a model's keys are worked out, by its maps or its build, the registry's one answer: what `addDevice`,
+      // `addActivity`, `resetKeys` and `setKey` with the default write into a document, never what a key does.
+      'keyRulesOfModel',
       'mapsOfModel',
       'NoFamilyError',
       // How far a value of a command's tuning goes on the model, the registry's one answer off the family's statement,
@@ -474,7 +481,7 @@ test('the control: the guard fails on the toolkit\'s source with a family\'s rul
   const source = readFileSync(TOOLKIT, 'utf8');
   const importing = `import { defaultDeviceKeys } from '../families/harmony-touch/defaultmaps.ts';\n${source}`;
   assert.deepEqual(guardFaults(importing), ['imports defaultDeviceKeys from ../families/harmony-touch/defaultmaps.ts']);
-  const widened = source.replace("binds, resolveMaps, type MapBinder", "binds, resolveMaps, MapDerivation, type MapBinder");
+  const widened = source.replace("binds, documentMaps, resolveMaps, sameAction, type MapBinder", "binds, documentMaps, resolveMaps, sameAction, MapDerivation, type MapBinder");
   assert.deepEqual(guardFaults(widened), ['imports MapDerivation from ../families/maps.ts']);
   const calling = `${source}\nconst map = found.maps.deviceMap(commands);\nconst list = maps.commands(device, catalogue);\n`;
   assert.deepEqual(guardFaults(calling), ['calls .deviceMap(', 'calls maps.commands(']);
@@ -594,22 +601,32 @@ test('on the Harmony One a stated timing and a command\'s tuning answer as the p
   assert.deepEqual(added(oneTest(), () => undefined), []);
 });
 
-test('a choice equal to the default answers as the person\'s, and given back by default answers as the family\'s', () => {
+test('a key stated as worked out answers so, one stated otherwise as the person\'s, and given back by default writes what was worked out', () => {
   const document = oneTest();
   const owner: Owner = { activity: 'a1' };
   const derived = recipe.key(document, { owner, key: 'Info' }).presses[0]!;
   assert.deepEqual([derived.action, derived.isDefault], [{ device: 'd4', command: 'Info' }, true]);
-  // The same command chosen: the document states it, so it is the person's and stays if the family's default changes.
+  assert.deepEqual(document.activities[0]!.keys!.find((one) => one.key === 'Info')!.action, { device: 'KPN', command: 'Info' });
+  // The same command set again: the document states what it stated, so the answer is the same.
   const same = recipe.setKey(document, { owner, key: 'Info' }, { device: 'd4', command: 'Info' }).document;
-  const chosen = recipe.key(same, { owner, key: 'Info' }).presses[0]!;
-  assert.deepEqual([chosen.action, chosen.isDefault], [{ device: 'd4', command: 'Info' }, false]);
-  // The control: given back, the mark is the family's again.
-  assert.deepEqual(recipe.key(recipe.setKey(same, { owner, key: 'Info' }, 'default').document, { owner, key: 'Info' }), recipe.key(document, { owner, key: 'Info' }));
+  assert.deepEqual(recipe.key(same, { owner, key: 'Info' }), recipe.key(document, { owner, key: 'Info' }));
+  // Another command is the person's; given back, the key does what was worked out again, written in the document.
+  const other = recipe.setKey(document, { owner, key: 'Info' }, { device: 'd2', command: 'Aspect' }).document;
+  assert.equal(recipe.key(other, { owner, key: 'Info' }).presses[0]!.isDefault, false);
+  const back = recipe.setKey(other, { owner, key: 'Info' }, 'default').document;
+  assert.deepEqual(back.activities[0]!.keys, document.activities[0]!.keys);
+  // The control: taken out of the document by hand, the key does nothing, which is not what was worked out.
+  const json = copy(document) as Json;
+  json.activities[0].keys = json.activities[0].keys.filter((one: Json) => one.key !== 'Info');
+  const bare = recipe.key(recipe.open(json), { owner, key: 'Info' }).presses[0]!;
+  assert.deepEqual([bare.action, bare.isDefault], [{ nothing: true }, false]);
 });
 
 test('a key choice naming a device the document does not hold stops that owner\'s keys and that key, and every other answer stands', () => {
   const json = copy(oneTest()) as Json;
-  json.activities[0].keys = [{ key: 'VolumeDown', action: { device: 'Amplifier', command: 'VolumeUp' } }];
+  json.activities[0].keys = json.activities[0].keys.map((one: Json) => (one.key === 'VolumeDown'
+    ? { key: 'VolumeDown', action: { device: 'Amplifier', command: 'VolumeUp' } }
+    : one));
   const document = recipe.open(json);
   const stopped = (error: unknown): boolean => error instanceof RecipeError
     && error.message === 'activity a1\'s VolumeDown key names Amplifier, which is no device of the document; the check lists it';
@@ -728,13 +745,18 @@ test('the check codes a key choice as setKey refuses the same place: a key only 
       (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === reason, key);
     const listed = added(touch, (json) => {
       const at = 'device' in owner ? json.devices.find((one: Json) => one.id === owner.device) : json.activities.find((one: Json) => one.id === owner.activity);
-      at.keys = [...(at.keys ?? []), { key, action: { nothing: true } }];
+      at.keys = [...(at.keys ?? []).filter((one: Json) => one.key !== key), { key, action: { nothing: true } }];
     });
     assert.deepEqual(listed.map(([severity, code, place]) => [severity, code, place]), [['error', reasons[reason], { kind: 'key', owner, key }]], key);
   }
   // The control: the same gesture in an activity's map is taken by `setKey` and listed by nothing.
   assert.doesNotThrow(() => recipe.setKey(touch, { owner: { activity: 'a3' }, key: 'SwipeUp' }, { nothing: true }));
-  assert.deepEqual(added(touch, (json) => { json.activities[2].keys = [...(json.activities[2].keys ?? []), { key: 'SwipeUp', action: { nothing: true } }]; }), []);
+  assert.deepEqual(added(touch, (json) => {
+    json.activities[2].keys = [
+      ...(json.activities[2].keys ?? []).filter((one: Json) => !(one.key === 'SwipeUp' && one.press === undefined)),
+      { key: 'SwipeUp', action: { nothing: true } },
+    ];
+  }), []);
 });
 
 /** What `setKey` says of a choice, as a check's code would say it: a reason's code, not built, or nothing. */

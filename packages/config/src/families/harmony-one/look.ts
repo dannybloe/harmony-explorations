@@ -20,6 +20,7 @@ import { oneActivityFonts } from './activityscreen.ts';
 import { withCentredPadLabels } from './centring.ts';
 import type { OneChoices } from './choices.ts';
 import { withScreenEntryLooks } from './entrylooks.ts';
+import { withPageColouredInks, withPageColouredStrips } from './pagecolours.ts';
 import { withOneDeviceLook } from './devicelook.ts';
 import type { ScreenEntriesStated } from '../family.ts';
 import { withScreenLight } from './screenlight.ts';
@@ -82,9 +83,10 @@ export function oneDonorFaces(c: Container, choices: OneChoices): readonly SetFa
 
 /**
  * The look over the composed configuration: device mode in flat boxes and our icons, each screen entry as its look, a
- * colour key's circle and a symbol key's icon by default, every pad's label centred by its letters, every text smoothed
- * against the colour under it, and the screen light's time, and the Remote Assistant and welcome screen at start left
- * out unless chosen. `deviceType` names a device's catalogue type by the name the configuration states, which picks its
+ * colour key's circle and a symbol key's icon by default, every pad's label centred by its letters, the words and the
+ * status strip on a page in a colour of its own following that colour, `pagecolours.ts`, every text smoothed against
+ * the colour under it, and the screen light's time, and the Remote Assistant and welcome screen at start left out
+ * unless chosen. `deviceType` names a device's catalogue type by the name the configuration states, which picks its
  * icon from `choices.deviceIcons`.
  *
  * Returns the copies the blending made with the configuration, since a select it repointed names a copy and a
@@ -108,7 +110,11 @@ export function withOneLook(
   }, (name) => (name === undefined ? undefined : colours.get(nameOfLabel(name))));
   // Each pad as its entry's look, after the labels are centred, so a circle is sized to hold a text where
   // it is drawn, and before the blending, which smooths a text on a circle against the circle's colour.
-  const drawn = withScreenEntryLooks(withCentredPadLabels(looked), faces, choices, entries);
+  const entryLooks = withScreenEntryLooks(withCentredPadLabels(looked), faces, choices, entries);
+  // The words drawn straight on a page in a colour of its own in an ink that reads there, before the blending, which
+  // smooths them against the page as any other.
+  const inked = withPageColouredInks(entryLooks.container, entryLooks.faces, choices);
+  const drawn = { ...entryLooks, container: inked.container, faces: inked.faces };
   // A row in a colour of its own is a box of ours as any other, so its name is lettered as a label on a box.
   const rowColours = [...entries?.deviceColours?.values() ?? [], ...entries?.activityColours?.values() ?? []].map(colour565);
   const blending = withBlendedLetters(takeApart(drawn.container), drawn.faces, oneLabelWeight(choices, [...drawn.circleColours, ...rowColours]));
@@ -119,10 +125,12 @@ export function withOneLook(
   // A copy in the dark ink counts as a copy of the set it was copied from, as a blended one of either does, so a reader
   // that knows a role by one font points each select back at the set the page drew in, `unblendedSelects`. It is
   // smoothed against nothing, so it is listed under its ink, the one colour it was made for.
-  const sourceOf = new Map(drawn.darkCopies.map((one) => [one.set, one.source]));
+  // A copy a page in a colour of its own takes for its words is smoothed against that colour, and listed under it.
+  const sourceOf = new Map([...drawn.darkCopies, ...inked.copies].map((one) => [one.set, one.source]));
   const copies: BlendedSet[] = [
     ...blending.blended.map((one) => ({ ...one, source: sourceOf.get(one.source) ?? one.source })),
     ...drawn.darkCopies.map((one) => ({ source: one.source, background: one.ink, set: one.set })),
+    ...inked.copies,
   ];
 
   // The start's sounds and the level it sends the touch panel, which a setup composed onto one of Logitech's compiles
@@ -133,6 +141,9 @@ export function withOneLook(
     ...(level === undefined ? {} : { screenSensitivity: level }),
   });
 
-  return { container: choices.startupAssistant ? sounded : withoutStartupAssistant(sounded), blended: copies };
+  // Last, the status strip of a page in a colour of its own drawn on that colour, once every mode is where it stays.
+  const assisted = choices.startupAssistant ? sounded : withoutStartupAssistant(sounded);
+
+  return { container: withPageColouredStrips(assisted, choices), blended: copies };
 
 }

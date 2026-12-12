@@ -33,9 +33,13 @@
  * * **USB Connected tells a person to unplug the remote only when the app says so**, two lines under its own,
  *   `OneChoices.usbNotice`, since the firmware draws nothing during a write and this screen is what it shows then.
  * * **The Remote Assistant's variable starts at 0**, as the numbering states it, Logitech's value on every compile that
- *   holds it. The empty One holds no assistant screen and no start ladder, so the only reader is USB
- *   Connected's leaving list. The composed path starts it at 0 too, and the spare Harmony One has run that path;
+ *   holds it. Without the Assistant the empty One holds no assistant screen and no start ladder, so the only reader is
+ *   USB Connected's leaving list. The composed path starts it at 0 too, and the spare Harmony One has run that path;
  *   what the leaving list does with either value is not read.
+ * * **The Remote Assistant where a document switches it on**, `OneChoices.startupAssistant` and `activityAssistant`:
+ *   Options' row and its value map for either, and for the welcome at start the start's ladder and the five screens
+ *   after every other mode, `emptynumbering.ts`, built third as the composed path builds them. The check after an
+ *   activity starts is built onto the activities as they are composed, `activityassistant.ts`.
  *
  * **The build year** is the year of `builtAt`, which the Year picker offers with the year either side. Where those
  * three hold a leap year the fixed screens add a Day 29 picker and a second Month picker, `fixedscreens.ts`.
@@ -71,6 +75,7 @@ import { ONE_PICTURES, oneFixedPictures } from './pictures.ts';
 import { CLOCK_HEADER_PROGRAMS, buildOneClockHeader } from './clockheader.ts';
 import { buildOneFirmwareScreens } from './firmwarescreens.ts';
 import { buildOneFixedScreens } from './fixedscreens.ts';
+import { buildOneTourScreens } from './tourscreens.ts';
 import { buildOneStatusScreens } from './statusscreens.ts';
 import { buildOneHelpScreens } from './helpscreens.ts';
 import { buildOneActivityMenu } from './activitymenu.ts';
@@ -226,6 +231,9 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
     screenSounds: choices.screenSounds,
     ...sensitivitySent(choices.screenSensitivity),
     hours: choices.twelveHourClock ? 12 : 24,
+    // The Remote Assistant's Options row wherever it is on, at start or after an activity starts, and its five
+    // screens at start with the start's ladder where the welcome is.
+    ...(choices.startupAssistant || choices.activityAssistant ? { assistant: { startup: choices.startupAssistant } } : {}),
   });
   const spelling = oneSpellingContainer(skeleton);
 
@@ -258,6 +266,10 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   took(firmware.inline);
   const fixed = buildOneFixedScreens(spelling, specsFor('fixed').fixed);
   took(fixed.inline);
+  // The Remote Assistant's five at start, after the fixed screens as the composed path builds them, where they are.
+  const assistantSpec = specsFor('assistant').assistant;
+  const assistant = assistantSpec === undefined ? undefined : buildOneTourScreens(spelling, assistantSpec);
+  if (assistant !== undefined) took(assistant.inline);
   const status = buildOneStatusScreens(spelling, specsFor('status').status);
   took(status.inline);
   const clock = buildOneClockHeader(spelling, specsFor('clock').clock);
@@ -282,6 +294,7 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   const s = numbering.screens;
   place(firmware.screens, s.firmware, 'firmware screens');
   place(fixed.screens, s.fixed, 'fixed screens');
+  if (assistant !== undefined) place(assistant.screens, s.assistant, 'Remote Assistant');
   place(status.screens, s.status, 'status screens');
   place(help.screens, s.help, 'power off help');
   place(menu.screens.screens, s['activity menu'], 'activity menu');
@@ -296,6 +309,7 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   merge(lists, firmware.lists, 'list');
   merge(lists, numbering.wiring.lists, 'list');
   for (const one of [fixed.lists, status.lists, clock.lists, help.lists, menu.screens.lists, deviceLists.screens.lists]) merge(lists, one, 'list');
+  if (assistant !== undefined) merge(lists, assistant.lists, 'list');
   const listPieces = densePieces(
     'list',
     lists,

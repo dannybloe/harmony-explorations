@@ -660,7 +660,7 @@ function chromeTitle(c: Container, mode: number): string | undefined {
  * without its demand of one page, for a screen of several pages such as an activity's working screen, whose pages all
  * call the one chrome.
  */
-function firstPageTitle(c: Container, mode: number): string | undefined {
+export function firstPageTitle(c: Container, mode: number): string | undefined {
   const map = characterMap(c);
   const record = modeRecords(c)?.[mode];
   if (map === undefined || record === undefined || record.pages.length === 0) return undefined;
@@ -1354,8 +1354,10 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
 /**
  * The lists `first` built that a configuration does not hold yet, `count` of them from `firstList` on, appended to base
  * slot 10 as built. Refused unless they are the next free indices in order, which is how the numbering gave them.
+ * Shared with the Remote Assistant's check after an activity starts, `activityassistant.ts`, which appends screens the
+ * same way.
  */
-function withNewHelpLists(
+export function withNewHelpLists(
   c: Container,
   first: BuiltTemplateScreens,
   firstList: number,
@@ -1383,10 +1385,10 @@ function withNewHelpLists(
  * copy as `first` built them and a stand in program that calls a stand in chrome, so the records have their final
  * shape before the screens are built over them; each page touched through `leadsOf(s)`.
  */
-function withHelpStandIns(
+export function withHelpStandIns(
   c: Container,
   first: BuiltTemplateScreens,
-  template: readonly HelpScreen[],
+  template: readonly { readonly name: string }[],
   options: { from: number; modeOf: (s: number) => number; leadsOf: (s: number) => readonly number[] },
 ): Container {
 
@@ -1396,7 +1398,7 @@ function withHelpStandIns(
   for (let s = from; s < template.length; s += 1) {
     const screen = first.screens[s] as BuiltScreen;
     const ownBytes = screen.own.bytes;
-    if (ownBytes.length !== 1 + 4 * (ownBytes[0] as number)) throw new ScreenRecordError(`${(template[s] as HelpScreen).name}'s own key map is not in the narrow form`);
+    if (ownBytes.length !== 1 + 4 * (ownBytes[0] as number)) throw new ScreenRecordError(`${(template[s] as { name: string }).name}'s own key map is not in the narrow form`);
     const entries = Array.from({ length: ownBytes[0] as number }, (_, k) => ({
       tag: ownBytes[1 + 4 * k] as number,
       operand: (ownBytes[2 + 4 * k] as number) | ((ownBytes[3 + 4 * k] as number) << 8),
@@ -1418,7 +1420,7 @@ function withHelpStandIns(
  * What a program draws as a picture, in order, each as the template takes it: a picture as the piece `reading` finds at
  * its address, and a fill, the background `OneChoices.backgroundFill` draws, as `fillTarget`.
  */
-function drawnTargets(reading: ReturnType<typeof recordReading>, program: readonly ScreenInstruction[]): PieceTarget[] {
+export function drawnTargets(reading: ReturnType<typeof recordReading>, program: readonly ScreenInstruction[]): PieceTarget[] {
   return program
     .filter((one) => (one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL))
     .map((one) => (one.opcode === SCREEN_FILL
@@ -1735,7 +1737,7 @@ function withOneActivityChain(
 }
 
 /** The working screen activity `value` ends its start on: the case its value holds in the record of the working screens. */
-function workingScreenOf(c: Container, value: number, what: string): number {
+export function workingScreenOf(c: Container, value: number, what: string): number {
   const record = oneValueMapRoles(c).records.get('working');
   const cases = record === undefined ? undefined : valueMaps(c)?.[record];
   const target = cases?.entries.find(([held]) => held === value)?.[1];

@@ -391,3 +391,30 @@ export function oneOurPictures(c: Container, choices: OneChoices): { offset: num
   }
   return out;
 }
+
+/**
+ * **One of ours drawn again on another paper**: the picture `bytes`, whose pixels are `pixels`, read as one of ours in
+ * the form `choices` name, as `oneOurPictures` reads it, and drawn by the same entry's rule and in the same form with
+ * `paper`, `#rrggbb`, where the background was. What a page in a colour of its own draws its status strip with,
+ * `pagecolours.ts`, since every picture of ours is painted on the background. Undefined where no entry gives the
+ * picture's bytes, a picture of Logitech's kept.
+ */
+export function onePictureOnPaper(
+  bytes: Uint8Array,
+  pixels: Rows,
+  choices: OneChoices,
+  paper: string,
+): Uint8Array | undefined {
+
+  const height = pixels.length;
+  const width = pixels[0]?.length ?? 0;
+  const on: OneChoices = { ...choices, background: paper };
+  const drawn = (entry: OnePictureEntry, with_: OneChoices): Uint8Array => (choices.logitechMasks
+    ? onePictureBytes(entry, pixels, with_)
+    : onePictureOwnBytes(entry, with_));
+
+  const entry = ONE_PICTURES.find((one) => one.width === width && one.height === height && sameBytes(drawn(one, choices), bytes));
+
+  return entry === undefined ? undefined : drawn(entry, on);
+
+}

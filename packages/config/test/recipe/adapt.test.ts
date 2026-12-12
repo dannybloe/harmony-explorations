@@ -117,6 +117,12 @@ function without(document: Recipe, ...members: string[]): Record<string, unknown
 
 }
 
+/** An activity without its keys, for one imported into another model, whose map is that model's. */
+function withoutKeys(activity: Recipe['activities'][number]): Record<string, unknown> {
+  const { keys: _keys, ...rest } = activity;
+  return rest;
+}
+
 /** How many of each kind a list of what was left holds. */
 function kinds(left: readonly AdaptedLeft[]): Record<string, number> {
 
@@ -442,8 +448,12 @@ test('the controls: each cause taken away, the thing is carried', () => {
     '{"activity":"a2"} Yellow held',
     '{"activity":"a4"} FastForward held',
   ]);
-  assert.deepEqual(touchToOne.document.devices[1]!.keys, [{ key: 'Info', action: { device: 'Denon AV Receiver', command: 'ModeJazzClub' } }]);
-  assert.deepEqual(touchToOne.document.devices[5]!.keys, [{ key: 'Exit', action: { nothing: true } }]);
+  // The person's choices carried over the One's own map, every other key as the One's rules work it out.
+  const chosen = (device: string): string[] => recipe.keys(touchToOne.document, { device }).flatMap((one) => one.presses
+    .filter((press) => !press.isDefault)
+    .map((press) => `${one.key} ${press.press}: ${JSON.stringify(press.action)}`));
+  assert.deepEqual(chosen(touchToOne.document.devices[1]!.id!), ['Info short: {"device":"d2","command":"ModeJazzClub"}']);
+  assert.deepEqual(chosen(touchToOne.document.devices[5]!.id!), ['Exit short: {"nothing":true}']);
 
   // The screen an activity opens on: Watch TV's favourites page is one the One has and its build does not open an
   // activity on yet, so not built; Watch a Blu-ray's gesture screen is none the One has; carried to its own model,
@@ -505,7 +515,9 @@ test('an activity copied into an empty document brings its devices, and a second
   assert.equal(first.document.id, target.id);
   assert.deepEqual(first.document.devices.map((one) => `${one.id} ${one.name}`), ['d1 LG TV', 'd2 Denon', 'd3 KPN']);
   assert.deepEqual(first.ids, { devices: { d1: 'd1', d3: 'd2', d4: 'd3' }, activities: { a1: 'a1' }, sequences: {} });
-  assert.deepEqual(first.document.activities, [one.activities[0]]);
+  // The activity as the One's states it, its keys the 650's own map worked out, since none of the One's is a choice.
+  assert.deepEqual(first.document.activities.map((one) => withoutKeys(one)), [withoutKeys(one.activities[0]!)]);
+  assert.deepEqual(recipe.resetKeys(first.document, { activity: 'a1' }).effects, []);
 
   // Film kijken uses Denon too, which the document holds with the same content: whether to use it or add it again is
   // the person's, so the import asks and changes nothing.
@@ -521,7 +533,8 @@ test('an activity copied into an empty document brings its devices, and a second
   assert.deepEqual(second.left, []);
   assert.deepEqual(second.document.devices.map((one) => one.name), ['LG TV', 'Denon', 'KPN', 'Plasma', 'Kodi']);
   assert.deepEqual(second.ids.devices, { d3: 'd2', d2: 'd4', d5: 'd5' });
-  assert.deepEqual(second.document.activities[1], one.activities[1]);
+  assert.deepEqual(withoutKeys(second.document.activities[1]!), withoutKeys(one.activities[1]!));
+  assert.deepEqual(recipe.resetKeys(second.document, { activity: second.document.activities[1]!.id! }).effects, []);
   assert.deepEqual(errors(second.document), []);
 
   // The control: into the empty document Film kijken brings Denon with it.
@@ -626,7 +639,7 @@ test('a copy leaves a key sending a device not copied and a second mark on the f
   }]);
   const withKodi = copyIntoDocument(one, recipe.create(H650), { activities: ['a1'], devices: ['d5'] });
   assert.deepEqual(withKodi.left, []);
-  assert.deepEqual(withKodi.document.activities[0]!.keys, [{ key: 'Info', action: { device: 'Kodi', command: 'Info' } }]);
+  assert.deepEqual(withKodi.document.activities[0]!.keys!.find((one) => one.key === 'Info'), { key: 'Info', action: { device: 'Kodi', command: 'Info' } });
 
   // Watch TV marked to show the favourite channels, copied into the Touch's setup, which marks its own Watch TV: the
   // mark is left, since one activity shows them; into an empty Touch document it is carried.

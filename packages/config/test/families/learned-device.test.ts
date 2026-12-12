@@ -85,7 +85,7 @@ import { irCarrier, irClass, irGroups } from '../../src/internal.ts';
 import { pulsesOfRun, type RecipeLearnedCode } from '../../src/recipe/recipe.ts';
 import type { LearnedCapture } from '../../src/recipe/learning.ts';
 import type { Takeover, TakeoverDevice } from '../../src/recipe/takeover.ts';
-import { referenceCutTo } from '../references/shared.ts';
+import { onAnotherModel, referenceCutTo } from '../references/shared.ts';
 
 const REFERENCES = new URL('../references/', import.meta.url);
 const BUILT_AT = '2026-12-04T12:00:00';
@@ -187,12 +187,13 @@ function withTelevision(setup: Setup, device = television()): Recipe {
 
   let document = recipe.open(JSON.parse(readFileSync(new URL(`${setup.reference}.json`, REFERENCES), 'utf8')));
 
-  if (setup.model !== undefined) document = { ...document, model: setup.model };
+  // The Harmony 350's setup as a Harmony 300's, with the four favourite channels its European keypad has keys for, cut
+  // first, since the 300's maps are worked out from a build, which refuses a fifth.
+  if (setup.model?.name === 'Harmony 300') document = { ...document, favourites: [{ device: 'KPN', channels: ['1', '2', '3', '666'] }] };
+
+  if (setup.model !== undefined) document = onAnotherModel(document, setup.model);
 
   if (setup.cutTo !== undefined) document = referenceCutTo(document, setup.cutTo);
-
-  // The Harmony 350's setup as a Harmony 300's, with the four favourite channels its European keypad has keys for.
-  if (setup.model?.name === 'Harmony 300') document = { ...document, favourites: [{ device: 'KPN', channels: ['1', '2', '3', '666'] }] };
 
   const room = setup.makeRoom === undefined ? undefined : document.devices.find((one) => one.name === setup.makeRoom)!;
 

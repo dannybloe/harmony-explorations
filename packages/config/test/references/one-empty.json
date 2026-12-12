@@ -104,6 +104,7 @@
  },
  "settings": {
   "GlowTime": 10,
+  "activityAssistant": false,
   "startupAssistant": false,
   "welcomeTour": false,
   "screenSounds": true,

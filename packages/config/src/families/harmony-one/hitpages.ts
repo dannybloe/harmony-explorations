@@ -357,7 +357,8 @@ function namerModes(c: Container, layout: ContainerLayout): Map<string, number> 
   const fixed = oneFixedScreenNames(Number.isInteger(year) ? year : 2026, oneFixedClockHours(c));
   fixedModes.forEach((mode, k) => modes.set(fixed[k] as string, mode));
   const tour = oneTourScreenModes(c, layout);
-  const names = [...ONE_TOUR_SCREENS, ...(tour.assistant ? ONE_ASSISTANT_SCREENS : [])];
+  // Ours may hold the Remote Assistant's five without the tour's eleven, in that order after them where both are held.
+  const names = [...(tour.tour ? ONE_TOUR_SCREENS : []), ...(tour.assistant ? ONE_ASSISTANT_SCREENS : [])];
   tour.modes.forEach((mode, k) => modes.set(names[k] as string, mode));
   return modes;
 }

@@ -99,7 +99,7 @@ over what it holds. **A build says no in three ways an application tells apart, 
   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
   only a short one, and a sequence on a key where its family builds no sequence; on a Harmony Touch, a sequence as a
   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
-  Harmony One, its welcome tour or its Remote Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+  Harmony One, its welcome tour switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
   a model none of whose firmware builds is read for it, unless [`BuildSources.record`](#buildsources) leaves it out, which no model
   a family builds meets, every model's firmware being read for it;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
@@ -3467,7 +3467,10 @@ interface RecipeActivity {
    */
   readonly devices: readonly RecipeActivityDevice[];
   readonly screen?: readonly RecipeScreenItem[];
-  /** The keys a person chose otherwise in this activity's map; absent is none. */
+  /**
+   * **This activity's map, whole**: every key the model has for it with what it does, a command, a sequence or nothing,
+   * as the toolkit writes it when the activity is made and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The screen the activity opens on, by the word the model's family names it by; absent is the family's
@@ -3680,7 +3683,10 @@ interface RecipeDevice {
    * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
    */
   readonly key?: RecipeDeviceKey;
-  /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
+  /**
+   * **This device's own map in device mode, whole**: every key the model has for it with what it does, a command or
+   * nothing, as the toolkit writes it when the device is added and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
@@ -3862,11 +3868,13 @@ interface RecipeKey {
 }
 ```
 
-A person's choice for one key, over what the builders derive for it, [`RecipeDevice.keys`](#recipedevice) for a device's own map in
-device mode and [`RecipeActivity.keys`](#recipeactivity) for an activity's: the key by Logitech's word for it, the press, short unless
-given, and what it does instead: a command of any device of the recipe, by the device's name and the command's, a
-sequence of the same owner's screen by its name, or nothing at all. A key not listed keeps what the builders give
-it, so a recipe never copies a default.
+What one key does, [`RecipeDevice.keys`](#recipedevice) for a device's own map in device mode and [`RecipeActivity.keys`](#recipeactivity) for an
+activity's: the key by Logitech's word for it, the press, short unless given, and what it does: a command of any
+device of the recipe, by the device's name and the command's, a sequence of the same owner's screen by its name, or
+nothing at all. **A key keeps what it was given until the person changes it**: the toolkit writes an owner's whole
+map when the owner is made, worked out from the catalogue and the roles once, and a build reads only the map, so a
+key not listed does nothing, and a command taken away, a catalogue entry changed or a device joining an activity
+moves no key. A person works a map out again by resetting it, `recipe.resetKeys`.
 
 **The key is named by its word, `VolumeMute`, `Info`, `Number0`, never by a number.** The words are Logitech's,
 the ones every model's drawing carries, `packages/silhouettes` and `reference/silhouettes/`, and they are the same

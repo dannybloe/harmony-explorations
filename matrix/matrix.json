@@ -2048,7 +2048,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -2063,22 +2063,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -2088,7 +2088,7 @@
    "old": [
     "R18"
    ],
-   "notes": "Built for the Touch only (probe \"channel tuning\", R18)."
+   "notes": "Built on the One and the 600 family as Logitech's compiles show a channel tuned (the number sender record and its finish); fixed digits is built from the firmware reading, no compile of these remotes shows it. Refused as not built: a start, a prefix, a finish of several steps, a leading zero through a tuned device. Touch built."
   },
   {
    "id": "configured-activities-end-up-on-the-remote-and-work",
@@ -2546,7 +2546,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -2561,22 +2561,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -2587,7 +2587,7 @@
    "old": [
     "R30"
    ],
-   "notes": "Refused as not built on the One, 300, 350 (probe \"activity start channel\"); 600 family: see the code table. Touch builds it, no run found."
+   "notes": "Built on the One and the 600 family through the device's number sender; 300 and 350 not built. Touch builds it, no run found."
   },
   {
    "id": "devices-switch-on-and-off-in-the-configured-order",
@@ -2643,59 +2643,6 @@
     "R90"
    ],
    "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file). The inputs go out in the order each device's power on delay runs out, not in the order stated, on the Harmony One as on Logitech's compiles: reference/remotes/harmony-one/behaviour.md, Activities and sends."
-  },
-  {
-   "id": "devices-switch-off-in-the-configured-order",
-   "ref": "S92",
-   "list": "setup",
-   "subject": "Activities",
-   "line": "Devices switch off in the configured order",
-   "explain": "When an activity ends, the remote switches its devices off one after another. This line is about that happening in an order that was set for the activity.",
-   "checkedBy": "Stop the activity; the devices switch off in the set order",
-   "release": "0.1",
-   "remotes": {
-    "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
-    },
-    "harmony-300": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
-    },
-    "harmony-350": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
-    },
-    "harmony-600": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
-    },
-    "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
-    },
-    "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
-    },
-    "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
-    },
-    "harmony-touch": {
-     "can": true,
-     "shown": true
-    }
-   },
-   "old": [],
-   "notes": "Not settled on the Harmony One and the Harmony 600, 650, 665 and 700: a start and All Off switch devices off in one list for the whole remote, and no compile of Logitech's read shows a stated power-off order moving it. What settles it: a compile of a One and a 650 account with one activity's power-off order changed, against the compile before."
   },
   {
    "id": "an-activity-opens-on-the-configured-screen",
@@ -4853,7 +4800,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -4892,7 +4839,7 @@
    "old": [
     "R50"
    ],
-   "notes": "One: a configuration of ours holds no Assistant. Touch: not known whether it has one. Two settings, not one as Logitech's software has it on one variable: the welcome at the remote's start (startupAssistant) and the check after each activity starts, each switched on and off on its own."
+   "notes": "Built on the One as two settings: startupAssistant, the welcome at the remote's start, and activityAssistant, the check after each activity starts; both share one variable as on Logitech's, so the welcome alone repeats at every start until it is hidden in Options. Touch: not known whether it has one."
   },
   {
    "id": "the-starting-activity-message-on-or-off-works",
@@ -5053,9 +5000,8 @@
    "release": "0.1",
    "remotes": {
     "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: the tour's eleven screens draw Logitech's illustrations, which we would have to draw anew, for a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-300": {
      "can": true,
@@ -7539,11 +7485,10 @@
    "old": [],
    "sdk": {
     "can": true,
-    "shown": false,
-    "state": "not built"
+    "shown": true
    },
-   "notes": "Not built: a document states only the buttons a person changed, and every build works the rest out again from the catalogue. Being built: the whole map written into the document when a device is added or an activity made, and a build that reads only the document, with every reference setup building the same bytes. recipe.addActivity writes an activity's map the same way.",
-   "function": "recipe.addDevice"
+   "notes": "recipe.addDevice and recipe.addActivity write the whole map; the build reads only the document; recipe.resetKeys works the keys out again. Called in packages/config/test/recipe/toolkitwholemaps.test.ts.",
+   "function": "recipe.resetKeys"
   },
   {
    "id": "choose-the-entries-on-a-screen-and-their-order",

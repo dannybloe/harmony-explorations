@@ -56,7 +56,8 @@ import {
 } from './devicelists.ts';
 import { CLOCK_HEADER_PROGRAMS, type ClockHeaderProgram, type OneClockHeaderSpec } from './clockheader.ts';
 import { ONE_HIT_PAGES, ONE_LEAP_HIT_PAGES, type OneHitPagesSpec } from './hitpages.ts';
-import { EMPTY_ONE_VALUE_MAPS, type EmptyOneMode, type EmptyOneWiring, type EmptyOneWiringOptions, emptyOneWiring } from './emptywiring.ts';
+import { type EmptyOneMode, type EmptyOneWiring, type EmptyOneWiringOptions, emptyOneValueMaps, emptyOneWiring } from './emptywiring.ts';
+import { type OneTourScreensSpec, oneStartupAssistantTemplates } from './tourscreens.ts';
 import { type ScreenSetForms, type ScreenWalk, type OneScreenSet, OneNumbering, screenSetWalks } from './numbering.ts';
 import { ONE_STATE_TABLES } from './statetables.ts';
 import { templatePicturePlaces, type TemplateScreen } from './screentemplate.ts';
@@ -64,20 +65,26 @@ import { templatePicturePlaces, type TemplateScreen } from './screentemplate.ts'
 // ---------------------------------------------------------------------------------------------------------
 // The modes.
 
+/** The Remote Assistant's five at start by the names a description gives them, without their `Assistant ` prefix. */
+const STARTUP_ASSISTANT_SCREENS: readonly string[] = oneStartupAssistantTemplates().map((one) => one.name.replace(/^Assistant /, ''));
+
 /**
  * Every screen of an empty One built in `year` in mode order, by the keys `emptywiring.ts`' redraw classes use:
  * `firmware:` and the firmware screen's id, `status:` and the code, `fixed:` and the fixed screen's name, the activity
  * menu, the two device lists, and the power off help's two screens. Where the Year picker offers a leap year the two
  * screens it brings come after the other fixed screens, `oneFixedScreenNames`, so every mode before them keeps its
- * number. On a twenty four hour clock there is no Time of Day picker, and every mode after it is one lower.
+ * number. On a twenty four hour clock there is no Time of Day picker, and every mode after it is one lower. With the
+ * Remote Assistant's welcome at start, `startup`, its five come last, `assistant:` and the screen's name, so every mode
+ * before them keeps the number it has without them.
  */
-export function emptyOneScreens(year: number, hours: ClockHours = 12): readonly string[] {
+export function emptyOneScreens(year: number, hours: ClockHours = 12, startup = false): readonly string[] {
   return [
     ...ONE_FIRMWARE_SCREENS.map((id) => `firmware:${id}`),
     ...STATUS_CODES.map((code) => (code === DISPLAY_TEST_CODE ? 'fixed:LCD Module Failed' : `status:${code}`)),
     'activity menu', 'idle device list', 'device list',
     ...oneFixedScreenNames(year, hours).filter((name) => name !== 'LCD Module Failed').map((name) => `fixed:${name}`),
     'help:attempt', 'help:after',
+    ...(startup ? STARTUP_ASSISTANT_SCREENS.map((name) => `assistant:${name}`) : []),
   ];
 }
 
@@ -117,16 +124,24 @@ export const EMPTY_ONE_FONTS = {
   'activity menu': { title: 3, left: 4, right: 5 },
   'device lists': { left: 8, title: 13 },
   clock: { clock: 15 },
+  // The Remote Assistant's chrome, lines and key words are the fixed screens' title, body and key fonts, as on
+  // `one_spare_20260830`, `oneempty.test.ts`.
+  assistant: { title: 2, body: 0, ok: 1 },
 } as const;
 
 // ---------------------------------------------------------------------------------------------------------
 // The numbering.
 
-export interface EmptyOneNumberingOptions extends Omit<EmptyOneWiringOptions, 'modes' | 'firstList'> {
+export interface EmptyOneNumberingOptions extends Omit<EmptyOneWiringOptions, 'modes' | 'firstList' | 'assistant'> {
   /** The build year, which the Year picker offers with the year either side. */
   year: number;
   /** A twelve hour clock, as on skin 54, unless given. */
   hours?: 12 | 24;
+  /**
+   * The Remote Assistant: Options' row turning it on and off, and with `startup` its five screens at start and the
+   * start's ladder entering them, `emptyOneWiring`. None unless given.
+   */
+  assistant?: { startup: boolean };
 }
 
 /** One screen of an empty One as its set's builder takes it, every number but its pictures'. */
@@ -155,7 +170,7 @@ export interface EmptyOneNumbering {
   keys: ReadonlyMap<string, number>;
   /** The forms of the sets' templates: no device, no activity, one page of Options. */
   forms: ScreenSetForms;
-  /** Per set, its screens in its description's order. */
+  /** Per set, its screens in its description's order; the Remote Assistant's five only where it is there at start. */
   screens: Readonly<Record<Exclude<OneScreenSet, 'clock'>, EmptyOneScreen[]>>;
   /** The clock header's two calls' numbers, the minute's and the hour's. */
   clockCalls: number[][];
@@ -174,6 +189,9 @@ export interface EmptyOneNumbering {
 const OWN_HIT_PAGES: Readonly<Record<string, string>> = {
   'activity menu': 'activity menu, no row', 'idle device list': 'device list, no row', 'device list': 'device list, no row',
   'help:attempt': 'help attempt', 'help:after': 'help nothing to do',
+  // The Remote Assistant's: a taller message over OK, the sensitivity confirmations' page, and its question.
+  'assistant:Hide Question': 'question', 'assistant:Hidden': 'confirmation', 'assistant:Welcome': 'confirmation',
+  'assistant:Devices Off': 'confirmation', 'assistant:Devices Off Again': 'confirmation',
 };
 
 /**
@@ -182,8 +200,19 @@ const OWN_HIT_PAGES: Readonly<Record<string, string>> = {
  */
 export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNumbering {
   const hours = options.hours ?? 12;
-  const forms: ScreenSetForms = { year: options.year, tour: false, helpDevices: [], activities: [], deviceLists: EMPTY_DEVICE_LISTS, hours };
-  const screensInOrder = emptyOneScreens(options.year, hours);
+  const assistant = options.assistant !== undefined;
+  const startup = options.assistant?.startup === true;
+  const forms: ScreenSetForms = {
+    year: options.year,
+    tour: false,
+    helpDevices: [],
+    activities: [],
+    deviceLists: EMPTY_DEVICE_LISTS,
+    hours,
+    ...(assistant ? { optionsAssistant: true } : {}),
+    ...(startup ? { startupAssistant: true } : {}),
+  };
+  const screensInOrder = emptyOneScreens(options.year, hours, startup);
   const modes = new Map(screensInOrder.map((key, mode) => [key, mode]));
   const modeOf = (key: string): number => {
     const mode = modes.get(key);
@@ -199,19 +228,27 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
     ...(options.screenSensitivity === undefined ? {} : { screenSensitivity: options.screenSensitivity }),
     modes: Object.fromEntries(Object.entries(WIRING_MODES).map(([name, key]) => [name, modeOf(key)])) as Record<EmptyOneMode, number>,
     firstList: ONE_FIRMWARE_OWN_LISTS,
+    ...(assistant ? {
+      assistant: startup ? { startup: { welcome: modeOf('assistant:Welcome'), devicesOff: modeOf('assistant:Devices Off') } } : {},
+    } : {}),
   });
   const clockEntries = options.clockEntries
     ?? Object.fromEntries(CLOCK_HEADER_PROGRAMS.map((role, k) => [role, k])) as Record<ClockHeaderProgram, number>;
 
-  // The variables: the wiring's, then the two the screens name, then the clock pickers' two byte one past them.
+  // The variables: the wiring's, then the two the screens name, then the clock pickers' two byte one past them. The
+  // assistant's is the wiring's own where its start's ladder tests it, and is not named twice.
+  const wiringNamesAssistant = wiring.variables.some(([name]) => name === 'assistantStep');
   const variables: (readonly [string, StateVariableSpec])[] = [
-    ...wiring.variables, ['assistantStep', { first: 0, max: 3 }], ['time of day', { first: 0, max: 1 }],
+    ...wiring.variables,
+    ...(wiringNamesAssistant ? [] : [['assistantStep', { first: 0, max: 3 }] as const]),
+    ['time of day', { first: 0, max: 1 }],
   ];
   const clockPicker = ONE_STATE_TABLES.firmwareVariables + variables.length;
 
   // Every name's value.
   const keys = new Map<string, number>();
   for (const key of screensInOrder) if (key.startsWith('fixed:')) keys.set(`mode ${key.slice(6)}`, modeOf(key));
+  for (const key of screensInOrder) if (key.startsWith('assistant:')) keys.set(`mode Assistant ${key.slice(10)}`, modeOf(key));
   keys.set('mode idle device list', modeOf('idle device list'));
   for (const [index, name] of wiring.wiring.listNames) keys.set(`list ${name}`, index);
   keys.set('list hour', wiring.hourList.index);
@@ -220,7 +257,12 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   for (const [screen, name] of Object.entries(BLANK_TIMERS)) keys.set(`timer of fixed:${screen}`, keys.get(`timer ${name}`) as number);
   variables.forEach(([name], k) => keys.set(`variable ${name}`, ONE_STATE_TABLES.firmwareVariables + k));
   keys.set('variable clock picker', clockPicker);
-  EMPTY_ONE_VALUE_MAPS.forEach((role, k) => keys.set(`map ${role}`, k));
+  emptyOneValueMaps(assistant).forEach((role, k) => keys.set(`map ${role}`, k));
+  // The Remote Assistant's toggle writes the variable the numbering holds for it, which the wiring had to agree with.
+  const toggle = wiring.cases.spec.assistant?.variable;
+  if (toggle !== undefined && toggle !== keys.get('variable assistantStep')) {
+    throw new ScreenRecordError(`the Remote Assistant's toggle writes variable ${toggle}, and the numbering puts it at ${keys.get('variable assistantStep')}`);
+  }
   for (const role of CLOCK_HEADER_PROGRAMS) keys.set(`program ${role}`, clockEntries[role]);
 
   // The lists of the screens' own, from the first index past the wiring's, every walk collected before any is numbered.
@@ -239,7 +281,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   const shapes = new Map<string, string[]>();
   ONE_FIRMWARE_SCREENS.forEach((id, mode) => shapes.set(`firmware:${id}`, [ONE_FIRMWARE_HIT_PAGES[mode] as string]));
   for (const code of STATUS_CODES) if (code !== DISPLAY_TEST_CODE) shapes.set(`status:${code}`, ['message']);
-  const fixedPages = oneFixedHitPages(options.year, false, hours);
+  const fixedPages = oneFixedHitPages(options.year, false, hours, assistant);
   oneFixedScreenNames(options.year, hours).forEach((name, k) => shapes.set(`fixed:${name}`, fixedPages[k] as string[]));
   for (const [key, shape] of Object.entries(OWN_HIT_PAGES)) shapes.set(key, [shape]);
   const hitPages = new Map<string, number>();
@@ -251,7 +293,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   const leadsOf = (key: string): number[] => (shapes.get(key) as string[]).map((shape) => hitPages.get(shape) as number);
 
   // Each set's screens, in its description's order.
-  const fixedTemplates = oneFixedScreenTemplates(options.year, false, hours);
+  const fixedTemplates = oneFixedScreenTemplates(options.year, false, hours, assistant);
   const screen = (walk: ScreenWalk, key: string, places: { x: number; y: number }[]): EmptyOneScreen => ({
     key, mode: modeOf(key), leads: leadsOf(key), numbers: numbers.get(walk) as number[], places,
   });
@@ -264,6 +306,9 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
     help: helpScreens([]).map((one, k) => template('help', k, k === 0 ? 'help:attempt' : 'help:after', one)),
     'activity menu': [template('activity menu', 0, 'activity menu', activityMenuScreen([]))],
     'device lists': EMPTY_DEVICE_LISTS.map((shape, k) => template('device lists', k, k === 0 ? 'idle device list' : 'device list', deviceListScreen(shape))),
+    assistant: startup
+      ? oneStartupAssistantTemplates().map((one, k) => template('assistant', k, `assistant:${STARTUP_ASSISTANT_SCREENS[k] as string}`, one))
+      : [],
   };
   if (screens.help.length !== 2) throw new ScreenRecordError(`the power off help with no device holds ${screens.help.length} screens, not 2`);
   return {
@@ -300,6 +345,7 @@ function walkKey(set: OneScreenSet, walk: ScreenWalk, k: number): string {
   if (set === 'help') return k === 0 ? 'help:attempt' : 'help:after';
   if (set === 'activity menu') return 'activity menu';
   if (set === 'device lists') return k === 0 ? 'idle device list' : 'device list';
+  if (set === 'assistant') return `assistant:${STARTUP_ASSISTANT_SCREENS[k] as string}`;
   return `clock:${walk.name}`;
 }
 
@@ -328,6 +374,8 @@ export interface EmptyOneSpecs {
   clock: OneClockHeaderSpec;
   /** The table's hit pages, `buildOneHitPages`' share: the ones the sets' own builders do not build. */
   hitPages: OneHitPagesSpec;
+  /** The Remote Assistant's five at start, `buildOneTourScreens`' description, where the numbering holds them. */
+  assistant?: OneTourScreensSpec;
 }
 
 /**
@@ -354,7 +402,7 @@ export function emptyOneSpecs(numbering: EmptyOneNumbering, look: EmptyOneLook):
     },
     fixed: {
       fonts: { ...EMPTY_ONE_FONTS.fixed }, homes: homes('fixed'), screens: templated(s.fixed), year: numbering.forms.year, tour: false,
-      hours: numbering.forms.hours,
+      hours: numbering.forms.hours, ...(numbering.forms.optionsAssistant === true ? { assistant: true } : {}),
     },
     status: { fonts: { ...EMPTY_ONE_FONTS.status }, homes: homes('status'), screens: templated(s.status) },
     help: { fonts: { ...EMPTY_ONE_FONTS.help }, homes: homes('help'), screens: templated(s.help), devices: [] },
@@ -372,5 +420,12 @@ export function emptyOneSpecs(numbering: EmptyOneNumbering, look: EmptyOneLook):
       calls: numbering.clockCalls,
     },
     hitPages: { names, indices: names.map((name) => numbering.hitPages.get(name) as number) },
+    ...(s.assistant.length === 0 ? {} : {
+      assistant: {
+        // The tour's roles are not drawn where the tour is not held, so only the assistant's three are given.
+        fonts: { ...EMPTY_ONE_FONTS.assistant } as OneTourScreensSpec['fonts'],
+        homes: homes('assistant'), screens: templated(s.assistant), tour: false, assistant: true, onToTour: false,
+      },
+    }),
   };
 }

@@ -16,7 +16,7 @@
  * the compile's words where they fit: the welcome tour's screens, the charging problem's four lines, and a sensitivity
  * confirmation, which the compile draws with the level inside its second line and ours draws the level alone below.
  * The blocks a screen centres, the help's paragraphs and the Remote Assistant's, take any number of lines and are
- * the compile's own.
+ * the compile's own, but where a line of it is wider than the screen in our letters, which moves its last word down.
  *
  * Every word is in Latin letters; the accented ones, `é` and `ë`, are drawn by our letters as any other, the font table
  * spelling every letter the language's words hold, `drawnLetters`.
@@ -167,5 +167,9 @@ export const ONE_DUTCH: OneWords = {
     'uw afstandsbediening bij via', 'uw software.',
   ],
   assistantWelcome: ['Welkom bij uw', 'afstandsbediening.'],
-  assistantDevicesOff: ['Zorg ervoor dat al uw', 'apparaten uitstaan.  Als er', 'nog apparaten aanstaan, drukt', 'u nu op \'Help\'.'],
+  // The compile's third line, "nog apparaten aanstaan, drukt", is 177 pixels in our letters, one past the screen, so
+  // its last word goes on to the fourth line; the lines a block centres are free, and every word is the compile's.
+  assistantDevicesOff: ['Zorg ervoor dat al uw', 'apparaten uitstaan.  Als er', 'nog apparaten aanstaan,', 'drukt u nu op \'Help\'.'],
+  assistantSetUp: ['De afstandsbediening heeft', 'uw systeem nu voor deze', 'activiteit ingesteld.'],
+  assistantHelpNow: ['Als sommige apparaten niet', 'goed ingesteld zijn, drukt u nu', 'op \'Help\'.'],
 };

@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, NotBuiltError, parse, readRecipe, recipe, type Recipe } from '../../src/node.ts';
 import { beginTakeover } from '../../src/recipe/takeover.ts';
+import { onAnotherModel } from '../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -148,7 +149,9 @@ test('more channels than the printing has favourite keys for are the check\'s to
   // lists what the build refuses, in the build's words.
   const document = opened('h350-test');
   const kpn = idOf(document, 'KPN');
-  const as300 = opened('h350-test', { name: 'Harmony 300', skin: 79 });
+  // The setup on a European Harmony 300, its maps worked out again for that printing, from a build of four channels.
+  const four = { ...document, favourites: document.favourites!.map((one) => ({ ...one, channels: one.channels.slice(0, 4) })) };
+  const as300 = onAnotherModel(four, { name: 'Harmony 300', skin: 79 });
   const kpn300 = idOf(as300, 'KPN');
   const errors = (changed: Recipe) => recipe
     .check(changed)

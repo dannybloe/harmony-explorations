@@ -91,7 +91,7 @@ const SOURCES: BuildSources = { builtAt: '2026-11-15T09:00:00', account: ACCOUNT
  * is shown.
  */
 const MARKED_KEYS = [
-  'Info short: {"device":"Receiver","command":"Mute"} -> {"device":"Television","command":"Info"}',
+  'Info short: {"device":"Receiver","command":"Mute"} -> {"nothing":true}',
   'VolumeDown short: {"device":"Receiver","command":"VolumeDown"} -> {"nothing":true}',
   'VolumeMute short: {"device":"Receiver","command":"Mute"} -> {"nothing":true}',
   'VolumeUp short: {"device":"Receiver","command":"VolumeUp"} -> {"nothing":true}',
@@ -99,7 +99,7 @@ const MARKED_KEYS = [
   'SwipeDown short: {"device":"Receiver","command":"VolumeDown"} -> {"nothing":true}',
   'Tap held: {"device":"Receiver","command":"Mute"} -> {"nothing":true}',
 ];
-const MARKED = 'Receiver was removed; of the activity\'s keys, VolumeDown, VolumeMute, VolumeUp, SwipeUp, SwipeDown and Tap held send nothing now, and Info sends Television\'s Info instead';
+const MARKED = 'Receiver was removed; of the activity\'s keys, Info, VolumeDown, VolumeMute, VolumeUp, SwipeUp, SwipeDown and Tap held send nothing now';
 
 /**
  * What a sync of a Harmony Touch reports when it writes a build, the sync contract's `TOUCH_WRITTEN` for the build in
@@ -438,19 +438,21 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     // 9. A second round on the same document: the receiver taken out, a Blu-ray player found and added, the television
     // given the volume in the activity and a film activity made of the two.
     const removal = recipe.remove(document, receiver);
-    // The two choices that sent a receiver command go back to their defaults, the activity no longer uses it, and the
-    // role it had there, the volume, which the activity's volume keys followed, is said to be left with no device. Last,
-    // the activity is marked as needing attention, with the keys that sent the receiver's commands. The
-    // check after it lists nothing: an activity is never invalid, and the mark is not a problem.
+    // Every key that sent a receiver command stays in its map sending nothing, the activity no longer uses it, and the
+    // role it had there, the volume, is said to be left with no device. Last, the activity is marked as needing
+    // attention, with the keys that sent the receiver's commands. The check after it lists nothing: an activity is never
+    // invalid, and the mark is not a problem.
+    const sentReceiver = ['Info', 'VolumeDown', 'VolumeMute', 'VolumeUp', 'SwipeUp', 'SwipeDown', 'Tap']
+      .map((key) => `activity Watch TV\'s ${key} key sent a command of Receiver and sends nothing now`);
     assert.deepEqual(removal.effects.map((one) => one.message), [
-      'Television\'s own map\'s VolumeUp key sent a command of Receiver and goes back to its default',
+      'Television\'s own map\'s VolumeUp key sent a command of Receiver and sends nothing now',
       'activity Watch TV no longer uses Receiver',
       'activity Watch TV\'s role Volume was Receiver\'s, and no device of the activity has it now',
-      'activity Watch TV\'s Info key sent a command of Receiver and goes back to its default',
+      ...sentReceiver,
       `activity Watch TV needs attention: ${MARKED}`,
     ]);
     assert.deepEqual(removal.effects[2]!.place, { kind: 'role', activity: 'a1', role: 'Volume' });
-    assert.deepEqual(removal.effects[4]!.place, { kind: 'attention', activity: 'a1' });
+    assert.deepEqual(removal.effects.at(-1)!.place, { kind: 'attention', activity: 'a1' });
     document = removal.document;
     // The mark as an application reads it: what happened, to which device, and each key with what it sent and does now.
     assert.deepEqual(recipe.activities(document)[0]!.attention.map((one) => [one.happened, one.device, one.keys?.map((key) => `${key.key} ${key.press}: ${JSON.stringify(key.was)} -> ${JSON.stringify(key.now)}`), one.message]),
@@ -466,6 +468,12 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual([player.entry, player.match], ['Sony/BDP-S6500', 1]);
     document = recipe.addDevice(document, { name: 'Blu-ray', device: await fetchDevice(sources, player) }).document;
     document = recipe.setActivity(document, 'a1', { devices: [{ device: 'd1', input: 'HDMI 1/MHL', roles: ['Display', 'ChannelChanging', 'Volume'] }] }).document;
+    // A role moved moves no key: the person resets Watch TV's keys for the television's volume and gives the activity
+    // their two choices again, which the reset worked out over.
+    assert.deepEqual(recipe.key(document, { owner: watch, key: 'VolumeUp' }).presses[0]!.action, { nothing: true });
+    document = recipe.resetKeys(document, watch).document;
+    document = recipe.setKey(document, { owner: watch, key: 'Guide', press: 'held' }, { device: 'd1', command: 'Options' }).document;
+    document = recipe.setKey(document, { owner: watch, key: 'Tap', press: 'double' }, { device: 'd1', command: 'Stop' }).document;
     document = recipe.addActivity(document, {
       name: 'Watch a Film', type: 'WatchDvd',
       devices: [{ device: 'd1', input: 'HDMI 2', roles: ['Display', 'Volume'] }, { device: 'd3', roles: ['PlayMovie'] }],
@@ -474,7 +482,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(recipe.devices(document).map((one) => [one.id, one.name]), [['d1', 'Television'], ['d3', 'Blu-ray']]);
     assert.deepEqual(recipe.activities(document).map((one) => [one.id, one.name]), [['a1', 'Watch TV'], ['a2', 'Watch a Film']]);
     assert.deepEqual(document.highestIds, { device: 3, activity: 2 });
-    // The choices that did not name the receiver stay the person's; the volume keys follow the new role.
+    // The choices given again are the person's; the volume keys are the reset's, the television's.
     assert.deepEqual(chosenOf(recipe.keys(document, watch), { d1: 'Television', d3: 'Blu-ray' }), ['Guide held: Television Options', 'Tap double: Television Stop']);
     assert.deepEqual(recipe.key(document, { owner: watch, key: 'VolumeUp' }).presses[0]!.action, { device: 'd1', command: 'VolumeUp' });
     assert.deepEqual(counted(recipe.keys(document, { activity: 'a2' })).places, 43);

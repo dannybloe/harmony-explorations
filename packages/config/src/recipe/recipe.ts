@@ -64,6 +64,8 @@ import {
   buildsActivityScreenLabels,
   buildsAlwaysSentInput,
   buildsActivitySteps,
+  buildsChannelSteps,
+  buildsChannelTuning,
   buildsDeviceScreens,
   buildsFavourites,
   buildsLearnedCodes,
@@ -84,6 +86,7 @@ import {
   NoFamilyError,
   skinsOfTheRegistry,
   timingBuilt,
+  type AnyFamily,
   type ModelChoice,
 } from '../families/registry.ts';
 
@@ -269,7 +272,10 @@ export interface RecipeDevice {
    * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
    */
   readonly key?: RecipeDeviceKey;
-  /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
+  /**
+   * **This device's own map in device mode, whole**: every key the model has for it with what it does, a command or
+   * nothing, as the toolkit writes it when the device is added and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
@@ -782,11 +788,13 @@ export interface RecipeDefinition {
 }
 
 /**
- * A person's choice for one key, over what the builders derive for it, `RecipeDevice.keys` for a device's own map in
- * device mode and `RecipeActivity.keys` for an activity's: the key by Logitech's word for it, the press, short unless
- * given, and what it does instead: a command of any device of the recipe, by the device's name and the command's, a
- * sequence of the same owner's screen by its name, or nothing at all. A key not listed keeps what the builders give
- * it, so a recipe never copies a default.
+ * What one key does, `RecipeDevice.keys` for a device's own map in device mode and `RecipeActivity.keys` for an
+ * activity's: the key by Logitech's word for it, the press, short unless given, and what it does: a command of any
+ * device of the recipe, by the device's name and the command's, a sequence of the same owner's screen by its name, or
+ * nothing at all. **A key keeps what it was given until the person changes it**: the toolkit writes an owner's whole
+ * map when the owner is made, worked out from the catalogue and the roles once, and a build reads only the map, so a
+ * key not listed does nothing, and a command taken away, a catalogue entry changed or a device joining an activity
+ * moves no key. A person works a map out again by resetting it, `recipe.resetKeys`.
  *
  * **The key is named by its word, `VolumeMute`, `Info`, `Number0`, never by a number.** The words are Logitech's,
  * the ones every model's drawing carries, `packages/silhouettes` and `reference/silhouettes/`, and they are the same
@@ -1376,6 +1384,24 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a channel**, an activity's step tuning one or a device's channel tuning, `asked` the registry's question
+ * for the one or the other, `buildsChannelSteps` or `buildsChannelTuning`: every document family's build, the Harmony
+ * Touch's, whatever the document's model, and the build of a model whose compiled family builds it, the Harmony One's
+ * and the Harmony 600, 650 and 700's, which send a channel through the device's number sender, `shared/channels.ts`. No
+ * build of a model whose compiled family does not, the Harmony 300 and 350's among them.
+ */
+function channelReadBy(model: RecipeModel, asked: (family: AnyFamily) => boolean): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && asked(family) ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
+    throw error;
+  }
+}
+
+/**
  * **Who reads the screen an activity opens on**: every document family's build, the Harmony Touch's, and the build of a
  * model whose compiled family names the screens an activity of it opens on, `FamilyMaps.openingScreens`, the Harmony
  * One's, unless the word is one of the screens its build does not open one on yet, `FamilyMaps.unbuiltOpeningScreens`,
@@ -1452,9 +1478,9 @@ function sequenceStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 /**
  * An activity's extra steps at its start or end, `which` naming them: its commands and pauses as one part, read by a
  * Touch's build and by the build of a model whose compiled family builds them, `activityStepsReadBy`; each step tuning
- * a channel a part of its own, read by a Touch's build alone, since no compiled family builds one; and each step running
- * a sequence a part of its own, read by a Touch's build and by the build of a model whose compiled family builds it,
- * `sequenceStepsReadBy`.
+ * a channel a part of its own, read by a Touch's build and by the build of a model whose compiled family builds one,
+ * `buildsChannelSteps`; and each step running a sequence a part of its own, read by a Touch's build and by the build
+ * of a model whose compiled family builds it, `sequenceStepsReadBy`.
  */
 const extraSteps = (which: string) => (value: unknown, model: RecipeModel): VersionTwoPart[] => {
   const steps = value as readonly RecipeActivityStep[];
@@ -1465,8 +1491,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
       readBy: runner,
     }]
     : []));
+  const tuner = channelReadBy(model, buildsChannelSteps);
   const tuning = steps.flatMap((step, at) => ('channel' in step
-    ? [{ what: `step ${at + 1} ${which}, tuning the channel ${step.channel} through ${step.device}`, readBy: DOCUMENTS }]
+    ? [{ what: `step ${at + 1} ${which}, tuning the channel ${step.channel} through ${step.device}`, readBy: tuner }]
     : []));
   const sending = steps.length - running.length - tuning.length;
   const parts = [...(sending > 0 ? [{ what: `steps ${which}`, readBy: activityStepsReadBy(model) }] : [])];
@@ -1498,7 +1525,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
  * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
- * which those two families' builds read as the Touch's does, `sequenceStepsReadBy`; a device's own screen of its
+ * which those two families' builds read as the Touch's does, `sequenceStepsReadBy`, and each of its steps tuning a
+ * channel, with a device's channel tuning, which the same two families' builds send through the device's number
+ * sender, `channelReadBy`; a device's own screen of its
  * own commands, which the same two families' builds read, `deviceScreen`; an activity's screen entry's label of its
  * own, which the same two families' builds read, `screenLabelsReadBy`; each value of how a command is sent, read
  * by the build of a model whose family states it builds that value, `sendingReadBy`; and what a screen entry shows in
@@ -1601,7 +1630,13 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
       ? [{ what: 'input sent every time', readBy: alwaysSentInputReadBy(model) }]
       : []),
   },
-  { owner: 'device', member: 'channelTuning', parts: entire('channel tuning', DOCUMENTS) },
+  // A device's channel tuning: read by a Touch's build and by the build of a model whose compiled family sends a channel
+  // through the device's number sender, `buildsChannelTuning`.
+  {
+    owner: 'device',
+    member: 'channelTuning',
+    parts: (_value, model) => [{ what: 'channel tuning', readBy: channelReadBy(model, buildsChannelTuning) }],
+  },
   { owner: 'device', member: 'screen', parts: deviceScreen },
   // A device's subscreens: read by the build of a model whose family builds one, `subscreensReadBy`; each
   // subscreen's entries are parts as the device's screen's are.
@@ -2180,7 +2215,10 @@ export interface RecipeActivity {
    */
   readonly devices: readonly RecipeActivityDevice[];
   readonly screen?: readonly RecipeScreenItem[];
-  /** The keys a person chose otherwise in this activity's map; absent is none. */
+  /**
+   * **This activity's map, whole**: every key the model has for it with what it does, a command, a sequence or nothing,
+   * as the toolkit writes it when the activity is made and a person changes it. A key left out does nothing.
+   */
   readonly keys?: readonly RecipeKey[];
   /**
    * The screen the activity opens on, by the word the model's family names it by; absent is the family's

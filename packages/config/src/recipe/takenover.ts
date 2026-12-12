@@ -107,6 +107,7 @@ import {
   leftOutBecause,
   type Recipe,
   type RecipeDevicePower,
+  RecipeError,
   type RecipeModel,
   screenEntryLook,
 } from './recipe.ts';
@@ -133,6 +134,7 @@ import {
   sequences,
   setActivity,
   setDevice,
+  resetKeys,
   setFavourites,
   setKey,
   setDeviceCommand,
@@ -700,6 +702,10 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   // and held against what a build gives the device, as an activity's are. Before the activities' keys and screens, since
   // an activity's screen entry runs the entry of its device's own screen under the same label, and an activity's key is
   // held against the device's own keys as stated, `withChosenKeys`.
+  // A device added before the document could be built, on a Harmony 300 or 350 whose map is read off a build, has no
+  // map written yet: it is worked out now, every device in place, so the keys the remote binds are held against a whole
+  // map and none is left doing nothing for want of one.
+  document = withMapsWorkedOut(document);
   for (const device of takeover.devices) {
     const id = chosenOf.get(device.index)?.id;
     if (id === undefined) continue;
@@ -713,6 +719,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   // The screens and the keys last, with every device and activity in place: what a build gives a key or a screen is
   // asked of the whole document. The screen first, since the label an entry draws names the sequence it runs, and a key
   // running the same steps runs the same sequence; and since a screen of several pages may bind keys of its own.
+  document = withMapsWorkedOut(document);
   for (const one of taken) {
     document = withChosenScreen(document, one.activity, one.id, chosenOf, left);
     document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
@@ -2230,6 +2237,31 @@ function withChosenKeys(
   const sending = new Set(activity.keys.flatMap((key) => (key.key === undefined ? [] : [key.key])));
 
   return withNothingWhereUnbound(out, { activity: id }, answers.values(), sending);
+
+}
+
+/**
+ * **`document` with every owner that states no key given its whole map**, `resetKeys`: an owner added while its map
+ * could not be worked out, a document of a Harmony 300 or 350 that did not build yet. Where it still cannot be worked
+ * out, the owner is left as it is, and the keys stated over it are all it has.
+ */
+function withMapsWorkedOut(document: Recipe): Recipe {
+
+  const owners = [
+    ...document.devices.filter((one) => one.keys === undefined).map((one) => ({ device: one.id! })),
+    ...document.activities.filter((one) => one.keys === undefined).map((one) => ({ activity: one.id! })),
+  ];
+  let out = document;
+
+  for (const owner of owners) {
+    try {
+      out = resetKeys(out, owner).document;
+    } catch (error) {
+      if (!(error instanceof RecipeError) && !(error instanceof ArchiveError) && !(error instanceof NotBuiltError)) throw error;
+    }
+  }
+
+  return out;
 
 }
 

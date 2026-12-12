@@ -32,6 +32,7 @@
 import { modelForSkin, regionalTwin } from '@freeharmony-sdk/base/models';
 import { outgrownRoom } from '../assembly/frame.ts';
 import { withOurRecord } from '../assembly/ourrecord.ts';
+import { ArchiveError } from '../catalogue/archive.ts';
 import { carriedCatalogue, carriedClash, carriedClashMessage } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { parse } from '../container/gspm.ts';
@@ -40,14 +41,28 @@ import { recordContentOf } from '../recipe/record.ts';
 import { ComposeError } from '../shared/core.ts';
 import { collectingCutNames, type CutName, type CutNamePlace, type NotedCut } from '../shared/cutnames.ts';
 import { collectingUntranslated, type Untranslated } from '../shared/language.ts';
-import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason, type Recipe } from '../recipe/recipe.ts';
+import {
+  BuildStopsAnswer, readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason, type Recipe,
+} from '../recipe/recipe.ts';
 import { keepingGlyphFacts } from '../screens/text.ts';
 import { notBuilt } from '../support/contract.ts';
 import { resource } from '../support/resources.ts';
 import type { SyncDocuments } from './harmony-touch/documents.ts';
 import type { OwnPicture } from './harmony-touch/favourites.ts';
 import type { TouchAccount } from './harmony-touch/fromnothing.ts';
-import { buildsFromRecipe, chooseByModel, NoFamilyError, type ModelChoice } from './registry.ts';
+import { keysOverLayout, type ResolvedMaps } from './maps.ts';
+import { buildsFromRecipe, chooseByModel, keyRulesOfModel, NoFamilyError, type ModelBuiltKeys, type ModelChoice } from './registry.ts';
+
+/**
+ * The catalogue of a document that carries no device and was given no archive: it holds nothing, and a device asked of
+ * it is refused, as a carried catalogue refuses one it does not hold. Its keys are worked out over no device.
+ */
+const NO_DEFINITIONS: CatalogueSource = {
+  protocols: () => [],
+  device: () => { throw new RecipeError('the document carries no definition, and no archive was given'); },
+  commands: () => { throw new RecipeError('the document carries no definition, and no archive was given'); },
+  driving: () => { throw new RecipeError('the document carries no definition, and no archive was given'); },
+};
 
 /**
  * The Harmony Touch's account, the identifiers its documents carry, which an application reads off the remote and
@@ -183,7 +198,7 @@ export type Built =
  *   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
  *   only a short one, and a sequence on a key where its family builds no sequence; on a Harmony Touch, a sequence as a
  *   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
- *   Harmony One, its welcome tour or its Remote Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+ *   Harmony One, its welcome tour switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
  *   a model none of whose firmware builds is read for it, unless `BuildSources.record` leaves it out, which no model
  *   a family builds meets, every model's firmware being read for it;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
@@ -245,10 +260,22 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   // and those that use no device, on every model alike. Every family's build reads both by never meeting such an
   // activity, so a family's own refusal of an activity with no device is never reached from here, and the result says
   // which were left out and why.
-  const { recipe, leftOut } = takingPart(read);
-  // A key the recipe chooses otherwise is built by a compiled family that states how, `Family.recipeKeys`, and refused
+  const taking = takingPart(read);
+  const { leftOut } = taking;
+  // A device the document carries no definition of is built from the archive, which is then a source the caller must
+  // give; without it the catalogue's own refusal would come from deep inside a family, of a class no caller expects.
+  const uncarried = taking.recipe.devices.find((one) => one.definition === undefined);
+  // A key the document states is what the key does. On a compiled family whose composers lay keys out by its rules, the
+  // Harmony One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, the document's keys become what the
+  // composers must change of that layout, `keysOverLayout`, so every key ends as the document states it and a key it
+  // leaves out does nothing; worked out over the definitions the document carries, before any refusal of a choice.
+  const rules = family.kind === 'compiled' && (uncarried === undefined || sources.archive !== undefined)
+    ? keyRulesOfModel(model)
+    : undefined;
+  const recipe = rules === undefined ? taking.recipe : keysOverLayoutOf(taking.recipe, rules, sources.archive);
+  // A key the recipe asks of the layout is built by a compiled family that states how, `Family.recipeKeys`, and refused
   // by every other before anything is built: a file built without the choice is one the remote accepts and whose key
-  // does something else. The Harmony Touch builds every choice its places take, its maps' `resolveMaps`, and refuses
+  // does something else. The Harmony Touch builds every key its places take, its maps' `resolveMaps`, and refuses
   // one they do not, `touchSetupOfDocument`. A family whose builder takes a device's own key alone, the Harmony 300 and
   // 350's, refuses an activity's the same way.
   const chosen = statedKeys(recipe).find((one) => family.kind === 'compiled'
@@ -256,9 +283,6 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   if (chosen !== undefined) {
     notBuilt(`buildFromRecipe for ${chosen.where} on ${family.name}`);
   }
-  // A device the document carries no definition of is built from the archive, which is then a source the caller must
-  // give; without it the catalogue's own refusal would come from deep inside a family, of a class no caller expects.
-  const uncarried = recipe.devices.find((one) => one.definition === undefined);
   if (uncarried !== undefined && sources.archive === undefined) {
     throw new RecipeError(`${uncarried.name} carries no definition of ${uncarried.device}, and no archive was given to build it from`);
   }
@@ -331,6 +355,27 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     // A record of this build's own version, just written, so it reads as one and never as another version's.
     record: ourRecord(parse(carried)) as OurRecord,
   };
+
+}
+
+/**
+ * The document's keys as what the composers must change of the layout they make, `keysOverLayout`, the layout worked
+ * out by the model's rules over the definitions the document carries and the archive given. **Where working the layout
+ * out takes a build that refuses the document**, the Harmony 300's and 350's, `BuildStopsAnswer`, **or a device whose
+ * commands the catalogue cannot serve**, the document goes on as it is: the family's own build refuses it in its own
+ * words, since it meets what the layout met, and refuses before it what it refuses first.
+ */
+function keysOverLayoutOf(recipe: Recipe, rules: ModelBuiltKeys, archive: CatalogueSource | undefined): Recipe {
+
+  let workedOut: ResolvedMaps;
+  try {
+    workedOut = rules.workedOut(recipe, carriedCatalogue(recipe, archive) ?? NO_DEFINITIONS);
+  } catch (error) {
+    if (error instanceof BuildStopsAnswer || error instanceof RecipeError || error instanceof ArchiveError) return recipe;
+    throw error;
+  }
+
+  return keysOverLayout(recipe, rules.places, workedOut);
 
 }
 

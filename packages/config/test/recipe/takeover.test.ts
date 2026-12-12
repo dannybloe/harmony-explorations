@@ -131,6 +131,7 @@ import {
   type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import type { SequenceStepAnswer } from '../../src/recipe/toolkit.ts';
+import type { RecipeKey } from '../../src/recipe/recipe.ts';
 import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import { TOUCH_MAPS } from '../../src/families/harmony-touch/recipemaps.ts';
 import { recordContentOf } from '../../src/recipe/record.ts';
@@ -527,6 +528,28 @@ async function recordChoices(takeover: Takeover, model: RecipeModel, sources: re
 
 }
 
+/**
+ * **The keys an owner's map states otherwise than its model's rules work them out**, the person's choices, in the
+ * document's order: every map is whole, written when its owner was made, so a takeover's own reading of a key shows
+ * against those. Read by the questions' mark on the document opened; every key where its keys cannot be asked.
+ */
+function choicesOf(document: Recipe, kind: 'devices' | 'activities', at: number): RecipeKey[] {
+
+  const owner = document[kind][at]!;
+  const opened = recipe.open(document);
+  const id = opened[kind][at]!.id!;
+  let worked: Set<string>;
+  try {
+    worked = new Set(recipe.keys(opened, kind === 'devices' ? { device: id } : { activity: id })
+      .flatMap((one) => one.presses.filter((press) => press.isDefault).map((press) => `${one.key}/${press.press}`)));
+  } catch {
+    worked = new Set();
+  }
+
+  return (owner.keys ?? []).filter((key) => !worked.has(`${key.key}/${key.press ?? 'short'}`));
+
+}
+
 /** What every key of a document does, per owner by its name, each press's action by device and command names. */
 const statedKeys = (document: Recipe) => {
 
@@ -623,22 +646,12 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
   };
   // The KPN's favourite keys hold its channels and are read as its favourites, not among its keys.
   assert.deepEqual(takeover.devices.map(borrowing), [[37, 0], [39, 1], [28, 1], [38, 4], [10, 4], [41, 4], [7, 4], [30, 4]]);
-  // What a build of the document gives each key cannot be asked for on this family, so each key is held against the
-  // command the build lays on it by name and stated where the build would lay another or none by name: every key
-  // sending another device's code, the volume keys, which the build routes by the devices' types, and a television's
-  // fifth favourite key, which it fills by the device's type. The KPN's mute, which its map leaves unbound and a build
-  // might take from the receiver, is stated as doing nothing.
-  const stated = finished.document.devices.map((one) => [one.name, (one.keys ?? []).map((key) => key.key)]);
-  assert.deepEqual(stated, [
-    ['LG TV', ['VolumeMute', 'Favorite5', 'VolumeUp', 'VolumeDown']],
-    ['Plasma', ['VolumeMute', 'Favorite5', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['Denon', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['KPN', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['Knoll', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['Kodi', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['Switch', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-    ['Sony HT', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
-  ]);
+  // Every device's map is whole, worked out when the takeover added it, and every key the remote binds, the keys
+  // sending another device's code, the volume keys the build routes by the devices' types and a television's fifth
+  // favourite key among them, is what the build works out there: the document states no key otherwise.
+  const stated = finished.document.devices.map((one, at) => [one.name, choicesOf(finished.document, 'devices', at).map((key) => key.key)]);
+  assert.deepEqual(stated, finished.document.devices.map((one) => [one.name, []]));
+  assert.ok(finished.document.devices.every((one) => (one.keys ?? []).length > 0));
   // The one thing said: the LG TV's input. Its inputs set the television's own states and send nothing, so the build
   // gives it a variable of one value, as Logitech's compile does, and the value says nothing of which input it is; the
   // takeover names the first input of the device chosen and says the name is uncertain.
@@ -829,7 +842,7 @@ test('a device no device is chosen for is kept on the codes the remote stored, w
   );
 
   // A key sending one of its codes names the command kept, by the key's word.
-  assert.deepEqual(finished.document.activities[0]!.keys, [{ key: 'VolumeMute', action: { device: 'Denon', command: 'VolumeMute' } }]);
+  assert.deepEqual(choicesOf(finished.document, 'activities', 0), [{ key: 'VolumeMute', action: { device: 'Denon', command: 'VolumeMute' } }]);
 
   assert.deepEqual(recipe.check(finished.document), []);
 
@@ -1256,7 +1269,7 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   const BOX_KEYS = [['SkipBack', 'Replay'], ['SkipForward', 'Advance']];
 
   assert.deepEqual(
-    finished.document.activities.map((one) => (one.keys ?? [])
+    finished.document.activities.map((_, at) => choicesOf(finished.document, 'activities', at)
       .filter((key) => 'command' in key.action)
       .map((key) => [key.key, 'command' in key.action ? key.action.command : undefined])),
     [KODI_KEYS, KODI_KEYS, BOX_KEYS, KODI_KEYS, BOX_KEYS],
@@ -1627,8 +1640,8 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
 
   // Nine devices, each kept on its own codes, so each carries every code as durations, each run a flat list of
   // microseconds: the document is over ten times the 65536 bytes a record holds, far past any record a configuration
-  // could hold if it carried the document. The size counts each device's own keys and screen, its inputs and the
-  // activities' keys left doing nothing too, each stated where a build would give another, and the device with no
+  // could hold if it carried the document. The size counts each device's and each activity's whole map, its own screen
+  // stated where a build would give another, and the device with no
   // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four;
   // each colour key drawn as a plain word stated with no circle, and each symbol key drawn as a word stated with its
   // word, where a build would draw the key's circle or symbol by default; and each device's delays, 375
@@ -1636,7 +1649,7 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // power on delay and the delay between commands of the device with no power, which it keeps no place for; and the
   // Thomson television's input type and input its power on puts back, 72 bytes.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749969);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 780170);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.
@@ -1750,14 +1763,14 @@ for (const { remote, model, activityKeys, film: filmEntries, leftOut } of ARRANG
     // Each activity's keys as the document states them, by the device's name, and none where it states none.
     // A document names a device by its name or, once the toolkit gave it one, by its id.
     const named = (of: Recipe, device: string) => of.devices.find((one) => [one.id, one.name].includes(device))?.name;
-    const keysOf = (of: Recipe) => of.activities.map((one) => (one.keys ?? [])
+    const keysOf = (of: Recipe) => of.activities.map((_, at) => choicesOf(of, 'activities', at)
       .map((key) => [key.key, 'device' in key.action ? { ...key.action, device: named(of, key.action.device) } : key.action] as const)
       .sort(([a], [b]) => (a < b ? -1 : 1)));
     assert.deepEqual(keysOf(finished.document), keysOf(document));
     assert.deepEqual(keysOf(document).map((keys) => keys.map(([key]) => key)), activityKeys);
 
     // And the television's own volume up, which the document gives the receiver's.
-    const deviceKeys = (of: Recipe) => of.devices.map((one) => (one.keys ?? [])
+    const deviceKeys = (of: Recipe) => of.devices.map((_, at) => choicesOf(of, 'devices', at)
       .map((key) => [key.key, 'device' in key.action ? { ...key.action, device: named(of, key.action.device) } : key.action]));
     assert.deepEqual(deviceKeys(finished.document), deviceKeys(document));
     assert.deepEqual(deviceKeys(document)[0], [['VolumeUp', { device: 'Denon', command: 'VolumeUp' }]]);
@@ -1806,7 +1819,7 @@ for (const { remote, model, activityKeys, film: filmEntries, leftOut } of ARRANG
       { pause: 20 },
       { device: 'KPN', command: '2' },
     ]]);
-    assert.deepEqual(back.keys, [{ key: 'Info', action: { sequence: 'Radio' } }]);
+    assert.deepEqual(choicesOf(finished.document, 'activities', plasma.at), [{ key: 'Info', action: { sequence: 'Radio' } }]);
     assert.deepEqual(statedScreens(finished.document)[plasma.at], statedScreens(document)[plasma.at]);
 
   });

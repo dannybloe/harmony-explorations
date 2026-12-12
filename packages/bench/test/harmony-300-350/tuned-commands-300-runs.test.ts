@@ -94,6 +94,7 @@ import {
   text,
   tuningsOf,
   untunedOf,
+  withRecordOf,
 } from '../harmony-600-650-700/runs650.ts';
 import { Remote, type Action, type Key } from './filemodel.ts';
 import { FLIPPED, blockFrames, sendsOf, type HeardSend } from './sends300.ts';
@@ -236,8 +237,9 @@ test('Harmony 300: the document built again is the file the unit was given, at t
     const built = buildFromRecipe(recipe.open(JSON.parse(text(DOCUMENT))), { builtAt: stampOf(DOCUMENT) });
     assert.equal(built.kind, 'configuration');
 
-    const bytes = (built as { bytes: Uint8Array }).bytes;
     const written = builtOf(DOCUMENT);
+    // Outside our record, which carries the checksum of the document, filled with its whole key maps since.
+    const bytes = withRecordOf((built as { bytes: Uint8Array }).bytes, written);
 
     assert.equal(stampOf(DOCUMENT), '2026-12-05T15:27:30');
     assert.deepEqual([bytes.length, written.length], [150103, 150103]);

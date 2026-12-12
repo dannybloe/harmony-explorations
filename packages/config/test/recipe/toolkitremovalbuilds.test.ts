@@ -49,7 +49,7 @@ import {
   recipe,
   type Recipe,
 } from '../../src/node.ts';
-import { referenceCutTo } from '../references/shared.ts';
+import { onAnotherModel, referenceCutTo } from '../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -170,10 +170,13 @@ test('the Harmony 350\'s test setup with its devices removed in its own order: t
   assert.equal(removedInTurn(opened('h350-test'), 'the Harmony 350'), 2);
 });
 
-/** The Harmony 350's test setup for a Harmony 300, with the four favourite channels its European keypad has keys for. */
+/**
+ * The Harmony 350's test setup for a Harmony 300, with the four favourite channels its European keypad has keys for,
+ * and its maps worked out again for that printing, from a build of those four.
+ */
 function forHarmony300(): Recipe {
-  const document = opened('h350-test', { name: 'Harmony 300', skin: 79 });
-  return { ...document, favourites: [{ device: 'KPN', channels: ['1', '2', '3', '666'] }] };
+  const document = opened('h350-test');
+  return onAnotherModel({ ...document, favourites: [{ device: 'KPN', channels: ['1', '2', '3', '666'] }] }, { name: 'Harmony 300', skin: 79 });
 }
 
 test('the same setup for the Harmony 300 with each device and then its activity removed in turn: built at every step, as on the 350', () => {
@@ -204,12 +207,14 @@ test('the control: with the favourite keys\' rule taken out of what the family t
   }
 });
 
-test('the Harmony Touch\'s test setup with each device but the last and then each activity removed in turn: built at every step, naming no device it no longer holds', () => {
+test('the Harmony Touch\'s test setup with each device but the last and then each activity removed in turn: built at every step but the first, which the check lists, naming no device it no longer holds', () => {
   // The last device stays: a Harmony Touch document with no device builds from the catalogue's protocols, and this
-  // file gives the build no archive, as no reference build is given one.
+  // file gives the build no archive, as no reference build is given one. A key keeps what it was given, so the
+  // television's removal leaves Watch TV's Tap held on the receiver's Mute with nothing on a press, which a button of
+  // a Harmony Touch cannot carry: the person's to settle, as a long press device left alone is on the Harmony 350.
   const document = opened('touch-test');
   const order = document.devices.slice(0, -1).map((one) => one.name);
-  assert.equal(removedInTurn(document, 'the Harmony Touch', order), order.length + document.activities.length);
+  assert.equal(removedInTurn(document, 'the Harmony Touch', order), order.length + document.activities.length - 1);
 });
 
 test('the Harmony 650\'s test setup with four devices removed builds those that are left', () => {

@@ -258,6 +258,35 @@ nothing: the assistant's value map, its two case programs and their lists, and t
 state variables. A configuration so made starts a Harmony One on its ordinary screen, and Options shows the one
 page of three rows; `withoutTourAndAssistant` in `withouttour.ts`.
 
+### The Remote Assistant after an activity starts
+
+**Every activity's start ends in a ladder on the Remote Assistant's variable**, the one the start's ladder tests: past
+the deferred call's battery and charger tests, four rungs load 0 to 3 into the byte register and compare. At 0 it
+enters "If any devices are not set up correctly, press "Help" now.", at 1, which the welcome's OK writes, "The remote
+has now set up your system for this Activity.", whose OK enters the first, at 2 a copy of the first, whose OK asks
+"Do you want to hide the Remote Assistant?", and at 3 the working screen. Each arm tests the charger before it enters,
+going to `ready` while it charges. Read screen by screen on `one_spare_myharmony` and on the Dutch compile's one
+activity, the same chain in Dutch; the ladder's first rung is reached from an activity's start on 14 of the 18 compiles
+that keep the Assistant, every one of them that holds an activity, `oneActivitiesAsk`.
+
+| what | rule, on `one_spare_myharmony` |
+|---|---|
+| the screens | five per activity, titled with the activity's name and a colon in the fixed screens' chrome, drawing "Remote Assistant:" over their lines as the welcome's screens do |
+| entering | the first two write the variable 2; "Set Up" also calls `lights`; every one starts the sensitivity confirmations' redraw timer and lights channel 7, the question the Hide Question's and channels 5 and 7 |
+| leaving | the click, `1F FB01`, a comparison of variable 13, `ready` while charging and the working screen otherwise |
+| the question | Yes on the left writes 3, runs the welcome's key light list and enters "To hide the remote assistant, ..."; No on the right leaves |
+| Help | bound by none of the five, so it reaches the activity's own help |
+
+**The SDK builds it** where a document switches `activityAssistant` on, `activityassistant.ts`, onto every activity of
+its own: the start's list that showed the opening screen calls the ladder, whose arms enter each screen straight, as
+the SDK's start enters the working screen straight, and whose rung at 3 shows the opening screen. Every list below the
+five is the activity's own; the key lights' and the wiring's are the configuration's. Options' row is there wherever
+either Assistant is, so a person can show it again. Without the welcome the variable starts at 0, so the first start of
+an activity says "If any devices are not set up correctly". **The welcome at start without the tour**, `startupAssistant`,
+is the five screens in the form five of the sixteen hold, "Devices Off Again"'s OK leaving rather than going on to the
+tour, after every other mode; Options is two pages of two rows, the Assistant's row first and Date and Time in the
+Tutorial's place, a form no compile holds. Neither has been seen on a remote.
+
 ### The lists below the screens
 
 Every list the firmware screens, the fixed screens and the tour and Remote Assistant reach, directly or through

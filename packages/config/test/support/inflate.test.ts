@@ -159,13 +159,11 @@ test('every PNG file in the lab inflates to node:zlib\'s bytes', slow(skipWithou
     whole += 1;
     assert.ok(sameOutcome(outcome(() => new Uint8Array(inflateSync(data))), outcome(() => inflateZlib(data))), path);
   }
-  // Two of the files are not one whole PNG, so there is no image data to compare.
-  // Two more: the Harmony Touch's background and its twin, rebuilt into `work/recipe-references/`.
-  // 21 more with the Harmony 785's drawing checks in `work/silhouettes/h785/`, each a whole PNG.
-  // One more with the Harmony 555's drawing check in `work/silhouettes/h555/`, a whole PNG.
-  // Seven more with the Harmony 650's Remote Assistant pages drawn in `work/remote-assistant/render/`, each a whole PNG.
-  // Eight more with MyHarmony's product pictures decompiled into `work/excavation-myharmony/`, each a whole PNG.
-  assert.deepEqual({ files: pngs.length, whole }, { files: 4395, whole: 4393 });
+  // Two of the files are not one whole PNG, so there is no image data to compare. The lab's count of PNG files is not
+  // pinned: every drawing check and every rendering filed there adds to it, and what this test holds is that none of
+  // them is a counterexample, which a count does not add to.
+  assert.ok(whole > 0, 'the lab holds a whole PNG');
+  assert.equal(pngs.length - whole, 2);
 });
 
 const u16 = (bytes: Uint8Array, at: number): number => bytes[at]! | (bytes[at + 1]! << 8);

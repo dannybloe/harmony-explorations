@@ -46,6 +46,11 @@
  * up toggle. A choice of this project, so described here and not in the reference. Run on a remote with the rest of the
  * empty One, `empty.ts`.
  *
+ * **With the Remote Assistant**, `EmptyOneWiringOptions.assistant`, the toggle is the sixteenth value map, last, with its
+ * two lists after the sound toggle's; and with its welcome at start the wiring keeps the start's ladder, which names
+ * the Assistant's variable among its own, the leftover entry takes the binding setting it 1, and the Hide Question's
+ * class takes a twelfth redraw timer, last in the table. Built from documents and not yet run on a remote.
+ *
  * The Harmony One alone, the One family's, arch 12: the Harmony 600, 650 and 700's is `families/harmony-600-650-700/empty.ts`.
  * Read only towards hardware: the result is pieces.
  */
@@ -120,6 +125,16 @@ export const EMPTY_ONE_REDRAW_CLASSES: readonly { name: string; screens: readonl
   },
   { name: 'help attempt', screens: ['help:attempt'] },
 ];
+
+/**
+ * **The Remote Assistant's screens at start, where a configuration of ours holds them**, `OneChoices.startupAssistant`:
+ * four of them start the sensitivity confirmations' timer and the Hide Question one of its own, a class the sixteen
+ * English compiles of skin 54 all hold, `oneemptywiring.test.ts`. By the keys `emptynumbering.ts` gives the five.
+ */
+export const ASSISTANT_REDRAW_SCREENS: Readonly<Record<string, readonly string[]>> = {
+  'sensitivity confirmations': ['assistant:Hidden', 'assistant:Welcome', 'assistant:Devices Off', 'assistant:Devices Off Again'],
+  'Hide Question': ['assistant:Hide Question'],
+};
 
 /**
  * The timer table of an empty One, by the wiring's names: `harvest_one_two_devices`' order by name, `show3` where it
@@ -247,6 +262,8 @@ const FROM_ANY = -2;
  */
 const VARIABLES: Readonly<Record<string, { first: number; max: number; stem?: string; transitions?: readonly [number, number, string][] }>> = {
   bootVar2: { first: 0, max: 1 }, bootVar3: { first: 0, max: 1 }, bootVar4: { first: 0, max: 3 }, bootVar5: { first: 0, max: 1 },
+  // The Remote Assistant's, the wiring's where its ladder tests it: 0 to 3 and first 0, as on every compile holding it.
+  assistantStep: { first: 0, max: 3 },
   keyLightsA: { first: 0, max: 3 }, keyLightsB: { first: 0, max: 1 },
   keyLight4: { first: 0, max: 1 }, keyLight5: { first: 0, max: 1 }, keyLight6: { first: 0, max: 1 }, keyLight7: { first: 0, max: 1 },
   buttonSound: { first: 0, max: 1, stem: 'ButtonSoundVolume' },
@@ -261,6 +278,14 @@ const VARIABLES: Readonly<Record<string, { first: number; max: number; stem?: st
 
 /** The value maps of an empty One, in index order: every role but the Remote Assistant's start up toggle. */
 export const EMPTY_ONE_VALUE_MAPS: readonly OneValueMapRole[] = ONE_VALUE_MAP_ROLES.filter((role) => role !== 'assistant');
+
+/**
+ * The value maps of a configuration of ours, in index order: `EMPTY_ONE_VALUE_MAPS`, and the Remote Assistant's toggle
+ * last where Options holds its row, so every other map keeps the index it has without it.
+ */
+export function emptyOneValueMaps(assistant: boolean): readonly OneValueMapRole[] {
+  return assistant ? [...EMPTY_ONE_VALUE_MAPS, 'assistant'] : EMPTY_ONE_VALUE_MAPS;
+}
 
 /**
  * The five value maps the wiring names are five of the fixed cases' roles, on all nineteen compiles:
@@ -296,6 +321,16 @@ export interface EmptyOneWiringOptions {
   screenSounds?: boolean;
   /** The level the start sends the touch panel, as `3F F5vv` carries it; none unless given, `OneChoices.screenSensitivity`. */
   screenSensitivity?: number;
+  /**
+   * The Remote Assistant, where the configuration holds it: Options' row turning it on and off, whose value map and
+   * two lists the fixed cases then hold, writing the assistant's variable, which the numbering puts right after the
+   * wiring's own, `emptynumbering.ts`; and with `startup` its welcome at start, the start's ladder entering the
+   * modes given, the leftover entry's binding that sets the variable 1 and the Hide Question's redraw timer, last in
+   * the table. None unless given.
+   */
+  assistant?: {
+    startup?: { welcome: number; devicesOff: number };
+  };
 }
 
 export interface EmptyOneWiring {
@@ -326,13 +361,20 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   for (const mode of EMPTY_ONE_MODES) {
     if (!Number.isInteger(options.modes[mode])) throw new WiringError(`no mode is given for ${mode}`);
   }
+  const startup = options.assistant?.startup;
   const settings: OneWiringSettings = {
-    startupAssistant: false, ladderCancelsTimers: false,
+    startupAssistant: startup !== undefined, ladderCancelsTimers: false,
     screenLight: options.screenLight ?? 10, screenLightAgain: options.screenLightAgain ?? 20,
     screenSounds: options.screenSounds ?? true,
     ...(options.screenSensitivity === undefined ? {} : { screenSensitivity: options.screenSensitivity }),
   };
-  const needs = oneWiringNeeds(settings, EMPTY_TIMERS);
+  // The Hide Question's class has a timer exactly where its screen is held, the table's last; its screen is
+  // `ASSISTANT_REDRAW_SCREENS`', as the four the sensitivity confirmations' class takes.
+  const classes = startup === undefined ? EMPTY_ONE_REDRAW_CLASSES : [...EMPTY_ONE_REDRAW_CLASSES, { name: 'Hide Question', screens: [] }];
+  const timers = startup === undefined ? EMPTY_TIMERS : [...EMPTY_TIMERS, `redraw${EMPTY_ONE_REDRAW_CLASSES.length}`];
+  const needs = oneWiringNeeds(settings, timers);
+  const assistant = options.assistant !== undefined;
+  const valueMapRoles = emptyOneValueMaps(assistant);
 
   // Lists: the front, the hour list, the wiring's in its own order, the fixed cases' four.
   const hourIndex = firstList + needs.frontLength;
@@ -340,12 +382,23 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   const caseLists = hourIndex + 1 + needs.lists.length;
   const page: [number, number] = [caseLists, caseLists + 1];
   const sound: [number, number] = [caseLists + 2, caseLists + 3];
-  const nextList = caseLists + 4;
+  // The Remote Assistant's toggle's two lists after the sound toggle's, where Options holds its row.
+  const toggle: [number, number] = [caseLists + 4, caseLists + 5];
+  const nextList = caseLists + (assistant ? 6 : 4);
 
   // Modes, by the wiring's names for them.
   const symbolModes: Record<string, EmptyOneMode> = { ...BLANK_SCREEN_SYMBOLS, ...OTHER_SCREEN_SYMBOLS };
   const modes: Record<string, number> = {};
+  // The two screens of the Remote Assistant the start's ladder enters, where the configuration holds them.
+  const ladderModes: Readonly<Record<string, number>> = startup === undefined
+    ? {}
+    : { assistantWelcome: startup.welcome, assistantDevicesOff: startup.devicesOff };
   for (const name of needs.modes) {
+    const ladder = ladderModes[name];
+    if (ladder !== undefined) {
+      modes[name] = ladder;
+      continue;
+    }
     const mode = symbolModes[name];
     if (mode === undefined) throw new WiringError(`the wiring enters ${name}, which an empty One does not number`);
     modes[name] = options.modes[mode];
@@ -359,9 +412,13 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
     return ONE_STATE_TABLES.firmwareVariables + k;
   };
   const variables: Record<string, number> = Object.fromEntries(needs.variables.map((name) => [name, variableIndex(name)]));
+  // The assistant's variable is the wiring's where its ladder tests it, and otherwise the numbering's, right after these.
+  const assistantVariable = variableNames.includes('assistantStep')
+    ? variableIndex('assistantStep')
+    : ONE_STATE_TABLES.firmwareVariables + variableNames.length;
 
-  // Value maps: the roles in `EMPTY_ONE_VALUE_MAPS`' order, the wiring's five among them.
-  const mapIndex = (role: OneValueMapRole): number => EMPTY_ONE_VALUE_MAPS.indexOf(role);
+  // Value maps: the roles in `emptyOneValueMaps`' order, the wiring's five among them.
+  const mapIndex = (role: OneValueMapRole): number => valueMapRoles.indexOf(role);
   const maps: Record<string, number> = Object.fromEntries(needs.maps.map((name) => {
     const role = WIRING_MAP_ROLES[name];
     if (role === undefined) throw new WiringError(`the wiring names a value map ${name} no role of the fixed cases is`);
@@ -374,18 +431,19 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   const programs = { redrawFirst: clockEntries.clock, redrawSecond: clockEntries.charging };
 
   const spec: OneWiringSpec = {
-    settings, front: firstList, timers: EMPTY_TIMERS, deviceTimers: [],
+    settings, front: firstList, timers, deviceTimers: [],
     lists: listIndex, modes, variables, maps, entries: { idle: IDLE_ENTRY }, programs,
   };
   const wiring = buildOneWiring(spec);
 
-  // The fixed cases: no Remote Assistant, nothing to switch off.
+  // The fixed cases: the Remote Assistant's toggle where Options holds its row, nothing to switch off.
   const caseSpec: OneCaseProgramsSpec = {
-    records: Object.fromEntries(EMPTY_ONE_VALUE_MAPS.map((role) => [role, mapIndex(role)])),
+    records: Object.fromEntries(valueMapRoles.map((role) => [role, mapIndex(role)])),
     location: variableIndex('location'), counter: variableIndex('counter'), idle: IDLE_VALUE,
     modes: { menu: options.modes['activity menu'], help: options.modes['help attempt'], deviceList: options.modes['idle device list'] },
     page: { lists: page },
     sound: { variable: variableIndex('buttonSound'), lists: sound },
+    ...(assistant ? { assistant: { variable: assistantVariable, lists: toggle } } : {}),
     allOff: { powers: [] },
   };
   const built = buildOneCasePrograms(caseSpec);
@@ -401,7 +459,7 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
     };
     return [name, out];
   });
-  const valueMaps = EMPTY_ONE_VALUE_MAPS.map((role): readonly [OneValueMapRole, ValueMapSpec] => {
+  const valueMaps = valueMapRoles.map((role): readonly [OneValueMapRole, ValueMapSpec] => {
     const cases = built.cases.get(role) ?? [];
     return [role, {
       cases: cases.flatMap((one) => (typeof one.key === 'number' ? [{ value: one.key, target: { to: one.piece, offset: 0 } }] : [])),
@@ -414,11 +472,13 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   const expected = nextList - firstList;
   if (lists.size !== expected) throw new WiringError(`the numbering holds ${lists.size} lists where it allocated ${expected}`);
 
-  // Each screen of a class to the timer the table gives the class.
+  // Each screen of a class to the timer the table gives the class, the Remote Assistant's four that start the
+  // sensitivity confirmations' timer among them where the configuration holds them.
   const redrawTimers = new Map<string, number>();
-  EMPTY_ONE_REDRAW_CLASSES.forEach((one, k) => {
-    const at = EMPTY_TIMERS.indexOf(`redraw${k}`);
-    for (const screen of one.screens) redrawTimers.set(screen, at);
+  classes.forEach((one, k) => {
+    const at = timers.indexOf(`redraw${k}`);
+    const also = startup === undefined ? [] : ASSISTANT_REDRAW_SCREENS[one.name] ?? [];
+    for (const screen of [...one.screens, ...also]) redrawTimers.set(screen, at);
   });
   return {
     spec, wiring, cases: { spec: caseSpec, built }, variables: variableSpecs, valueMaps,

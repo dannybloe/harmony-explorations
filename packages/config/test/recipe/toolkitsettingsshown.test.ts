@@ -72,10 +72,11 @@ const FOUR_SLOT = [
   },
 ];
 
-test('the Harmony One answers its seven settings, each with a label and a unit, and nothing left unknown', () => {
+test('the Harmony One answers its eight settings, each with a label and a unit, and nothing left unknown', () => {
   assert.deepEqual(shown('Harmony One'), [
     { name: 'GlowTime', label: 'Screen light', unit: SECONDS },
     { name: 'startupAssistant', label: 'Remote Assistant at start', unit: ON_OR_OFF },
+    { name: 'activityAssistant', label: 'Remote Assistant after an activity starts', unit: ON_OR_OFF },
     { name: 'welcomeTour', label: 'Welcome tour', unit: ON_OR_OFF },
     { name: 'screenSounds', label: 'Screen sounds', unit: ON_OR_OFF },
     {

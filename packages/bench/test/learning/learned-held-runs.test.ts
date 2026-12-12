@@ -114,6 +114,7 @@ import {
   text,
   walkedCodes,
   type LoggedFrame,
+  withRecordOf,
 } from '../harmony-600-650-700/runs650.ts';
 import { framesOfTrain } from '../../src/irmonitor.ts';
 import { Remote, type Key, type Send } from '../harmony-300-350/filemodel.ts';
@@ -524,8 +525,9 @@ for (const unit of UNITS) {
       const built = buildFromRecipe(JSON.parse(text(unit.document)), { builtAt: stamp });
       assert.equal(built.kind, 'configuration');
 
-      const bytes = (built as { bytes: Uint8Array }).bytes;
       const written = builtOf(unit.document);
+      // Outside our record, which carries the checksum of the document, filled with its whole key maps since.
+      const bytes = withRecordOf((built as { bytes: Uint8Array }).bytes, written);
 
       // The file the unit was given, byte for byte, but where a build now routes a Harmony 300's volume to the TV key's
       // device and that file to the receiver, `volumerouting.ts`: those entries alone, and no other byte apart.

@@ -102,13 +102,6 @@ export interface OneChoices extends CommonChoices {
    * colour is higher is taken, `inkOn`, so a person states no ink.
    */
   readonly darkInk: { readonly ink: string; readonly shadow: string };
-  /**
-   * The light ink a text on a page in a colour of its own may take, `#rrggbb`, and the shadow its letters are drawn
-   * with: the title and the words above the keys below the screen keep their own ink where it reads on the page's
-   * colour, and otherwise take this or `darkInk`, whichever reads better there, `pagecolours.ts`. White, the ink the
-   * screens' body text is drawn in, with the shadow the white sets of ours carry.
-   */
-  readonly lightInk: { readonly ink: string; readonly shadow: string };
   /** The grid square, in pixels, an icon a screen entry shows is drawn in: on the pad's box, and on a circle. */
   readonly entryIconGrid: { readonly onBox: number; readonly onCircle: number };
   /** The grid square, in pixels, an activity's icon is drawn in on its menu row and on its start up screen. */
@@ -136,17 +129,28 @@ export interface OneChoices extends CommonChoices {
    */
   readonly screenLightSeconds: number;
   /**
-   * Whether the remote shows the Remote Assistant's welcome, its "devices off" screen and the "Welcome!" screen when
-   * it starts, `withoutStartupAssistant`. Logitech's compiles show them, and since a write
-   * restarts the remote they come up after every write; off, a choice of ours.
+   * Whether the remote shows the Remote Assistant's welcome and its "devices off" screen when it starts, the setting
+   * `startupAssistant`. Logitech's compiles show them, and since a write restarts the remote they come up after every
+   * write; off, a choice of ours. On a configuration of ours on builds the start's ladder and the Assistant's five
+   * screens without the tour, and Options' row, `emptynumbering.ts`; on one of Logitech's it starts the variable at 0 or
+   * past the Assistant at 3, `withoutStartupAssistant`.
    */
   readonly startupAssistant: boolean;
   /**
-   * Whether the configuration keeps the welcome tour (eleven screens) and the Remote Assistant (five) at all. Off, a
-   * choice of ours, since a person reads the manual instead: the sixteen
+   * Whether the Remote Assistant asks after an activity starts, the setting `activityAssistant`: five screens per
+   * activity titled with its name, "The remote has now set up your system for this Activity." the first time after the
+   * welcome, then "If any devices are not set up correctly, press "Help" now." at every start until a person hides it,
+   * `activityassistant.ts`. Logitech's compiles hold it for every activity and switch it with the welcome at start, on
+   * the one variable; ours switches each on its own, and both keep Options' row that shows the Assistant again. Off,
+   * a choice of ours, as `startupAssistant`.
+   */
+  readonly activityAssistant: boolean;
+  /**
+   * Whether a setup composed onto one of Logitech's compiles keeps its welcome tour (eleven screens) and Remote Assistant
+   * (five) at all. Off, a choice of ours, since a person reads the manual instead: the sixteen
    * screens, the lists, hit pages and pictures only they reach are left out, and Options loses "Turn Remote Assistant
    * On" and "Tutorial", `withoutTourAndAssistant`. On, the configuration keeps Logitech's, and `startupAssistant`
-   * decides whether the assistant shows at start.
+   * decides whether the assistant shows at start. A configuration of ours holds no tour, which is not built.
    */
   readonly welcomeTour: boolean;
   /**
@@ -191,6 +195,7 @@ export const ONE_CHOICES: OneChoices = {
   deviceTitleFont: 9,
   screenLightSeconds: 10,
   startupAssistant: false,
+  activityAssistant: false,
   welcomeTour: false,
   screenSounds: true,
   screenSensitivity: 0,
@@ -217,7 +222,6 @@ export const ONE_CHOICES: OneChoices = {
   },
   colourCircle: { alone: 32, withIcon: 38, withLabel: 38, outline: { colour: '#ffffff', width: 1.5 } },
   darkInk: { ink: '#000000', shadow: '#5a5a5a' },
-  lightInk: { ink: '#ffffff', shadow: '#313431' },
   entryIconGrid: { onBox: 32, onCircle: 26 },
   activityIconGrid: { row: 32, startup: 40 },
   activityIcons: {

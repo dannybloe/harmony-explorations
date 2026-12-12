@@ -65,6 +65,7 @@ import { fourSlotDrawsName } from '../../../src/families/harmony-600-650-700/scr
 import type { Recipe } from '../../../src/recipe/recipe.ts';
 import { namer } from '../commandnames.ts';
 import { builtConfiguration } from '../../references/built.ts';
+import { withWholeMaps } from '../../references/shared.ts';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -105,7 +106,13 @@ const PLAYER_COMMANDS = [
 /** The amplifier: the volume keys, its power and two inputs. */
 const AMP_COMMANDS = ['VolumeUp', 'VolumeDown', 'Mute', 'PowerOn', 'PowerOff', 'Input1', 'Input2', '1', '2'];
 
+/** The made up document with every owner's whole map written, as the toolkit writes one when the owner is made. */
 function madeUpDocument(): Json {
+  // Written by hand as JSON, which the build and the toolkit read as a recipe.
+  return withWholeMaps(madeUpKeys() as Recipe);
+}
+
+function madeUpKeys(): Json {
   const h650Test = reference('h650-test');
   const record = (name: string): Json => structuredClone((h650Test.devices as Json[]).find((one) => one.name === name)!.definition.record);
   const player = { ...record('Kodi'), codeset: 'codesets/made/player.json', manufacturer: 'Made', model: 'Player', globalDeviceId: 1 };

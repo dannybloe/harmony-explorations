@@ -79,15 +79,16 @@ import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
   builtOf,
+  choicesOf,
   codesOfFrame,
   documentOf,
   framesOfStep as framesOfRunStep,
+  type LoggedFrame,
   loggedFrames,
   pressesOf,
   runOf,
   text,
   walkedCodes,
-  type LoggedFrame,
 } from './runs650.ts';
 import { documentCodes, namesOf } from '../irmonitor/documentcodes.ts';
 
@@ -224,11 +225,11 @@ test('the document gives the KPN\'s ChannelUp the learn\'s kept capture and devi
     assert.equal(before.devices[kpnAt]!.commands?.['ChannelUp'], undefined);
 
     // Device mode's Channel Up was given nothing in the document before, and states nothing now, so takes its default.
-    assert.deepEqual(before.devices[kpnAt]!.keys, [{
+    assert.deepEqual(choicesOf(before, 'devices', kpnAt), [{
       key: 'ChannelUp',
       action: { nothing: true },
     }]);
-    assert.equal(kpn.keys, undefined);
+    assert.equal(choicesOf(after, 'devices', kpnAt), undefined);
 
     const place = {
       owner: { device: kpn.id },

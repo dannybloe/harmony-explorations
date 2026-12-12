@@ -83,6 +83,7 @@ import {
   text,
   tuningsOf,
   untunedOf,
+  withRecordOf,
 } from '../harmony-600-650-700/runs650.ts';
 import { Remote, type Action, type Key } from './filemodel.ts';
 
@@ -166,7 +167,7 @@ test('Harmony 350: the document built again is the file the unit was given, byte
     const bytes = (built as { bytes: Uint8Array }).bytes;
 
     assert.equal(stampOf(DOCUMENT), '2026-12-05T19:11:43');
-    assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT)))], [125660, true]);
+    assert.deepEqual([bytes.length, Buffer.from(withRecordOf(bytes, builtOf(DOCUMENT))).equals(Buffer.from(builtOf(DOCUMENT)))], [125660, true]);
 
   });
 

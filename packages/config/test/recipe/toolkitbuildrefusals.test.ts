@@ -222,7 +222,7 @@ test('a removal on a Harmony 350 the build refuses is one the check lists, the f
   });
 });
 
-test('every removal on the Harmony Touch\'s test setup, each of its seven devices and five activities, is one the check passes and the build takes, and removing the LG TV leaves Watch TV without its mark and its Favorites opening screen', () => {
+test('every removal on the Harmony Touch\'s test setup, each of its seven devices and five activities, is one the check and the build judge alike, and removing the LG TV leaves Watch TV without its mark and its Favorites opening screen', () => {
   const document = recipe.open(written('touch-test'));
   const watchTv = document.activities[0]!;
   assert.deepEqual([watchTv.name, watchTv.favourites, watchTv.opensOn], ['Watch TV', true, 'Favorites']);
@@ -231,9 +231,15 @@ test('every removal on the Harmony Touch\'s test setup, each of its seven device
     ...document.activities.map((one) => ({ activity: one.id! })),
   ];
   assert.equal(removals.length, 12);
+  // A removal leaves each key that sent the device's commands doing nothing, so a key whose press did and whose held
+  // press sends another device's command is left with no press, which the Touch cannot carry: the check lists it in the
+  // build's words. Every other removal is one the check passes and the build takes.
+  const pressless = /is held or pressed twice and sends nothing on a press/;
   for (const what of removals) {
     const removed = recipe.remove(document, what).document;
-    assert.deepEqual(verdicts(removed), { errors: [], refusal: undefined }, JSON.stringify(what));
+    const verdict = verdicts(removed);
+    assert.ok(agree(verdict, Math.max(1, verdict.errors.length)), JSON.stringify(what));
+    assert.ok(verdict.errors.every((one) => pressless.test(one)), JSON.stringify(what));
     // Watch TV, where it is kept, keeps its mark and its opening screen while the LG TV still changes its channels.
     const after = removed.activities.find((one) => one.id === watchTv.id);
     if (after === undefined) continue;
@@ -250,8 +256,9 @@ test('every removal on the Harmony Touch\'s test setup, each of its seven device
     ...removed,
     activities: removed.activities.map((one, k) => (k === 0 ? { ...one, opensOn: 'Favorites' } : one)),
   };
+  // Beside the Tap the removal left with no press, which the check lists too.
   const refused = verdicts(stated);
-  assert.ok(agree(refused), JSON.stringify(refused));
+  assert.ok(agree(refused, 2), JSON.stringify(refused));
   assert.match(refused.refusal ?? '', /the activity Watch TV opens on Favorites, and no activity shows the favourite channels: only the activity the favourite channels belong to opens on them$/);
   withoutRule('Harmony Touch', /opens on Favorites/, () => {
     assert.equal(agree(verdicts(stated)), false);
@@ -1045,8 +1052,15 @@ test('favourite channels are listed and refused alike where the build writes non
  * at the favourites of the device it concerns.
  */
 function withFavourites(favourites: NonNullable<Recipe['favourites']>): Recipe {
-  // Of version 2, which a named channel is, as `recipe.open` makes every document it opens.
-  return { ...written('h350-test'), version: 2, favourites };
+  // Of version 2, which a named channel is, as `recipe.open` makes every document it opens. A device given favourite
+  // channels gives up its favourite keys in its own map, where they would go, as `recipe.setFavourites` takes them out,
+  // so what is judged is the channels alone.
+  const document = written('h350-test');
+  const given = new Set(favourites.map((one) => one.device));
+  const devices = document.devices.map((one) => (given.has(one.name)
+    ? { ...one, keys: (one.keys ?? []).filter((key) => !key.key.startsWith('Favorite')) }
+    : one));
+  return { ...document, devices, version: 2, favourites };
 }
 
 test('on the Harmony 350, favourite channels the build cannot send are listed and refused alike: a channel of 0, with a dot or past 65535, a device without every digit, a television whose own map lays its Home on the fifth favourite key, and a second device', () => {
@@ -1084,16 +1098,26 @@ test('on the Harmony 350, favourite channels the build cannot send are listed an
 
 /**
  * The Harmony 350's reference as a document for the Harmony 300, the European printing, skin 79, the name the
- * registry gives that skin: the same devices on the same keys and the same favourite channels.
+ * registry gives that skin: the same devices on the same keys and the same favourite channels, and each device's own
+ * map without the keys the 300 lacks.
  */
 function forHarmony300(json: Recipe): Recipe {
+
+  // The keys the European printing has; a key of the 350's alone, its fifth favourite key and its DVR key among them,
+  // is taken out of every map, as moving a document to another model leaves out a key that model lacks.
+  const model = {
+    name: 'Harmony 300',
+    skin: 79,
+  };
+  const words = new Set(recipe.keyNames(recipe.create(model)).map((one) => one.key));
+  const devices = json.devices.map((one) => ({ ...one, keys: (one.keys ?? []).filter((key) => words.has(key.key)) }));
+
   return {
     ...json,
-    model: {
-      name: 'Harmony 300',
-      skin: 79,
-    },
+    model,
+    devices,
   };
+
 }
 
 /** `document` with the devices named removed one after another, as a person removes them. */

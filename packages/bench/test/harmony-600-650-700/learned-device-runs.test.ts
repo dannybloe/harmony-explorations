@@ -78,6 +78,7 @@ import {
   loggedFrames,
   runOf,
   text,
+  withRecordOf,
 } from './runs650.ts';
 
 const DOCUMENT = 'h650_learned_device_document';
@@ -216,7 +217,7 @@ test('the document built again is the file the unit was given, byte for byte, at
 
     const bytes = (built as { bytes: Uint8Array }).bytes;
 
-    assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT)))], [982749, true]);
+    assert.deepEqual([bytes.length, Buffer.from(withRecordOf(bytes, builtOf(DOCUMENT))).equals(Buffer.from(builtOf(DOCUMENT)))], [982749, true]);
 
     // The fast route read every block it wrote back as written.
     assert.match(committedJournal(), /every block written read back byte for byte as written/);

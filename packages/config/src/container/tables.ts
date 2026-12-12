@@ -243,6 +243,64 @@ export function numberSenderTable(records: readonly ContainerPiece[]): Container
   return { bytes, refs, owner: 'slot-16-table' };
 }
 
+/**
+ * The band of `0x1F` that hands the accumulator to a number sender, the operand's low byte naming the record:
+ * `1F F3rr`. Read on the Harmony 880 and 885 images, `reference/config-format/state.md` "Base slot 16", and what every
+ * favourite channel sent as a number in Logitech's compiles of a Harmony One, a Harmony 650 and a Harmony 300 and 350
+ * runs after loading its number, `7A n`.
+ */
+export const NUMBER_SENDER_BAND = 0xf3;
+
+/** One number sender record as a builder states it, the fields `NumberSender` reads. */
+export interface NumberSenderSpec {
+  readonly flags: number;
+  /** The minimum digit count, a floor the conversion raises to the digits a value needs. */
+  readonly digits: number;
+  /** Queued after the last digit; absent is the NULL instruction. */
+  readonly epilogue?: Instruction;
+  /** The ten instructions of a digit table, by digit. The record names three tables, each a copy of these. */
+  readonly table: readonly Instruction[];
+}
+
+/**
+ * **A number sender record and its three digit tables, as pieces**, the encoder beside `numberSenders`: the record's
+ * fields as `NumberSender` reads them, base, prologue and prefix zero, and its three table pointers references to three
+ * tables of the same ten instructions. Every record in Logitech's compiles read holds its base, prologue and prefix
+ * zero and three identical tables at three addresses, on the Harmony One and the Harmony 650 alike, so the encoder
+ * writes no other shape. The tables come first, in the order the record names them, which is the order a compile parks
+ * them in, then the record; a caller places them in the body and names the record in base slot 16's table,
+ * `numberSenderTable`.
+ */
+export function numberSenderPieces(spec: NumberSenderSpec): { tables: ContainerPiece[]; record: ContainerPiece } {
+
+  if (spec.table.length !== NUMBER_SENDER_DIGITS) {
+    throw new RangeError(`a digit table holds ${NUMBER_SENDER_DIGITS} instructions, not ${spec.table.length}`);
+  }
+
+  // Each instruction as the reader takes it, the operand's two bytes then the opcode.
+  const instruction = (bytes: Uint8Array, at: number, one: Instruction | undefined): void => {
+    if (one === undefined) return;
+    bytes[at] = one.operand & 0xff;
+    bytes[at + 1] = (one.operand >> 8) & 0xff;
+    bytes[at + 2] = one.opcode & 0xff;
+  };
+
+  const tables = NUMBER_SENDER_DIGIT_TABLES.map((): ContainerPiece => {
+    const bytes = new Uint8Array(NUMBER_SENDER_TABLE_LENGTH);
+    spec.table.forEach((one, d) => instruction(bytes, POINTER_SIZE * d, one));
+    return { bytes, refs: [], owner: 'slot-16-digits' };
+  });
+
+  const bytes = new Uint8Array(NUMBER_SENDER_RECORD_LENGTH);
+  bytes[0] = spec.flags & 0xff;
+  bytes[4] = spec.digits & 0xff;
+  instruction(bytes, 8, spec.epilogue);
+  const refs: PieceRef[] = NUMBER_SENDER_DIGIT_TABLES.map((at, k) => ({ at, to: tables[k]!, offset: 0 }));
+
+  return { tables, record: { bytes, refs, owner: 'slot-16-record' } };
+
+}
+
 export interface ParameterGroup {
   address: number;
   values: number[];

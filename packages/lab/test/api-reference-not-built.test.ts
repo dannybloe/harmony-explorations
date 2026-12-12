@@ -239,8 +239,13 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
       + 'composed onto, whose records are carried over rather than built; that device\'s power, inputs, states, delays '
       + 'and repeat count, which are composed with a device; that device\'s own screen, whose pages are '
       + 'carried over rather than laid out; and an activity\'s extra steps on a family '
-      + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none; and '
-      + 'that device\'s input sent every time, which is built with a composed device\'s states',
+      + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none; '
+      + 'that device\'s input sent every time, which is built with a composed device\'s states; a command taken away '
+      + 'from that device; and the power order of an activity the setup keeps, whose start is carried over',
+  },
+  [keyOf('packages/config/src/shared/setup.ts', 'composeSetupActivity')]: {
+    names: ['buildFromRecipe'],
+    why: 'an activity\'s power order on a compiled family whose start switches its devices on in no order a document states',
   },
   [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
     names: ['buildFromRecipe'],
@@ -421,19 +426,24 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   // sent every time on a Harmony 300 or 350 device whose input sets its states, and the one of a label of a sequence's
   // own on a screen's entry, in the reader of a screen's or a subscreen's entries that setScreen, addSubscreen and
   // setSubscreen share. A page of entries stated on a screen is no site: it is a subscreen, which the toolkit takes.
-  assert.equal(sites.length, 40);
+  // Six more since: the composer's of a command taken away from a device the setup keeps and of the power order of an
+  // activity it keeps, the one of an activity's power order on a family whose start places none, the second of the
+  // screen an activity opens on, a screen the model's maps name and its build does not open on, the one of a
+  // language whose words the build has not, in setLanguage, and the one of a model whose family works out no key, in
+  // resetKeys.
+  assert.equal(sites.length, 46);
   assert.deepEqual(direct, [
-    'recipe.setFavourites', 'recipe.setKey',
+    'recipe.resetKeys', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
     'recipe.setLook', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 16);
-  // Every name a stranger reads "Not built yet" under: the six with a site of their own and the sixteen more only a
-  // row reaches, the build, the takeover's beginning and fourteen of the toolkit's, setActivity among them since each
+  assert.equal(Object.keys(BENEATH).length, 17);
+  // Every name a stranger reads "Not built yet" under: the eight with a site of their own and the fifteen more only a
+  // row reaches, the build, the takeover's beginning and thirteen of the toolkit's, setActivity among them since each
   // of its refusals sits in a function it calls, and setScreen, addSubscreen and setSubscreen since theirs does.
   assert.deepEqual(claiming, [
     'beginTakeover', 'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.addSubscreen',
-    'recipe.check', 'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
+    'recipe.check', 'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.resetKeys', 'recipe.screen',
     'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.setSubscreen', 'recipe.settings',
     'syncDocument',

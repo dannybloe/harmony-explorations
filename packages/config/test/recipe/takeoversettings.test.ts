@@ -106,7 +106,7 @@ test('the control: a screen light stated at its default is read back as the defa
 
 });
 
-test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the tour kept, the sounds on at start, no sensitivity sent and a twelve hour clock but on the European two', needing(skipWithoutLab()), () => {
+test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the Assistant after an activity starts on wherever an activity and the Assistant are held, the tour kept, the sounds on at start, no sensitivity sent and a twelve hour clock but on the European two', needing(skipWithoutLab()), () => {
 
   const names = [...new Set([...ONE_FAMILY.full, ...ONE_SKIN_54_FAMILY.full])];
   assert.equal(names.length, 19);
@@ -114,6 +114,8 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
   const read = names.map((name) => [name, oneConfigurationSettings(parse(payloadOf(require_(name))))] as const);
   const unlike = read.filter(([, settings]) => settings['GlowTime'] !== 10
     || settings['startupAssistant'] !== true
+    // Left out on the four compiles that hold no activity, which ask nothing after one starts.
+    || settings['activityAssistant'] === false
     || settings['welcomeTour'] !== true
     || settings['screenSounds'] !== true
     || settings['screenSensitivity'] !== 0
@@ -122,13 +124,13 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
   // The Dutch compile reads whole: its Hour picker is found by the screens' structure, since it has no English title
   // to be found by.
   assert.deepEqual(unlike, [
-    ['one_config', { GlowTime: 10, startupAssistant: false, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
-    ['one_config_unprogrammed', { GlowTime: 10, startupAssistant: true, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
+    ['one_config', { GlowTime: 10, startupAssistant: false, activityAssistant: false, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
+    ['one_config_unprogrammed', { GlowTime: 10, startupAssistant: true, activityAssistant: true, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
   ]);
 
 });
 
-test('a takeover of Logitech\'s compile states no setting and reports the Assistant at start and the tour, which a build from a document does not write yet', needing(skipUnless('harvest_one_two_devices')), () => {
+test('a takeover of Logitech\'s compile states the Assistant at start, which a build from a document writes, and reports the tour, which it does not write yet', needing(skipUnless('harvest_one_two_devices')), () => {
 
   const { takeover, finished } = takenOver(payloadOf(load('harvest_one_two_devices')!));
 
@@ -140,9 +142,9 @@ test('a takeover of Logitech\'s compile states no setting and reports the Assist
     screenSensitivity: 0,
     TwelveHourClock: true,
   });
-  assert.equal(finished.document.settings, undefined);
+  // No activity, so the check after one starts is not read and not stated.
+  assert.deepEqual(finished.document.settings, { startupAssistant: true });
   assert.deepEqual(finished.left.filter((one) => one.left === 'setting-not-stated'), [
-    { left: 'setting-not-stated', setting: 'startupAssistant' },
     { left: 'setting-not-stated', setting: 'welcomeTour' },
   ]);
 

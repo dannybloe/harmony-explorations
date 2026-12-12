@@ -276,8 +276,8 @@ const noDeviceNote = (name: string): string => `activity ${name} uses no device 
 
 function noDeviceBuildsAsRemoved(names: readonly string[]): void {
   for (const name of names) {
-    // The last activity's own sequences go first, the One's and 650's Radio among them: a sequence sending to a device
-    // keeps the activity using it, so setActivity refuses to take its devices away while one does.
+    // The last activity's own sequences go first, the One's and 650's Radio among them, so the activity emptied below
+    // holds nothing of its own beside what the removal takes with it.
     let document = builtThreeTimes(name);
     const last = document.activities.at(-1)!;
     for (const one of recipe.sequences(document).filter((each) => each.activity === last.id)) {
@@ -341,10 +341,11 @@ test('on a Harmony 350 the limit counts only the activities that take part, so o
 
 test('an activity that loses its last device is kept, and the change says a build and a sync now leave it out', () => {
   // Through setActivity on a Harmony One: an effect at the activity, after the roles and presses it changed. Plasma
-  // kijken's Radio sequence goes first, with its screen entry: a sequence sending to a device keeps the activity using
-  // it, so setActivity refuses to take the device away while one does.
+  // kijken's Radio sequence goes first, with its screen entry, so the effects below are the activity's alone: on the
+  // One a sequence may send to any device of the document, so it no longer keeps the activity using the KPN, and
+  // emptying the activity with the sequence still there is taken too.
   const radio = recipe.sequences(reference('one-test')).find((one) => one.name === 'Radio')!.id;
-  assert.throws(() => recipe.setActivity(reference('one-test'), 'a5', { devices: [] }), /sequence Radio still sends to KPN/);
+  assert.equal(recipe.setActivity(reference('one-test'), 'a5', { devices: [] }).document.activities[4]!.devices.length, 0);
   const one = recipe.remove(reference('one-test'), { sequence: radio }).document;
   const emptied = kept(one, () => recipe.setActivity(one, 'a5', { devices: [] }));
   assert.deepEqual(emptied.effects.at(-1), { place: { kind: 'activity', activity: 'a5' }, effect: 'changed', message: noDeviceNow('Plasma kijken') });
@@ -428,23 +429,25 @@ test('on the Harmony One and the Harmony Touch removing a device marks every act
     assert.deepEqual(recipe.activities(removed.document).map((one) => one.attention.length), document.activities.map((one) => ((users as readonly string[]).includes(one.id!) ? 1 : 0)), model);
   }
   const touch = reference('touch-test');
-  // Presses beside the removed device's own commands. The LG TV: Watch TV's held Tap sent the receiver's Mute and sends
-  // nothing now, among 40 presses that changed there; two activities that used it and whose keys did not change are
-  // marked with none.
+  // The presses that sent the removed device's commands, and no other: a key keeps what it was given. The LG TV: Watch
+  // TV's Tap sent its Play and sends nothing now, among 39 presses that changed there, while the held Tap keeps the
+  // receiver's Mute; two activities that used it and whose keys sent none of its commands are marked with none.
   const tv = marks(recipe.remove(touch, { device: 'd1' }).document);
   assert.deepEqual(Object.keys(tv), ['a1', 'a2', 'a4', 'a5']);
-  assert.equal(tv.a1!.length, 1 + 40);
-  assert.ok(tv.a1!.includes('Tap held: Denon AV Receiver Mute -> nothing'));
+  assert.equal(tv.a1!.length, 1 + 39);
+  assert.ok(tv.a1!.includes('Tap short: LG TV Play -> nothing'));
+  assert.equal(tv.a1!.some((one) => one.startsWith('Tap held')), false);
   assert.deepEqual([tv.a2, tv.a5], [['device-removed LG TV'], ['device-removed LG TV']]);
   assert.deepEqual(tv.a4!.slice(1), ['VolumeDown short: LG TV VolumeDown -> nothing', 'VolumeMute short: LG TV Mute -> nothing', 'VolumeUp short: LG TV VolumeUp -> nothing', 'NumberPlus short: LG TV . -> nothing']);
-  // The Blu-ray: Watch a Blu-ray's short Yellow ran a sequence that goes with it, among 34.
+  // The Blu-ray: Watch a Blu-ray's short Yellow ran a sequence that goes with it, among 33.
   const disc = marks(recipe.remove(touch, { device: 'd3' }).document);
-  assert.equal(disc.a2!.length, 1 + 34);
+  assert.equal(disc.a2!.length, 1 + 33);
   assert.ok(disc.a2!.includes('Yellow short: sequence Test Sequence -> nothing'));
-  // The KPN: Switch Box's NumberPlus, which sent the LG TV's dot, among 35.
+  // The KPN: Switch Box's Yellow, which sent the KPN's, among 34; its NumberPlus sends the LG TV's dot as before.
   const box = marks(recipe.remove(touch, { device: 'd5' }).document);
-  assert.equal(box.a4!.length, 1 + 35);
-  assert.ok(box.a4!.includes('NumberPlus short: LG TV . -> nothing'));
+  assert.equal(box.a4!.length, 1 + 34);
+  assert.ok(box.a4!.includes('Yellow short: KPN Yellow -> nothing'));
+  assert.equal(box.a4!.some((one) => one.startsWith('NumberPlus')), false);
   // The pass through Switch: Switch Box used it and no key changed, so it is marked with an empty list.
   const quiet = recipe.remove(touch, { device: 'd7' });
   assert.deepEqual(marks(quiet.document), { a4: ['device-removed Switch'] });
@@ -488,7 +491,7 @@ test('on a Harmony 600, 650, 665 and 700 removing a device marks every activity 
   assert.deepEqual(Object.keys(marks(recipe.remove(document, { device: 'd6' }).document)), ['a4']);
 });
 
-test('on the Harmony One and the Harmony Touch setActivity sets no mark and reports every press it changed as an effect at the key', () => {
+test('on the Harmony One and the Harmony Touch setActivity sets no mark and moves no key, and a reset reports every press it changes as an effect at the key', () => {
   const keyEffects = (change: Change): string[] => change.effects.filter((one) => one.place.kind === 'key').map((one) => one.message);
   for (const [model, document, activity, receiver, keeper, keys] of [
     ['Harmony Touch', reference('touch-test'), 0, 'Denon AV Receiver', 'LG TV', TOUCH_VOLUME],
@@ -500,23 +503,34 @@ test('on the Harmony One and the Harmony Touch setActivity sets no mark and repo
       const [press, rest] = one.split(': ');
       return `activity ${now.name}'s ${press!.replace(' short', '')} sent ${rest!.split(' -> ')[0]!.replace(`${receiver} `, `${receiver}'s `)} and sends ${to === 'nothing' ? 'nothing' : `${to}'s ${rest!.split(' -> ')[0]!.slice(receiver.length + 1)}`} now`;
     });
-    // Dropped: the role, then each press; no mark.
+    // The presses a reset of the activity's keys changes, as its effects say them, but those a reset of the reference
+    // changes too, a person's own choice there, the Touch's held Menu.
+    const own = new Set(keyEffects(recipe.resetKeys(document, { activity: now.id! })));
+    const resetSays = (changed: Change): string[] => keyEffects(recipe.resetKeys(changed.document, { activity: now.id! }))
+      .filter((one) => !own.has(one));
+    // Dropped: the role and no press, the keys as they were; no mark. Reset, the volume presses send nothing.
     const dropped = kept(document, () => recipe.setActivity(document, now.id!, { devices: devicesOf(document, activity).filter((one) => one.device !== receiverId) }));
     assert.equal(dropped.document.activities.some((one) => one.attention !== undefined), false, model);
-    assert.deepEqual(dropped.effects[0]!.place, { kind: 'role', activity: now.id, role: 'Volume' }, model);
-    assert.deepEqual(keyEffects(dropped), said('nothing'), model);
-    // Kept with no role: the same presses, and still no mark.
+    assert.deepEqual(dropped.effects.map((one) => one.place), [{ kind: 'role', activity: now.id, role: 'Volume' }], model);
+    assert.deepEqual(dropped.document.activities[activity]!.keys, now.keys, model);
+    assert.deepEqual(resetSays(dropped), said('nothing'), model);
+    // Kept with no role: no press either, and still no mark; reset, the same presses.
     const idle = kept(document, () => recipe.setActivity(document, now.id!, { devices: devicesOf(document, activity, { [receiver]: [] }) }));
-    assert.deepEqual(keyEffects(idle), said('nothing'), model);
+    assert.deepEqual(keyEffects(idle), [], model);
     assert.equal(idle.document.activities.some((one) => one.attention !== undefined), false, model);
-    // With the volume given to the device that stays, every press sends its command instead.
+    assert.deepEqual(resetSays(idle), said('nothing'), model);
+    // With the volume given to the device that stays, no press moves, and reset, every press sends its command instead.
     const taken = devicesOf(document, activity, { [keeper]: [...now.devices.find((one) => one.device === keeper)!.roles, 'Volume'] })
       .filter((one) => one.device !== receiverId);
-    assert.deepEqual(keyEffects(recipe.setActivity(document, now.id!, { devices: taken })), said(keeper), model);
+    const given = recipe.setActivity(document, now.id!, { devices: taken });
+    assert.deepEqual(keyEffects(given), [], model);
+    assert.deepEqual(resetSays(given), said(keeper), model);
   }
-  // The control: keeping every device as it was changes no press.
+  // The control: keeping every device as it was changes no press, and a reset of a map as worked out changes none.
   const document = reference('touch-test');
   assert.deepEqual(recipe.setActivity(document, 'a1', { devices: devicesOf(document, 0) }).effects, []);
+  const worked = recipe.resetKeys(document, { activity: 'a1' }).document;
+  assert.deepEqual(recipe.resetKeys(worked, { activity: 'a1' }).effects, []);
 });
 
 test('a mark is set and cleared by hand, follows a rename only where a key now names a device that is there, and changes no build', () => {
@@ -545,20 +559,20 @@ test('a mark is set and cleared by hand, follows a rename only where a key now n
     assert.deepEqual([error.reason, error.place, error.message], ['invalid', { kind: 'attention', activity: 'a1' }, 'the reason activity TV kijken needs attention says nothing']);
     return true;
   });
-  // A rename. Watch TV's Info chosen to send the receiver's Mute, then the receiver removed: Info goes back to the LG
-  // TV's own Info. Another device then given the receiver's name and renamed again leaves the mark's device and what
-  // Info did as they were, a device that is gone; renaming the LG TV follows into what Info does now.
+  // A rename. Watch TV's Info chosen to send the receiver's Mute, then the receiver removed: Info sends nothing now, as
+  // every key that sent the receiver's commands, so no key of the mark names a device that is there. Another device
+  // then given the receiver's name and renamed again leaves the mark's device and what Info did as they were, a device
+  // that is gone; renaming the LG TV changes nothing of the mark either.
   const touch = reference('touch-test');
   const chosen = recipe.setKey(touch, { owner: { activity: 'a1' }, key: 'Info' }, { device: 'd2', command: 'Mute' }).document;
   const removed = recipe.remove(chosen, { device: 'd2' }).document;
   const info = (document: Recipe): string => pressed(document.activities[0]!.attention![0]!.keys!.find((one) => one.key === 'Info')! as Json);
-  assert.equal(info(removed), 'Info short: Denon AV Receiver Mute -> LG TV Info');
+  assert.equal(info(removed), 'Info short: Denon AV Receiver Mute -> nothing');
   const borrowed = recipe.setDevice(recipe.setDevice(removed, 'd6', { name: 'Denon AV Receiver' }).document, 'd6', { name: 'Game Console' }).document;
   assert.equal(borrowed.activities[0]!.attention![0]!.device, 'Denon AV Receiver');
-  assert.equal(info(borrowed), 'Info short: Denon AV Receiver Mute -> LG TV Info');
+  assert.equal(info(borrowed), 'Info short: Denon AV Receiver Mute -> nothing');
   const renamed = recipe.setDevice(borrowed, 'd1', { name: 'Television' }).document;
-  assert.equal(info(renamed), 'Info short: Denon AV Receiver Mute -> Television Info');
-  assert.equal(renamed.activities[0]!.attention![0]!.message, removed.activities[0]!.attention![0]!.message);
+  assert.deepEqual(renamed.activities[0]!.attention, borrowed.activities[0]!.attention);
 });
 
 test('the reader holds an activity\'s switch and its mark to their form', () => {

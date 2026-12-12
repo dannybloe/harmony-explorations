@@ -195,7 +195,9 @@ test('a hold on a command a screen entry, an activity\'s key, a sequence or an a
     // Test 1's document with one other place added, each in turn.
     ['activity Watch a Blu-ray\'s key Red sends it', withoutScreen('Blu-ray', (document) => {
       holding('Blu-ray', 'PowerOff')(document);
-      activityOf(document, 'Watch a Blu-ray').keys.push({ key: 'Red', action: blu('PowerOff') });
+      // The press replaced where the activity's whole map states it, since a key is stated once.
+      const activity = activityOf(document, 'Watch a Blu-ray');
+      activity.keys = [...activity.keys.filter((one: Json) => !(one.key === 'Red' && one.press === undefined)), { key: 'Red', action: blu('PowerOff') }];
     })],
     ['activity Watch a Blu-ray\'s sequence Test Sequence sends it', withoutScreen('Blu-ray', (document) => {
       holding('Blu-ray', 'PowerOff')(document);

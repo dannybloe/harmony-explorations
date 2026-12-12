@@ -155,6 +155,12 @@ export interface OneWords {
   readonly assistantHidden: readonly string[];
   readonly assistantWelcome: readonly string[];
   readonly assistantDevicesOff: readonly string[];
+  /**
+   * The Remote Assistant's check after an activity starts, its five screens titled with the activity's name: what the
+   * first start of an activity after the welcome says, and what every start says before Help is offered.
+   */
+  readonly assistantSetUp: readonly string[];
+  readonly assistantHelpNow: readonly string[];
 }
 
 /**

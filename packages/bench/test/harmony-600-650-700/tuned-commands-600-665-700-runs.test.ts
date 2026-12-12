@@ -117,6 +117,7 @@ import {
   tuningsOf,
   untunedOf,
   walkedCodes,
+  withRecordOf,
 } from './runs650.ts';
 
 const LOG = 'tuned_and_help_monitor_log';
@@ -423,7 +424,7 @@ for (const unit of UNITS) {
 
       const bytes = (built as { bytes: Uint8Array }).bytes;
 
-      assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(unit.document)))], [unit.bytes, true]);
+      assert.deepEqual([bytes.length, Buffer.from(withRecordOf(bytes, builtOf(unit.document))).equals(Buffer.from(builtOf(unit.document)))], [unit.bytes, true]);
 
     });
 

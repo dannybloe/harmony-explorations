@@ -58,8 +58,15 @@ export function oneStartupVariables(c: Container): OneStartupVariables {
     const next = test.slice(1).find((one) => one.opcode === CALL)?.operand;
     return { variable: test[0].operand & 0xff, next };
   };
+  // A rung at 1 that a comparison's arm calls is the middle of a longer ladder, the check after an activity starts,
+  // whose first rung loads 0, `activityassistant.ts`: on Logitech's compiles and ours alike it holds the same three
+  // rungs, so the start's ladder is told from it by nothing calling its first rung from a comparison.
+  const calledByTest = new Set(lists.flatMap((list) => (list[0]?.opcode === CONDITION
+    ? list.slice(1).filter((one) => one.opcode === CALL).map((one) => one.operand)
+    : [])));
   const assistants = new Set<number>();
   lists.forEach((_, at) => {
+    if (calledByTest.has(at)) return;
     const one = rung(at, 1);
     const two = one?.next === undefined ? undefined : rung(one.next, 2);
     const three = two?.next === undefined ? undefined : rung(two.next, 3);

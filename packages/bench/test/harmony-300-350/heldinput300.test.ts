@@ -76,6 +76,7 @@ import * as lab from '@freeharmony-sdk/lab';
 import { sameFrame } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
 import { codesOf, documentCodes, namesOf, type DefinedDocument } from '../irmonitor/documentcodes.ts';
+import { withRecordOf } from '../harmony-600-650-700/runs650.ts';
 import { Remote, type Key, type Send } from './filemodel.ts';
 import { AS_STATED, sendsOf, type HeardSend } from './sends300.ts';
 import { bytesApart, keyMapDifferences, volumeRerouted } from './volumerouting.ts';
@@ -157,7 +158,8 @@ test('the document built again is the file the sync wrote, at the moment its jou
   const built = buildFromRecipe(JSON.parse(text(DOCUMENT)), { builtAt: stamp });
   assert.equal(built.kind, 'configuration');
 
-  const ours = parse((built as { bytes: Uint8Array }).bytes);
+  // Outside our record, which carries the checksum of the document, filled with its whole key maps since.
+  const ours = parse(withRecordOf((built as { bytes: Uint8Array }).bytes, written()));
   const theirs = parse(written());
   assert.deepEqual([ours.blob.length, theirs.blob.length], [theirs.blob.length, theirs.blob.length]);
 
