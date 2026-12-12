@@ -93,6 +93,12 @@ export const SCAN_SOURCES = {
   // confirmed in a second pass, `MEASURED` in `tests/harmony_880_885/test_harmony_880pro_keys.py`.
   't-880pro-keys-u': "read by the key page on a contributor's unit, each key asked by name and confirmed in a "
     + 'second pass',
+  // Off, Activities and Help of the Harmony One, pressed on the spare unit running configurations of ours: the
+  // code is the only one that, in the build the run used, reaches what the remote did (Off the entry that runs
+  // All Off, Activities the activity menu, Help each activity's help screen), read in the run's record against
+  // the built file.
+  't-one-runs-u': 'seen on the spare remote pressing the key in a run on a configuration of ours, its code the '
+    + 'only one that, in that build, reaches what the remote did',
 } as const;
 /** Where a key's scan code was read, a key of `SCAN_SOURCES`. */
 export type ScanSource = keyof typeof SCAN_SOURCES;
@@ -115,6 +121,7 @@ export const SCAN_SOURCE_NAMES: Readonly<Record<ScanSource, string>> = {
   't-880-keys-c': "Logitech's compiles for the model",
   't-880-keys-u': 'read by the key page on a remote',
   't-880pro-keys-u': 'read by the key page on an 880 Pro',
+  't-one-runs-u': 'seen in a run on a test build',
 };
 
 /**

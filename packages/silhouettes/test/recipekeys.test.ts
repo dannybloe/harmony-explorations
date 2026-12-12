@@ -111,9 +111,10 @@ test('the Harmony One family\'s 37 words for its keys are the drawing\'s: 36 at 
   assert.deepEqual(found.drawnWithoutScan, ['Enter']);
   assert.deepEqual(found.notDrawn, []);
   assert.deepEqual(found.differs, []);
-  // Every keypad key the drawing gives a scan is one the family offers: the drawing has 36 such keys, all of them.
-  assert.deepEqual(found.notOffered, []);
-  assert.equal(ONE.keys.filter((key) => key.kind === 'keypad' && key.scan !== undefined).length, 36);
+  // Every keypad key the drawing gives a scan is one the family offers, bar the three seen in runs on the spare
+  // remote, Off, Activities and Help, which the family offers no word for: the drawing has 39 such keys.
+  assert.deepEqual(found.notOffered, ['Off', 'Activities', 'Help']);
+  assert.equal(ONE.keys.filter((key) => key.kind === 'keypad' && key.scan !== undefined).length, 39);
   // The scan the family gives Enter is the one keypad scan of 1 to 40 the drawing gives no key and the family binds.
   assert.equal(scanOf('Enter'), 13);
   assert.equal(keyOfScan(ONE, 13), undefined);

@@ -10,7 +10,7 @@ words read off a photograph.
 ## Every key on the drawing
 
 <!-- generated:keys -->
-44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 38 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
+44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 41 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 3 seen on the spare remote pressing the key in a run on a configuration of ours, its code the only one that, in that build, reaches what the remote did; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
 
 | key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
 |---|---|---|---|---|---|---|
@@ -46,14 +46,14 @@ words read off a photograph.
 | `Pause` | keypad | catalogue | 31 (0x1F) | Logitech's button maps |  |  |
 | `Number2` | keypad | catalogue | 32 (0x20) | Logitech's button maps |  | 2, abc |
 | `DirectionRight` | keypad | catalogue | 33 (0x21) | Logitech's button maps |  |  |
+| `Activities` | keypad | printed | 34 (0x22) | seen in a run on a test build |  | Activities |
 | `PrevChannel` | keypad | catalogue | 35 (0x23) | Logitech's button maps |  |  |
 | `UpArrow` | keypad | catalogue | 36 (0x24) | the devices' own maps |  |  |
+| `Off` | keypad | printed | 37 (0x25) | seen in a run on a test build |  | Off |
+| `Help` | keypad | printed | 38 (0x26) | seen in a run on a test build |  | Help |
 | `Number7` | keypad | catalogue | 39 (0x27) | Logitech's button maps |  | 7, pqrs |
 | `Menu` | keypad | catalogue | 40 (0x28) | Logitech's button maps |  | Menu |
-| `Activities` | keypad | printed | not measured |  |  | Activities |
 | `Enter` | keypad | printed | not measured |  |  | E, enter |
-| `Help` | keypad | printed | not measured |  |  | Help |
-| `Off` | keypad | printed | not measured |  |  | Off |
 | `ScreenPrev` | touch | printed | 46 (0x2E) | the touch hit map |  |  |
 | `ScreenNext` | touch | printed | 47 (0x2F) | the touch hit map |  |  |
 | `SoftLeft` | touch | printed | not measured |  | 1 |  |
@@ -74,13 +74,11 @@ Generated from `packages/silhouettes/src/models/one.ts` by `make remote-referenc
   key and runs nothing, `00 00 00`, sends nothing, in an activity's map and in a device's own. The entry is
   [modes and keys](../../config-format/modes-and-keys.md)'s.
 * **Off held while the battery goes in enters safe mode**, announced in about five seconds;
-  [firmware.md](firmware.md). **So Off is inferred to be scan code 37**, `0x25`: safe mode stays at power
-  on for three codes only, 37, 28 and 30, and 28 is OK and 30 Play in the table above, both of which enter
-  it too. In the 3.4 safe mode, internal page `0xFE` from `+0x1000`, the switch at `0x6400` after the scan at
-  `0x63F6` keeps safe mode for codes `0x25`, `0x1C` and `0x1E` and goes on to the application check for any
-  other, and its scan computes the same code as the application's. The inference rests on that reading and
-  on Off entering safe mode together; no key press was decoded to 37, and the table above leaves Off without
-  a code for that reason.
+  [firmware.md](firmware.md). Off is scan code 37, `0x25`, seen in a run (above), which agrees with the
+  firmware: safe mode stays at power on for three codes only, 37, 28 and 30, and 28 is OK and 30 Play in the
+  table above, both of which enter it too. In the 3.4 safe mode, internal page `0xFE` from `+0x1000`, the
+  switch at `0x6400` after the scan at `0x63F6` keeps safe mode for codes `0x25`, `0x1C` and `0x1E` and goes
+  on to the application check for any other, and its scan computes the same code as the application's.
 
 ## The two keys below the screen, and the page strips
 
@@ -97,7 +95,7 @@ screen of several pages leaves them live.
 A key is known to the configuration by a **scan code**, a number the keypad reports; the name a person
 reads on the key is not in the configuration at all.
 
-38 keys carry a scan code, and the table above notes each with where it came from.
+41 keys carry a scan code, and the table above notes each with where it came from.
 
 **32 are named against a scan from a calibration configuration** Logitech's service compiled to a known
 setup: the code each scan sends was decoded and looked up in the named commands and button maps the same
@@ -117,7 +115,14 @@ the device maps decided the Harmony 600's.
 **The two page strips beside the screen are 46 and 47**, from the touch hit map, the only route to a code
 for a touch on the panel.
 
-Off, Activities, Help and Enter carry no scan because no configuration read binds them.
+**Off, Activities and Help are seen on the spare Harmony One**, in runs on configurations of ours, and each code is
+the only one that, in the build the run used, reaches what the remote did. Off is 37: pressed in Film kijken
+it sent every power off, and only a press of 37 selects the entry that runs All Off. Activities is 34: the key
+brought up the activity menu before each activity was started from a running one, and 34 is the only keypad
+scan that reaches the menu. Help is 38: pressed in TV kijken and in Film kijken it sent each activity's help
+attempt, and only a press of 38 enters a help screen.
+
+Enter carries no scan: 13 is predicted, not shown.
 
 ## How many keys
 

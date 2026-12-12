@@ -277,9 +277,11 @@ const EXPECTED: Readonly<Record<string, {
      * a keypad scan. Base slot 17's hit map does: codes 46 and 47 hold the same rectangle in all 74 hit
      * pages of the two Harmony One configs. The four arrow keys are the devices' own maps' decision.
      */
-    scans: { 133: 32, 398: 4, 125: 2 },
+    scans: { 133: 32, 398: 4, 125: 2, 't-one-runs-u': 3 },
     decided: {
       27: 'DirectionUp', 29: 'DirectionDown', 36: 'UpArrow', 26: 'DownArrow', 46: 'ScreenPrev', 47: 'ScreenNext',
+      // Seen in runs on the spare remote, not in the button maps.
+      37: 'Off', 34: 'Activities', 38: 'Help',
     },
     why: 'ten keys on the keypad plus the twelve the maps do not reach, counted off the '
       + 'photograph, with the four touch regions the hit map states',

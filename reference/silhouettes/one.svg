@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 259.791 1004"
      role="img" aria-labelledby="title desc" class="silhouette silhouette-one">
   <title id="title">Harmony One, front face</title>
-  <desc id="desc">Outline drawing of the Harmony One front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 44 buttons, of which 38 carry a measured scan code. Its screen is a touch surface, so a press there goes through the hit map rather than the keypad. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
+  <desc id="desc">Outline drawing of the Harmony One front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 44 buttons, of which 41 carry a measured scan code. Its screen is a touch surface, so a press there goes through the hit map rather than the keypad. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
 
   <!--
     GENERATED FILE. Do not edit.
@@ -62,7 +62,7 @@
     <path class="rocker-fill" id="rocker-channel" d="M 225.368 474.846 C 225.857 467.401 220.159 461.042 212.715 460.705 L 199.814 460.139 C 192.36 459.812 186.258 463.703 186.258 468.803 C 186.258 473.904 188.575 481.975 191.398 486.748 C 194.231 491.532 196.604 501.543 196.673 509.007 L 196.73 516.001 C 196.796 523.455 194.261 533.263 191.11 537.797 C 187.95 542.332 185.038 550.276 184.635 555.445 C 184.232 560.641 190.006 565.176 197.46 565.55 L 205.654 565.953 C 213.108 566.327 219.613 560.536 220.122 553.091 L 225.368 474.846 Z" fill="#fff" stroke="none" />
     <path class="rocker-fill" id="rocker-page" d="M 145.558 403.048 L 145.558 431.888 C 144.837 435.768 138.131 438.948 130.667 438.948 L 123.683 438.948 C 116.219 438.948 109.522 434.836 108.802 429.812 L 108.802 375.104 C 109.522 372.509 116.219 370.397 123.683 370.397 L 130.667 370.397 C 138.131 370.397 144.837 372.106 145.558 374.208 L 145.558 403.048 Z" fill="#fff" stroke="none" />
     <path class="rocker-fill" id="rocker-play" d="M 103.787 637.684 C 105.814 630.961 116.209 625.216 126.882 624.879 C 137.565 624.552 147.958 630.25 149.975 637.539 C 151.994 644.821 151.59 658.78 149.062 668.57 C 146.537 678.358 144.087 695.573 143.615 706.821 C 143.155 718.062 139.073 728.868 134.538 730.809 C 130.003 732.739 122.992 733.01 118.936 731.387 C 114.893 729.781 110.868 719.176 110.002 707.859 C 109.119 696.524 106.554 678.847 104.267 668.57 C 101.982 658.3 101.761 644.391 103.787 637.684 Z" fill="#fff" stroke="none" />
-    <g class="key-group" id="k-off" data-name="Off" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-off" data-name="Off" data-kind="keypad" data-src="printed" data-scan="37">
       <path class="key" d="M 51.135 31.24 C 51.135 35.236 47.869 38.504 43.883 38.504 L 33.104 38.504 C 29.108 38.504 25.842 35.236 25.842 31.24 L 25.842 21.472 C 25.842 17.475 29.108 14.219 33.104 14.219 L 43.883 14.219 C 47.869 14.219 51.135 17.475 51.135 21.472 L 51.135 31.24 Z" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><g transform="translate(38.489 26.362) scale(7.836)"><path class="mark mark-stroke" d="M -0.5 -0.55 A 0.75 0.75 0 1 0 0.5 -0.55" fill="none" stroke="#222" stroke-width="0.16" stroke-linecap="round" stroke-linejoin="round" /><path class="mark mark-stroke" d="M 0 -0.9 V -0.1" fill="none" stroke="#222" stroke-width="0.16" stroke-linecap="round" stroke-linejoin="round" /></g></g>
       <text class="lbl layer-text" x="38.489" y="46.704" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Off</text>
@@ -79,11 +79,11 @@
     <g class="key-group" id="k-soft-right" data-name="SoftRight" data-kind="touch" data-src="printed" data-zone="2">
       <path class="key" d="M 206.318 288.012 C 206.318 288.885 205.615 289.586 204.742 289.586 L 131.397 289.586 C 130.532 289.586 129.821 288.885 129.821 288.012 L 129.821 280.565 C 129.821 279.692 130.532 278.991 131.397 278.991 L 204.742 278.991 C 205.615 278.991 206.318 279.692 206.318 280.565 L 206.318 288.012 Z" fill="#fff" stroke="#666" stroke-width="1.4" />
     </g>
-    <g class="key-group" id="k-activities" data-name="Activities" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-activities" data-name="Activities" data-kind="keypad" data-src="printed" data-scan="34">
       <path class="key" d="M 28.751 349.55 C 28.358 351.308 29.501 352.739 31.289 352.739 L 117.726 352.739 C 119.524 352.739 121.002 351.269 121.002 349.473 L 121.002 333.046 C 121.002 331.26 119.524 329.79 117.726 329.79 L 36.532 329.79 C 34.737 329.79 32.942 331.221 32.546 332.969 L 28.751 349.55 Z" fill="#fff" stroke="#666" stroke-width="1.4" />
       <text class="lbl layer-text" x="74.877" y="346.515" font-size="15" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Activities</text>
     </g>
-    <g class="key-group" id="k-help" data-name="Help" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-help" data-name="Help" data-kind="keypad" data-src="printed" data-scan="38">
       <path class="key" d="M 224.713 349.55 C 225.117 351.308 223.973 352.739 222.178 352.739 L 135.738 352.739 C 133.953 352.739 132.472 351.269 132.472 349.473 L 132.472 333.046 C 132.472 331.26 133.953 329.79 135.738 329.79 L 216.942 329.79 C 218.728 329.79 220.535 331.221 220.929 332.969 L 224.713 349.55 Z" fill="#fff" stroke="#666" stroke-width="1.4" />
       <text class="lbl layer-text" x="178.593" y="346.515" font-size="15" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Help</text>
     </g>
