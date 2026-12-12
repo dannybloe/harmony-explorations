@@ -2047,8 +2047,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T183047Z-ir-test-harmony-one-channel-numbers-the-remote-assistant-page-colours-and-the-enter-key.json: the LG TV stated to tune with three digits fixed; Kodi kijken's start tuning it to 7 sent LG 0, 0, 7 and its OK."
     },
     "harmony-300": {
      "can": true,
@@ -2545,8 +2545,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T183047Z-ir-test-harmony-one-channel-numbers-the-remote-assistant-page-colours-and-the-enter-key.json: TV kijken's start, stated to tune the box to 12 after its own step 7, sent KPN 7, KPN 1, KPN 2, twice."
     },
     "harmony-300": {
      "can": true,
@@ -4413,8 +4413,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T183047Z-ir-test-harmony-one-channel-numbers-the-remote-assistant-page-colours-and-the-enter-key.json: on TV kijken's Extra, stated dark green, and Denon's Inputs, stated dark red, the page was its colour from top to bottom with the strip along the top standing on it, no block of another colour, and the words above the keys white, as seen on the remote."
     },
     "harmony-300": {
      "can": false
