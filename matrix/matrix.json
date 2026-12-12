@@ -4843,7 +4843,7 @@
    "old": [
     "R50"
    ],
-   "notes": "One: a configuration of ours holds no Assistant. Touch: not known whether it has one."
+   "notes": "One: a configuration of ours holds no Assistant. Touch: not known whether it has one. Two settings, not one as Logitech's software has it on one variable: the welcome at the remote's start (startupAssistant) and the check after each activity starts, each switched on and off on its own."
   },
   {
    "id": "the-starting-activity-message-on-or-off-works",
