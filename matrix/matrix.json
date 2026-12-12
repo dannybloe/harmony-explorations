@@ -4132,9 +4132,8 @@
    "release": "0.1",
    "remotes": {
     "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "A Harmony One keeps nothing a person changes on it across a battery pull: no setting lives in its flash, the 0x3F band 0xF0 copies nothing there, and the instruction the Harmony 600 family saves a delay with is dropped on it (reference/remotes/harmony-one/features.md, \"Settings, and where each lives\"; reference/config-format/actions.md)."
     },
     "harmony-300": {
      "can": false
