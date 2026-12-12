@@ -1,0 +1,77 @@
+{
+ "name": "Harmony One, a device always on, an input from a menu and the Remote Assistant after a start",
+ "summary": "The Denon set always on, never switched on or off by an activity or by Off; the Philips TV reaching Satellite through its menu with a key held; and the Remote Assistant's check after an activity starts.",
+ "description": "The setup states the Denon always on (S11): starting TV kijken from Off sends LG TV's PowerOn, KPN's PowerToggle, the Denon's CBL/SAT input and the box's steps, and no Denon PowerOn or Info; Off sends LG TV's PowerOff and KPN's PowerToggle and nothing for the Denon; Help in TV kijken still asks whether the Denon is on, and its attempt sends the Denon's PowerOn and Info. A Philips TV in place of Old TV boven reaches Satellite through its menu (S19): the activity Satelliet sends the Philips's PowerToggle, then after its power on delay, about 17 s, Source, a gap of about 0.4 s, DirectionUp held as one long code of about 2 s, DirectionDown and OK. With the Remote Assistant on (S78), after the restart the welcome shows; after an activity starts the remote says it has set up the system for the activity, then to press Help if something is not right, then the working screen; at the next start it asks whether to hide the Remote Assistant. Leave the Remote Assistant on this time.",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc; press OK until the activity menu shows"
+  },
+  {
+   "instruction": "Off, wait until it is done"
+  },
+  {
+   "instruction": "TV kijken, wait until the remote is done; read each screen that asks, press OK",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "PowerOn"
+    },
+    {
+     "device": "KPN",
+     "command": "PowerToggle"
+    },
+    {
+     "device": "Denon",
+     "command": "InputCbl/Sat"
+    }
+   ]
+  },
+  {
+   "instruction": "Help, answer each question with No until it ends"
+  },
+  {
+   "instruction": "Off, wait until it is done",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "PowerOff"
+    },
+    {
+     "device": "KPN",
+     "command": "PowerToggle"
+    }
+   ]
+  },
+  {
+   "instruction": "Activiteiten, Satelliet, wait about 25 s until the remote is done",
+   "expect": [
+    {
+     "device": "Philips TV",
+     "command": "PowerToggle"
+    },
+    {
+     "device": "Philips TV",
+     "command": "Source"
+    },
+    {
+     "device": "Philips TV",
+     "command": "DirectionUp"
+    },
+    {
+     "device": "Philips TV",
+     "command": "DirectionDown"
+    },
+    {
+     "device": "Philips TV",
+     "command": "OK"
+    }
+   ]
+  },
+  {
+   "instruction": "Activiteiten, TV kijken, wait; at the question whether to hide the Remote Assistant press No"
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}
