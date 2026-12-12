@@ -1762,7 +1762,7 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
   'fix-it-now-after-all-off-offers-the-device-s-delay':
     'the offer is the remote\'s own, from counts it keeps; a document states nothing of its own for it',
   'the-starting-activity-message-on-or-off-works':
-    'no model\'s settings name the message, so a document has no way to state it yet',
+    'every activity gets its start screen by default, built from its name and icon; a document states nothing of its own for it',
   'a-slideshow-of-the-person-s-pictures-shows':
     'no model\'s settings or document fields hold pictures for a slideshow, so a document has no way to state it yet',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':

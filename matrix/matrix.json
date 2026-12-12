@@ -4846,19 +4846,15 @@
    "ref": "S79",
    "list": "setup",
    "subject": "Settings",
-   "line": "The \"Starting Activity\" message on or off works",
-   "explain": "While an activity is starting, the remote can show a \"Starting Activity\" message on its screen until all devices have been switched. A person can switch that message off. This line is about the message showing or not, as chosen.",
-   "checkedBy": "Switch it off; a start shows no such message",
+   "line": "While an activity starts, the remote shows that it is starting, with the activity's name and icon",
+   "explain": "Starting an activity takes a few seconds while the devices switch on. During that time the remote shows a screen saying so, for example \"Starting TV kijken\" with the activity's icon, and it takes no key presses until the start is done, so nothing can be started in between. There is no setting to switch the screen off.",
+   "checkedBy": "Start an activity; the screen shows Starting and the activity's name with its icon until the start is done",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"Starting\", \"start message\", \"Starting Activity\" as a setting written to the spare and checked. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T074814Z-ir-test-harmony-one-the-open-lines-looked-at.json: TV kijken and Film kijken each showed Starting with the activity's name and its icon while it started, as the computer's drawing of the build shows it; seen in every bench session of the day."
     },
     "harmony-300": {
      "can": false
@@ -4869,44 +4865,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "\"Starting\", \"Starting TV kijken\", start message: several 600 tests expected the message, but no run recorded seeing it, and no 600 build switched it off. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json; also archive/todo/todo-compile-650.md item 7.5",
-      "what": "Firmware 0.2. In our builds the start message shows, for example \"Starting Plasma kijken\" on one line, seen at the bench.",
-      "differs": "Only the message switched on was seen; no build switched it off."
-     }
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json",
-      "what": "On the Harmony 650, firmware 0.2, our builds showed the start message, for example \"Starting Plasma kijken\", seen at the bench.",
-      "differs": "Only the message switched on, and only on the Harmony 650; no record on a 665 mentions it, and no build switches it off."
-     }
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T133750Z-ir-test-harmony-700-the-start-up-and-off-titles-two-rows-lower.json step 1; archive/findings.md section 386",
-      "what": "Firmware 2.8. In our builds the message shows: \"Starting TV kijken\" was looked at while it showed and its title judged good.",
-      "differs": "Only the message switched on was seen; no build switched it off."
-     }
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
