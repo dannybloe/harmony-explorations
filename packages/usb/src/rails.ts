@@ -213,9 +213,13 @@ export const ARCHITECTURES_WITH_AN_INVALIDATE_TARGET: readonly number[] = [8, 9,
  * narrower.
  *
  * `WRITE_MISC` selector `0x07` writes a byte into the data memory of a running remote. Its executor
- * has been read on arch 12 (Harmony One) and on **no other architecture**, so a RAM write elsewhere
- * is a command whose effect nobody here can state. The list is its own so that an architecture
- * joining `ARCHITECTURES_WITH_A_WRITE_TARGET` for a flash write does not take the RAM path with it.
+ * has been read on arch 12 (Harmony One, 3.4, at `0x266E0`) and on arch 14 (the Harmony 600 and 650's
+ * 0.2 at `0x0C378`, the 650's 0.4, the 665's 0.5 and the 700's 2.8 at `0x0C414`): three instructions
+ * that store the request's fourth byte at the address its second and third make, with no bound of
+ * their own, which is why the bound below is this rail's. The 700's 2.5 is not read, and the one
+ * caller, the clock, refuses it. Elsewhere, arch 9 among them, a RAM write is a command whose effect
+ * nobody here can state. The list is its own so that an architecture joining
+ * `ARCHITECTURES_WITH_A_WRITE_TARGET` for a flash write does not take the RAM path with it.
  *
  * **The bound above it is the other reason.** `SFR_PAGE_START` is `0xF40`, which is the PIC18F67J50
  * and 87J50 figure that arch 12 and arch 14 are; the PIC18F4550 that arch 9 is puts its registers at
@@ -223,7 +227,7 @@ export const ARCHITECTURES_WITH_AN_INVALIDATE_TARGET: readonly number[] = [8, 9,
  * neither memory nor a register on that part and this rail would pass it. The lower bound is the
  * conservative one for the page, and it is not the whole story on a part with less RAM.
  */
-export const ARCHITECTURES_WITH_A_RAM_WRITE_TARGET: readonly number[] = [12];
+export const ARCHITECTURES_WITH_A_RAM_WRITE_TARGET: readonly number[] = [12, 14];
 
 /**
  * The highest address a write or an erase may reach, per architecture.
@@ -671,9 +675,9 @@ export function assertRamWriteAllowed(
   // Nothing survives a power cycle here, so this is not about bricking a remote; it is that a read
   // only build must not disturb a variable on somebody's working unit either.
   assertUnitIsPermitted(p);
-  // An architecture check, like every other write rail here. It had none, so a caller passing
-  // A caller's own word that this is the right remote would reach `WRITE_MISC` on a Harmony 600 or a
-  // Harmony 525, whose selector 7 executors nobody has read.
+  // An architecture check, like every other write rail here. It had none, so a caller's own word
+  // that this is the right remote would reach `WRITE_MISC` on a remote whose selector 7 executor
+  // nobody has read, a Harmony 525 among them.
   //
   // **A list of its own, not `ARCHITECTURES_WITH_A_WRITE_TARGET`.** Arch 9 (Harmony 525) is on the
   // flash list for the block rehearsal and its selector 7 executor is unread, so sharing one list
@@ -703,8 +707,8 @@ export function assertRamWriteAllowed(
     // `EECON2` at `0xFA7`, `TABLAT` at `0xFF5` and `TBLPTR` at `0xFF6` to `0xFF8`. Those are the self
     // programming path: a sequence of single byte writes is what a flash write on a PIC18 is made of.
     //
-    // Whether the firmware's own handler bounds the address is **unread**, and that is exactly why the
-    // rail does not depend on the answer. Below the SFR page a write can only disturb a variable, and
+    // The firmware's own handler does not bound the address, read on the Harmony One and the Harmony 600
+    // family, so this bound is the only one. Below the SFR page a write can only disturb a variable, and
     // a hang resets the device. Above it, nobody here can say what it can do.
     throw new RailError(
       `data address 0x${Number(dataAddress).toString(16)} is not below the SFR page at ` +

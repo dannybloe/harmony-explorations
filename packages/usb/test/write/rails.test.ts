@@ -409,7 +409,7 @@ test('the SFR page is where the RAM write bound comes from, and it is the docume
   // this as an arch 12 and arch 14 number: arch 9 is on the flash write target list and not on this one, so no
   // call can reach the bound with a PIC18F4550's memory map in mind. The gap that would otherwise be open is
   // `0x800` to `0xF40`, which on that part is neither data memory nor a register.
-  assert.deepEqual([...ARCHITECTURES_WITH_A_RAM_WRITE_TARGET], [12]);
+  assert.deepEqual([...ARCHITECTURES_WITH_A_RAM_WRITE_TARGET], [12, 14]);
   assert.ok(ARCHITECTURES_WITH_A_WRITE_TARGET.includes(9));
   assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(9));
   // The registers the bound exists for, so the reason survives a refactor of the message.
@@ -423,7 +423,7 @@ test('firmware is never written, and there is no argument that changes that', ()
   assert.throws(() => assertFirmwareWriteRefused(), RailError);
 });
 
-test("arch 14's write target is the Harmony 650, for the block path, the invalidate and the reboot, and not RAM", () => {
+test("arch 14's write target is the Harmony 650, for the block path, the invalidate, the reboot and RAM", () => {
   // The population is stated rather than the one member, so a commit that changes it fails here
   // rather than passing a `!includes` that has drifted. Which unit of an architecture may be written
   // is the unit check's, since units of one architecture enumerate alike; what this asserts is which
@@ -436,11 +436,11 @@ test("arch 14's write target is the Harmony 650, for the block path, the invalid
   assert.ok(ARCHITECTURES_WITH_A_RESET_TARGET.includes(8), 'the reboot, arch 8, for its write end');
   assert.ok(ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(8), 'the invalidate, arch 8, for its write end');
   assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(8), 'the RAM write, arch 8');
-  // Arch 14 has the reboot and the invalidate, each on its own evidence: the escape path and the
-  // selector 2 executor read on the Harmony 650's own build. The RAM write it does not.
+  // Arch 14 has the reboot, the invalidate and the RAM write, each on its own evidence: the escape path,
+  // the selector 2 executor and the selector 7 executor read on its builds.
   assert.ok(ARCHITECTURES_WITH_A_RESET_TARGET.includes(14), 'the reboot');
   assert.ok(ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(14), 'the invalidate');
-  assert.ok(!ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(14), 'the RAM write');
+  assert.ok(ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(14), 'the RAM write');
   assert.deepEqual([...ARCHITECTURES_WITH_AN_INVALIDATE_TARGET], [8, 9, 12, 14]);
 });
 
@@ -654,10 +654,11 @@ test('with writing enabled, a RAM write still refuses an SFR address and a wrong
   // The request carries a sixteen bit data address, and on the PIC18F87J50 bank 15 from `0xF40` up is
   // the special function registers: `EECON1` at `0xFA6`, `EECON2` at `0xFA7`, `TABLAT` at `0xFF5` and
   // `TBLPTR` at `0xFF6` to `0xFF8`, which together are a PIC18's self programming path. Whether the
-  // firmware bounds the address is **unread**, which is why the rail does not depend on the answer.
+  // firmware bounds the address is read on the Harmony One and the Harmony 600 family: it does not, so the bound is
+  // the rail's alone.
   //
   // The rail also had no architecture check at all, so `targetIsTheSpareRemote` alone reached
-  // `WRITE_MISC` on a Harmony 600 or a Harmony 525, whose selector 7 executors nobody has read.
+  // `WRITE_MISC` on a Harmony 525, whose selector 7 executor nobody has read; the Harmony 600's is read and admitted.
   const output = withWritesEnabled(`
     ${IDEAL_SOURCE}
     const out = [];
@@ -699,7 +700,7 @@ test('with writing enabled, a RAM write still refuses an SFR address and a wrong
     'TBLPTRU: refused by RailError',
     'a negative address: refused by RailError',
     'not an integer: refused by RailError',
-    'a Harmony 600: refused by RailError',
+    'a Harmony 600: ALLOWED',
     'a Harmony 525: refused by RailError',
     'no architecture at all: refused by RailError',
     'another unit on the cable: refused by RailError',

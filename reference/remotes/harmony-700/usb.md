@@ -45,7 +45,7 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 | `READ_MISC` selector 7, live data memory | the state variables from `0x900` on build 2.8, the clock among them |
 | `READ_MISC` selector `0x0C` detail 1, the battery voltage | in millivolts: two reads gave 2682 mV, where a multimeter on the cells out of the remote gave 2.55 V, the two not taken under the same conditions |
 | the settings read and write, `0x13 0xB2` and `0x14 0xB3` | on 2.8 a power on delay saved through a delay fixing menu is read, and the write clears it: four records of `0xFF` appended for its slot, the store read back as predicted on every byte, the remote's own lookup answering `0xFF` for the four settings |
-| `WRITE_MISC` selector `0x07`, a RAM write | **refused** by the SDK on this platform, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write-standing) |
+| `WRITE_MISC` selector `0x07`, a RAM write | admitted by the SDK below `0xF40` on 2.8, the clock's one caller, not yet sent to a remote, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write-standing) |
 
 **The settings write on 2.8** is the 0.2 builds' path with its data moved, the executor at `0x0CDC0` calling the
 store's write at `0x1186E` and that the append at `0x116B8`, and the store's tables are eight slots each where 0.2's

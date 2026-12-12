@@ -6672,22 +6672,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -6698,7 +6698,7 @@
    "old": [
     "R52"
    ],
-   "notes": "Decided: the clock is set on every remote whose hardware allows it, a person's own adopted remote included. 300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). One: built, setClock, for a bench unit and for any adopted One. 600, 650, 665, 700: setClock is built and its dry run reads the clock, but the rails admit a data memory write on the Harmony One alone, so the first write is refused. 350: the file protocol has no data memory write; a time service (0xC0) is unread. Touch: the remote refused the time Logitech's client sent in both recorded syncs."
+   "notes": "Decided: the clock is set on every remote whose hardware allows it, a person's own adopted remote included. 300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). One: built, setClock, for a bench unit and for any adopted One. 600, 650, 665, 700: setClock is built, at 0xE10 on 0.2 and 0x900 on 0.4, 0.5 and 2.8; on 0.2 a restart puts the configuration's stamp back, measured on a 650; the 700's 2.5 is refused, its clock not read. 350: the file protocol has no data memory write; a time service (0xC0) is unread. Touch: the remote refused the time Logitech's client sent in both recorded syncs."
   },
   {
    "id": "read-the-remote-s-own-settings-off-it",

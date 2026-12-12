@@ -55,7 +55,7 @@ the application, [the version block](../../usb-protocol/version-block.md).
 | the settings write, `0x14 0xB3` | appends a record to the settings store, and on the 0.2 build a successful write answers 1. It clears a saved delay on a 600 and on a Harmony 700 on 2.8, and is not sent to a 650 or a 665, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only). No template of Logitech's clients carries `0xB3` and none exists for skin 71, so the firmware is the only source for this write |
 | the battery voltage, `READ_MISC` selector `0x0C` | implemented in the 600's image; one read gave 2635 mV where a multimeter on the same cells gave 2.69 V |
 | the reinstall and the staging write | both work on a 600 from safe mode, [firmware.md](firmware.md#safe-mode-and-recovery) |
-| `WRITE_MISC` selector `0x07`, a RAM write | the SDK refuses it on this architecture, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write-standing) |
+| `WRITE_MISC` selector `0x07`, a RAM write | admitted by the SDK below `0xF40`, the clock's one caller, not yet sent to a remote, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write-standing) |
 
 The command table's handler addresses in [the command reference](../../usb-protocol/commands.md) are
 given for the 600's 0.2 image and the Harmony 700's 2.8.

@@ -10,8 +10,7 @@
  * * **a clock that does not take the write stops the set**, and one the remote's tick moved on a second is still set;
  * * **the clock is read where each build keeps it**: the Harmony One's 3.4 at `0x108`, the 0.2 builds at `0xE10`, the
  *   650's 0.4, the 665's 0.5 and the 700's 2.8 at `0x900`;
- * * **the rails decide which architectures are written**: a Harmony 600 family remote is refused by the rail at its
- *   first write, with nothing written, while the rails admit a data memory write on the Harmony One alone;
+ * * **the Harmony 600 family is set as the One is**, at the address its build keeps the clock;
  * * **two doors, each judged before anything is written**: a bench unit not on the list, and an adoption record of a
  *   model not on it, of a build nobody read or with an identity that tells no unit apart, are refused before anything
  *   is opened; a remote of another model, one in safe mode, a build whose address nobody read and a unit that is not
@@ -149,19 +148,28 @@ describe('the clock set', () => {
 
   });
 
-  it('is refused by the rail at the first write on a Harmony 600 family remote, with nothing written', () => {
+  it('sets a Harmony 600 family remote where its build keeps the clock, in the same order', () => {
 
-    // The rails admit a data memory write on the Harmony One alone, so this is the rail's refusal and not the set's.
+    // The Harmony 650's 0.4 keeps its clock at 0x900, and its firmware stores a data memory write as the One's does.
     const run = withFlag({
       unit: 'h650',
       architecture: 14,
       firmware: 0x04,
     });
 
-    assert.match(run.outcome, /^rail: architecture 14 has no RAM write target/);
-    assert.deepEqual(writes(run), []);
-    assert.deepEqual(run.clock, [0, 0, 0, 0, 4, 0, 26]);
-    assert.deepEqual(reads(run), clockReads(0x900));
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'set');
+    assert.equal(run.result?.readBack, '2026-12-12T14:30:59');
+    assert.deepEqual(writes(run), [
+      'writeRam 0x900 0',
+      'writeRam 0x906 26',
+      'writeRam 0x905 11',
+      'writeRam 0x904 6',
+      'writeRam 0x903 11',
+      'writeRam 0x902 14',
+      'writeRam 0x901 30',
+      'writeRam 0x900 59',
+    ]);
 
   });
 
