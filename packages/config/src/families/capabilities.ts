@@ -270,6 +270,11 @@ interface FirmwareStepPlan {
 /** What a family states: a model's properties, but the firmware steps as the family's plans. */
 type FamilyStated = Omit<Partial<ModelProperties>, 'firmwareSteps'> & {
   readonly firmwareSteps?: readonly FirmwareStepPlan[];
+  /**
+   * The family offers no favourite channels, whatever the model table says the remote holds: a person puts channels on
+   * a page of their own, a subscreen, which these remotes draw the same way as Logitech's favourites page.
+   */
+  readonly noFavourites?: true;
 };
 
 // The entries the firmware steps' functions are on, by the package names an application imports them by. The codec
@@ -376,7 +381,8 @@ function firmwareStepsOf(plans: readonly FirmwareStepPlan[]): FirmwareStep[] {
  * The properties a family states for every model it serves, beyond the model table: the Harmony One's repair mode, the
  * 600 family's three activity keys and its repair mode, the no screen family's one activity on its Watch TV key, its
  * missing screen and its repair mode, and the Harmony Touch's
- * favourites limit and its touch screen; and each of the four its firmware steps. A family not named here states none,
+ * favourites limit and its touch screen; that the Harmony One and the 600 family offer subscreens and no favourites; and
+ * each of the four its firmware steps. A family not named here states none,
  * which leaves the fields out. Each value that is a reference page's and not a constant the family builds with names
  * the page.
  */
@@ -399,6 +405,7 @@ function familyProperties(family: AnyFamily | undefined): FamilyStated {
         keepsStagedCopy: true,
       },
       firmwareSteps: VERSION_BLOCK_FIRMWARE_STEPS,
+      noFavourites: true,
       references: ['reference/architectures/harmony-one/firmware.md#safe-mode-the-bootloader-and-recovery'],
     };
   }
@@ -421,6 +428,7 @@ function familyProperties(family: AnyFamily | undefined): FamilyStated {
         keepsStagedCopy: true,
       },
       firmwareSteps: VERSION_BLOCK_FIRMWARE_STEPS,
+      noFavourites: true,
       references: ['reference/architectures/harmony-600-650-700/firmware.md#safe-mode'],
     };
   }
@@ -545,7 +553,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
   const screen = screenArchitecture === undefined ? undefined : SCREEN_SIZES[screenArchitecture];
   const display = DISPLAY_PAGES[model.key];
   const references = [...(own.references ?? []), ...(display === undefined ? [] : [display])];
-  const favourites = record?.favourites ?? own.favourites;
+  const favourites = own.noFavourites === true ? undefined : record?.favourites ?? own.favourites;
   const panel = record?.panel ?? own.panel;
   const touch = record?.touch ?? own.touch;
   const deviceKeys = deviceKeysOf(model, family);

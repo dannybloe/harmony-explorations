@@ -521,10 +521,11 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
   // A device stated as having none asks for nothing, so a document that keeps it builds here as one without it.
   return (setup.favourites ?? []).filter((one) => one.channels.length > 0).map((one): BuildRefusal => ({
     owner: { favourites: one.device },
-    // Not built, and not something the model lacks: these remotes have favourite channels, so an application can tell a
-    // person "not yet" and not "never".
-    code: 'not-built',
-    message: `favourite channels are not built for a ${setup.model.name} yet, and the document states some for ${one.device}`,
+    // Not offered on these remotes, by choice: a person puts channels on a page of their own, a subscreen, which they
+    // draw the same way as Logitech's favourites page. So an application says "use a subscreen", not "not yet".
+    code: 'not-on-this-model',
+    message: `a ${setup.model.name} takes no favourite channels; put the channels on a page of their own, a subscreen, `
+      + `and the document states some for ${one.device}`,
   }));
 }
 

@@ -470,10 +470,10 @@ test('the controls: each cause taken away, the thing is carried', () => {
   assert.deepEqual(h350ToOne.left.at(-1), {
     left: 'favourites',
     device: 'd4',
-    // Not built, as the check gave it: a Harmony One has favourite channels and its build writes
-    // none yet, which is another answer than a model that has none.
-    reason: 'not-built',
-    message: 'favourite channels are not built for a Harmony One yet, and the document states some for KPN',
+    // Not offered on a Harmony One, as the check gave it: a person puts channels on a subscreen instead.
+    reason: 'not-on-this-model',
+    message: 'a Harmony One takes no favourite channels; put the channels on a page of their own, a subscreen, '
+      + 'and the document states some for KPN',
   });
   assert.deepEqual(h350ToOne.left[0], {
     left: 'device-part',

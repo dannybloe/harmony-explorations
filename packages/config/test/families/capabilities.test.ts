@@ -202,28 +202,28 @@ const FILE_FAMILY_FIRMWARE_STEPS = firmwareSteps([
 /** Every bench model's properties, exactly. */
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
-    architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
+    architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, panel: 'colour',
     screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE,
     repairMode: ONE_SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [ONE_SAFE_MODE_PAGE],
   },
   'harmony-600': {
-    architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
+    architecture: 14, maxDevices: 5, family: FOUR_SLOT, panel: 'monochrome', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-650': {
-    architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
+    architecture: 14, maxDevices: 8, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
-    architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
+    architecture: 14, maxDevices: 10, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-700': {
-    architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
+    architecture: 14, maxDevices: 8, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },

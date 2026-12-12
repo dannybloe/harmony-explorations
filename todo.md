@@ -26,9 +26,8 @@ with the statistics per release. This page holds only what the matrix does not. 
   `make matrix-check`: on the Harmony 300 and 350, a device kept on between activities, an input sent every time,
   the order of an activity's devices and a favourite channel's name; on the Harmony Touch, an input sent every time.
   Each should be refused by name or built.
-- **What the SDK answers about a model and the code does not back**: a number of favourites for the Harmony One,
-  600, 650, 665 and 700, whose builds refuse a favourite, and no long press for the Harmony 300, whose device
-  buttons take one.
+- **What the SDK answers about a model and the code does not back**: no long press for the Harmony 300, whose
+  device buttons take one.
 - **How long a build takes.** A Harmony 650, 665 or 700 test setup builds in about 11 seconds and a Harmony One's in
   about 9, which a person waits for. Known and not done: the device and menu screens of the Harmony 600, 650, 665
   and 700 still read their look off the configuration per screen (about 2 seconds a build); placing several screens
