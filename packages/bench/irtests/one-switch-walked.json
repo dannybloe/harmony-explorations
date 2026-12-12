@@ -1,0 +1,103 @@
+{
+ "name": "Harmony One, the Switch walked through",
+ "summary": "Every key and every screen entry of one device in device mode: the Switch's three number keys and its seven entries on two pages.",
+ "description": "On the spare Harmony One, synced first from the terminal through its adoption record with --fast from work/one-bench-built/one-bench.json, built from the Harmony One's arranged shared document with the tuned cases and the cases below added; every prediction is read off the build, work/one-bench-built/one-bench.preview.bin. The Switch's number keys 1, 2 and 3 send its 1, 2 and 3; its screen holds PowerOn, PowerOff, Input1, Input2, Input3 and InputNext on its first page and InputPrev on its second (S2). No other key is bound in its device mode.",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Devices, Switch"
+  },
+  {
+   "instruction": "1",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "1"
+    }
+   ]
+  },
+  {
+   "instruction": "2",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "2"
+    }
+   ]
+  },
+  {
+   "instruction": "3",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "3"
+    }
+   ]
+  },
+  {
+   "instruction": "PowerOn on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "PowerOn"
+    }
+   ]
+  },
+  {
+   "instruction": "PowerOff on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Input1 on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "Input1"
+    }
+   ]
+  },
+  {
+   "instruction": "Input2 on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "Input2"
+    }
+   ]
+  },
+  {
+   "instruction": "Input3 on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "Input3"
+    }
+   ]
+  },
+  {
+   "instruction": "InputNext on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "InputNext"
+    }
+   ]
+  },
+  {
+   "instruction": "Next page, InputPrev on the screen",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "InputPrev"
+    }
+   ]
+  }
+ ]
+}

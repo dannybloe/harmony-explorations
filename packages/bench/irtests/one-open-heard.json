@@ -1,0 +1,129 @@
+{
+ "name": "Harmony One, the open lines heard",
+ "summary": "Power up with an extra command, an input delay, inputs of its own, an input left alone, a delay between commands, a silence before a command, a count kept from a screen entry, a key that runs a sequence, and a device made of taught codes.",
+ "description": "On the spare Harmony One, synced first from the terminal through its adoption record with --fast from work/one-bench-built/one-bench.json, built from the Harmony One's arranged shared document with the tuned cases and the cases below added; every prediction is read off the build, work/one-bench-built/one-bench.preview.bin. TV kijken: the Denon's power up is its PowerOn and then its Info (S13), and after its input CBL/SAT nothing is sent for at least 1.5 s (S22, read from the run file). Film kijken: the Denon goes to the second input of its own list of three, named Kodi in the document, which sends InputMediaPlayer (S17), and between the Plasma's codes there is at least 0.3 s (S23, read from the run file). Aspect on Film kijken's screen: the Plasma's Aspect in 2 frames, where the device sends 3 (S31, counted from the run file). Kodi kijken: the Switch's PowerOn and no input code of the Switch at all (S16, read from the run file). Plasma kijken's start: the sequence Radio, the KPN's 1 and 2, then a pause of one second, then the Plasma's Info, which waits half a second of silence first, so at least 1.5 s after the KPN's 2 (S30). Info in Plasma kijken runs Radio from a key (S49). Old TV is made of three codes taught off original remotes, as on the Harmony 650: its Mute is the LG's Mute, its Volume Up the Denon's Mute, its Power Toggle on its screen the KPN's Mute (S3, S5); the monitor names them Old_TV's codes, predicted as 1, 2 and 3 by the order the Harmony 650's run showed, to be checked against the captures if the numbers differ.",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, TV kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "Info"
+    },
+    {
+     "device": "Denon",
+     "command": "InputCbl/Sat"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Film kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    }
+   ]
+  },
+  {
+   "instruction": "Aspect on the screen",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Kodi kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Switch",
+     "command": "PowerOn"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Plasma kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "1"
+    },
+    {
+     "device": "KPN",
+     "command": "2"
+    },
+    {
+     "device": "Plasma",
+     "command": "Info"
+    }
+   ]
+  },
+  {
+   "instruction": "Info",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "1"
+    },
+    {
+     "device": "KPN",
+     "command": "2"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Devices, Old TV, Mute",
+   "expect": [
+    {
+     "device": "Old_TV",
+     "code": 1,
+     "config": "work/one-bench-built/one-bench.preview.bin"
+    }
+   ]
+  },
+  {
+   "instruction": "Volume Up",
+   "expect": [
+    {
+     "device": "Old_TV",
+     "code": 2,
+     "config": "work/one-bench-built/one-bench.preview.bin"
+    }
+   ]
+  },
+  {
+   "instruction": "Power Toggle on the screen",
+   "expect": [
+    {
+     "device": "Old_TV",
+     "code": 3,
+     "config": "work/one-bench-built/one-bench.preview.bin"
+    }
+   ]
+  }
+ ]
+}

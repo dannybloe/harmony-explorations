@@ -1,0 +1,31 @@
+{
+ "name": "Harmony One, the open lines looked at",
+ "summary": "Labels, an icon and a circle on an activity's screen, the device list's order, a screen of two pages, the colours chosen, Help with nothing running, and the screens beside the computer's drawing of them.",
+ "description": "On the spare Harmony One, synced first from the terminal through its adoption record with --fast from work/one-bench-built/one-bench.json, built from the Harmony One's arranged shared document with the tuned cases and the cases below added; every prediction is read off the build, work/one-bench-built/one-bench.preview.bin. TV kijken's screen: Teletekst, DVR with a white star behind it, Žlutá on a blue circle, and Extra, all on yellow boxes (S56, S58, S64). Its Devices: Denon, KPN and LG TV on the first page, in that order, on magenta boxes (S45, S64). Film kijken's screen: seven entries on two pages, 3D, Aspect, Sleep, PowerOff, InputNext and ModeMovie, then ModeMusic (S57). With nothing running, Help shows its pages (S68). The settings menu's boxes are blue (S64). The computer's drawing of these screens is work/one-bench-built/render/look-sheet.png, and of every screen render/one-bench.preview-sheet.png; each screen on the remote matches it (A25). Type a problem where one differs.",
+ "steps": [
+  {
+   "instruction": "Activities, TV kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Look at its screen"
+  },
+  {
+   "instruction": "Devices, look at the first page"
+  },
+  {
+   "instruction": "Activities, Film kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Page through its screen"
+  },
+  {
+   "instruction": "Off, then Help, page through"
+  },
+  {
+   "instruction": "The settings menu"
+  },
+  {
+   "instruction": "Compare the screens with look-sheet.png on the computer"
+  }
+ ]
+}
