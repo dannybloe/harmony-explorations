@@ -123,7 +123,7 @@ they apply unchanged. The 700's runs are in `packages/bench/irtests/done/`, thos
 |---|---|
 | the public reference | `reference/remotes/harmony-700/` and `reference/architectures/harmony-600-650-700/` |
 | notes of earlier runs, for looking up | `archive/test-notes/harmony-700.md` |
-| the firmware images | `700-2.8-Region_2-code-base0x9000.bin` and the 2.8 package in the lab's `firmware/` |
+| the firmware images | 2.8: `700-2.8-Region_2-code-base0x9000.bin` in the lab's `firmware/derived/` and the 2.8 package in `firmware/`; 2.5: `firmware/files/harmony-700-2.5-e6e95e5b.zip`, the application read out of a 700's staging region, base `0x9000` |
 | the unit record | the lab's `units/h700.txt`, never copied into this repository |
 | region reads and compiles | the lab's `reads/`, named in `packages/lab` and `tests/lab.py` with the prefix `h700_` |
 | the published pair of a contributor's 700 | `h700_config` and its sibling, `reference/remotes/harmony-700/misc.md` and `docs/checksums.md` |
