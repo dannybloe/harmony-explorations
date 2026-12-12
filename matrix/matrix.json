@@ -2642,7 +2642,7 @@
    "old": [
     "R90"
    ],
-   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file). The inputs did not follow the stated order: Denon's input came before LG TV's, as without an order."
+   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file). The build also writes the inputs in the stated order, LG TV's before Denon's, read back from the built file; the spare One sent Denon's input first, 2.5 s after Denon's power, and LG TV's 4.6 s after the box's last step, as it did without an order."
   },
   {
    "id": "devices-switch-off-in-the-configured-order",

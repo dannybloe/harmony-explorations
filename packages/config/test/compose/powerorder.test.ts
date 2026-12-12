@@ -11,7 +11,9 @@
  *    takeover's reader of an activity's start: the box, the receiver and the television where the activity lists the
  *    television, the box and the receiver, and the receiver's input before the television's. That is the order
  *    Logitech's compiles of a Harmony One and a Harmony 650 follow for a stored power on order, the inputs in the order
- *    the devices are switched on. The control is the build without the order, read the same way.
+ *    the devices are switched on. The control is the build without the order, read the same way. That is the order
+ *    the build writes the inputs in; the spare Harmony One sent the receiver's input before the television's both with
+ *    the television stated first and without an order, so what the remote sends the inputs in is not this order.
  * 3. **Nothing else moves**: the devices the start switches off and their order are the same, since on these remotes the
  *    order of switching off is All Off's, one list for the whole remote; and the two builds are the same length, since
  *    only the order of the start's writes changes.
