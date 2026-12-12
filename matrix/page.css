@@ -221,7 +221,8 @@ table.matrix thead th.line-head { z-index: 4; }
 .line-cell button.toggle[aria-expanded="true"]::before { content: "\25BE"; }
 
 td.release { text-align: center; font-size: .85rem; white-space: nowrap; width: 4rem; }
-td.cell { text-align: center; white-space: nowrap; width: 3.4rem; }
+/* Left aligned, so a box sits in the same place whether or not a letter follows it. */
+td.cell { text-align: left; padding-left: .6rem; white-space: nowrap; width: 3.4rem; }
 td.cell button.cell-edit {
   background: transparent;
   border: 1px solid transparent;
