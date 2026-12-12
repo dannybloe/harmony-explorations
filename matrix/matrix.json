@@ -3909,25 +3909,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 draws in grey only."
+     "why": "No button of its own to colour: a command, an activity or a device is a label beside one of the four corner keys, on one background picture for the whole screen."
     },
     "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "not built",
-     "release": "0.2"
+     "can": false,
+     "why": "No button of its own to colour: a command, an activity or a device is a label beside one of the four corner keys, on one background picture for the whole screen."
     },
     "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "not built",
-     "release": "0.2"
+     "can": false,
+     "why": "No button of its own to colour: a command, an activity or a device is a label beside one of the four corner keys, on one background picture for the whole screen."
     },
     "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "not built",
-     "release": "0.2"
+     "can": false,
+     "why": "No button of its own to colour: a command, an activity or a device is a label beside one of the four corner keys, on one background picture for the whole screen."
     },
     "harmony-touch": {
      "can": true,
