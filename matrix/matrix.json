@@ -512,8 +512,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T124359Z-ir-test-harmony-one-a-delay-between-devices-an-activity-opening-on-its-devices-and-sixteen-devices.json: sixteen devices, the One's own limit where Logitech's software allowed fifteen; the device list held sixteen, and the sixteenth, a copy of the device made of taught codes, sent its codes."
     },
     "harmony-300": {
      "can": true,
@@ -1538,8 +1538,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T124359Z-ir-test-harmony-one-a-delay-between-devices-an-activity-opening-on-its-devices-and-sixteen-devices.json: the Plasma stated with a delay between devices of 2.0 s; going from Film kijken to TV kijken its PowerOff came 2.13 s after the code before it, where the Kodi's PowerOff came 0.14 s after, and the Plasma's off came 0.14 s after the code before it in an earlier session without the delay."
     },
     "harmony-300": {
      "can": true,
@@ -2656,12 +2656,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for an activity set to open on a screen other than its usual one (\"opens on\", \"first screen\", \"start screen\", \"favourites first\") in the One documents and records. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T124359Z-ir-test-harmony-one-a-delay-between-devices-an-activity-opening-on-its-devices-and-sixteen-devices.json: Tijden, stated to open on its devices, opened on its device list, the left key reading Current Activity, which led to its commands."
     },
     "harmony-300": {
      "can": false

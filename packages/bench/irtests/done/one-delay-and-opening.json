@@ -1,0 +1,58 @@
+{
+ "name": "Harmony One, a delay between devices, an activity opening on its devices, and sixteen devices",
+ "summary": "The plasma's delay between devices before its power off, Tijden opening on its device list, and a device list of sixteen devices, the last of which sends.",
+ "description": "On the spare Harmony One, synced first through its adoption record with --fast from work/one-bench-built/one-bench.json, read off its build. The Plasma is stated with a delay between devices of 2.0 s: every record its power steps send opens with 2 s of silence. Going from Film kijken to TV kijken switches the Plasma and the Kodi off; the gap before the Plasma's PowerOff is about 2 s longer than the gap before the Kodi's (S24, read from the run file). Tijden opens on its device list, the left key reading Current Activity, rather than on its commands; that key shows its commands. Film kijken still opens on its commands (S42). The setup holds sixteen devices, the One's own limit, where Logitech's software allowed fifteen: the eight above and a copy of each named with boven. The device list shows sixteen rows; Old TV boven, a copy of the device made of taught codes, sends its codes like the first (S89).",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Film kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Activities, TV kijken, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Tijden, wait until the remote is done, look at the screen"
+  },
+  {
+   "instruction": "The left key below the screen, look at the screen"
+  },
+  {
+   "instruction": "Devices, page to the end, count the devices"
+  },
+  {
+   "instruction": "Old TV boven, Mute",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "Mute"
+    }
+   ]
+  },
+  {
+   "instruction": "Volume Up",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "Mute"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}
