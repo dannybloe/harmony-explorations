@@ -1,0 +1,25 @@
+{
+ "name": "Harmony One, the delay between commands",
+ "summary": "The home theatre reaching its input by pressing Function several times, with a delay between its commands of its own.",
+ "description": "On the spare Harmony One, synced first through its adoption record with --fast from work/one-bench-built/one-bench.json, read off its build. The Sony HT reaches an input by pressing Function until it gets there; Muziek puts it on Audio 2, so its start sends Function more than once. The Sony HT is stated with a delay between commands of 2.0 s, where the catalogue's is 0.5 s, so the Function presses come about 2 s apart (S23). How many presses depends on the input the remote takes the Sony HT to be on. Gaps are read from the run file.",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Muziek, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Sony HT",
+     "command": "Function"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}

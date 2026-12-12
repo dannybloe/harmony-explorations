@@ -1453,15 +1453,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261212T080355Z-ir-test-harmony-one-three-delays-on-their-own.json",
-      "what": "The Plasma stated with a delay between commands of 0.9 s, where the catalogue's is 0.1 s; a sequence of its Aspect and then its 3D, sent from Plasma kijken's screen.",
-      "differs": "The gap between the two codes was 0.25 s, the same as between two codes of different devices in the same run, so the stated delay did not show in the sequence.",
-      "searched": "the bench session of the Harmony One for the lines built and not shown"
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T080900Z-ir-test-harmony-one-the-delay-between-commands.json: the Sony HT stated with a delay between commands of 2.0 s, where the catalogue's is 0.5 s; Muziek's start sent its Function three times to reach Audio 2, 2.21 s apart. A first try with two of the Plasma's codes in one sequence showed nothing: the delay is the one between the presses a device needs, not a wait inside a sequence."
     },
     "harmony-300": {
      "can": true,
