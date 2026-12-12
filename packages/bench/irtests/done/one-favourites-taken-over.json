@@ -1,0 +1,57 @@
+{
+ "name": "Harmony One, favourite channels taken over as a page of their own",
+ "summary": "Logitech's compile of a Harmony One with five favourite channels on the box, two of them with a leading zero, taken over: TV kijken gets a page Favorites whose pads tune each channel as the favourites did.",
+ "description": "The setup is the takeover of Logitech's compile calibration_favzero, every device kept on the codes that remote stored. TV kijken's screen has a new first pad, Favorites, which opens a page titled Favorites with five pads: Chan1 sends the box's 0, 0, 1; Chan_1 sends 1; Chan_11 sends 1, 1; Chan11 sends 0, 1, 1; Chan111 sends 1, 1, 1; no finish after them, as the compile's box had none. The page's left key goes back to TV kijken (A27).",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Activities, TV kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Favorites, look at the page"
+  },
+  {
+   "instruction": "Chan1",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "0"
+    },
+    {
+     "device": "KPN",
+     "command": "1"
+    }
+   ]
+  },
+  {
+   "instruction": "Chan11",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "0"
+    },
+    {
+     "device": "KPN",
+     "command": "1"
+    }
+   ]
+  },
+  {
+   "instruction": "Chan_11",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "1"
+    }
+   ]
+  },
+  {
+   "instruction": "The left key below the screen, look at the screen"
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}

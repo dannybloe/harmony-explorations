@@ -6720,8 +6720,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T192949Z-ir-test-harmony-one-favourite-channels-taken-over-as-a-page-of-their-own.json: Logitech's compile calibration_favzero taken over and written to the spare; TV kijken showed a pad Favorites opening a page of five; Chan1 (001) gave three presses, the second the box's 0 code and the third its 1, Chan11 (011) three presses, 0 then 1, Chan_11 (11) two presses, 1 and 1; the presses the monitor did not match carried frames of other lengths; the page's left key read < TV kijken."
     },
     "harmony-300": {
      "can": false,
@@ -6734,22 +6734,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": false,
