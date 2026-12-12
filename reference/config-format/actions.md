@@ -307,6 +307,8 @@ hundred passes of a timer routine, and they read the same way. Four consequences
   background and are never felt; 13 containers hold both kinds at once.
 * **Two devices never wait for each other.** An activity's power codes go out one after another whatever their
   delays are, because each delay only guards its own device's queue.
+  The same holds for its inputs: they leave in the order each device's delay runs out, whatever order the list
+  writes them in, measured on the Harmony One, [its behaviour page](../remotes/harmony-one/behaviour.md#activities-and-sends).
 * **The quantity is a duration and not a repeat count**: the tick decrements it once per tick regardless of
   what is being transmitted.
 

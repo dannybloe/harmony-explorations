@@ -1792,8 +1792,6 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
     'a step names its device the same way inside the activity and outside it, so the bytes tell the two apart only by the device; the tests of sequences and steps on the Harmony One and the Harmony 650 hold it',
-  'devices-go-to-their-inputs-in-the-configured-order':
-    'the order inputs go in is the power order a document states, whose probe is the switch-on line\'s',
   'devices-switch-off-in-the-configured-order':
     'no document field states an order to switch devices off in; a start and All Off switch them off in one list for the whole remote',
 };

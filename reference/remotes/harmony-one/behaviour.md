@@ -49,6 +49,11 @@ devices is a separate step.
 * Every send is paired with a `0x7C` naming the same device. A bare send goes out from a key press and
   sends **nothing** from an activity's transition.
 * An activity's power on delay holds back only that device's next command.
+* **So an activity's inputs go out in the order its devices are ready, not in the order the configuration lists
+  them.** A start whose configuration queues LG TV's input before Denon's sent Denon's first, about 7 s ahead,
+  since LG TV's power on delay is 10 s and Denon's 2 s; the times of every code agreed with the queued waits to
+  within half a second. Logitech's compiles queue the inputs in power on order and go out the same way. A
+  device still gets its input only after its own delay.
 * **An oversized sequence can hang the remote for good**, three times out of three, the battery coming out
   each time; [features.md](features.md#sequences).
 * What Logitech's compiler wires into every configuration, the lists, timers and value maps that connect

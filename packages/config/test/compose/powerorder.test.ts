@@ -12,8 +12,8 @@
  *    television, the box and the receiver, and the receiver's input before the television's. That is the order
  *    Logitech's compiles of a Harmony One and a Harmony 650 follow for a stored power on order, the inputs in the order
  *    the devices are switched on. The control is the build without the order, read the same way. That is the order
- *    the build writes the inputs in; the spare Harmony One sent the receiver's input before the television's both with
- *    the television stated first and without an order, so what the remote sends the inputs in is not this order.
+ *    the build writes the inputs in; on the air they go out as each device's power on delay runs out, since a
+ *    delay holds back only its own device, `reference/remotes/harmony-one/behaviour.md`.
  * 3. **Nothing else moves**: the devices the start switches off and their order are the same, since on these remotes the
  *    order of switching off is All Off's, one list for the whole remote; and the two builds are the same length, since
  *    only the order of the start's writes changes.
