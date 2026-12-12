@@ -5797,7 +5797,10 @@ interface ModelProperties {
    * assembles one from. Left out for a model no family serves yet.
    */
   readonly family?: { readonly name: string; readonly kind: 'compiled' | 'document' };
-  /** The most devices the host software lets the model hold, the model table's `maxDevices`. */
+  /**
+   * The most devices the model holds: the remote's own where its family states it, `Family.devicesAtMost`, the
+   * Harmony One's 16; otherwise the model table's `maxDevices`, the most Logitech's software let the model hold.
+   */
   readonly maxDevices?: number;
   /**
    * How many favourite channels the model holds: the model table's favourite channel buttons, or the family's limit

@@ -159,6 +159,15 @@ export interface OneChoices extends CommonChoices {
    * no Time of Day picker, as their European compiles. Twelve, as theirs in English.
    */
   readonly twelveHourClock: boolean;
+  /**
+   * Whether USB Connected draws two lines under its own telling a person not to unplug the remote while a setup is
+   * written, `OneWords.usbNotice`. The firmware draws nothing while a host erases and writes and no command a host
+   * sends makes it draw, so the screen the cable brought up is what the remote shows through a write,
+   * `reference/remotes/harmony-one/behaviour.md`, "On the cable"; it shows on every connection, a read included. On
+   * by default, a choice of ours; off, the screen draws its one line, as Logitech's compiles do. A setup composed onto
+   * one of Logitech's compiles keeps that compile's screen.
+   */
+  readonly usbNotice: boolean;
 }
 
 export const ONE_CHOICES: OneChoices = {
@@ -169,6 +178,7 @@ export const ONE_CHOICES: OneChoices = {
   screenSounds: true,
   screenSensitivity: 0,
   twelveHourClock: true,
+  usbNotice: true,
   activityBox: { fill: '#166fa7', rim: '#bfeeff' },
   deviceBox: { fill: '#1c9c53', rim: '#e8cbb4' },
   settingsBox: { fill: '#f76100', rim: '#ffefde' },

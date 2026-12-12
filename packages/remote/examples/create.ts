@@ -78,5 +78,5 @@ const capabilities = capabilitiesOf(one)!;
 assert.equal(capabilities.builds, true);
 assert.equal(capabilitiesOf(later)!.builds, false);
 assert.equal(capabilities.name, 'Harmony One');
-assert.equal(capabilities.properties.maxDevices, 15);
+assert.equal(capabilities.properties.maxDevices, 16);
 

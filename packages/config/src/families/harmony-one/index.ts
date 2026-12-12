@@ -18,7 +18,7 @@ import { letterOneDonor, oneDonorFaces, withOneLook } from './look.ts';
 import { ONE_STATE_TABLES } from './statetables.ts';
 import { ONE_FONTS } from './fonts.ts';
 import { checkOneWiring } from './wiring.ts';
-import { ONE_SENDING, ONE_SENDS, ONE_TIMING } from './sends.ts';
+import { ONE_DEVICES_AT_MOST, ONE_SENDING, ONE_SENDS, ONE_TIMING } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
 import { oneActivityRowName, withOneActivityMenuRow } from './activitymenu.ts';
@@ -87,6 +87,8 @@ export const ONE: Family<OneChoices> = {
   buildsAlwaysSentInput: true,
   // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: ONE_TIMING,
+  // As many devices as the firmware's infrared queue tells apart, one more than Logitech's software allowed.
+  devicesAtMost: ONE_DEVICES_AT_MOST,
   // A device's power keys pointed at the long press version a configuration read off a remote holds: its power
   // commands are on its device mode's screen, each key running a send and its quantity, as on this family's compiles.
   longPressPowerKeys: true,

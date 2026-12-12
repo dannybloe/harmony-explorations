@@ -1641,6 +1641,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly switchesInDeviceOrder?: true;
   /**
+   * **The most devices the family's remotes take, where the family states the remote's own limit**: the Harmony One's
+   * 16, read in its firmware, in place of the 15 Logitech's software allowed. `capabilitiesOf` answers it as the model's
+   * `maxDevices`, so the toolkit's changes and check refuse past it, and `composeSetup` composes up to it. Absent where
+   * the family states none, and then the model table's figure, Logitech's, is the limit.
+   */
+  readonly devicesAtMost?: number;
+  /**
    * **Which of a device's delays and repeat counts the family's build writes where a person states them**, version 2's
    * `RecipeDevice.timing`, by the catalogue's member name, each with how far it may go, `TimingRange`. A member stated
    * stands over the catalogue's wherever the shared composer of a catalogue device reads the catalogue's, through

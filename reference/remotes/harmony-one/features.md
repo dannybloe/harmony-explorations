@@ -42,9 +42,28 @@ One, and the Harmony 600, 650 and 700 carry no such capability.
 
 ## Devices
 
-**15**, and three vendor sources agree: Logitech's manual, "configure the Harmony One to control up to 15
-devices" and "Maximum number of devices per account 15"; Logitech's service; the community table. No
-compile of Logitech's read reaches it. Whether the remote itself enforces a limit is not known.
+**16 devices that send infrared, by the firmware; 15 by Logitech's software.** Three vendor sources agree on
+15: Logitech's manual, "configure the Harmony One to control up to 15 devices" and "Maximum number of devices per
+account 15"; Logitech's service; the community table. No compile of Logitech's read reaches it; their compile of
+fifteen devices puts them in infrared groups 0 to 14.
+
+The remote's own limit is its infrared queue, read in application 3.4. A send queues the device's infrared group in
+the tag byte of its entry, and every reader of the queue takes the device from the tag's low four bits:
+
+* **Devices 0 to 15 work fully.** Before a code is played the queue holds it back while an earlier entry names the
+  same device, its wait or its send, comparing the candidate's whole tag with each earlier entry's `tag & 0x0F`
+  (`0x2706A`, the compare at `0x270B8`); and the bit that picks which half of a toggling code is played is
+  `1 << (tag & 0x0F)` (`0x20CE6`), one of sixteen.
+* **Devices 16 to 31 would send their own codes** (the record is found by the whole byte, `0x27818`) **but share
+  their waits and their toggle bit with the device sixteen below**: a device's own power on delay and delay between
+  commands would no longer hold back its next code.
+* **From device 32 a code is never sent**: the group's bits 5 to 7 land in the tag's kind bits, and the queue plays
+  only entries of kind 0 (`0x271CA` to `0x271D6`).
+
+A device that sends no infrared takes no group and so does not count; every device the SDK builds sends infrared.
+The state variables bind well past 16: their storage is `narrow + 2 * wide` at most 127 bytes (`0x2A264`, the store
+at `0x2A6A2`), which a build of ours with eight devices leaves room in for about 21 more devices. Sixteen devices
+have not been written to a remote.
 
 ## Device mode
 

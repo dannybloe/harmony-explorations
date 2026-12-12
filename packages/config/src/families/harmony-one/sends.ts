@@ -23,6 +23,18 @@ import { pairDeviceSends } from '../../shared/sendpair.ts';
 import { ComposeError } from '../../support/refusal.ts';
 
 /**
+ * **The most devices a Harmony One takes, 16**, `Family.devicesAtMost`, where Logitech's software allowed 15.
+ *
+ * The firmware's infrared queue keeps the device of each entry in four bits of its tag, so devices 0 to 15 wait for
+ * their own sends and toggle their own codes, and a seventeenth would share both with the first, read in application
+ * 3.4 at `0x2706A` (the scan masking each earlier entry's tag with `0x0F`) and `0x20CE6` (the toggle bit, `1 << (tag &
+ * 0x0F)`), `reference/remotes/harmony-one/features.md`, "Devices". A device a build of ours composes always takes an
+ * infrared group, the next one, since a device with no commands is refused, `composeIrGroup`, so counting devices is
+ * counting groups.
+ */
+export const ONE_DEVICES_AT_MOST = 16;
+
+/**
  * A device's lists after its sends: none, or where the device states a power on delay, the on list, every step of the
  * on action and then the device's own `0x7C` with the delay in tenths, as Logitech's compiler writes it on eight
  * catalogue devices of eight. It goes straight after the sends. A delay past one quantity byte is not composed: no

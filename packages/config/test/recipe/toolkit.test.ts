@@ -370,17 +370,18 @@ test('where a definition came from is kept as the device given says, written aga
   assert.deepEqual(recipe.check(opened), recipe.check(added));
 });
 
-test('a device is refused under a name taken, with no name, with no definition, and as the sixteenth on a Harmony One', () => {
+test('a device is refused under a name taken, with no name, with no definition, and as the seventeenth on a Harmony One', () => {
   const one = recipe.addDevice(recipe.create(ONE), { name: 'Television', device: carried('Made/TV') }).document;
   assert.deepEqual(refused(() => recipe.addDevice(one, { name: 'Television', device: carried('Made/AVR') })), ['invalid', { kind: 'document' }]);
   assert.deepEqual(refused(() => recipe.addDevice(one, { name: '  ', device: carried('Made/AVR') })), ['invalid', { kind: 'document' }]);
   const bare = { source: 'made up', entry: 'Made/AVR', protocols: [] } as unknown as ReturnType<typeof carried>;
   assert.deepEqual(refused(() => recipe.addDevice(one, { name: 'Receiver', device: bare })), ['invalid', { kind: 'document' }]);
-  // The capability API states fifteen devices for a Harmony One: the fifteenth is taken and the sixteenth refused.
+  // The capability API states sixteen devices for a Harmony One, its family's: the sixteenth is taken and the
+  // seventeenth refused.
   let full = recipe.create(ONE);
-  for (let k = 1; k <= 15; k++) full = recipe.addDevice(full, { name: `Device ${k}`, device: carried(`Made/D${k}`) }).document;
-  assert.equal(full.devices.length, 15);
-  assert.deepEqual(refused(() => recipe.addDevice(full, { name: 'Device 16', device: carried('Made/D16') })), ['over-limit', { kind: 'document' }]);
+  for (let k = 1; k <= 16; k++) full = recipe.addDevice(full, { name: `Device ${k}`, device: carried(`Made/D${k}`) }).document;
+  assert.equal(full.devices.length, 16);
+  assert.deepEqual(refused(() => recipe.addDevice(full, { name: 'Device 17', device: carried('Made/D17') })), ['over-limit', { kind: 'document' }]);
 });
 
 test('an activity is added last by its devices\' ids, written under their names, and listed back by their ids', () => {
@@ -592,13 +593,14 @@ test('the check lists every problem with its place and code, and a document with
   const empty = damaged((json) => { json.activities[0]!['devices'] = []; });
   assert.deepEqual(codes(empty), [['note', 'unfinished', { kind: 'activity', activity: 'a1' }]]);
   assert.deepEqual(recipe.unfilled(empty), [{ kind: 'activity', activity: 'a1' }]);
-  // More devices than the model holds, in a file that did not come through the toolkit's own changes.
+  // More devices than the model holds, in a file that did not come through the toolkit's own changes: a Harmony One
+  // holds the 16 its firmware tells apart.
   const many = damaged((json) => {
-    for (let k = 3; k <= 16; k++) json.devices.push({ ...json.devices[0]!, id: `d${k}`, name: `Device ${k}` });
+    for (let k = 3; k <= 17; k++) json.devices.push({ ...json.devices[0]!, id: `d${k}`, name: `Device ${k}` });
   });
   assert.deepEqual(codes(many), [['error', 'over-limit', { kind: 'document' }]]);
   // Every message is a sentence naming what it concerns, which the codes alone do not show.
-  assert.match(recipe.check(many)[0]!.message, /^a Harmony One holds 15 devices, and the document holds 16$/);
+  assert.match(recipe.check(many)[0]!.message, /^a Harmony One holds 16 devices, and the document holds 17$/);
 });
 
 test('every setup file of ours opens and checks: no error but the Harmony 300 and 350\'s missing device keys, a note for each device that carries no definition, and the Touch\'s fuller setup\'s note that it marks no activity to show the favourites', () => {

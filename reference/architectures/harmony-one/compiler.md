@@ -635,8 +635,8 @@ name. `activityHelp` false leaves it out. Where it differs from Logitech's, by c
   unasked takes it from the wiring, the list it is on every English compile holding a device, as a chain of no device
   is numbered for its first devices.
 
-**What it costs**: for five activities asking 21 questions on 94 screens, a configuration grows from 960405
-to 982977 bytes.
+**What it costs**: for five activities asking 21 questions on 94 screens, a configuration grows from 960451
+to 983023 bytes.
 
 ## The screen program table and the value maps
 
@@ -712,22 +712,30 @@ one at its end. There, as on the Harmony 650's
   with, its first two words of 50000 microseconds, replaced by 500 ms of silence, sixteen words of 500000, as the copies [above](#the-click-before-a-screen-send) open with the
   device's delay between devices, and the quantity is 2 where the key's own list carries 1;
 * **the end's steps go in the leave list**, tag 2, between the cancel of every timer that opens every leave list
-  of the configurations read that is not the null handler and the call into the Remote Assistant's branch that
+  of the configurations read that is not the null handler and the call of the charger and key light list that
   closes it; 176 of the 262 leave lists are so, and the other 86 are the null handler the SDK's builds give. There is no
   bracket of a start variable around them, which the Harmony 600, 650 and 700's leave lists have.
 
 ```
-enter   [7E startup, 07 FFFB, call power on, call inputs, call power off, c:=activity, call active, call screen, call assistant]
+enter   [7E startup, 07 FFFB, call power on, call inputs, call power off, c:=activity, call active, call screen, call lights]
 inputs  [input writes..., 7C (g << 8) | t for each device of the activity, 7F send list]
-leave   [07 FFFB, 7F send list, call assistant]
-resume  [07 FFFB, call inputs, call active, call screen, call assistant]
+leave   [07 FFFB, 7F send list, call lights]
+resume  [07 FFFB, call inputs, call active, call screen, call lights]
 ```
+
+`call lights`, the last call of all three, is the charger and key light list, `[1F FB01, 7F ...]`, which tests
+firmware variable 13, the charger, and sets the key lights; a compile without the Remote Assistant ends its lists
+with a list of the same shape. `call screen` is the deferred call, `[3F D000, 7F ...]`, whose list tests firmware
+variable 9, the battery level, `[1F FB02, 7F ...]`: at 2 or below a list that can enter Low Battery, and otherwise,
+where the compile keeps the Remote Assistant, the charger and key light list and then the assistant's ladder on its
+variable, and where it does not, a test of variable 13 entering the charger screens or the working screen. Read on
+`one_spare_myharmony`, which keeps the assistant, and `one_config`, which does not.
 
 **The SDK builds them** with the family's `ONE_START.steps`, which keeps the enter list's writes inline as every
 SDK build does, so the start's steps go in a list of their own, which the enter list calls straight after the input
 writes and before the power off writes. The SDK's builds of this family keep no tag 5 list of their own, so picking
 the running activity again runs the enter list whole, the steps with it. The leave list is the cancel of every timer
-and the end's steps; the call into the Remote Assistant's branch is left out, as the SDK's enter list leaves out its
+and the end's steps; the call of the charger and key light list is left out, as the SDK's enter list leaves out its
 own, and an activity with no end step keeps the null leave handler. A pause is a wait per device in the order the
 enter list switches them on. A command calls the list its key runs in device mode, sending the key's own record
 at the key's quantity, as a sequence's step does on this family, and not the compile's one block copy with its

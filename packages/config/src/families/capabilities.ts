@@ -68,7 +68,10 @@ export interface ModelProperties {
    * assembles one from. Left out for a model no family serves yet.
    */
   readonly family?: { readonly name: string; readonly kind: 'compiled' | 'document' };
-  /** The most devices the host software lets the model hold, the model table's `maxDevices`. */
+  /**
+   * The most devices the model holds: the remote's own where its family states it, `Family.devicesAtMost`, the
+   * Harmony One's 16; otherwise the model table's `maxDevices`, the most Logitech's software let the model hold.
+   */
   readonly maxDevices?: number;
   /**
    * How many favourite channels the model holds: the model table's favourite channel buttons, or the family's limit
@@ -557,8 +560,12 @@ function propertiesOf(model: BenchModel): ModelProperties {
   const panel = record?.panel ?? own.panel;
   const touch = record?.touch ?? own.touch;
   const deviceKeys = deviceKeysOf(model, family);
+  // The remote's own limit where the family states one, over the model table's, which is Logitech's software's.
+  const stated = family?.kind === 'compiled' ? family.devicesAtMost : undefined;
+  const maxDevices = stated ?? record?.maxDevices;
   return {
-    ...(record === undefined ? {} : { architecture: record.architecture, maxDevices: record.maxDevices }),
+    ...(record === undefined ? {} : { architecture: record.architecture }),
+    ...(maxDevices === undefined ? {} : { maxDevices }),
     ...(family === undefined ? {} : { family: { name: family.name, kind: familyKind(family) } }),
     ...(favourites === undefined ? {} : { favourites }),
     ...(panel === undefined ? {} : { panel }),

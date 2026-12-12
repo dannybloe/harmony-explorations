@@ -30,6 +30,8 @@
  * * **The background drawn by one fill**, `OneChoices.backgroundFill`, unless the choice keeps it a
  *   picture; **our letters blended** into the colour under each text, and **every label in a pad centred**
  *   by its letters, which are the composed path's look, `look.ts`, in its order.
+ * * **USB Connected tells a person not to unplug the remote while a setup is written**, two lines under its own,
+ *   `OneChoices.usbNotice`, since the firmware draws nothing during a write and this screen is what it shows then.
  * * **The Remote Assistant's variable starts at 0**, as the numbering states it, Logitech's value on every compile that
  *   holds it. The empty One holds no assistant screen and no start ladder, so the only reader is USB
  *   Connected's leaving list. The composed path starts it at 0 too, and the spare Harmony One has run that path;
@@ -44,8 +46,9 @@
  * the clock ran, the device list opened with no row and All Off redrew My Activities. A configuration built from
  * nothing is a design choice of this project, so this header, and not the reference, is where it is described. What it
  * holds, against the fewest of Logitech's nineteen: 67 modes and 1314 lists (84 and 1955), 14 hit pages, 29 font sets
- * (the stated table's 18 and 11 blended copies), 27 base slot 11 entries (29), 25 timers (26); 486460 bytes built in
- * 2026 and 489507 in a build year whose Year picker offers a leap year (69 modes, 15 hit pages),
+ * (the stated table's 18 and 11 blended copies), 27 base slot 11 entries (29), 25 timers (26); 486506 bytes built in
+ * 2026 and 489553 in a build year whose Year picker offers a leap year (69 modes, 15 hit pages), 46 of each USB
+ * Connected's notice,
  * `test/families/harmony-one/oneempty.test.ts`. It starts on the activity menu, the case the start's ready map takes
  * for location 0. An activity menu with no row is Logitech's own on the four compiles with no activity, and an all off
  * case with nothing to switch off is `harvest_one_families_1`'s.
@@ -247,7 +250,11 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   const specsFor = (set: OneScreenSet): ReturnType<typeof emptyOneSpecs> =>
     emptyOneSpecs(numbering, { ...look, homes: { [set]: new Map(homes) } });
   const took = (inline: ReadonlyMap<string, PieceTarget>): void => { for (const [key, target] of inline) if (!homes.has(key)) homes.set(key, target); };
-  const firmware = buildOneFirmwareScreens(spelling, specsFor('firmware').firmware);
+  // USB Connected's notice under its own line, where the choice keeps it.
+  const firmware = buildOneFirmwareScreens(spelling, {
+    ...specsFor('firmware').firmware,
+    ...(choices.usbNotice ? { usbNotice: true as const } : {}),
+  });
   took(firmware.inline);
   const fixed = buildOneFixedScreens(spelling, specsFor('fixed').fixed);
   took(fixed.inline);

@@ -23,7 +23,8 @@
  * so the test builds those with it left out, `activityHelp` false; those with devices ran before a device's identifier
  * was the first of ours plus its number, so each delay variable's name is taken one lower, `IDENTIFIERS_FROM_ZERO`. The
  * Harmony One's two ran before its build gave every activity its own help by default, so the test builds those with it
- * left out too, `BEFORE_ONE_HELP`. Measured: the
+ * left out too, `BEFORE_ONE_HELP`, and before USB Connected drew its notice not to unplug the remote, so with that choice
+ * off, `BEFORE_USB_NOTICE`. Measured: the
  * Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's test setup in the
  * bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and the Harmony 665's test
  * setup and its empty configuration, both synced. The Harmony
@@ -157,6 +158,12 @@ const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h6
 const BEFORE_ONE_HELP: ReadonlySet<string> = new Set(['one-empty', 'one-test']);
 
 /**
+ * The references a Harmony One ran before its USB Connected drew the notice not to unplug it while a setup is written:
+ * built with the choice off, `OneChoices.usbNotice`, which draws the screen's one line as the remote ran it.
+ */
+const BEFORE_USB_NOTICE: ReadonlySet<string> = new Set(['one-empty', 'one-test']);
+
+/**
  * The references a remote ran while a Harmony 600, 650, 665 or 700 build made a device's identifier the first of ours
  * plus its number less one, before the delay fixing made it the first plus the number so that no device saves under key
  * 0. Only the names of the delay variables carry the identifier, eight digits in the name tree, so the file as run is
@@ -227,6 +234,11 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
       const stated = colourKeysBlank(document);
       assert.equal(stated.blank, asRun, `${r.name}'s colour key entries`);
       document = stated.document;
+    }
+    // USB Connected's one line, as the remote ran it.
+    if (BEFORE_USB_NOTICE.has(r.name)) {
+      const stated = document as { choices?: Record<string, unknown> };
+      document = { ...stated, choices: { ...stated.choices, usbNotice: false } };
     }
     // A synced one is built as the sync built it: from the document as the toolkit opens it, with our record.
     const helpLeftOut = beforeHelp || BEFORE_ONE_HELP.has(r.name) ? { activityHelp: false } : {};

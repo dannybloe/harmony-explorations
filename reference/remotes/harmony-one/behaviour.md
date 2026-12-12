@@ -59,7 +59,14 @@ devices is a separate step.
 * **The remote keeps running in USB mode**: the clock ticks and Timer 1 runs; the keypad handler and the
   light sampler stop. The configuration runs in place, so it is in use on the cable, the opposite of the
   Harmony 600.
-* The screen says "USB Connected".
+* The screen says "USB Connected": the configuration's own screen, which its lists enter on the firmware's cable
+  event `0x26`.
+* **While a host erases and writes, the remote draws nothing of its own, and no command a host sends makes it draw.**
+  In application 3.4 the handlers of the flash write, the erase, the read and `WRITE_MISC` reach no display write,
+  following every call but computed jumps; `WRITE_MISC` 1 stores a state variable through the plain store `0x2A6A2`,
+  which runs no transition and no list (`0x2668E` to `0x266A6`). So through a write the screen keeps what the
+  configuration drew last, on the cable USB Connected. Whether the screen and its light stay on through a whole write
+  is not seen.
 * USB mode is left on the cable's removal when the command state is 0.
 * After a session in which an odd count read hung it, the remote can stay in USB mode off the cable until the
   battery comes out; after a session with no hang it leaves USB mode normally.

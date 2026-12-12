@@ -513,7 +513,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -552,7 +552,7 @@
     }
    },
    "old": [],
-   "notes": "An assumption the software leans on: it takes Logitech's number as the remote's limit. Adding a device beyond it is refused today (toolkit addDevice and check, 'over-limit')."
+   "notes": "An assumption the software leans on: it takes Logitech's number as the remote's limit. Adding a device beyond it is refused today (toolkit addDevice and check, 'over-limit'). Harmony One: 16, read in its firmware's infrared queue (application 3.4), which tells devices apart by four bits; the other remotes are still at Logitech's number."
   },
   {
    "id": "a-device-switched-with-one-power-button-or-with-separate-on-and-off-bu",
@@ -5985,7 +5985,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,

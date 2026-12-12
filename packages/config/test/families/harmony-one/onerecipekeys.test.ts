@@ -260,15 +260,16 @@ test('without key choices the test setup builds to the fingerprint its reference
 });
 
 /**
- * The fingerprints of the two builds with choices, at `BUILT_AT`, 981937 bytes each. A colour key's word on its circle
+ * The fingerprints of the two builds with choices, at `BUILT_AT`, 981983 bytes each. A colour key's word on its circle
  * and every activity's own help are the build's defaults: measured once, the same two documents with their sixteen
  * colour key entries stated as showing nothing and `activityHelp` false build to the fingerprints of the same choices
  * named by scan (3, 10 and 9), `f582e992...` and `0918cc90...`, so the word for a key builds what its scan built and
- * the two defaults are the whole difference.
+ * the two defaults are the whole difference. That was before USB Connected drew its notice, which the test setup
+ * states, `usbNotice`, and which moved both fingerprints since.
  */
 const BY_WORD_SHA256 = {
-  chosen: '08e07725f63418a054d634f0850a2dc5218ada457ec52d2cc3c6e9d4ba3190bb',
-  nothing: 'ae7ae3d5cb9793b2ea1eaec8dbfcf414c06c2b86860bc0529182819ba791382d',
+  chosen: 'f75caa1a30af5d0c464648e599eacb00dce3a0a9126343d04cd8ec4230b5303d',
+  nothing: '29d4b4a0e2e83ee74de4138d2feb3efe9b30aca6775973a534bfe1d7b9335813',
 };
 const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [], cutNames: [], untranslated: [] });
 

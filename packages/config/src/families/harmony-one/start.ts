@@ -6,10 +6,15 @@
  * shape, `Family.activityStart`, so `shared/activities.ts` does not build it inline
  * behind a test of a trait, `startSequence`.
  *
- * **Ours is not the corpus's in two ways**: every real deferred list calls `{1F:FB02, 7F:...}`,
- * the Remote Assistant's branch, where ours enters the working screen directly, and every real enter list
- * ends with a further call into that branch, which ours leaves out. So the composed activity skips the Remote
- * Assistant's question.
+ * **Ours is not the corpus's in two ways.** Every real deferred list calls `{1F:FB02, 7F:...}`, a test of firmware
+ * variable 9, the battery level: at 2 or below it runs a list that can enter Low Battery; otherwise, on a compile that
+ * keeps the Remote Assistant, it calls the charger and key light list below and then the assistant's ladder on its
+ * variable, and on one that does not, a test of firmware variable 13, the charger, entering the charger screens or the
+ * working screen. Ours enters the working screen directly. And every real enter list and leave list ends with a call of
+ * the charger and key light list, `{1F:FB01, 7F:...}`, which tests variable 13 and sets the key lights; ours leaves it
+ * out. So the composed activity skips the Remote Assistant's question, the low battery and charger screens at its
+ * start, and that setting of the key lights. Read on `one_spare_myharmony`, which keeps the assistant, and
+ * `one_config`, which does not, `reference/architectures/harmony-one/compiler.md`, "An activity's extra steps".
  *
  * **An activity's extra steps** are placed by `ONE_START.steps`, where Logitech's compile of a Harmony One holding
  * them puts them, `reference/architectures/harmony-one/compiler.md`, "An activity's extra steps". Nothing with steps
@@ -121,7 +126,7 @@ export const ONE_START: ActivityStart = {
       return [...writes.switchingOn, ...steps, ...writes.switchingOff];
     },
     // The cancel of every timer every leave list of Logitech's Harmony One compiles opens with, then the steps. Theirs
-    // closes with a call into the Remote Assistant's branch, which ours leaves out as the enter list above leaves out its
+    // closes with a call of the charger and key light list, which ours leaves out as the enter list above leaves out its
     // own; an activity of ours with no end step keeps the null leave handler.
     end(_screen, steps) {
       return [[CANCEL_TIMERS.operand, CANCEL_TIMERS.opcode], ...steps];

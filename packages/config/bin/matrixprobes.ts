@@ -1766,7 +1766,7 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
   'a-slideshow-of-the-person-s-pictures-shows':
     'no model\'s settings or document fields hold pictures for a slideshow, so a document has no way to state it yet',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':
-    'how many devices each remote can take is not known, so there is no number to state a setup at; until it is, a device beyond Logitech\'s number is refused, which the box says as not built',
+    'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
     'a step names its device the same way inside the activity and outside it, so the bytes tell the two apart only by the device; the tests of sequences and steps on the Harmony One and the Harmony 650 hold it',
   'each-activity-and-device-row-shows-a-background-colour-of-its-own':

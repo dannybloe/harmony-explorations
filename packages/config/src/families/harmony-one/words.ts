@@ -92,6 +92,12 @@ export interface OneWords {
   /** The firmware screens' lines, each at its own place. */
   readonly lowBatteryMessage: string;
   readonly usbConnected: string;
+  /**
+   * The two lines USB Connected draws under its own on a configuration of ours, `OneChoices.usbNotice`, telling a
+   * person not to unplug the remote while a setup is written: the firmware draws nothing during a write, so this
+   * screen is what the remote shows then.
+   */
+  readonly usbNotice: Lines2;
   readonly updateSuccessful: string;
   readonly upgradeSuccess: string;
   readonly updateInProgress: string;

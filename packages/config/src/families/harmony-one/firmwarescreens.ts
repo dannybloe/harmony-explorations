@@ -147,6 +147,11 @@ interface OneFirmwareScreen {
   second?: readonly [number, number];
   /** The lines in the body font and their heights. */
   lines: readonly (readonly [string, number])[];
+  /**
+   * Lines of ours drawn under `lines` in the same font, where the description says the screen draws them,
+   * `OneFirmwareScreensSpec.usbNotice`: USB Connected's notice. No compile of Logitech's draws them.
+   */
+  notice?: readonly (readonly [string, number])[];
   /** Whether the screen draws the right hand key's "OK". */
   ok?: true;
   /**
@@ -194,6 +199,8 @@ const SCREENS = perLanguage((): readonly OneFirmwareScreen[] => [
       [PRESS | 28, { kind: 'below', step: usbKey(3, k(0x07, 0xfffc), usbState(1)) }],
       [PRESS | 46, own(below(usbKey(1, usbState(2), usbState(1))), nop)]],
     second: [56, 89], lines: [[ONE_WORDS.usbConnected, 168]],
+    // Under the screen's own line, a line's height and a gap apart, as the assistant's lines are twelve apart.
+    notice: ONE_WORDS.usbNotice.map((line, k) => [line, [184, 196][k] as number] as const),
   },
   {
     // Leaving runs the wiring's `events` and the page keys' off list.
@@ -352,6 +359,12 @@ export const ONE_FIRMWARE_OWN_LISTS: number = SCREENS().reduce((sum, screen) => 
 
 export interface OneFirmwareScreensSpec {
   fonts: { body: number; ok: number };
+  /**
+   * Whether USB Connected draws its notice under its own line, `OneChoices.usbNotice`: read off a configuration as a
+   * page drawing as many texts more as the notice has lines, which no compile of Logitech's does; absent, the screen
+   * draws its one line, as theirs.
+   */
+  usbNotice?: true;
   /** Per screen, in mode order. */
   screens: {
     /** The hit page its page record names. */
@@ -394,6 +407,7 @@ export function describeOneFirmwareScreens(
     return font;
   };
   const frames: RecordFrame[] = [];
+  let usbNotice = false;
   const screens = SCREENS().map((screen, mode) => {
     const f = reading.frame(screen.name, mode);
     frames.push(f);
@@ -469,6 +483,12 @@ export function describeOneFirmwareScreens(
       if (one === page.program.find((ins) => ins.opcode === SCREEN_SELECT_FONT)) body = fontOf(one.start, body);
       else ok = fontOf(one.start, ok);
     }
+    // A notice of ours under the screen's lines: the page draws as many texts more than its own lines and its "OK" as
+    // the notice has lines. Any other count is left to the rebuild's comparison, as before.
+    if (screen.notice !== undefined) {
+      const texts = page.program.filter((one) => one.opcode === SCREEN_TEXT_AT || one.opcode === SCREEN_TEXT_INLINE).length;
+      if (texts === screen.lines.length + (screen.ok === true ? 1 : 0) + screen.notice.length) usbNotice = true;
+    }
     if (screen.scan49 !== undefined) {
       const entry = page.list.entries[0];
       if (page.list.entries.length !== 1 || entry?.tag !== (PRESS | 49)) {
@@ -487,7 +507,7 @@ export function describeOneFirmwareScreens(
   });
   if (body === undefined || ok === undefined) throw new ScreenRecordError('the firmware screens select no fonts');
   return {
-    spec: { fonts: { body, ok }, screens, homes: reading.homes() },
+    spec: { fonts: { body, ok }, screens, homes: reading.homes(), ...(usbNotice ? { usbNotice: true as const } : {}) },
     place: {
       screens: frames.map((f, mode) => reading.placeOf((SCREENS()[mode] as OneFirmwareScreen).name, f)),
       lists: reading.lists, lengths: reading.lengths, inline: reading.inline,
@@ -589,9 +609,11 @@ export function buildOneFirmwareScreens(c: Container, spec: OneFirmwareScreensSp
       inline.set(key, { to: program, offset: out.length });
       out.push(...codes, 0);
     };
-    if (screen.lines.length > 0) {
+    // The screen's own lines, and under them its notice where the description says it draws one.
+    const lines = spec.usbNotice === true && screen.notice !== undefined ? [...screen.lines, ...screen.notice] : screen.lines;
+    if (lines.length > 0) {
       out.push(SCREEN_SELECT_FONT, spec.fonts.body);
-      for (const [line, y] of screen.lines) {
+      for (const [line, y] of lines) {
         const { codes, width } = spell(spec.fonts.body, line);
         text(Math.floor((SCREEN_WIDTH - width) / 2), y, codes);
       }

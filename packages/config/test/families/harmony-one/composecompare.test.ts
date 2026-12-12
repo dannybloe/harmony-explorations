@@ -27,6 +27,7 @@ import { SEND_INFRARED, devices } from '../../../src/inventory/inventory.ts';
 import { instructionSites } from '../../../src/assembly/assemble.ts';
 import { composeDonorDeviceInfrared } from '../../../src/compose/composecatalogue.ts';
 import { buildEmptyOneConfiguration } from '../../../src/families/harmony-one/empty.ts';
+import { ONE_CHOICES } from '../../../src/families/harmony-one/choices.ts';
 import {
   type OneView, type OneViewDifference, type OneViewOptions, type OneViewResult, compareOneViews, oneView,
 } from '../../../src/families/harmony-one/view.ts';
@@ -51,10 +52,15 @@ const onLogitech = (): ComposedSetup => {
   return onLogitechOnce;
 };
 let onEmptyOnce: ComposedSetup | undefined;
-/** The setup composed onto our empty One, unblended as a donor of ours is, the path. */
+/**
+ * The setup composed onto our empty One, unblended as a donor of ours is, the path. With USB Connected's notice off,
+ * a choice of ours a donor of Logitech's never draws, so the comparison stays one of the composition and not of that
+ * screen; `oneusbnotice.test.ts` holds the notice.
+ */
 const onEmpty = (): ComposedSetup => {
+  const choices = { ...ONE_CHOICES, usbNotice: false };
   onEmptyOnce ??= composeSetup(recipe(), {
-    donor: buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT, blend: false }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!), builtAt: BUILT_AT,
+    donor: buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT, blend: false, choices }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!), builtAt: BUILT_AT,
   });
   return onEmptyOnce;
 };

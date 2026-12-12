@@ -426,16 +426,17 @@ test('a document built as it comes carries every activity\'s help and is its ref
   assert.equal(builtDigest(asked), REFERENCE.sha256);
   assert.deepEqual(asked.bytes, plain.bytes);
 
-  // Left out, the build is the one the reference held before the help was built by default, the fingerprint the
-  // spare Harmony One's test setup ran at, so the help is the whole of what moved it.
+  // Left out, the build is the one the reference held before the help was built by default, but for USB Connected's
+  // notice, which came later, so the help is the whole of what moves the two apart. With the notice off as well it is
+  // the build the spare Harmony One's test setup ran, `references.test.ts`.
   const leftOut = builtConfiguration(ONE_TEST(), { builtAt: REFERENCE.builtAt, activityHelp: false });
-  assert.equal(builtDigest(leftOut), 'ac4be8b8cf1f7b4e13d0b3bbcfafc90fbf518dbd4271fd9d7608efc1d7d40c65');
+  assert.equal(builtDigest(leftOut), '10b181f5481a0b29e370485fa66740a22a4efb10e0233964f44b437a4434176a');
 
   assert.equal(oneActivityHelpChains(parse(plain.bytes)).length, 5);
   assert.equal(oneActivityHelpChains(parse(leftOut.bytes)).length, 0);
 
   // What the help costs the test setup, the figure the reference quotes: without it, then with it.
   const sizes = [leftOut, plain].map((one) => one.bytes.length);
-  assert.deepEqual(sizes, [960405, 982977]);
+  assert.deepEqual(sizes, [960451, 983023]);
 
 });

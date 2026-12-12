@@ -26,11 +26,12 @@ document = later.document;
 
 // What a change says about a device is written whether or not the model's
 // build reads that field yet. A Harmony One's build does not read a device's
-// delay between devices, so the check says so as an error, coded `not-built`,
+// delay between devices after a held command, so the check says so as an
+// error, coded `not-built`,
 // and a build refuses until it is given back.
 const timed = recipe.setDevice(document, television!.id, {
   timing: {
-    interDeviceDelay: 300,
+    holdInterDeviceDelay: 300,
   },
 });
 

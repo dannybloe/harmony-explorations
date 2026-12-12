@@ -3141,7 +3141,8 @@
    "4": "disc-player",
    "5": "audio-video"
   },
-  "otherDeviceIcon": "remote"
+  "otherDeviceIcon": "remote",
+  "usbNotice": true
  },
  "settings": {
   "GlowTime": 10,

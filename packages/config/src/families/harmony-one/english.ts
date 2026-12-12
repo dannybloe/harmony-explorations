@@ -3,7 +3,8 @@
  * these screens, measured on the sixteen English compiles of skin 54 and both European ones, so a configuration
  * of ours draws what a person who owns a Harmony One knows. One is reproduced as drawn rather than as meant:
  * code 16's "Battery Trickle\Charge", whose backslash the Dutch compile suggests was a line break; and the power
- * off help's "Attemping to fix the problem...", spelled as Logitech's compiles draw it.
+ * off help's "Attemping to fix the problem...", spelled as Logitech's compiles draw it. One pair is ours and no compile
+ * of Logitech's draws it: USB Connected's notice not to unplug the remote while a setup is written, `usbNotice`.
  */
 import type { OneWords } from './words.ts';
 
@@ -82,6 +83,7 @@ export const ONE_ENGLISH: OneWords = {
   ],
   lowBatteryMessage: 'The battery level is low!',
   usbConnected: 'USB Connected',
+  usbNotice: ['Do not unplug while', 'a setup is written.'],
   updateSuccessful: 'Update Successful',
   upgradeSuccess: 'Upgrade Success',
   updateInProgress: 'Update in progress',

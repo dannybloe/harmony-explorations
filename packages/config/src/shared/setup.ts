@@ -328,7 +328,17 @@ export function composeSetupParts(
     });
     let result;
     try {
-      result = composeCatalogueDevices(c, options.archive, requests, { maxDevices: target.model.maxDevices, ...(parts.choices.delays === undefined ? {} : { delays: parts.choices.delays }) });
+      // The remote's own limit where its family states one, `Family.devicesAtMost`, and otherwise the model table's.
+      const maxDevices = target.family.devicesAtMost ?? target.model.maxDevices;
+      result = composeCatalogueDevices(
+        c,
+        options.archive,
+        requests,
+        {
+          maxDevices,
+          ...(parts.choices.delays === undefined ? {} : { delays: parts.choices.delays }),
+        },
+      );
     } catch (error) {
       if (error instanceof ComposeError) throw new AssemblyError(`composing ${missingDevices.map((one) => one.name).join(', ')}: ${error.message}`);
       throw error;

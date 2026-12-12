@@ -47,7 +47,7 @@ The SDK builds a document of either skin as one configuration and states the num
 | hardware version | 0.5, the version block's field 1 |
 | screen | 2.2 inch, colour, capacitive touch, "220 x 176 (QCIF+)" by Logitech's manual; a full screen picture is 176 pixels wide and 220 tall |
 | keys | 44 on the drawing, 40 keypad keys and 4 touch keys; [keys.md](keys.md) |
-| devices | up to 15, by Logitech's manual and service |
+| devices | 16 that send infrared, by its firmware's infrared queue; 15 by Logitech's manual and service; [features.md](features.md#devices) |
 | power | a rechargeable lithium ion cell, charged on a charging station, by Logitech's manual |
 | memory | "Memory Amount 4MB", "Memory Type Flash" by Logitech's manual; what sits where is [the platform's memory page](../../architectures/harmony-one/memory.md) |
 | clock on screen | **yes**, small, the day and the time, set from the remote's Options; [display.md](display.md) |
