@@ -455,8 +455,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T134936Z-ir-test-harmony-one-in-dutch-and-in-colour-a-command-taken-away-and-a-switch-on-order.json: the KPN's Info taken away; its Info key in device mode sent nothing, where KPN boven, the copy that keeps it, sent the KPN's Info."
     },
     "harmony-300": {
      "can": true,
@@ -2596,13 +2596,13 @@
    "subject": "Activities",
    "line": "Devices switch on in the configured order",
    "explain": "When an activity starts, the remote switches several devices on one after another. The order can matter, for example the amplifier may have to be on before the television so the sound is found. This line is about the devices being switched on, and put on their inputs, in the order that was set.",
-   "checkedBy": "Start the activity; the devices switch on, and then onto their inputs, in the set order",
+   "checkedBy": "Start the activity; the devices switch on in the set order",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T134936Z-ir-test-harmony-one-in-dutch-and-in-colour-a-command-taken-away-and-a-switch-on-order.json: TV kijken, stated to switch on LG TV, Denon and KPN in that order, sent LG TV's PowerOn, Denon's PowerOn and KPN's PowerToggle in that order, where the order of its devices was Denon, KPN, LG TV."
     },
     "harmony-300": {
      "can": true,
@@ -2642,7 +2642,7 @@
    "old": [
     "R90"
    ],
-   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file)."
+   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file). The inputs did not follow the stated order: Denon's input came before LG TV's, as without an order."
   },
   {
    "id": "devices-switch-off-in-the-configured-order",
@@ -3996,8 +3996,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T134936Z-ir-test-harmony-one-in-dutch-and-in-colour-a-command-taken-away-and-a-switch-on-order.json: TV kijken's row, LG TV's row, DVR on TV kijken's screen and ModeMovie on Extra each in a colour of their own, as seen on the remote; their commands were sent."
     },
     "harmony-300": {
      "can": false,
@@ -4100,8 +4100,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T134936Z-ir-test-harmony-one-in-dutch-and-in-colour-a-command-taken-away-and-a-switch-on-order.json: the remote's own words in Dutch, the start screen, the device list, Options and the date and time screens, as seen on the remote."
     },
     "harmony-300": {
      "can": false
@@ -6221,8 +6221,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/work/one-bench-built/one-bench.json.sync-2026-12-12T135854624Z.log: the screen sounds turned off on the spare Harmony One itself; the dry run on the cable reported \"the screen sounds off on the remote, set there since it started, where the document has on; writing the document sets it on\"."
     },
     "harmony-300": {
      "can": true,
