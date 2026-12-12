@@ -3975,10 +3975,8 @@
      "why": "No button of its own to colour: a command, an activity or a device is a label beside one of the four corner keys, on one background picture for the whole screen."
     },
     "harmony-touch": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "release": "0.2"
+     "can": false,
+     "why": "The Harmony Touch's screens draw their buttons in colours their own code states; no document or setting names a colour, the background picture aside (reference/remotes/harmony-touch/display.md)."
     }
    },
    "old": [],
