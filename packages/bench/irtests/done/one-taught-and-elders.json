@@ -1,0 +1,59 @@
+{
+ "name": "Harmony One, taught commands in their places and a sequence outside its activity",
+ "summary": "A taught command on its usual button, a taught command switching an input, and a sequence that sends to a device its activity does not use.",
+ "description": "On the spare Harmony One, synced first through its adoption record with --fast from work/one-bench-built/one-bench.json, read off its build. The KPN's ChannelUp is taught a code that is not its own Channel Up, the capture of the KPN's Mute, so Channel Up in TV kijken sends the KPN's Mute: the taught code on its usual button (S36). The Denon's input Blu-ray is switched by a command taught off its remote, the capture of its Mute, so Tijden's start sends the Denon's Mute where the input goes (S6). Elders on Plasma kijken's screen runs a sequence of the Kodi's Menu, half a second, and the Kodi's Stop, a device Plasma kijken does not use (S91).",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, TV kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Channel Up",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "Mute"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Tijden, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "Mute"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Plasma kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Next page, Elders",
+   "expect": [
+    {
+     "device": "Kodi",
+     "command": "Menu"
+    },
+    {
+     "device": "Kodi",
+     "command": "Stop"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}

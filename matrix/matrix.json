@@ -352,8 +352,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T090405Z-ir-test-harmony-one-taught-commands-in-their-places-and-a-sequence-outside-its-activity.json: the Denon's input Blu-ray switched by a command taught off its remote, the capture of its Mute; Tijden's start sent that capture where the input goes, after the Denon's power up."
     },
     "harmony-300": {
      "can": true,
@@ -2285,8 +2285,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T090405Z-ir-test-harmony-one-taught-commands-in-their-places-and-a-sequence-outside-its-activity.json: the KPN's ChannelUp taught the capture of the KPN's Mute; Channel Up in TV kijken sent that capture, matched as the taught code (the same capture Old TV holds) and not as the KPN's own Channel Up."
     },
     "harmony-300": {
      "can": true,
@@ -3804,8 +3804,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T090405Z-ir-test-harmony-one-taught-commands-in-their-places-and-a-sequence-outside-its-activity.json: Elders on Plasma kijken's screen, a sequence of the Kodi's Menu, half a second and its Stop, the Kodi being no device of Plasma kijken; both were sent in that order."
     },
     "harmony-300": {
      "can": false,
@@ -4348,57 +4348,6 @@
    "notes": "650: looked right, no test holds the run."
   },
   {
-   "id": "smart-or-full-help-works-as-configured",
-   "ref": "S71",
-   "list": "setup",
-   "subject": "Help",
-   "line": "Smart or Full help works as configured",
-   "explain": "Help can work in two ways. Smart help asks only about the devices the running activity uses; Full help asks about every device the remote knows. This line is about Help asking about the set of devices that matches the choice made.",
-   "checkedBy": "Set Full; Help asks about devices the activity does not use",
-   "release": "0.1",
-   "remotes": {
-    "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
-    },
-    "harmony-300": {
-     "can": false
-    },
-    "harmony-350": {
-     "can": false
-    },
-    "harmony-600": {
-     "can": true,
-     "shown": false,
-     "state": "decision"
-    },
-    "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "decision"
-    },
-    "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "decision"
-    },
-    "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "decision"
-    },
-    "harmony-touch": {
-     "can": false,
-     "why": "a Harmony Touch has no setting FullHelp: the settings a document states are TwelveHourClock, ScreenBrightness, ScreenTimeout, ScreenLockFlag, EditLock, KeyBrightness, AccelFlag, BackgroundColour, BackgroundContrast"
-    }
-   },
-   "old": [
-    "R51"
-   ],
-   "notes": "Full help: no compile with it set exists and MyHarmony offers no such setting, so its screens cannot be read (R51). That is a decision whether to build it without one."
-  },
-  {
    "id": "a-screen-button-opens-a-page-of-the-person-s-own-commands-with-a-way-b",
    "ref": "S60",
    "list": "setup",
@@ -4749,19 +4698,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 EMEA has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 600 EMEA has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting ScreenBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": true,
@@ -5012,11 +4961,11 @@
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting screenSounds: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting screenSounds: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting screenSounds: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting screenSounds: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": false,
@@ -5108,7 +5057,7 @@
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting welcomeTour: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting welcomeTour: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": true,
@@ -5171,7 +5120,7 @@
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting TwelveHourClock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting TwelveHourClock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false
@@ -5214,19 +5163,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 EMEA has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 600 EMEA has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting KeyBrightness: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": true,
@@ -5267,19 +5216,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 EMEA has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 600 EMEA has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting ScreenLockFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": true,
@@ -5320,19 +5269,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 EMEA has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 600 EMEA has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting EditLock: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": true,
@@ -5375,19 +5324,19 @@
     },
     "harmony-600": {
      "can": false,
-     "why": "a Harmony 600 EMEA has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 600 EMEA has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 650 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-665": {
      "can": false,
-     "why": "a Harmony 665 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 665 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-700": {
      "can": false,
-     "why": "a Harmony 700 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant, FullHelp"
+     "why": "a Harmony 700 has no setting HapticFlag: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
     },
     "harmony-touch": {
      "can": true,
