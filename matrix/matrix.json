@@ -2645,6 +2645,60 @@
    "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file). The build also writes the inputs in the stated order, LG TV's before Denon's, read back from the built file; the spare One sent Denon's input first, 2.5 s after Denon's power, and LG TV's 4.6 s after the box's last step, as it did without an order."
   },
   {
+   "id": "devices-go-to-their-inputs-in-the-configured-order",
+   "ref": "S93",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Devices go to their inputs in the configured order",
+   "explain": "After switching its devices on, an activity puts each on the input it needs, for example the receiver on the box's input and the television on HDMI 1. The order and the waits matter: a device that is still starting up misses an input sent too soon. This line is about the inputs being set in the order that was configured.",
+   "checkedBy": "Start the activity from everything off; the inputs are sent in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [],
+   "notes": "Not settled: the build writes the inputs in the stated order, and the spare Harmony One sent Denon's input before LG TV's, with the order stated and without it (record in S41). Being read: the start's program in the built file, with every wait, against the recording."
+  },
+  {
    "id": "devices-switch-off-in-the-configured-order",
    "ref": "S92",
    "list": "setup",
