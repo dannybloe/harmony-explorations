@@ -7475,6 +7475,24 @@
    "notes": "recipe.setKey. Called in test/recipe/toolkit.test.ts."
   },
   {
+   "id": "a-button-keeps-what-it-was-given",
+   "ref": "E46",
+   "list": "editing",
+   "subject": "Buttons",
+   "line": "A button keeps what it was given until the person changes it",
+   "explain": "When a device is added or an activity is made, every button gets a usual command, worked out from the device's commands. From then on the button keeps that, or what the person gave it instead: taking a command away leaves its button doing nothing, a change in the device database moves no button, and a device added to an activity later takes over no button. Working the buttons out again is a step the person takes.",
+   "checkedBy": "Add a device and read every button of it in the document; take a command away, add the device to an activity, build again: every button sends what the document says and nothing else",
+   "release": "0.1",
+   "old": [],
+   "sdk": {
+    "can": true,
+    "shown": false,
+    "state": "not built"
+   },
+   "notes": "Not built: a document states only the buttons a person changed, and every build works the rest out again from the catalogue. Being built: the whole map written into the document when a device is added or an activity made, and a build that reads only the document, with every reference setup building the same bytes. recipe.addActivity writes an activity's map the same way.",
+   "function": "recipe.addDevice"
+  },
+  {
    "id": "choose-the-entries-on-a-screen-and-their-order",
    "ref": "E36",
    "list": "editing",
