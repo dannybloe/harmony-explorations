@@ -1,0 +1,76 @@
+{
+ "name": "Harmony One, channel numbers, the Remote Assistant, page colours and the Enter key",
+ "summary": "An activity's start tuning a channel, a device tuning its channel with three digits, the Remote Assistant's welcome and its check after an activity starts, the status strip on a page in a colour of its own, and the key printed E.",
+ "description": "After the write the remote restarts into the Remote Assistant's welcome, \"Remote Assistant: Welcome to your remote.\" in Dutch, then \"Ensure all your devices are off\", then the activity menu (S78). TV kijken's start tunes the box to 12 after its own step 7: KPN 7, then KPN 1 and KPN 2 (S40). After an activity starts, the check shows \"The remote has now set up your system for this Activity\", then \"If any devices are not set up correctly, press Help now\", then the working screen; at the next start it asks whether to hide the Remote Assistant (S78). In TV kijken the key printed E sends the Denon's ModeMusic, which no other key of TV kijken sends; if nothing is heard, E is not scan 13 (A26). On Extra (dark green) and Denon's Inputs (dark red) the strip along the top, battery, sending mark, day and time, stands on the page's colour with no purple blocks, and the words above the keys below the screen are white (S61). Kodi kijken's start tunes the LG TV to 7 with three digits: LG 0, 0, 7 and its OK, the LG's codes after its own power on delay (S32).",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc; look at the screen and press OK until the activity menu shows"
+  },
+  {
+   "instruction": "Off, wait until it is done"
+  },
+  {
+   "instruction": "TV kijken, wait until the remote is done; press OK on each screen that asks",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "PowerOn"
+    },
+    {
+     "device": "KPN",
+     "command": "PowerToggle"
+    },
+    {
+     "device": "KPN",
+     "command": "7"
+    },
+    {
+     "device": "KPN",
+     "command": "1"
+    },
+    {
+     "device": "KPN",
+     "command": "2"
+    }
+   ]
+  },
+  {
+   "instruction": "E",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "ModeMusic"
+    }
+   ]
+  },
+  {
+   "instruction": "Extra, look at the strip along the top and the words below, then back"
+  },
+  {
+   "instruction": "Apparaten, Denon, Inputs, look at the strip along the top and the words below"
+  },
+  {
+   "instruction": "Activiteiten, Kodi kijken, wait until the remote is done; press OK on each screen that asks",
+   "expect": [
+    {
+     "device": "LG TV",
+     "command": "0"
+    },
+    {
+     "device": "LG TV",
+     "command": "7"
+    },
+    {
+     "device": "LG TV",
+     "command": "OK"
+    }
+   ]
+  },
+  {
+   "instruction": "Activiteiten, TV kijken, wait; at the question whether to hide the Remote Assistant press No"
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}
