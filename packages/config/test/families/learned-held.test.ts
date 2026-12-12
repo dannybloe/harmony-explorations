@@ -12,9 +12,10 @@
  *
  * **What is claimed**, on each model's test setup of the references, built without our record, with the KPN's ChannelUp
  * given the capture through the toolkit, the command every one of the three builds carries, where the Harmony 350's
- * build leaves out a command no key of its sends, the KPN's Mute among them. **The Harmony 650's is read off a shared
- * document**, `shared/h650-tuned.json`, which gives the capture to the command it was learned for, the KPN's Mute,
- * and is built as a remote is given it; its control, a build of its own, is of the KPN alone:
+ * build leaves out a command no key of its sends, the KPN's Mute among them. **The Harmony 650's and the Harmony
+ * One's are read off a shared document**, `shared/h650-tuned.json` and `shared/one-tuned.json`, which give the
+ * capture to the command it was learned for, the KPN's Mute, and are built as a remote is given them; their control,
+ * a build of its own, is of the KPN alone:
  *
  * 1. **The record at the capture's carrier names a held block**: one class 1 record of the KPN's group at
  *    `floor(1e9 / 56291)` nanoseconds, its first pointer the first run and its second the held run, no release. Every
@@ -180,31 +181,38 @@ function builtWith(reference: string, durations: readonly number[]): Container {
 
 }
 
+/** The test setups whose shared document of tuned commands gives the capture to the KPN's Mute, by the document. */
+const SHARED_TUNED = {
+  'h650-test': 'h650-tuned',
+  'one-test': 'one-tuned',
+} as const;
+
 /**
- * The Harmony 650's build with the whole capture: the shared document `shared/h650-tuned.json`, which gives the
- * capture to the command it was learned for, the KPN's Mute, a command the Harmony 650's build carries, beside the
+ * A build with the whole capture off a shared document, `shared/h650-tuned.json` or `shared/one-tuned.json`, which
+ * gives the capture to the command it was learned for, the KPN's Mute, a command both builds carry, beside the
  * commands of other devices it tunes, none of them taught. So the KPN's Mute is the build's one record at the
  * capture's carrier.
  */
-function sharedWithTheCapture(): Container {
+function sharedWithTheCapture(reference: keyof typeof SHARED_TUNED): Container {
 
-  const shared = sharedDocument('h650-tuned') as Recipe;
+  const name = SHARED_TUNED[reference];
+  const shared = sharedDocument(name) as Recipe;
   const stated = (document: Recipe) => document.devices.find((one) => one.name === 'KPN')!.commands;
 
   // What the document states of the KPN is what the toolkit's change states: this capture's code on Mute, alone.
-  assert.deepEqual(stated(shared), stated(withCapture('h650-test', 'Mute', DURATIONS)));
+  assert.deepEqual(stated(shared), stated(withCapture(reference, 'Mute', DURATIONS)));
 
-  return parse(sharedBuilt('h650-tuned').bytes);
+  return parse(sharedBuilt(name).bytes);
 
 }
 
 /**
- * The Harmony 650's control, a build of its own, so of the KPN alone: the claim is about the one record a capture
- * builds to, which a setup of one device and no activity holds as the whole test setup does.
+ * The control of a remote read off a shared document, a build of its own, so of the KPN alone: the claim is about the
+ * one record a capture builds to, which a setup of one device and no activity holds as the whole test setup does.
  */
-function h650ControlBuilt(durations: readonly number[]): Container {
+function controlBuiltAlone(reference: keyof typeof SHARED_TUNED, durations: readonly number[]): Container {
 
-  const whole = withCapture('h650-test', 'ChannelUp', durations);
+  const whole = withCapture(reference, 'ChannelUp', durations);
   const alone = {
     ...whole,
     devices: whole.devices.filter((one) => one.name === 'KPN'),
@@ -240,7 +248,9 @@ function learnedRecord(c: Container) {
 
 }
 
-for (const reference of ['h650-test', 'one-test', 'h350-test']) {
+// The Harmony 350 first, which builds its own setup: a process whose first work is a takeover of a build read from
+// the cache builds more slowly for as long as it runs, `../references/built.ts`.
+for (const reference of ['h350-test', 'h650-test', 'one-test'] as const) {
 
   test(`${reference}: a learned code whose capture ends in two alike frames builds with a held block that plays the last frame and the pause in front of it`, () => {
 
@@ -253,7 +263,7 @@ for (const reference of ['h650-test', 'one-test', 'h350-test']) {
     assert.deepEqual(code.learned, [...DURATIONS, pause]);
     assert.equal(code.held.reduce((sum, us) => sum + us, 0), 100038);
 
-    const c = reference === 'h650-test' ? sharedWithTheCapture() : builtWith(reference, DURATIONS);
+    const c = reference === 'h350-test' ? builtWith(reference, DURATIONS) : sharedWithTheCapture(reference);
     const record = learnedRecord(c);
 
     assert.equal(devices(c).find((one) => one.group === record.g)?.name, 'KPN');
@@ -280,7 +290,7 @@ for (const reference of ['h650-test', 'one-test', 'h350-test']) {
 
     changed[at] = (changed[at] as number) * 2;
 
-    const record = learnedRecord(reference === 'h650-test' ? h650ControlBuilt(changed) : builtWith(reference, changed));
+    const record = learnedRecord(reference === 'h350-test' ? builtWith(reference, changed) : controlBuiltAlone(reference, changed));
 
     assert.equal(record.class, 1);
     assert.deepEqual(record.blocks.slice(1), [null, null]);

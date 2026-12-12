@@ -21,8 +21,15 @@
  * the configuration's named devices, by the label the remote shows, against the document's; on the Harmony Touch the
  * device list's names, and every device id any of the six documents names among the device list's ids.
  *
- * The screen families' builds take seconds each, so their whole paths run in the slow tier; the everyday run holds the
- * Harmony 650 after four removals and with one device left, two builds, and the Harmony 300, 350 and Touch paths whole.
+ * The screen families' builds take seconds each, so their paths run in the slow tier, each on its test setup cut to
+ * the two activities that hold every kind of reference a removal has to take away, `referenceCutTo`: TV kijken, whose
+ * television and receiver it puts on an input, the receiver for its volume, and whose box changes its channels and
+ * fills its screen; and Plasma kijken, whose plasma is its picture and its volume, and whose screen shows the box's
+ * commands and runs Radio, a sequence of the box's. So the path removes a device an activity puts on an input, a
+ * device two activities use, and the device a screen and a sequence send to, the box first, and ends with one device,
+ * the plasma, used by Plasma kijken, and TV kijken using none; and then each of the two activities, the second leaving
+ * a document with no activity. The everyday run holds the Harmony 650 after four removals and with one device left,
+ * two builds of the whole setup, and the Harmony 300, 350 and Touch paths whole.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +49,7 @@ import {
   recipe,
   type Recipe,
 } from '../../src/node.ts';
+import { referenceCutTo } from '../references/shared.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -220,20 +228,24 @@ test('the Harmony 650\'s test setup with every device but one removed builds, it
   assert.equal(holds(document, 'the Harmony 650 with one device'), true);
 });
 
-for (const [model, reference, refusedAtTheLast] of [
-  ['Harmony One', 'one-test', 0],
-  ['Harmony 650', 'h650-test', 0],
-  ['Harmony 700', 'h700-test-bright', 0],
-  ['Harmony 600', 'h600-five', 0],
+/** The two activities a path of removals is walked on, and the devices removed in turn, every one of theirs but the plasma. */
+const CUT_TO = ['TV kijken', 'Plasma kijken'];
+const REMOVED = ['KPN', 'LG TV', 'Denon'];
+
+for (const [model, reference] of [
+  ['Harmony One', 'one-test'],
+  ['Harmony 650', 'h650-test'],
+  ['Harmony 700', 'h700-test-bright'],
+  ['Harmony 600', 'h600-five'],
 ] as const) {
-  // The last device stays, so the last step leaves one device and the activities using it. On the Harmony One that
-  // device, the Sony HT, has one code for on and off, and a setup with no device of separate on and off codes is
-  // built, its help asking about each device after a screen that sends nothing.
-  test(`the ${model}'s test setup with each device but the last and then each activity removed in turn: built or refused as the check says at every step`, slow(), () => {
-    const document = opened(reference);
-    const order = document.devices.slice(0, -1).map((one) => one.name);
-    const builds = removedInTurn(document, `the ${model}`, order);
-    assert.equal(builds, order.length - refusedAtTheLast + document.activities.length);
+  // The plasma stays, so the last step leaves one device and the activity using it, Plasma kijken, its screen and its
+  // sequence with nothing of the box's left. The cut is the same on every model, each test setup holding both
+  // activities with the same devices.
+  test(`the ${model}'s test setup cut to TV kijken and Plasma kijken, with each device but the plasma and then each activity removed in turn: built at every step, as the check says`, slow(), () => {
+    const document = referenceCutTo(opened(reference), CUT_TO);
+    assert.deepEqual(document.devices.map((one) => one.name).sort(), [...REMOVED, 'Plasma'].sort());
+    const builds = removedInTurn(document, `the ${model}`, REMOVED);
+    assert.equal(builds, REMOVED.length + CUT_TO.length);
   });
 }
 

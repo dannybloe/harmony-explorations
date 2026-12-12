@@ -24,9 +24,12 @@
  *    the shared document tunes differ, eleven over four devices, each found by the key that sends it, every other
  *    record word for word the same; every action list is the same, and so is what every key of every map sends,
  *    `keyCodes`, so a tuning changes a code and never what sends it. The count is asserted, not a bound.
- * 4. **The other families that build it.** The Harmony One's test setup, `one-test`, with the same plasma's VolumeUp
- *    sent twice reads back 2 off the record its key sends, and nothing else differs; the Harmony 350's, `h350-test`,
- *    the same, the count being the one value that family builds. `deviceModeMaps` does not read the Harmony 350's
+ * 4. **The other families that build it.** The Harmony One's test setup, `one-test`, is read as its reference builds
+ *    it and as its shared document `shared/one-tuned.json` builds it: the plasma's VolumeDown, sent twice a press
+ *    there, reads back 2 off the record its key sends where the setup reads 3, and the records that differ are those of
+ *    the five commands of the plasma the document tunes and the box's taught Mute, six, with every action list and
+ *    every key the same. The Harmony 350's, `h350-test`, with the plasma's VolumeUp sent twice, reads back 2 and
+ *    nothing else differs, the count being the one value that family builds. `deviceModeMaps` does not read the Harmony 350's
  *    device mode, so there the record is the one that differs, held to the plasma's own group by the device list.
  * 5. **What the stored form cannot hold is listed by the check and refused by the build, in the same words**: a lead
  *    in of a part of a microsecond, a hold shorter than one press of the code, a count on a command the device does not
@@ -45,7 +48,8 @@
  *    from its first frame to its end, summed off its words less the silence it opens with, and the held block exactly
  *    200000, where the untuned build gives 382966 and 127656, its three copies and one at the protocol's frame length.
  *    PowerOff tuned the same changes its own record and not the power step the activities send, a record the remote
- *    never repeats. Nothing else moves, as in 3.
+ *    never repeats. Nothing else moves, as in 3. On the Harmony One the same wait and pace, on the same VolumeUp of
+ *    its shared document, read back the same.
  * 8. **What the stored form cannot hold is listed by the check and refused by the build, in the same words**, as in 5: a
  *    wait no longer than the press's frames, counted from the first, a pace no longer than one repeat's frames, a time
  *    of a part of a microsecond, and either on a command held for a time, whose record has no held block. And a block
@@ -438,18 +442,58 @@ test('on the Harmony 650 a held key\'s wait and pace land as the lengths of the 
 
 });
 
-test('on the Harmony One a held key\'s wait and pace land in the record its key sends, and nothing else moves', slow(), () => {
+/** The Harmony One's test setup as its reference builds it, with nothing tuned. */
+const untunedOne = (): Container => parsed('one-test', () => referenceBuilt('one-test').bytes);
 
-  const at = builtAt('one-test');
-  const base = unchanged('one-test');
-  const tunedBuild = configuration(tuned('one-test', PLASMA, { VolumeUp: HELD_TUNED.VolumeUp }), at);
-  const volume = keyRecord(tunedBuild, { name: 'Harmony One', skin: 54 }, PLASMA, 'VolumeUp');
+/** The Harmony One's shared document that tunes single commands, `shared/one-tuned.json`, built. */
+const tunedOne = (): Container => parsed('one-tuned', () => sharedBuilt('one-tuned').bytes);
+
+const ONE = { name: 'Harmony One', skin: 54 };
+
+test('on the Harmony One a held key\'s wait and pace land in the record its key sends', slow(), () => {
+
+  // The plasma's VolumeUp, which the shared document holds 600 ms before it repeats and then repeats every 200 ms.
+  const base = untunedOne();
+  const tunedBuild = tunedOne();
+  const volume = keyRecord(tunedBuild, ONE, PLASMA, 'VolumeUp');
   assert.equal(heldWait(tunedBuild, volume), 600000);
   assert.equal(heldPace(tunedBuild, volume), 200000);
   assert.equal(heldWait(base, volume), 382966);
   assert.equal(heldPace(base, volume), 127656);
-  assert.deepEqual(differing(base, tunedBuild), [volume]);
+
+});
+
+test('on the Harmony One a tuned count lands in the record its key sends', slow(), () => {
+
+  // The plasma's VolumeDown, which the shared document sends twice a press where the device sends three.
+  const base = untunedOne();
+  const tunedBuild = tunedOne();
+  const volume = keyRecord(tunedBuild, ONE, PLASMA, 'VolumeDown');
+  assert.equal(irSendsPerPress(tunedBuild, recordAt(tunedBuild, volume)), 2);
+  assert.equal(irSendsPerPress(base, recordAt(base, volume)), 3);
+
+});
+
+test('on the Harmony One the records of the commands the shared document tunes are the only ones that differ from the setup\'s with nothing tuned, and what sends what is the same', slow(), () => {
+
+  const base = untunedOne();
+  const tunedBuild = tunedOne();
+
+  // The plasma's five tuned commands, each one record: the four its own keys send, VolumeUp, VolumeDown, Info and
+  // Mute, and Aspect, which no key of its own map sends and two activities' screens do. And the box's taught Mute. The
+  // count is asserted, not a bound, and it is the sum of the cases `shared/README.md` lists for the document.
+  const plasma = differingOf(base, tunedBuild, PLASMA);
+  assert.equal(plasma.length, 5, JSON.stringify(plasma));
+  for (const word of ['VolumeUp', 'VolumeDown', 'Info', 'VolumeMute']) {
+    assert.ok(plasma.includes(keyRecord(tunedBuild, ONE, PLASMA, word)), word);
+  }
+  const expected = [...plasma, keyRecord(tunedBuild, ONE, 'KPN', 'VolumeMute')];
+  assert.equal(new Set(expected).size, 6);
+  assert.deepEqual(differing(base, tunedBuild), expected.sort((a, b) => a - b));
+
+  // What sends what is the same: every action list, and every key of every map.
   assert.deepEqual(tunedBuild.actionLists(), base.actionLists());
+  assert.deepEqual(keyCodes(tunedBuild), keyCodes(base));
 
 });
 
@@ -459,19 +503,6 @@ test('the control: the comparison finds nothing between a build and itself, and 
   // The record of VolumeUp at the device's own count reads 3, so a reading of 2 above is the tuning and not the reader.
   const volume = keyRecord(base, H650, PLASMA, 'VolumeUp');
   assert.notEqual(irSendsPerPress(base, recordAt(base, volume)), 2);
-});
-
-test('on the Harmony One a tuned count lands in the record its key sends, and nothing else moves', slow(), () => {
-
-  const at = builtAt('one-test');
-  const base = unchanged('one-test');
-  const tunedBuild = configuration(tuned('one-test', PLASMA, { VolumeUp: { copies: 2 } }), at);
-  const volume = keyRecord(tunedBuild, { name: 'Harmony One', skin: 54 }, PLASMA, 'VolumeUp');
-  assert.equal(irSendsPerPress(tunedBuild, recordAt(tunedBuild, volume)), 2);
-  assert.equal(irSendsPerPress(base, recordAt(base, volume)), 3);
-  assert.deepEqual(differing(base, tunedBuild), [volume]);
-  assert.deepEqual(tunedBuild.actionLists(), base.actionLists());
-
 });
 
 // The Harmony 350's device mode is not read by `deviceModeMaps`, so its record is found as the one of the plasma's

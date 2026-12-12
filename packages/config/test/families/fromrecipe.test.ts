@@ -388,21 +388,26 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   assert.ok(titles(one.bytes).includes(title), 'the device page\'s title draws them cut short');
   assert.deepEqual(one.record?.activities.map((each) => each.name).slice(0, 1), [long]);
 
-  // The Harmony One's control: thirteen A's fit the device page's title, 120 pixels, and the activity's start up screen
-  // and working screen's title, and are wider than a menu row's line of 101. So the device's title draws them whole
-  // and only its device list row is reported, and the activity is cut by its menu row alone, which cuts the one text
-  // its screens draw too.
-  const middle = 'A'.repeat(13);
-  const row = buildFromRecipe(named('one-test', middle, middle), { builtAt: BUILT_AT });
-  assert.equal(row.kind, 'configuration');
-  if (row.kind !== 'configuration') return;
-  assert.deepEqual(row.cutNames, [
-    { owner: 'device', id: 'd1', name: middle, place: 'device-list-row', drawn: ['A'.repeat(10) + '..'] },
-    { owner: 'activity', id: 'a1', name: middle, place: 'start-up-screen', drawn: [`Starting ${activity}`] },
-    { owner: 'activity', id: 'a1', name: middle, place: 'working-screen-title', drawn: [activity] },
-    { owner: 'activity', id: 'a1', name: middle, place: 'activity-menu-row', drawn: [activity] },
+  // The Harmony One's names a person gives, off its shared document of names, `shared/one-names.json`: the
+  // television, Woonkamertelevisie beneden, is wider than its device page's title and its device list row, and drawn
+  // cut short at both; the plasma, Slaapkamertelevisie, fits its page's title and is wider than a row, so the title
+  // draws it whole and only its row is reported, which is the control on the title; and the films activity, Films in
+  // de woonkamer boven, is cut where its screens draw it. No name a person gives reaches Help's question, which the
+  // twenty A's above do, so they stay a build of their own.
+  const names = sharedBuilt('one-names');
+  const films = 'Films in de woonk..';
+  assert.deepEqual(names.cutNames, [
+    { owner: 'device', id: 'd1', name: 'Woonkamertelevisie beneden', place: 'device-page-title', drawn: ['Woonkamertelevisie be..'] },
+    { owner: 'device', id: 'd1', name: 'Woonkamertelevisie beneden', place: 'device-list-row', drawn: ['Woonkamertelevi..'] },
+    { owner: 'device', id: 'd2', name: 'Slaapkamertelevisie', place: 'device-list-row', drawn: ['Slaapkamertelevi..'] },
+    { owner: 'activity', id: 'a2', name: 'Films in de woonkamer boven', place: 'start-up-screen', drawn: [`Starting ${films}`] },
+    { owner: 'activity', id: 'a2', name: 'Films in de woonkamer boven', place: 'working-screen-title', drawn: [films] },
+    { owner: 'activity', id: 'a2', name: 'Films in de woonkamer boven', place: 'activity-menu-row', drawn: [films] },
   ]);
-  assert.ok(titles(row.bytes).includes(middle), 'the device page\'s title draws the thirteen A\'s whole');
+  assert.ok(titles(names.bytes).includes('Woonkamertelevisie be..'), 'the television\'s page title draws its name cut short');
+  assert.ok(titles(names.bytes).includes('Slaapkamertelevisie'), 'the plasma\'s page title draws its name whole');
+  assert.ok(!drawn(names.bytes).includes('Woonkamertelevisie beneden'), 'no place draws the television\'s name whole');
+  assert.equal(names.record?.devices[0]?.name, 'Woonkamertelevisie beneden');
 
   // The control: a name that fits every place is drawn whole and reported nowhere, on the test setup as its
   // reference builds it; and in the shared document every name but its two too wide ones.

@@ -10,15 +10,15 @@
  *    configuration built is read back by the takeover's reader, `beginTakeover`: the plasma's members are the stated
  *    ones, and every other device reads back what the build stating nothing gives. The delay between devices is
  *    stated on the 650 alone, and the input delay on the One and on the 650 alone, on the device whose inputs are sent,
- *    the Denon, since those are the families keeping a place for them. **The Harmony 650's are read off a shared
- *    document**, `shared/h650-tuned-otherwise.json`, which states the plasma's delays, the Denon's input delay and
- *    the Denon's repeat count at once, against the test setup as its reference builds it; the other two build their
- *    own setup with one device's timing stated.
+ *    the Denon, since those are the families keeping a place for them. **The Harmony 650's and the Harmony One's are
+ *    read off a shared document**, `shared/h650-tuned-otherwise.json` and `shared/one-tuned-otherwise.json`, each
+ *    stating the plasma's delays, the Denon's input delay and the Denon's repeat count at once, against the test setup
+ *    as its reference builds it; the Harmony 350 builds its own setup with one device's timing stated.
  * 2. **A stated repeat count reaches every code the device's family states no count for**, read off each record as
  *    the copies of its held block that end its first block, `irSendsPerPress`: every one of the plasma's records that says
- *    sends 2 per press where the build stating nothing gives 3, on the Harmony One and the Harmony 350, and no other
- *    device's record moves; on the Harmony 650 every one of the Denon's, the device its shared document states the
- *    count on, and no other device's record comes to say 2.
+ *    sends 2 per press where the build stating nothing gives 3, on the Harmony 350, and no other device's record
+ *    moves; on the Harmony 650 and the Harmony One every one of the Denon's, the device their shared documents state
+ *    the count on, and no other device's record comes to say 2.
  * 3. **What a family cannot store is listed by the check and refused by the build, in the same words**: a delay not
  *    a whole number of tenths of a second, a delay past the family's range, a repeat count below one, an input delay
  *    below the key delay, and on the Harmony 350 a key delay other than 100 ms on a device an activity puts on an input
@@ -131,94 +131,107 @@ function others(map: Map<string, Json>, device: string): [string, Json][] {
 
 const PLASMA = 'Plasma';
 
-/** Per test setup, the delays stated on the plasma: those the family keeps a place for, each other than the build's. */
-const STATED: readonly (readonly [string, Json])[] = [
-  ['one-test', { powerOnDelay: 3200, interKeyDelay: 300 }],
-  ['h350-test', { powerOnDelay: 3200, interKeyDelay: 300 }],
-];
+/** The Harmony 350's test setup, and the delays stated on its plasma: those its family keeps a place for. */
+const STATED_350 = { name: 'h350-test', members: { powerOnDelay: 3200, interKeyDelay: 300 } } as const;
 
 /**
- * The Harmony 650's builds these tests read: its test setup as the reference builds it, and the shared document
- * `shared/h650-tuned-otherwise.json`, which states the plasma's three delays, the Denon's input delay and the Denon's
- * repeat count beside how single commands are sent, `shared/README.md`.
+ * The builds these tests read of a remote with a shared document of timed devices: its test setup as the reference
+ * builds it, and the shared document, which states the plasma's delays, the Denon's input delay and the Denon's
+ * repeat count, `shared/README.md`. The plasma's delays are those the remote's family keeps a place for: the Harmony
+ * 650 keeps the delay between devices besides, the Harmony One does not.
  */
-const h650 = {
-  stated: (): Json[] => (sharedDocument('h650-tuned-otherwise') as Json).devices as Json[],
-  base: (): Container => parse(referenceBuilt('h650-test').bytes),
-  tuned: (): Container => parse(sharedBuilt('h650-tuned-otherwise').bytes),
-};
+const SHARED_TIMED = [
+  {
+    model: 'Harmony 650',
+    reference: 'h650-test',
+    shared: 'h650-tuned-otherwise',
+    plasma: { powerOnDelay: 3200, interDeviceDelay: 1100, interKeyDelay: 300 },
+  },
+  {
+    model: 'Harmony One',
+    reference: 'one-test',
+    shared: 'one-tuned-otherwise',
+    plasma: { powerOnDelay: 3200, interKeyDelay: 300 },
+  },
+] as const;
+
+/** A remote's two builds, its test setup's and its shared document's, and the devices the document states. */
+function timedBuilds(of: (typeof SHARED_TIMED)[number]) {
+  return {
+    stated: (sharedDocument(of.shared) as Json).devices as Json[],
+    base: parse(referenceBuilt(of.reference).bytes),
+    tuned: parse(sharedBuilt(of.shared).bytes),
+  };
+}
 
 test('a device\'s stated delays reach the configuration of each compiled family, read back as stated, and no other device\'s move', slow(), () => {
-  for (const [name, members] of STATED) {
-    const base = timingsOf(configuration(stating(name), builtAt(name)));
-    const tuned = timingsOf(configuration(stating(name, { [PLASMA]: members }), builtAt(name)));
-    // The control: the build stating nothing waits otherwise on every member stated.
-    for (const [member, value] of Object.entries(members)) {
-      assert.notEqual(base.get(PLASMA)![member], value, `${name}: the plasma's ${member} without the document`);
-    }
-    assert.deepEqual(tuned.get(PLASMA), { ...base.get(PLASMA), ...members }, name);
-    assert.deepEqual(others(tuned, PLASMA), others(base, PLASMA), name);
-  }
-
-  // The Harmony 650, off the shared document: the plasma's three delays, the delay between devices among them, read
-  // back as it states them.
-  const members = { powerOnDelay: 3200, interDeviceDelay: 1100, interKeyDelay: 300 };
-  const base = timingsOf(h650.base());
-  const tuned = timingsOf(h650.tuned());
-  assert.deepEqual(h650.stated().find((one) => one.name === PLASMA)!.timing, members);
+  const { name, members } = STATED_350;
+  const base350 = timingsOf(configuration(stating(name), builtAt(name)));
+  const tuned350 = timingsOf(configuration(stating(name, { [PLASMA]: members }), builtAt(name)));
+  // The control: the build stating nothing waits otherwise on every member stated.
   for (const [member, value] of Object.entries(members)) {
-    assert.notEqual(base.get(PLASMA)![member], value, `the plasma's ${member} without the document`);
+    assert.notEqual(base350.get(PLASMA)![member], value, `${name}: the plasma's ${member} without the document`);
   }
-  assert.deepEqual(tuned.get(PLASMA), { ...base.get(PLASMA), ...members });
-  // And no other device's move but the one the document states a delay for too, the Denon, by that delay alone.
-  const moved = [...tuned].filter(([name, read]) => !isDeepStrictEqual(read, base.get(name))).map(([name]) => name);
-  assert.deepEqual(moved, [PLASMA, 'Denon']);
+  assert.deepEqual(tuned350.get(PLASMA), { ...base350.get(PLASMA), ...members }, name);
+  assert.deepEqual(others(tuned350, PLASMA), others(base350, PLASMA), name);
+
+  // The Harmony 650 and the Harmony One, off their shared documents: the plasma's delays read back as stated.
+  for (const remote of SHARED_TIMED) {
+    const builds = timedBuilds(remote);
+    const base = timingsOf(builds.base);
+    const tuned = timingsOf(builds.tuned);
+    assert.deepEqual(builds.stated.find((one) => one.name === PLASMA)!.timing, remote.plasma, remote.model);
+    for (const [member, value] of Object.entries(remote.plasma)) {
+      assert.notEqual(base.get(PLASMA)![member], value, `${remote.model}: the plasma's ${member} without the document`);
+    }
+    assert.deepEqual(tuned.get(PLASMA), { ...base.get(PLASMA), ...remote.plasma }, remote.model);
+    // And no other device's move but the one the document states a delay for too, the Denon, by that delay alone.
+    const moved = [...tuned].filter(([device, read]) => !isDeepStrictEqual(read, base.get(device))).map(([device]) => device);
+    assert.deepEqual(moved, [PLASMA, 'Denon'], remote.model);
+  }
 });
 
 test('a device\'s stated input delay reaches the configuration of the Harmony One and the Harmony 650, on the device whose inputs are sent', slow(), () => {
-  for (const name of ['one-test']) {
-    const base = timingsOf(configuration(stating(name), builtAt(name)));
-    const tuned = timingsOf(configuration(stating(name, { Denon: { inputDelay: 1500 } }), builtAt(name)));
-    assert.equal(base.get('Denon')!.inputDelay, 1000, name);
-    assert.deepEqual(tuned.get('Denon'), { ...base.get('Denon'), inputDelay: 1500 }, name);
-    assert.deepEqual(others(tuned, 'Denon'), others(base, 'Denon'), name);
+  // Off each remote's shared document, which states the Denon's input delay beside the plasma's delays: the Denon's
+  // input delay alone is the stated one, and the television, the box and the rest read back as with nothing stated.
+  for (const remote of SHARED_TIMED) {
+    const builds = timedBuilds(remote);
+    const base = timingsOf(builds.base);
+    const tuned = timingsOf(builds.tuned);
+    assert.equal(builds.stated.find((one) => one.name === 'Denon')!.timing.inputDelay, 1500, remote.model);
+    assert.equal(base.get('Denon')!.inputDelay, 1000, remote.model);
+    assert.deepEqual(tuned.get('Denon'), { ...base.get('Denon'), inputDelay: 1500 }, remote.model);
+    assert.deepEqual(
+      others(tuned, 'Denon').filter(([name]) => name !== PLASMA),
+      others(base, 'Denon').filter(([name]) => name !== PLASMA),
+      remote.model,
+    );
   }
-
-  // The Harmony 650, off the shared document, which states the Denon's input delay beside the plasma's delays: the
-  // Denon's input delay alone is the stated one, and the television, the box and the rest read back as with nothing
-  // stated.
-  const base = timingsOf(h650.base());
-  const tuned = timingsOf(h650.tuned());
-  assert.equal(h650.stated().find((one) => one.name === 'Denon')!.timing.inputDelay, 1500);
-  assert.equal(base.get('Denon')!.inputDelay, 1000);
-  assert.deepEqual(tuned.get('Denon'), { ...base.get('Denon'), inputDelay: 1500 });
-  assert.deepEqual(
-    others(tuned, 'Denon').filter(([name]) => name !== PLASMA),
-    others(base, 'Denon').filter(([name]) => name !== PLASMA),
-  );
 });
 
 test('a device\'s stated repeat count reaches every code of the device on each compiled family, and no other device\'s', slow(), () => {
-  for (const name of ['one-test', 'h350-test']) {
-    const base = repeatsOf(configuration(stating(name), builtAt(name)));
-    const tuned = repeatsOf(configuration(stating(name, { [PLASMA]: { pressMinRepeats: 2 } }), builtAt(name)));
-    const { unsaid, ...said } = base.get(PLASMA)!;
-    assert.deepEqual(Object.keys(said), ['3'], `${name}: the plasma's codes send three a press without the document`);
-    assert.deepEqual(tuned.get(PLASMA), { 2: said['3'], ...(unsaid === undefined ? {} : { unsaid }) }, name);
-    assert.deepEqual(others(tuned, PLASMA), others(base, PLASMA), name);
-  }
+  const name = 'h350-test';
+  const base350 = repeatsOf(configuration(stating(name), builtAt(name)));
+  const tuned350 = repeatsOf(configuration(stating(name, { [PLASMA]: { pressMinRepeats: 2 } }), builtAt(name)));
+  const plasma = base350.get(PLASMA)!;
+  const { unsaid: plasmaUnsaid, ...plasmaSaid } = plasma;
+  assert.deepEqual(Object.keys(plasmaSaid), ['3'], `${name}: the plasma's codes send three a press without the document`);
+  assert.deepEqual(tuned350.get(PLASMA), { 2: plasmaSaid['3'], ...(plasmaUnsaid === undefined ? {} : { unsaid: plasmaUnsaid }) }, name);
+  assert.deepEqual(others(tuned350, PLASMA), others(base350, PLASMA), name);
 
-  // The Harmony 650, off the shared document, which states the count on the Denon, whose codes send three a press as
-  // the plasma's do, since it tunes single commands of the plasma: every one of the Denon's records that says sends 2.
-  const base = repeatsOf(h650.base());
-  const tuned = repeatsOf(h650.tuned());
-  assert.equal(h650.stated().find((one) => one.name === 'Denon')!.timing.pressMinRepeats, 2);
-  const { unsaid, ...said } = base.get('Denon')!;
-  assert.deepEqual(said, { 3: 118 }, 'the Denon\'s codes send three a press without the document');
-  assert.deepEqual(tuned.get('Denon'), { 2: 118, unsaid });
-  // No other device's record says two where it did not: the document's other devices keep their own counts, but
-  // for the single commands it tunes, none of them to two.
-  for (const [name, tally] of others(tuned, 'Denon')) assert.equal(tally['2'], base.get(name)!['2'], name);
+  // The Harmony 650 and the Harmony One, off their shared documents, which state the count on the Denon, whose codes
+  // send three a press as the plasma's do: every one of the Denon's records that says sends 2.
+  for (const remote of SHARED_TIMED) {
+    const builds = timedBuilds(remote);
+    const base = repeatsOf(builds.base);
+    const tuned = repeatsOf(builds.tuned);
+    assert.equal(builds.stated.find((one) => one.name === 'Denon')!.timing.pressMinRepeats, 2, remote.model);
+    const { unsaid, ...said } = base.get('Denon')!;
+    assert.deepEqual(said, { 3: 118 }, `${remote.model}: the Denon's codes send three a press without the document`);
+    assert.deepEqual(tuned.get('Denon'), { 2: said['3'], ...(unsaid === undefined ? {} : { unsaid }) }, remote.model);
+    // No other device's record says two where it did not: the document's other devices keep their own counts.
+    for (const [device, tally] of others(tuned, 'Denon')) assert.equal(tally['2'], base.get(device)!['2'], `${remote.model} ${device}`);
+  }
 });
 
 test('a device\'s timing a family cannot store is listed by the check and refused by the build, in the same words', () => {

@@ -15,27 +15,24 @@
  * the configuration's own chain from that value, `activityBindings`, which reads no string. The donor's activities are
  * named once, off the donor, before anything is composed onto it.
  *
- * Held per model on the test setup's reference document, its third activity named Muziek and Zondagse Muziek put
- * right after it, so the two share a menu page: the check lists nothing, the build makes a configuration, and the
- * activity menu draws the document's names in its order. On the Harmony 600, 650 and 700 each activity's working
- * screen is also titled with its name, in the order the activities were composed; on the Harmony One the reader names
- * every activity from the touch panel's own map, which no drawn string confuses.
+ * Held per model on its shared document of names, `shared/h650-names.json` and its like, whose third activity is
+ * Muziek and whose fourth Zondagse Muziek, so the two share a menu page: the build makes a configuration and the
+ * activity menu draws the document's names in its order, one of them, too wide for its row, cut short as the build
+ * reports it. On the Harmony 600, 650 and 700 each activity's working screen is also titled with its name, in the
+ * order the activities were composed; on the Harmony One the reader names every activity from the touch panel's own
+ * map, which no drawn string confuses. That the check lists nothing for each document is held by
+ * `test/references/shared.test.ts`.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
   activities,
   activityBindings,
-  buildFromRecipe,
   type Container,
   parse,
-  recipe,
   type Recipe,
 } from '../../../src/node.ts';
 import {
@@ -51,51 +48,9 @@ import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts
 import { FOUR_SLOT_TITLE_XY } from '../../../src/families/harmony-600-650-700/chrome.ts';
 import { sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
-const FOLDER = fileURLToPath(new URL('../../references/', import.meta.url));
-const BUILT_AT = '2026-11-19T09:00:00';
-
 /** The shorter name, and the longer one that ends with it. */
 const SHORT = 'Muziek';
 const LONG = 'Zondagse Muziek';
-
-/**
- * The reference document `reference` with its third activity named `SHORT` and a copy of it named `LONG` right after
- * it, the third and fourth activities, which a menu of two to a page shows together.
- */
-function nameEndingAnother(reference: string): Recipe {
-
-  const json = JSON.parse(readFileSync(join(FOLDER, `${reference}.json`), 'utf8')) as Recipe;
-  const third = {
-    ...json.activities[2]!,
-    name: SHORT,
-  };
-
-  return {
-    ...json,
-    activities: [
-      ...json.activities.slice(0, 2),
-      third,
-      {
-        ...third,
-        name: LONG,
-      },
-      ...json.activities.slice(3),
-    ],
-  };
-
-}
-
-/** The document built, after the check has listed nothing for it. */
-function built(document: Recipe): Container {
-
-  const opened = recipe.open(document);
-  assert.deepEqual(recipe.check(opened), []);
-  const result = buildFromRecipe(opened, { builtAt: BUILT_AT });
-  assert.equal(result.kind, 'configuration');
-
-  return parse((result as { bytes: Uint8Array }).bytes);
-
-}
 
 /**
  * The names the activity menu of a Harmony 600, 650 or 700 draws, page by page from the top: every string between
@@ -134,7 +89,6 @@ function workingTitles(c: Container): string[] {
 
 }
 
-/** The document of `reference` built, its menu and working screens read back in the document's order. */
 /**
  * What the claim reads off a configuration whose activities are named `names`, the shorter name third and the longer
  * fourth, and drawn on their rows and titles as `drawn`, which is the names but where the build cut one short.
@@ -209,10 +163,18 @@ test('the Harmony 600 builds Muziek and Zondagse Muziek on one menu page, in the
 });
 
 test('the Harmony One builds Muziek and Zondagse Muziek one after the other, each named on its menu', slow(), () => {
-  const document = nameEndingAnother('one-test');
-  const c = built(document);
-  const named = activities(c)
+  // Off its shared document of names, whose films activity, second, is too wide for its menu row: the reader gives
+  // that one the name the row draws, cut short, as on the Harmony 650.
+  const document = sharedDocument('one-names') as Recipe;
+  const shared = sharedBuilt('one-names');
+  const names = document.activities.map((one) => one.name);
+  const cut = new Map(shared.cutNames
+    .filter((one) => one.owner === 'activity' && one.place === 'activity-menu-row')
+    .map((one) => [one.name, one.drawn[0]!]));
+  assert.deepEqual([...cut], [['Films in de woonkamer boven', 'Films in de woonk..']]);
+  assert.deepEqual([names[2], names[3]], [SHORT, LONG]);
+  const named = activities(parse(shared.bytes))
     .sort((a, b) => a.activity - b.activity)
     .map((one) => one.name);
-  assert.deepEqual(named, document.activities.map((one) => one.name));
+  assert.deepEqual(named, names.map((each) => cut.get(each) ?? each));
 });
