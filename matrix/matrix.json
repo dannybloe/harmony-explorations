@@ -6007,8 +6007,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/work/one-bench-built/one-bench.json.sync-2026-12-12T134354769Z.log: the spare Harmony One on the cable showed its configuration's USB Connected screen with the notice under it through two writes, \"Do not unplug while a setup is written.\" from the configuration it held, and after the write of the Dutch setup \"USB verbonden\" over \"Pas loskoppelen als de app dat zegt.\", as seen on the remote."
     },
     "harmony-300": {
      "can": true,
