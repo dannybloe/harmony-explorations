@@ -44,6 +44,12 @@ with the statistics per release. This page holds only what the matrix does not. 
 - **A takeover keeps a key it says it left out.** A Harmony One document whose activity has a key sending to a device
   the activity does not use: the takeover reports the key left out, and the finished document still holds it as
   stated. Which of the two is meant is not settled.
+- **A document holds its whole key map.** Today a document states only the keys a person changed, and every build
+  works out the rest again from the catalogue, so a key can move without the person doing anything: when a command
+  is taken away, when a catalogue entry changes. Decided: the default layout is worked out once, when a device is
+  added and when an activity is made, and written into the document whole, every key with its command or with none;
+  the build only reads the document. A device added to an activity later changes none of its keys; an application
+  can offer to work the keys out again as a step the person takes. Reference setups must build the same bytes.
 - **Gathering what only Logitech's service knows**, while it still answers: [todo-logitech.md](todo/todo-logitech.md).
 - **A person's own pictures inside a configuration**, a favourite's logo first.
 - **Loose ends**: [todo-loose-ends.md](todo/todo-loose-ends.md).
