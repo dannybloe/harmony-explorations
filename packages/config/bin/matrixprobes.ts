@@ -1769,4 +1769,6 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'no model\'s settings or document fields hold pictures for a slideshow, so a document has no way to state it yet',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':
     'how many devices each remote can take is not known, so there is no number to state a setup at; until it is, a device beyond Logitech\'s number is refused, which the box says as not built',
+  'each-activity-and-device-row-shows-a-background-colour-of-its-own':
+    'no document field states a colour for one activity or one device yet, so there is nothing to state it with',
 };

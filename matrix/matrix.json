@@ -3885,6 +3885,61 @@
    "notes": "600: grey panel (Logitech's manual, reference/architectures/harmony-600-650-700/README.md table). Touch: The Touch draws its screens itself, with letters and colours that are part of its firmware; a configuration for it holds none."
   },
   {
+   "id": "each-activity-and-device-row-shows-a-background-colour-of-its-own",
+   "ref": "S90",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "Each activity and each device can have a background colour of its own on its row",
+   "explain": "The rows of the activity list and of the device list are drawn as boxes in one colour for all activities and one for all devices. A person can give a single activity or device a colour of its own, so a row stands out, for example the television in blue and the receiver in orange.",
+   "checkedBy": "Give two activities and two devices colours of their own; their rows show them and the others keep the chosen colour",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false,
+     "why": "no screen."
+    },
+    "harmony-350": {
+     "can": false,
+     "why": "no screen."
+    },
+    "harmony-600": {
+     "can": false,
+     "why": "a Harmony 600 draws in grey only."
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built",
+     "release": "0.2"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built",
+     "release": "0.2"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built",
+     "release": "0.2"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled",
+     "release": "0.2"
+    }
+   },
+   "old": [],
+   "notes": "Asked for the Harmony One first. Whether every row already points at a box picture of its own, or all share one, decides how big the change is and what each extra colour costs in room."
+  },
+  {
    "id": "a-background-of-the-person-s-choice-shows",
    "ref": "S65",
    "list": "setup",
