@@ -142,19 +142,14 @@ const NOT_FOR_A_PERSON = /\bR[0-9]+\b|(^|\s)--[a-z]|\.ts\b|\.md\b|packages\/|\(0
 
 test('the check codes what a build does not do yet as not-built, and what a model lacks as not-on-this-model', () => {
 
-  // A Harmony One: its build does not write a device's delay between devices yet, and its keys have no held press at
-  // all. The first is put in by the toolkit's own change, which writes it; the second no change takes, so it is put
-  // into a copy, as a document written elsewhere would hold it.
+  // A Harmony One: its build does not write a device's hold delay between devices yet, and its keys have no held press
+  // at all. Neither is put in by a change of the toolkit's, so both are put into a copy, as a document written
+  // elsewhere would hold them.
   const one = reference('one-test');
-  const [television] = recipe.devices(one);
   const [activity] = recipe.activities(one);
-  const timed = recipe.setDevice(one, television!.id, {
-    timing: {
-      interDeviceDelay: 300,
-    },
-  }).document;
 
-  const written = copy(timed);
+  const written = copy(one);
+  written.devices[0].timing = { holdInterDeviceDelay: 300 };
   written.activities[0].keys = [{
     key: 'Info',
     press: 'held',

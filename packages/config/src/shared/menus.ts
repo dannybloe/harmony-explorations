@@ -664,6 +664,12 @@ export interface ComposeActivityScreenOptions {
    * ignore it.
    */
   icon?: string;
+  /**
+   * **The screen the activity opens on**, by the word a document states it in, `RecipeActivity.opensOn`, one of the
+   * family's `FamilyMaps.openingScreens`. Absent is the working screen. **Harmony One only**, which answers with
+   * `ComposedActivityScreen.opening`; the Harmony 600, 650 and 700 name no screens to open on and refuse it.
+   */
+  opensOn?: string;
 }
 
 export interface ComposedActivityScreen {
@@ -680,6 +686,11 @@ export interface ComposedActivityScreen {
   map: number;
   /** The list the page's "Devices" key runs: beep, enter the device list. Harmony One only. */
   devicesList?: number;
+  /**
+   * The instruction that shows the screen the activity opens on, `ComposeActivityScreenOptions.opensOn`, where it is
+   * not the working screen, for the start to run in its place, `ComposeActivity.screen.opening`. Harmony One only.
+   */
+  opening?: { readonly operand: number; readonly opcode: number };
   /** The scan codes the pads answer to, in row order. Empty on the Harmony 600, 650 and 700, whose pads are the corners. */
   scans: number[];
   /** Harmony 600, 650 and 700 only: the variable the start sequence holds at 1, and the one it writes before deferring. */

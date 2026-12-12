@@ -578,13 +578,14 @@ test('on the Harmony One a stated timing and a command\'s tuning answer as the p
   // The questions answer the document; whether the One's build reads each field is what the check says, at the
   // device, one problem per field, so an application shows the person's value and that it is not built side by side.
   // The count and the pace of a held key are both built on the One, and so are its power on delay, its delay between
-  // commands and its input delay; its delay between devices has no place in the One's build, so it alone is listed.
+  // commands, its input delay and its delay between devices, so nothing is listed; the hold delay between devices has
+  // no place in the One's build, so it alone is listed.
   const listed = added(oneTest(), (planted) => {
-    planted.devices[0].timing = { interDeviceDelay: 300 };
+    planted.devices[0].timing = { interDeviceDelay: 300, holdInterDeviceDelay: 300 };
     planted.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   });
   assert.deepEqual(listed.map((one) => [one[0], one[1], one[2]]), [['error', 'not-built', { kind: 'device', device: 'd1' }]]);
-  assert.match(listed[0]![3], /LG TV's interDeviceDelay, which the Harmony One's build does not read yet/);
+  assert.match(listed[0]![3], /LG TV's holdInterDeviceDelay, which the Harmony One's build does not read yet/);
   // The control: without the two fields the same key answers the catalogue's delay and no tuning, and nothing is listed.
   const plain = recipe.key(oneTest(), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
   assert.ok('sending' in plain);

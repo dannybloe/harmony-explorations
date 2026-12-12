@@ -870,6 +870,9 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
 
   const powerOnDelay = request.powerOnDelay ?? power?.powerOnDelay;
   const interDeviceDelay = request.interDeviceDelay ?? power?.interDeviceDelay;
+  // Whether the delay between devices is the person's, which a family may build where it builds the catalogue's not at
+  // all, `ComposeDevice.interDeviceDelayStated`: the value itself is already the person's over the catalogue's here.
+  const delayStated = request.stated?.timing?.interDeviceDelay !== undefined;
   return {
     entry, available, driving, wanted, labels, commandNames, leftOut, layout, power, plan,
     device: {
@@ -880,6 +883,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
       }),
       ...(powerOnDelay === undefined ? {} : { powerOnDelay }),
       ...(interDeviceDelay === undefined ? {} : { interDeviceDelay }),
+      ...(delayStated ? { interDeviceDelayStated: true } : {}),
       ...(request.number === undefined ? {} : { number: request.number }),
     },
   };

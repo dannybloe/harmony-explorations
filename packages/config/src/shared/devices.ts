@@ -65,9 +65,16 @@ export interface ComposeDevice {
    * activity's start, All Off and Help queue in front of each of this device's commands; default
    * `INTER_DEVICE_DELAY_DEFAULT`. On the Harmony 880 and 885 the silence each power step's record opens
    * with, `SendShape.powerStep` in the side keys family, `reference/infrared/sending.md`; default its
-   * `SIDE_KEYS_INTER_DEVICE_DEFAULT`. The Harmony One's composer reads none.
+   * `SIDE_KEYS_INTER_DEVICE_DEFAULT`. On the Harmony One the same silence, read only where a person stated the
+   * delay, `interDeviceDelayStated`.
    */
   readonly interDeviceDelay?: number;
+  /**
+   * **The delay between devices is a person's**, stated in the document's timing for the device, rather than the
+   * catalogue's. The Harmony One opens its power steps with the delay only then, `SendShape.powerStep` in its family:
+   * its builds stating none have always sent power steps with no silence in front, and they keep their bytes.
+   */
+  readonly interDeviceDelayStated?: true;
   /**
    * The power on delay in tenths of a second, waited after the power command when the device is
    * switched on. On the Harmony 600, 650 and 700 0 to 450, a variable mapped through base slot 14, default

@@ -27,7 +27,7 @@
  * `DocumentFamily.buildsSending`.
  * **And so is a device's timing, member by member**: the members its documents carry by the Touch's build, and by the
  * build of a model whose compiled family keeps a place for a member, the power on delay, the delay between commands,
- * the input delay and the repeat count on the Harmony One's, the delay between devices as well on the 650's, and the
+ * the input delay, the repeat count and the delay between devices on the Harmony One's and the 650's, and the
  * power on delay, the delay between commands and the repeat count on the 350's, each family stating what it writes,
  * `Family.buildsTiming`.
  * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a command of the definition taken away, a
@@ -125,6 +125,8 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], string,
     false,
   ],
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 'the device Television\'s Play key, pressed twice', false],
+  // Favorites, a screen the Harmony One has and its build opens no activity on yet: the screens it does open one on are
+  // read by its build, `harmony-one/oneopeningscreen.test.ts`.
   ['opening screen', { activity: { opensOn: 'Favorites' } }, 'the activity Watch TV\'s opening screen', true],
   // An activity's own icon has no row here: the Harmony One's build draws it, so it does not stop the One's build, and
   // who reads it is told by the model's family, held apart below, `ACTIVITY_ICON`.
@@ -727,7 +729,7 @@ test('a device\'s timing is read member by member by the build of a model whose 
   const where = (what: string) => `the device Television's ${what}`;
   const touchReads = ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats'];
   const built: readonly (readonly [typeof ONE | typeof H650 | typeof H350 | typeof TOUCH, readonly string[]])[] = [
-    [ONE, ['interKeyDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']],
+    [ONE, ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']],
     [H650, ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']],
     [H350, ['interKeyDelay', 'powerOnDelay', 'pressMinRepeats']],
     [TOUCH, touchReads],
@@ -761,14 +763,14 @@ test('a device\'s timing is read member by member by the build of a model whose 
     );
   }
   // The control: the members a model's build reads, stated alone, go past the guard on its model and are not listed;
-  // the delay between devices, which the One's build has no place for, is listed there by its own name.
+  // the delay between devices, which the 350's build has no place for, is listed there by its own name.
   for (const [model, reads] of built) {
     const alone = { device: { timing: Object.fromEntries(reads.map((one) => [one, one === 'pressMinRepeats' ? 2 : 1000])) } };
     assert.deepEqual(unbuiltFields(readRecipe(document(model, alone))), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, alone), { builtAt: BUILT_AT }), `the read members on the ${model.name}`);
   }
-  const between = recipe.check(recipe.open(document(ONE, { device: { timing: { interDeviceDelay: 500 } } })))
-    .filter((one) => one.message === `the document states ${where('interDeviceDelay')}, which the Harmony One's build does not read yet`);
+  const between = recipe.check(recipe.open(document(H350, { device: { timing: { interDeviceDelay: 500 } } })))
+    .filter((one) => one.message === `the document states ${where('interDeviceDelay')}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(between.map((one) => one.severity), ['error']);
 });
 

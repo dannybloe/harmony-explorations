@@ -1539,7 +1539,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -2657,7 +2657,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built",
+     "state": "built",
      "evidence": {
       "answer": "nothing found",
       "searched": "Looked for an activity set to open on a screen other than its usual one (\"opens on\", \"first screen\", \"start screen\", \"favourites first\") in the One documents and records. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"

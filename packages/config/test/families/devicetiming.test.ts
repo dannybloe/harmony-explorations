@@ -25,8 +25,9 @@
  *    by its own codes. A member a family keeps no place for is not built, held by `unbuilt-fields.test.ts`.
  * 4. **A delay a device with no power to switch keeps no place for is listed by the check and refused by the build, in
  *    the same words**, `TimingRange.withoutPower`: such a device is built with no power variable, so nothing runs its on
- *    list and it has no power steps. The power on delay on the Harmony One and the Harmony 350, and the delay between
- *    commands on all three where no code the device's inputs or states send waits it. **A member that still lands is
+ *    list and it has no power steps. The power on delay on the Harmony One and the Harmony 350, the delay between
+ *    devices on the One, and the delay between commands on all three where no code the device's inputs or states send
+ *    waits it. **A member that still lands is
  *    listed by nothing**: on the Harmony 650 the power on delay and the delay between devices, its two delay variables
  *    being kept, and on the Harmony One the delay between commands of a device whose states send codes and the input
  *    delay of one whose inputs do. The control, independent of the refusal: the definition's own delay between commands
@@ -37,7 +38,12 @@
  *    device, the check lists nothing, and the configuration built reads back every member the compile's does, each
  *    the same. The control: with the stated delays taken out of the document, 20 of the 650's 24 members read back
  *    otherwise, and 6 of the 350's 6.
- * 6. **A takeover states no delay the check then refuses**, on constructed takeovers whose read delays are changed
+ * 6. **On the Harmony One a stated delay between devices opens every record the device's power steps send**, read off
+ *    the records its power variable's transitions send through the lists they call, as Logitech's compiles of a One
+ *    open them with the catalogue's: the plasma's 800 ms on the test setup cut to the activity using it, where the same
+ *    document stating nothing opens them with none, and no list and no other record moves. The takeover's reader does
+ *    not read this silence back, so claim 1 does not hold it.
+ * 7. **A takeover states no delay the check then refuses**, on constructed takeovers whose read delays are changed
  *    before they are finished: a delay between commands above the input delay the definition keeps is left unstated on
  *    the Harmony One, while the same delay with the input delay read beside it is stated with it; a power on delay of a
  *    device with no power to switch is left unstated on the One, while the same delay of a device with power is stated;
@@ -69,7 +75,7 @@ import {
   beginTakeover, buildFromRecipe, devices, finishTakeover, parse, payloadOf, recipe, type Container, type Recipe,
   type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
-import { irGroups, irSendsPerPress } from '../../src/internal.ts';
+import { deviceVariables, irBlockWords, irGroups, irHeaderPointers, irSendsPerPress, stateVariables } from '../../src/internal.ts';
 import { builtConfiguration } from '../references/built.ts';
 import { referenceBuilt, referenceCutTo, sharedBuilt, sharedDocument } from '../references/shared.ts';
 
@@ -191,6 +197,78 @@ test('a device\'s stated delays reach the configuration of each compiled family,
   }
 });
 
+/** A word of a record's block: bit 15 a mark, bits 14 to 0 microseconds; 0 ends the block. */
+const MARK = 0x8000;
+
+/**
+ * **The silence each record a device's power transitions send opens with**, in microseconds, by the record's group and
+ * index: every record a `0x7D` sends in the lists the device's power variable runs, through the lists those call, read
+ * as the space words before the first mark of its first block.
+ */
+function powerOpenings(c: Container, device: string): Map<number, number> {
+
+  const lists = c.actionLists() ?? [];
+  const groups = irGroups(c) ?? [];
+  const label = devices(c).find((one) => (one.name ?? '').replaceAll('_', ' ') === device)?.name;
+  const power = deviceVariables(c).find((one) => one.device === label && one.property === 'Power');
+  assert.ok(power !== undefined, `${device} has a power variable`);
+
+  const seen = new Set<number>();
+  const sends = (list: number): number[] => {
+    if (seen.has(list)) return [];
+    seen.add(list);
+    return (lists[list] ?? []).flatMap((one) => (one.opcode === 0x7d ? [one.operand] : one.opcode === 0x7f ? sends(one.operand) : []));
+  };
+  const transitions = stateVariables(c).find((one) => one.index === power.index)?.record?.values ?? [];
+  const operands = transitions.filter((one) => one.opcode === 0x7f).flatMap((one) => sends(one.operand));
+
+  const out = new Map<number, number>();
+  for (const operand of operands) {
+    const address = groups[operand >> 8]?.addresses[operand & 0xff];
+    assert.ok(address !== undefined, `${device}'s power sends record ${operand & 0xff} of group ${operand >> 8}`);
+    let silence = 0;
+    for (const word of irBlockWords(c, irHeaderPointers(c, address)[0]!) ?? []) {
+      if (word === 0 || (word & MARK) !== 0) break;
+      silence += word;
+    }
+    out.set(operand, silence);
+  }
+
+  return out;
+
+}
+
+test('on the Harmony One a stated delay between devices opens every record the device\'s power steps send, and no list and no other record moves', slow(), () => {
+
+  // The test setup cut to the activity using the plasma, built with nothing stated and with its delay stated: 800 ms,
+  // where its definition states 500.
+  const cut = referenceCutTo(stating('one-test') as Recipe, ['Plasma kijken']);
+  const timed = structuredClone(cut) as Json;
+  (timed.devices as Json[]).find((one) => one.name === PLASMA)!.timing = { interDeviceDelay: 800 };
+
+  const base = configuration(cut, builtAt('one-test'));
+  const built = configuration(timed, builtAt('one-test'));
+
+  // The control: with nothing stated every power record opens with no silence, as every build of the One gave.
+  const before = powerOpenings(base, PLASMA);
+  assert.ok(before.size > 0, 'the plasma\'s power sends records');
+  assert.deepEqual([...new Set(before.values())], [0]);
+
+  // Stated, every one of them opens with the 800 ms, the same records sent from the same lists.
+  const after = powerOpenings(built, PLASMA);
+  assert.deepEqual([...after.keys()], [...before.keys()]);
+  assert.deepEqual([...new Set(after.values())], [800000]);
+
+  // Nothing else moves: every list is the same, and every record but the plasma's power records holds the same words.
+  assert.deepEqual(built.actionLists(), base.actionLists());
+  const words = (c: Container): Map<number, string> => new Map((irGroups(c) ?? []).flatMap((group, g) => group.addresses
+    .map((address, r) => [(g << 8) | r, irHeaderPointers(c, address).map((pointer) => (pointer === 0 ? '-' : (irBlockWords(c, pointer) ?? []).join())).join('|')] as const)));
+  const [x, y] = [words(base), words(built)];
+  const moved = [...x.keys()].filter((key) => x.get(key) !== y.get(key));
+  assert.deepEqual(moved, [...before.keys()].sort((a, b) => a - b));
+
+});
+
 test('a device\'s stated input delay reaches the configuration of the Harmony One and the Harmony 650, on the device whose inputs are sent', slow(), () => {
   // Off each remote's shared document, which states the Denon's input delay beside the plasma's delays: the Denon's
   // input delay alone is the stated one, and the television, the box and the rest read back as with nothing stated.
@@ -240,6 +318,8 @@ test('a device\'s timing a family cannot store is listed by the check and refuse
     ['h650-test', PLASMA, { interDeviceDelay: 2500 }, 'the device Plasma\'s delay between devices of 2500 ms is not 0 to 2000 ms, which is what a Harmony 650 takes'],
     ['h650-test', PLASMA, { pressMinRepeats: 0 }, 'the device Plasma\'s repeat count of 0 is not from 1, which is what a Harmony 650 takes'],
     ['one-test', PLASMA, { powerOnDelay: 30000 }, 'the device Plasma\'s power on delay of 30000 ms is not 100 to 25500 ms, which is what a Harmony One takes'],
+    ['one-test', PLASMA, { interDeviceDelay: 25600 }, 'the device Plasma\'s delay between devices of 25600 ms is not 0 to 25500 ms, which is what a Harmony One takes'],
+    ['one-test', PLASMA, { interDeviceDelay: 850 }, 'the device Plasma\'s delay between devices of 850 ms is not a whole number of tenths of a second, which is what a Harmony One stores'],
     ['h650-test', 'Denon', { inputDelay: 200, interKeyDelay: 500 }, 'the device Denon\'s delays cannot be built as stated: the input delay 200 ms is below the key delay 500 ms, and no compile shows which one an input\'s sends wait'],
     ['h350-test', 'Denon', { interKeyDelay: 200 }, 'Denon\'s key delay is 200 ms, and an input\'s send is measured only on devices whose key delay is 100 ms'],
   ];
@@ -297,6 +377,7 @@ test('a delay a device with no power to switch keeps no place for is listed by t
 
   const cases: readonly (readonly [string, Json, string])[] = [
     ['one-test', { powerOnDelay: 3200 }, nowhere('Kodi', 'power on delay', 'Harmony One')],
+    ['one-test', { interDeviceDelay: 800 }, nowhere('Kodi', 'delay between devices', 'Harmony One')],
     ['one-test', { interKeyDelay: 300 }, waitsNothing('Kodi', 'delay between commands', 'Harmony One')],
     ['h650-test', { interKeyDelay: 300 }, waitsNothing('Kodi', 'delay between commands', 'Harmony 650')],
     ['h350-test', { powerOnDelay: 3200 }, nowhere('Kodi', 'power on delay', 'Harmony 350')],

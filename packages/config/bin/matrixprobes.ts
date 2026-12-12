@@ -1311,17 +1311,17 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
-  // The first activity opening on a screen of the model's choice other than the one it opens on now: the first word
-  // that is not the activity's own, of the words the toolkit takes for the Harmony Touch, the one family that names
-  // its screens. A model without a choice answers for itself.
+  // The first activity opening on a screen other than the one it opens on now: the first word a model's build takes,
+  // tried in an order that puts first a word that changes the bytes, "Devices" on the Harmony One, since its default
+  // "Commands" builds the same bytes as stating nothing. A model that takes none answers with its first refusal.
   'an-activity-opens-on-the-configured-screen': {
     state(base) {
 
       const activity = firstActivity(base).id;
       const now = base.activities.find((one) => one.id === activity)?.opensOn;
-      const screen = ['Commands', 'Gesturepad', 'Favorites'].find((one) => one !== now)!;
+      const words = ['Devices', 'Commands', 'Gesturepad', 'Favorites'].filter((one) => one !== now);
 
-      return recipe.setActivity(base, activity, { opensOn: screen }).document;
+      return firstTaken(base, words, (screen) => recipe.setActivity(base, activity, { opensOn: screen }).document);
 
     },
   },

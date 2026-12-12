@@ -18,13 +18,63 @@
 import { DEFERRED } from '../../container/actions.ts';
 import type { ActivityStart, ListBody } from '../family.ts';
 import type { Container } from '../../container/gspm.ts';
-import { ENTER_MODE } from '../../inventory/inventory.ts';
+import { ENTER_MODE, MAP_VALUE_OPCODE } from '../../inventory/inventory.ts';
 import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
+import { ScreenRecordError } from '../../compose/screenrecords.ts';
 import { ComposeError } from '../../shared/core.ts';
+import { oneValueMapRoles } from './caseprograms.ts';
+import { ONE_OPENING_SCREENS } from './recipemaps.ts';
 
 /** `0x07` band `0xFB`: cancel every running timer, the second instruction of every enter list that
  *  enters a start up screen on the Harmony One. */
 const CANCEL_TIMERS = { opcode: 0x07, operand: 0xfffb } as const;
+
+/** The default of `ONE_OPENING_SCREENS`, the working screen, which the start enters with no instruction of its own. */
+const WORKING_SCREEN_WORD: (typeof ONE_OPENING_SCREENS)[number] = 'Commands';
+
+/** The device list's word in `ONE_OPENING_SCREENS`. */
+const DEVICE_LIST_WORD: (typeof ONE_OPENING_SCREENS)[number] = 'Devices';
+
+/**
+ * **The instruction that shows the screen an activity opens on, where it is not its working screen**, for
+ * `ONE_START.lists` to put in the list its start's deferred call runs, or undefined for the working screen, which the
+ * start enters by its mode:
+ *
+ * * "Devices", the activity's own device list: `0x72` on the record that holds every activity's device list, keyed by
+ *   the activity counter, which the start has written by the time its deferred call runs. That is the instruction
+ *   every one of Logitech's nineteen compiles queues to open the running activity's device list, the case of its
+ *   "devices route", `reference/architectures/harmony-one/compiler.md`, "The screen program table and the value maps",
+ *   so the list reached is the activity's own, which `withOneActivityDeviceList` puts under that record's case after the
+ *   activity is composed.
+ *
+ * Refuses a word that is none of `ONE_OPENING_SCREENS`, and a configuration whose value maps do not read as the One's.
+ * No compile of Logitech's opens an activity on any screen but its working screen, through the Remote Assistant's
+ * branch; this enters another with the instruction those compiles enter it with.
+ */
+export function oneOpeningInstruction(
+  c: Container,
+  opensOn: string | undefined,
+): { readonly operand: number; readonly opcode: number } | undefined {
+
+  if (opensOn === undefined || opensOn === WORKING_SCREEN_WORD) return undefined;
+  if (opensOn !== DEVICE_LIST_WORD) {
+    throw new ComposeError(`an activity of a Harmony One opens on ${ONE_OPENING_SCREENS.join(', ')}, and not on ${opensOn}`);
+  }
+
+  let roles;
+  try {
+    roles = oneValueMapRoles(c);
+  } catch (error) {
+    if (error instanceof ScreenRecordError) throw new ComposeError(`the value maps do not read as the One's catalogue: ${error.message}`);
+    throw error;
+  }
+
+  const devices = roles.records.get('devices');
+  if (devices === undefined) throw new ComposeError('no value map holds the activities\' device lists');
+
+  return { operand: (devices << 8) | roles.counter, opcode: MAP_VALUE_OPCODE };
+
+}
 
 export const ONE_START: ActivityStart = {
   checkScreen(_c: Container, screen, at): void {
@@ -39,8 +89,8 @@ export const ONE_START: ActivityStart = {
     }
   },
   lists(screen, first, writes) {
-    // After the select list, `first + 1`: the list entering the working screen, then the deferred call to it.
-    // The corpus shape is a two slot list of the `0xD0` instruction and a `0x7F`, 73 of 73 over thirteen
+    // After the select list, `first + 1`: the list entering the screen the activity opens on, then the deferred call
+    // to it. The corpus shape is a two slot list of the `0xD0` instruction and a `0x7F`, 73 of 73 over thirteen
     // Harmony One configurations, one per activity called from its enter list, so the payload is a call and
     // not the `0x7E` itself.
     const showList = first + 2;
@@ -49,10 +99,12 @@ export const ONE_START: ActivityStart = {
       [screen.startupMode, ENTER_MODE], [CANCEL_TIMERS.operand, CANCEL_TIMERS.opcode], ...writes,
       [screen.activeList as number, ACTION_LIST_INDEX_OPCODE], [deferList, ACTION_LIST_INDEX_OPCODE],
     ];
+    // The working screen, or the screen the activity's screen composer says it opens on instead, `openingOf`.
+    const opening = screen.opening ?? { operand: screen.workingMode, opcode: ENTER_MODE };
     return {
       enter,
       after: [
-        [[screen.workingMode, ENTER_MODE]],
+        [[opening.operand, opening.opcode]],
         [[DEFERRED.operand, DEFERRED.opcode], [showList, ACTION_LIST_INDEX_OPCODE]],
       ],
     };

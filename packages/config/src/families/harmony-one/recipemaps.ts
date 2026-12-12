@@ -111,6 +111,22 @@ export function oneScreenEntryDraws(entry: { readonly command: string; readonly 
   return (entry.label ?? entry.command) === name;
 }
 
+/**
+ * **The screens a Harmony One activity opens on**, by the words a document states them in, `RecipeActivity.opensOn`,
+ * `FamilyMaps.openingScreens`: its working screen, "Commands", the default and the word the favourites page's way back
+ * is labelled with, and its own device list, "Devices", the word on the working screen's right key below the screen
+ * that opens it, `reference/remotes/harmony-one/display.md`. The start enters each, `oneOpeningInstruction` in
+ * `start.ts`.
+ */
+export const ONE_OPENING_SCREENS = ['Commands', 'Devices'] as const;
+
+/**
+ * **The screen a One activity has that its build does not open one on yet**, `FamilyMaps.unbuiltOpeningScreens`: its
+ * favourites page, "Favorites", which Logitech's compiles draw for an activity showing favourite channels and this
+ * family's build draws for none yet.
+ */
+export const ONE_UNBUILT_OPENING_SCREENS = ['Favorites'] as const;
+
 export const ONE_MAPS: FamilyMaps = {
   places: () => ONE_PLACES,
   // The device's catalogue entry as the build reads it, through what every compiled family's maps share.
@@ -130,4 +146,8 @@ export const ONE_MAPS: FamilyMaps = {
     oneActivityKeyWords(),
     oneScreenEntryDraws,
   ),
+  // The working screen and the activity's device list, which the start opens, `oneOpeningInstruction`; the favourites
+  // page the remote has and the build does not draw yet.
+  openingScreens: ONE_OPENING_SCREENS,
+  unbuiltOpeningScreens: ONE_UNBUILT_OPENING_SCREENS,
 };

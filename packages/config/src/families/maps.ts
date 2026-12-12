@@ -179,6 +179,13 @@ export interface FamilyMaps {
    */
   readonly openingScreens?: readonly string[];
   /**
+   * **The screens an activity of the family's could open on that its build does not open one on yet**, by the words a
+   * document states them in: not among `openingScreens`, so the toolkit takes none, and not refused as missing from the
+   * model either, since the remote has the screen; a document stating one is listed and refused as not built. The
+   * Harmony One's favourites page, which its build does not draw yet. **Optional**: absent is none.
+   */
+  readonly unbuiltOpeningScreens?: readonly string[];
+  /**
    * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
    * while it shows them, which is while it is marked to show them, takes part and has a device changing channels, so a
    * removal or a change that leaves it showing none gives it back its default opening screen. **Optional**: a family

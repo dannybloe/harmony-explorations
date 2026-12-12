@@ -532,6 +532,11 @@ interface ComposeActivity {
     /** Harmony One: the list every activity's enter list calls to say one is running. */
     readonly activeList?: number | undefined;
     /**
+     * Harmony One: the instruction that shows the screen the activity opens on, where it is not its working screen,
+     * `ComposedActivityScreen.opening`. Absent, the start shows the working screen.
+     */
+    readonly opening?: { readonly operand: number; readonly opcode: number } | undefined;
+    /**
      * Harmony 600, 650 and 700: the variable the start sequence holds at 1 while it runs, the one it
      * writes 1 before deferring the working screen, and the base slot 9 entry the screen's keypad map
      * case selects. All three from `composeActivityScreen`.
@@ -604,6 +609,12 @@ interface ComposeActivityScreenOptions {
    * ignore it.
    */
   icon?: string;
+  /**
+   * **The screen the activity opens on**, by the word a document states it in, `RecipeActivity.opensOn`, one of the
+   * family's `FamilyMaps.openingScreens`. Absent is the working screen. **Harmony One only**, which answers with
+   * `ComposedActivityScreen.opening`; the Harmony 600, 650 and 700 name no screens to open on and refuse it.
+   */
+  opensOn?: string;
 }
 ```
 
@@ -806,6 +817,11 @@ interface ComposedActivityScreen {
   map: number;
   /** The list the page's "Devices" key runs: beep, enter the device list. Harmony One only. */
   devicesList?: number;
+  /**
+   * The instruction that shows the screen the activity opens on, `ComposeActivityScreenOptions.opensOn`, where it is
+   * not the working screen, for the start to run in its place, `ComposeActivity.screen.opening`. Harmony One only.
+   */
+  opening?: { readonly operand: number; readonly opcode: number };
   /** The scan codes the pads answer to, in row order. Empty on the Harmony 600, 650 and 700, whose pads are the corners. */
   scans: number[];
   /** Harmony 600, 650 and 700 only: the variable the start sequence holds at 1, and the one it writes before deferring. */
@@ -962,9 +978,16 @@ interface ComposeDevice {
    * activity's start, All Off and Help queue in front of each of this device's commands; default
    * `INTER_DEVICE_DELAY_DEFAULT`. On the Harmony 880 and 885 the silence each power step's record opens
    * with, `SendShape.powerStep` in the side keys family, `reference/infrared/sending.md`; default its
-   * `SIDE_KEYS_INTER_DEVICE_DEFAULT`. The Harmony One's composer reads none.
+   * `SIDE_KEYS_INTER_DEVICE_DEFAULT`. On the Harmony One the same silence, read only where a person stated the
+   * delay, `interDeviceDelayStated`.
    */
   readonly interDeviceDelay?: number;
+  /**
+   * **The delay between devices is a person's**, stated in the document's timing for the device, rather than the
+   * catalogue's. The Harmony One opens its power steps with the delay only then, `SendShape.powerStep` in its family:
+   * its builds stating none have always sent power steps with no silence in front, and they keep their bytes.
+   */
+  readonly interDeviceDelayStated?: true;
   /**
    * The power on delay in tenths of a second, waited after the power command when the device is
    * switched on. On the Harmony 600, 650 and 700 0 to 450, a variable mapped through base slot 14, default
@@ -2018,6 +2041,13 @@ interface FamilyMaps {
    */
   readonly openingScreens?: readonly string[];
   /**
+   * **The screens an activity of the family's could open on that its build does not open one on yet**, by the words a
+   * document states them in: not among `openingScreens`, so the toolkit takes none, and not refused as missing from the
+   * model either, since the remote has the screen; a document stating one is listed and refused as not built. The
+   * Harmony One's favourites page, which its build does not draw yet. **Optional**: absent is none.
+   */
+  readonly unbuiltOpeningScreens?: readonly string[];
+  /**
    * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
    * while it shows them, which is while it is marked to show them, takes part and has a device changing channels, so a
    * removal or a change that leaves it showing none gives it back its default opening screen. **Optional**: a family
@@ -2921,8 +2951,11 @@ interface PowerStepSpelling {
    * `compiledBlockWords` spells any long silence. 0 for none.
    */
   readonly leadInUs: number;
-  /** The amount of the `0x7C` paired with each power step's send, in tenths of a second. */
-  readonly quantity: number;
+  /**
+   * The amount of the `0x7C` paired with each power step's send, in tenths of a second. Absent keeps the composer's
+   * default, the device's inter key delay, which is what the Harmony One's compiles carry there too.
+   */
+  readonly quantity?: number;
 }
 ```
 
@@ -3444,11 +3477,12 @@ interface SendShape {
    * press with no lead in, or the long press version where the catalogue holds the key, sent at the catalogue's
    * inter key delay. Absent keeps that default. The Harmony 880 and 885 open each with the device's delay between
    * devices and send it at a quantity of 1, `families/harmony-880-885/sends.ts`.
-   * The Harmony One's family states no `powerStep` yet, although its compiles open a power step with the catalogue's
-   * `interDeviceDelay` on 8 of 8 catalogue devices, so a power step composed for a One keeps the
-   * default. Asked before anything is built, so it is also where a family refuses a delay it cannot spell.
+   * The Harmony One opens each with the delay between devices a document states for the device, as its compiles open
+   * a power step with the catalogue's `interDeviceDelay` on 8 of 8 catalogue devices, and answers undefined, the
+   * default, where the document states none, `families/harmony-one/sends.ts`. Asked before anything is built, so it is
+   * also where a family refuses a delay it cannot spell.
    */
-  powerStep?(device: ComposeDevice): PowerStepSpelling;
+  powerStep?(device: ComposeDevice): PowerStepSpelling | undefined;
   /**
    * The list a composed device's power variable runs to switch it on, which `composeDeviceInputs` appends its
    * resets to, read off the configuration or the composed device; `list` is the power on delay's list where

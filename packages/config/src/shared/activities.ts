@@ -145,6 +145,11 @@ export interface ComposeActivity {
     /** Harmony One: the list every activity's enter list calls to say one is running. */
     readonly activeList?: number | undefined;
     /**
+     * Harmony One: the instruction that shows the screen the activity opens on, where it is not its working screen,
+     * `ComposedActivityScreen.opening`. Absent, the start shows the working screen.
+     */
+    readonly opening?: { readonly operand: number; readonly opcode: number } | undefined;
+    /**
      * Harmony 600, 650 and 700: the variable the start sequence holds at 1 while it runs, the one it
      * writes 1 before deferring the working screen, and the base slot 9 entry the screen's keypad map
      * case selects. All three from `composeActivityScreen`.

@@ -445,12 +445,13 @@ test('the controls: each cause taken away, the thing is carried', () => {
   assert.deepEqual(touchToOne.document.devices[1]!.keys, [{ key: 'Info', action: { device: 'Denon AV Receiver', command: 'ModeJazzClub' } }]);
   assert.deepEqual(touchToOne.document.devices[5]!.keys, [{ key: 'Exit', action: { nothing: true } }]);
 
-  // The screen an activity opens on: not built for the One's family, which names no screens yet; carried to its own
-  // model, above, and to none on the 350, which has no screen.
+  // The screen an activity opens on: Watch TV's favourites page is one the One has and its build does not open an
+  // activity on yet, so not built; Watch a Blu-ray's gesture screen is none the One has; carried to its own model,
+  // above, and to none on the 350, which has no screen.
   const opens = touchToOne.left.filter((one) => one.left === 'activity-part');
   assert.deepEqual(opens.map((one) => (one.left === 'activity-part' ? [one.activity, one.part, one.reason] : [])), [
     ['a1', 'opensOn', 'not-built'],
-    ['a2', 'opensOn', 'not-built'],
+    ['a2', 'opensOn', 'not-on-this-model'],
   ]);
 
   assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2 });

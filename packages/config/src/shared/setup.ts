@@ -1718,6 +1718,9 @@ function composeSetupActivity(
       choices: parts.choices,
       type: activity.type,
       ...ownIcon,
+      // The screen the document opens the activity on, which a family naming its screens builds and every other's build
+      // refuses before composing, `VERSION_TWO`.
+      ...(activity.opensOn === undefined ? {} : { opensOn: activity.opensOn }),
     },
   );
   // The key the document puts it on, its own or its type's where it states none.
@@ -1750,6 +1753,7 @@ function composeSetupActivity(
     screen: {
       startupMode: screen.startupMode, workingMode: screen.mode, activity: screen.activity, activeList: screen.activeList,
       startVariable: screen.startVariable, flagVariable: screen.flagVariable, set: screen.set,
+      ...(screen.opening === undefined ? {} : { opening: screen.opening }),
     },
     ...(key === undefined ? {} : { activityKey: key }),
     ...(stepped ? { steps: stepsOf } : {}),

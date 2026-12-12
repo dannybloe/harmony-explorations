@@ -79,8 +79,11 @@ export interface PowerStepSpelling {
    * `compiledBlockWords` spells any long silence. 0 for none.
    */
   readonly leadInUs: number;
-  /** The amount of the `0x7C` paired with each power step's send, in tenths of a second. */
-  readonly quantity: number;
+  /**
+   * The amount of the `0x7C` paired with each power step's send, in tenths of a second. Absent keeps the composer's
+   * default, the device's inter key delay, which is what the Harmony One's compiles carry there too.
+   */
+  readonly quantity?: number;
 }
 
 /** What the device composer gets from its family's send before it reads base slot 10, `SendShape.device`. */
@@ -124,11 +127,12 @@ export interface SendShape {
    * press with no lead in, or the long press version where the catalogue holds the key, sent at the catalogue's
    * inter key delay. Absent keeps that default. The Harmony 880 and 885 open each with the device's delay between
    * devices and send it at a quantity of 1, `families/harmony-880-885/sends.ts`.
-   * The Harmony One's family states no `powerStep` yet, although its compiles open a power step with the catalogue's
-   * `interDeviceDelay` on 8 of 8 catalogue devices, so a power step composed for a One keeps the
-   * default. Asked before anything is built, so it is also where a family refuses a delay it cannot spell.
+   * The Harmony One opens each with the delay between devices a document states for the device, as its compiles open
+   * a power step with the catalogue's `interDeviceDelay` on 8 of 8 catalogue devices, and answers undefined, the
+   * default, where the document states none, `families/harmony-one/sends.ts`. Asked before anything is built, so it is
+   * also where a family refuses a delay it cannot spell.
    */
-  powerStep?(device: ComposeDevice): PowerStepSpelling;
+  powerStep?(device: ComposeDevice): PowerStepSpelling | undefined;
   /**
    * The list a composed device's power variable runs to switch it on, which `composeDeviceInputs` appends its
    * resets to, read off the configuration or the composed device; `list` is the power on delay's list where

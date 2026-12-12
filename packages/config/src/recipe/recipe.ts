@@ -1319,6 +1319,27 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads the screen an activity opens on**: every document family's build, the Harmony Touch's, and the build of a
+ * model whose compiled family names the screens an activity of it opens on, `FamilyMaps.openingScreens`, the Harmony
+ * One's, unless the word is one of the screens its build does not open one on yet, `FamilyMaps.unbuiltOpeningScreens`,
+ * which stops it as not built. A word the model has no screen of is the family's build's to refuse and the check's to
+ * list as not on this model, not the guard's. Only the document families where no family serves the model.
+ */
+function opensOnReadBy(model: RecipeModel, value: unknown): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+    const maps = family.kind === 'compiled' ? family.maps : undefined;
+    const names = maps?.openingScreens !== undefined;
+    const unbuilt = typeof value === 'string' && (maps?.unbuiltOpeningScreens ?? []).includes(value);
+
+    return names && !unbuilt ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
+    throw error;
+  }
+}
+
+/**
  * **Who reads the activity key an activity states**: the build of a model whose compiled family puts an activity on a
  * given key, `buildsActivityKeys`, the Harmony 600, 650, 665 and 700's; no other, and none where no family serves the
  * model. Told by the family and not by its kind, as the settings are.
@@ -1574,7 +1595,13 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   },
   // The library entry a device was copied from changes no byte a remote receives, so no build has anything to read in it.
   { owner: 'device', member: 'copiedFrom', inert: true, parts: ignored('library entry it was copied from') },
-  { owner: 'activity', member: 'opensOn', parts: entire('opening screen', DOCUMENTS) },
+  // The screen an activity opens on: read by the build of a model whose compiled family names the screens it opens one
+  // on, `opensOnReadBy`, as every document family's.
+  {
+    owner: 'activity',
+    member: 'opensOn',
+    parts: (value, model) => [{ what: 'opening screen', readBy: opensOnReadBy(model, value) }],
+  },
   // The activity key an activity states, a place or none: read by the build of a model whose family puts an activity on
   // a given key, `activityKeysReadBy`.
   {

@@ -1114,6 +1114,11 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError('every start up screen on a Harmony 600, 650 or 700 draws one picture, so there is '
       + 'no other activity\'s to show: startupLike is the Harmony One\'s');
   }
+  // The family names no screen an activity opens on, so a document stating one is refused as not built before it
+  // reaches here; refused here too, for a caller of the composer that names one anyway.
+  if (options.opensOn !== undefined) {
+    throw new ComposeError(`an activity opening on ${options.opensOn} is not composed for the Harmony 600, 650, 665 and 700`);
+  }
   // Both screens and the cases are built, and the configuration's own are checked against
   // what is built before anything moves.
   const chrome = activityScreenChrome(c);

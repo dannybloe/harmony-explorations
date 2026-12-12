@@ -13,13 +13,14 @@
  * Kept here rather than in `shared/devices.ts`, `inputs.ts`, `sequence.ts` and `composecatalogue.ts`, so that no
  * shared module tests a trait, `sendPrelude`, to build or match this shape itself.
  */
-import type { DeviceSends, ListBody, SendList, SendShape, TimingBuilt } from '../family.ts';
+import type { DeviceSends, ListBody, PowerStepSpelling, SendList, SendShape, TimingBuilt } from '../family.ts';
 import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import type { Container, Instruction } from '../../container/gspm.ts';
 import { DEVICE_QUANTITY, SEND_INFRARED, stateVariables } from '../../inventory/inventory.ts';
 import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
 import type { ComposeDevice, ComposedDevice } from '../../shared/devices.ts';
 import { pairDeviceSends } from '../../shared/sendpair.ts';
+import { ComposeError } from '../../support/refusal.ts';
 
 /**
  * A device's lists after its sends: none, or where the device states a power on delay, the on list, every step of the
@@ -79,6 +80,42 @@ const pair = (group: number, record: number, amount: number): ListBody =>
 export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
 /**
+ * The longest delay between devices composed, in tenths of a second: 255, the bound of this family's other waits, the
+ * power on delay and the delay between commands, each one quantity byte. The silence itself is words in the record's
+ * first block and no byte holds it, so no ceiling is the firmware's; Logitech's catalogue devices on the One's compiles
+ * state 1, 5 or 10. Ours, taken so that a value nobody meant, a delay in milliseconds given as tenths, is refused
+ * rather than played for minutes.
+ */
+const ONE_LONGEST_INTER_DEVICE = 0xff;
+
+/** Microseconds in a tenth of a second, the unit the delay between devices is stated in. */
+const US_PER_TENTH = 100000;
+
+/**
+ * **How the Harmony One spells a power step**, `SendShape.powerStep`: where the document states the device's delay
+ * between devices, every power step's record opens with that silence, the long press version included, as Logitech's
+ * compiles of a One open every record a power transition sends with the catalogue's delay between devices, 8 of 8
+ * catalogue devices of three compiles, `reference/infrared/sending.md`, "How Logitech's compiler spells a block". The
+ * quantity stays the composer's, the device's inter key delay.
+ *
+ * **Where the document states none, the default**: no silence in front, the shape every build of this family gave a
+ * power step before, so a document stating no delay between devices builds the bytes it built. A delay of 0 is that same
+ * shape. Whether a device misses a power code sent without the silence is not known.
+ */
+function onePowerStep(device: ComposeDevice): PowerStepSpelling | undefined {
+
+  if (device.interDeviceDelayStated !== true) return undefined;
+
+  const tenths = device.interDeviceDelay ?? 0;
+  if (!Number.isInteger(tenths) || tenths < 0 || tenths > ONE_LONGEST_INTER_DEVICE) {
+    throw new ComposeError(`a delay between devices of ${tenths} tenths is not composed for the Harmony One: 0 to ${ONE_LONGEST_INTER_DEVICE}`);
+  }
+
+  return { leadInUs: tenths * US_PER_TENTH };
+
+}
+
+/**
  * **Which of a device's delays and repeat counts this family's build writes where a person states them**,
  * `Family.buildsTiming`, each in what the configuration stores and where the catalogue's goes:
  *
@@ -87,21 +124,26 @@ export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', '
  * * the delay between commands, the quantity every power step's send carries and a sequence's or an activity's step
  *   sends the device at, one byte of tenths, `composeDeviceFor`;
  * * the input delay, the quantity an input's own sends carry, one byte of tenths, `inputPlan`;
- * * the repeat count, from 1, how many times a press sends a code whose family states no count, `cataloguePressRepeats`.
+ * * the repeat count, from 1, how many times a press sends a code whose family states no count, `cataloguePressRepeats`;
+ * * the delay between devices, the silence every power step's record opens with, `onePowerStep`: 0 to 255 tenths,
+ *   where the catalogue's goes nowhere, so only a person's is built.
  *
- * **The delay between devices has no place in this build**: Logitech's compiles of a One spell it as the silence a
- * power transition's record opens with, `reference/infrared/sending.md`, and this family's composer opens a power
- * step's record with none, so a person's would land nowhere. The hold delay between devices, the connected app's power
- * on delay, the second repeat count and the flag for an optimised delay between keys are read by no composer.
+ * The hold delay between devices, the connected app's power on delay, the second repeat count and the flag for an
+ * optimised delay between keys are read by no composer.
  *
  * **A device with no power to switch**, `TimingRange.withoutPower`, keeps no place for the power on delay, since
- * nothing runs its on list, and keeps the delay between commands only in what its inputs and states send, since it has
- * no power steps.
+ * nothing runs its on list, nor for the delay between devices, since it has no power steps to open with it, and keeps
+ * the delay between commands only in what its inputs and states send.
  */
 export const ONE_TIMING: TimingBuilt = {
   powerOnDelay: {
     least: 1,
     most: 0xff,
+    withoutPower: 'nowhere',
+  },
+  interDeviceDelay: {
+    least: 0,
+    most: ONE_LONGEST_INTER_DEVICE,
     withoutPower: 'nowhere',
   },
   interKeyDelay: {
@@ -116,6 +158,7 @@ export const ONE_TIMING: TimingBuilt = {
 export const ONE_SENDS: SendShape = {
   listsPerSend: 1,
   device: oneDevice,
+  powerStep: onePowerStep,
   switchOnList: onListOf,
   sendWriter: () => (_list, group, record, amount) => [pair(group, record, amount)],
   sendLists: oneSendLists,

@@ -3231,24 +3231,30 @@ const noDeviceMessage = (name: string): string =>
 /**
  * **Why a model takes no activity opening on `screen`**, or undefined where it takes it, the one judgement
  * `setActivity` refuses by and `check` lists by: a model without a screen opens an activity on none, as its
- * capabilities say; a family that names its screens, `FamilyMaps.openingScreens`, takes those words and no other. A
- * family naming none has not been read for it, which `openingScreen` answers as not built.
+ * capabilities say; a family that names its screens, `FamilyMaps.openingScreens`, takes those words and no other but
+ * the screens it names as not built yet, `FamilyMaps.unbuiltOpeningScreens`, which the remote has. A family naming none
+ * has not been read for it, which `openingScreen` answers as not built, as it answers a screen not built yet.
  */
 function openingScreenRefusal(model: RecipeModel, screen: string, asked: Asked): string | undefined {
   if (screenless(model, asked)) return `a ${model.name} has no screen, so an activity opens on none`;
-  const words = mapsOf(model, asked)?.maps.openingScreens;
-  if (words !== undefined && !words.includes(screen)) return `an activity of a ${model.name} opens on ${words.join(', ')}, and not on ${screen}`;
+  const maps = mapsOf(model, asked)?.maps;
+  const words = maps?.openingScreens;
+  const unbuilt = (maps?.unbuiltOpeningScreens ?? []).includes(screen);
+  if (words !== undefined && !words.includes(screen) && !unbuilt) return `an activity of a ${model.name} opens on ${words.join(', ')}, and not on ${screen}`;
   return undefined;
 }
 
 /**
  * The screen an activity opens on, held to the model, or the answer why not: not on this model, `openingScreenRefusal`,
- * and not built where the model's family names no screens yet, since then nobody has said which words it takes.
+ * and not built where the model's family names no screens yet, since then nobody has said which words it takes, or
+ * names this one among those its build does not open an activity on yet.
  */
 function openingScreen(model: RecipeModel, screen: string, place: Place, asked: Asked): string {
   const why = openingScreenRefusal(model, screen, asked);
   if (why !== undefined) throw new ChangeRefused('not-on-this-model', place, why);
-  if (mapsOf(model, asked)?.maps.openingScreens === undefined) return notBuilt(`recipe.setActivity for the screen a ${model.name}'s activity opens on`);
+  const maps = mapsOf(model, asked)?.maps;
+  if (maps?.openingScreens === undefined) return notBuilt(`recipe.setActivity for the screen a ${model.name}'s activity opens on`);
+  if ((maps.unbuiltOpeningScreens ?? []).includes(screen)) return notBuilt(`recipe.setActivity for a ${model.name}'s activity opening on ${screen}`);
   return screen;
 }
 

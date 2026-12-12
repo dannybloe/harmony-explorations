@@ -46,6 +46,7 @@ import { type ComposedPad, firstDevicePageFonts, oneDeviceModes, withOneDevicePa
 import { oneDeviceLists, withOneDeviceListRow } from './devicelists.ts';
 import { activityPadBox } from './activitypictures.ts';
 import { activityPadBehind } from './activityscreen.ts';
+import { oneOpeningInstruction } from './start.ts';
 import { picturesByContent } from '../../drawing/pictures.ts';
 import { contentKey } from '../../screens/screencategories.ts';
 
@@ -752,6 +753,27 @@ function allWorkingScreensOurs(c: Container, choices: OneChoices): boolean {
 export function composeOneActivityScreen(
   c: Container, activity: number, label: string, screenRows: readonly ComposeScreenRow[],
   options: WithChoices<ComposeActivityScreenOptions, OneChoices> = {},
+): ComposedActivityScreen {
+
+  // The screen the activity opens on, judged before anything is composed and read off the configuration as it comes:
+  // the record and the counter it names are the same after the screens are composed, which add a case and no record.
+  const opening = oneOpeningInstruction(c, options.opensOn);
+  const composed = composeOneActivityScreenFor(
+    c,
+    activity,
+    label,
+    screenRows,
+    options,
+  );
+
+  return opening === undefined ? composed : { ...composed, opening };
+
+}
+
+/** `composeOneActivityScreen` with the screen it opens on left to the caller: building, or copying a Logitech compile's. */
+function composeOneActivityScreenFor(
+  c: Container, activity: number, label: string, screenRows: readonly ComposeScreenRow[],
+  options: WithChoices<ComposeActivityScreenOptions, OneChoices>,
 ): ComposedActivityScreen {
   // A configuration with no activity has no screen to copy the frame from, and its screens are built.
   // So are the screens of a configuration whose working screens are all ours, each drawing our pad box.
