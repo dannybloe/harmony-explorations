@@ -30,6 +30,19 @@ type BodyType = 'application/json' | 'image/png';
 
 The two kinds of body an answer carries, `answering-a-sync.md` "A document has to arrive as the object itself".
 
+### `LiveSettingsRead`
+
+```ts
+type LiveSettingsRead =
+  | { readonly live: OneLiveSettings; readonly held: Container }
+  | { readonly notRead: string };
+```
+
+What [`ConfigWrite.onLiveSettings`](remote-write.md#configwrite) is handed: the settings read and the configuration the remote holds, which says
+what each started at, or why none were read.
+
+Uses [`OneLiveSettings`](remote.md#onelivesettings), [`Container`](config.md#container).
+
 ### `PreparedSet`
 
 ```ts

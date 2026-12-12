@@ -303,7 +303,7 @@ Uses [`UnpackedFirmware`](#unpackedfirmware).
 
 The read, and what each model's read needs.
 
-What a running Harmony One holds of the settings a person changes on it, read off its data memory.
+What a running Harmony One holds of the settings a person changes on it, read off its data memory, its clock as a time among them; and what of it a person changed since it started, held against a document and taken into it.
 
 A remote's battery read and judged before a write, by its configuration's curve and its firmware's cut off.
 
@@ -614,6 +614,61 @@ Refuses nothing.
 
 Uses [`BatteryOptions`](#batteryoptions), [`BatteryJudgement`](#batteryjudgement).
 
+### `LiveSettingFound`
+
+```ts
+interface LiveSettingFound {
+  readonly setting: LiveSettingName;
+  /** What the remote holds now: the sounds on or off, the level 1 to 5, the Assistant greeting it or not. */
+  readonly onRemote: boolean | number;
+  /** What the configuration the remote holds started it at. */
+  readonly started: boolean | number;
+  /** What the document states, or its family's default where it states none. */
+  readonly inDocument: boolean | number;
+  /**
+   * What the remote has once the document is written: `document`, the document's value, set by the configuration's
+   * start; `not known`, the Assistant's switch where the configuration written has an Assistant, kept or seeded
+   * depending on whether the restart that ends the write is warm or cold.
+   */
+  readonly afterWrite: 'document' | 'not known';
+  /** Whether the document takes the remote's value, `recipe.setSetting`; false for a value no build writes yet. */
+  readonly keepable: boolean;
+}
+```
+
+One setting a person changed on the remote that the document states otherwise.
+
+Uses [`LiveSettingName`](#livesettingname).
+
+### `LiveSettingName`
+
+```ts
+type LiveSettingName =
+  | 'screenSounds'
+  | 'screenSensitivity'
+  | 'startupAssistant';
+```
+
+The settings a person changes on a Harmony One's Options that a document states as well, by the document's names.
+
+### `liveSettingsAgainst`
+
+```ts
+function liveSettingsAgainst(
+  live: OneLiveSettings,
+  held: Container,
+  document: Recipe,
+  built: Container,
+): LiveSettingFound[]
+```
+
+**Every setting a person changed on the running remote that the document states otherwise**, in the order
+[`LiveSettingName`](#livesettingname) lists them: `live`, read off the remote by [`readOneLiveSettings`](#readonelivesettings); `held`, the configuration the
+remote holds, which says what each started at; `document`, the document about to be written; `built`, the
+configuration built from it, which says whether an Assistant is written. Empty where nothing differs.
+
+Uses [`OneLiveSettings`](#onelivesettings), [`Container`](config.md#container), [`Recipe`](config.md#recipe), [`LiveSettingFound`](#livesettingfound).
+
 ### `LiveSettingsReader`
 
 ```ts
@@ -661,6 +716,21 @@ pages for the One.
 
 Uses [`OneLiveAddresses`](#oneliveaddresses).
 
+### `oneClockTime`
+
+```ts
+function oneClockTime(clock: readonly number[]): string | undefined
+```
+
+**The seven clock bytes as a time**, `YYYY-MM-DDTHH:MM:SS`, the second, minute, hour, day from 0, weekday, month from 0
+and year less 2000 that state variables 0 to 6 hold, or undefined where they are no time: a field past its range, a
+day past the last the firmware holds for its month, `clockLastDayIndex`, or a date the calendar does not have.
+
+**The weekday is not checked against the date**, where the configuration's clock record is: the firmware's step of the
+date at midnight advances the day, the month and the year, [`reference/config-format/state.md`](../../config-format/state.md), "Variables 0 to 6 are
+the clock", and nothing read says it moves the weekday, so a running clock's weekday may lag its date and still be the
+clock the remote shows.
+
 ### `OneLiveAddresses`
 
 ```ts
@@ -706,6 +776,11 @@ interface OneLiveSettings {
    * the month counted from 0, the weekday, the month counted from 0 and the year, `reference/config-format/state.md`.
    */
   readonly clock: readonly number[];
+  /**
+   * The clock as a time, `YYYY-MM-DDTHH:MM:SS` in whatever wall clock set it, `oneClockTime`; absent where the seven
+   * bytes are no time.
+   */
+  readonly time?: string;
 }
 ```
 
@@ -947,3 +1022,15 @@ architecture its version block reports:
 The Harmony 300 and 350 can hold a staged copy too, which no read over USB reaches.
 
 Uses [`FirmwarePlace`](#firmwareplace).
+
+### `takeLiveSettings`
+
+```ts
+function takeLiveSettings(document: Recipe, keep: readonly LiveSettingFound[]): Recipe
+```
+
+**The document with the remote's value of each setting in `keep`**, through `recipe.setSetting`, so a value the
+document cannot take is refused by the toolkit, [`NotBuiltError`](config.md#notbuilterror) for the Assistant switched on. A setting not in
+`keep` is left as the document states it, and the write then puts the document's value on the remote.
+
+Uses [`Recipe`](config.md#recipe), [`LiveSettingFound`](#livesettingfound).

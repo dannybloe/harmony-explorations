@@ -115,8 +115,14 @@ The clock is the first seven state variables, seeded from the configuration's cl
 they sit in memory is [the platform's memory page](../../architectures/harmony-one/memory.md#data-memory).
 A remote whose battery was taken out read its configuration's stamp plus its uptime, and once seeded
 the clock ticks at real rate on the cable. It is reseeded on a cold boot, and a warm start keeps the
-running clock, behind a checksum. The day of the month counts from 0 and the weekday from Sunday. What the
+running clock: the checksum that decides at a start whether to seed the variables covers the 109 bytes from
+state variable 18 up, `0x11A`, and not the clock, so a clock written over the cable is kept by a warm start
+as the running one is. The day of the month counts from 0 and the weekday from Sunday. What the
 screen shows of it is [display.md](display.md#the-clock-and-the-strip-along-the-top).
+
+**The SDK sets the clock over the cable**, `setOneClock`: the seven bytes written into data memory, the second
+first at 0 so the remote's own tick cannot carry into the others, and read back. A byte written that way runs no
+transition, so the strip along the top shows the new time from the next minute. Not yet seen on a remote.
 
 ## Not known
 

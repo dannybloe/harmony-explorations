@@ -456,7 +456,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -471,22 +471,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -497,7 +497,7 @@
    "old": [
     "R19"
    ],
-   "notes": "Not built on any model (R19 reasons, probe \"command taken away\")."
+   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: a button whose command is taken away sends nothing, in device mode and in every activity, unless the document gives it another; the command leaves the device's pages. Not built on the Harmony 300, 350 and Touch (probe \"command taken away\")."
   },
   {
    "id": "a-setup-holds-as-many-devices-as-the-remote-can-take",
@@ -2594,15 +2594,15 @@
    "ref": "S41",
    "list": "setup",
    "subject": "Activities",
-   "line": "Devices switch on and off in the configured order",
-   "explain": "When an activity starts, the remote switches several devices on one after another, and when it ends, off again. The order can matter, for example the amplifier may have to be on before the television so the sound is found. This line is about the devices being switched in the order that was set.",
-   "checkedBy": "Start and stop; the devices answer in the set order",
+   "line": "Devices switch on in the configured order",
+   "explain": "When an activity starts, the remote switches several devices on one after another. The order can matter, for example the amplifier may have to be on before the television so the sound is found. This line is about the devices being switched on, and put on their inputs, in the order that was set.",
+   "checkedBy": "Start the activity; the devices switch on, and then onto their inputs, in the set order",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -2617,22 +2617,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -2642,7 +2642,60 @@
    "old": [
     "R90"
    ],
-   "notes": "Touch: shown with Test Cinema (8.2), a composed set, not through the power order of a configuration (evidence file). Not built elsewhere (probe)."
+   "notes": "Built on the Harmony One and the Harmony 600, 650, 665 and 700: an activity's start switches its devices on, and onto their inputs, in the stated order. Touch: shown with Test Cinema (8.2), a composed set (evidence file)."
+  },
+  {
+   "id": "devices-switch-off-in-the-configured-order",
+   "ref": "S92",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Devices switch off in the configured order",
+   "explain": "When an activity ends, the remote switches its devices off one after another. This line is about that happening in an order that was set for the activity.",
+   "checkedBy": "Stop the activity; the devices switch off in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [],
+   "notes": "Not settled on the Harmony One and the Harmony 600, 650, 665 and 700: a start and All Off switch devices off in one list for the whole remote, and no compile of Logitech's read shows a stated power-off order moving it. What settles it: a compile of a One and a 650 account with one activity's power-off order changed, against the compile before."
   },
   {
    "id": "an-activity-opens-on-the-configured-screen",
@@ -3944,7 +3997,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false,
@@ -3991,7 +4044,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -4048,7 +4101,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -4414,7 +4467,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -6169,7 +6222,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -6548,7 +6601,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false

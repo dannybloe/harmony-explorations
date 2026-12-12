@@ -17,12 +17,13 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { buildFromRecipe, recipe, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, parse, recipe, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
 import { unitIdentityText, type FoundRemote, type HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
 import { syncDocument, type SyncEvent, type SyncOutcome } from '../../src/write.ts';
+import { ONE_ARCHITECTURE, oneDataMemoryAtStart, type OneSettingsChanged } from '../../src/livesettings.ts';
 import { FakeClassicRemote, identityFor } from './fake-classic-remote.ts';
 import { failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
 
@@ -110,6 +111,8 @@ export interface SyncScenario {
    * its version block, and the document synced, and what the remote holds, is that printing's empty setup.
    */
   readonly printing?: RecipeModel & { readonly skin: number };
+  /** What a person changed on the Harmony One's Options since it started, as `PretendOptions.changedOnRemote`. */
+  readonly changedOnRemote?: OneSettingsChanged;
 }
 
 /** The word a remote of `skin` enumerates with: `1000 + skin` in binary coded decimal, as `skinId` reads it back. */
@@ -181,11 +184,18 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
   flash.set(region, base);
   const before = Uint8Array.from(flash);
 
+  // A Harmony One's data memory as it holds it right after it started on what it holds, as the pretend remote's is,
+  // so the settings a sync reads off it are the ones its configuration started it at, with what a person changed since.
+  const firmware = scenario.firmware ?? on.firmware;
+  const memory = ARCHITECTURE === ONE_ARCHITECTURE
+    ? oneDataMemoryAtStart(parse(held), `${firmware >> 4}.${firmware & 0x0f}`, scenario.changedOnRemote)
+    : undefined;
   const remote = new FakeClassicRemote({
     architecture: ARCHITECTURE,
-    firmware: scenario.firmware ?? on.firmware,
+    firmware,
     flash,
     identity: identityFor(scenario.onCable ?? 1),
+    ...(memory === undefined ? {} : { ram: memory }),
     ...(scenario.settings === undefined ? {} : { settings: scenario.settings }),
     ...(scenario.battery === undefined ? {} : { battery: scenario.battery }),
     ...(scenario.printing === undefined ? {} : { skin: scenario.printing.skin }),

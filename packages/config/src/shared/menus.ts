@@ -641,6 +641,12 @@ export interface ComposeActivityRowOptions {
    * that is neither the name nor a start of it cut short is refused.
    */
   drawnName?: string;
+  /**
+   * **The colour of the activity's row**, `RecipeActivity.colour`, `#rrggbb`, where the row is drawn in our pictures:
+   * its box in that colour in place of the look's one colour for every activity. Built by a family that says so,
+   * `Family.buildsButtonColours`; a document stating it for another is refused before anything is composed.
+   */
+  colour?: string;
 }
 
 export interface ComposeActivityScreenOptions {

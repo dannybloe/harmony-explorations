@@ -21,15 +21,15 @@ const VALUES = [
   'BATTERY_CURVE_GROUP', 'BATTERY_CUT_OFFS', 'BatteryReadRefusal', 'FIRMWARE_PLACES', 'FirmwareCheckError',
   'FirmwareFetchError', 'FirmwareFileError', 'FirmwareReadRefusal', 'LOW_BATTERY_LEVEL', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES',
   'PROFILES', 'ReadError', 'STORED_FIRMWARE_PLACES', 'SUPPORTED_FIRMWARE', 'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel',
-  'fetchSupportedFirmware', 'firmwareAddress', 'firmwareFileName', 'isSupportedFirmware', 'judgeBattery', 'packFirmware', 'profileFor', 'readBattery',
-  'readConfig', 'readFileFamilyFirmware', 'readFirmware', 'readOneLiveSettings', 'readStoredFirmware', 'supportedFirmwareOf', 'unpackFirmware',
+  'fetchSupportedFirmware', 'firmwareAddress', 'firmwareFileName', 'isSupportedFirmware', 'judgeBattery', 'liveSettingsAgainst', 'oneClockTime', 'packFirmware', 'profileFor', 'readBattery',
+  'readConfig', 'readFileFamilyFirmware', 'readFirmware', 'readOneLiveSettings', 'readStoredFirmware', 'supportedFirmwareOf', 'takeLiveSettings', 'unpackFirmware',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */
 const TYPES = [
   'BatteryCutOff', 'BatteryJudgement', 'BatteryOptions', 'BatteryReader', 'BatteryState', 'ConfigRead', 'ConfigReader',
   'FetchedFirmware', 'FirmwareCache', 'FirmwareDescription', 'FirmwareFacts', 'FirmwareFetchOptions', 'FirmwareFile', 'FirmwareOrigin', 'FirmwarePlace', 'FirmwareReadOptions',
-  'FirmwareReader', 'FirmwareSource', 'LiveSettingsReader', 'OneLiveAddresses', 'OneLiveSettings', 'ReadOptions',
+  'FirmwareReader', 'FirmwareSource', 'LiveSettingFound', 'LiveSettingName', 'LiveSettingsReader', 'OneLiveAddresses', 'OneLiveSettings', 'ReadOptions',
   'ReadProgress', 'RemoteProfile', 'SavedFirmware', 'SupportedFirmware', 'UnpackedFirmware',
 ];
 

@@ -30,7 +30,10 @@ import { picturesByContent, withBankPictures } from '../../drawing/pictures.ts';
 import { withoutUndrawnPictures } from '../../shared/dropmodes.ts';
 import { contentKey } from '../../screens/screencategories.ts';
 import { renderProgram, renderVariants, type TextDrawn } from '../../screens/render.ts';
-import { reachablePrograms, SCREEN_CALL, SCREEN_DRAW_IMAGE, type ScreenInstruction, screenProgram } from '../../screens/screen.ts';
+import {
+  reachablePrograms, SCREEN_CALL, SCREEN_DRAW_IMAGE, SCREEN_FILL, type ScreenInstruction, screenProgram,
+} from '../../screens/screen.ts';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../inventory/touch.ts';
 import { ComposeError, restamped } from '../../shared/core.ts';
 import {
   ACTIVITY_ROW_SIZE, activityPadBox, activityRowBox, activityRowIcon, colourBehind,
@@ -103,16 +106,32 @@ function chromePixels(c: Container, program: readonly ScreenInstruction[]): numb
  */
 export function withOneDeviceLook(
   c: Container, choices: OneChoices, iconFor: (name: string | undefined) => string | undefined,
+  colourFor: (name: string | undefined) => string | undefined = () => undefined,
 ): Container {
   // 1. Our pictures, in the bank first, so every draw below is read where it now is: the bank sits in front
   // of the programs and growing it moves them.
   const found = deviceLookDraws(c, choices, iconFor);
   const pad = activityPadBox(choices.deviceBox, activityPadBehind(c));
+  // A pad on a subscreen in a colour of its own is our box smoothed against that colour, one picture per colour.
+  const padOn = new Map([...new Set(found.padBehind.values())].map((behind) => [behind, activityPadBox(choices.deviceBox, behind)] as const));
   const behind = found.rowBehind ?? activityPadBehind(c);
-  const rowBox = activityRowBox(choices.deviceBox, behind);
-  const icons = new Map([...new Set(found.rows.flatMap((one) => (one.icon === undefined ? [] : [one.icon])))]
-    .map((icon) => [icon, activityRowIcon(choices.deviceBox, behind, icon, choices.activityIconGrid.row)] as const));
-  const grown = withBankPictures(c, [pad, rowBox, ...icons.values()]).container;
+  // A row is drawn in the device look's box, or in a box of the colour its document states for the device, which keeps
+  // the look's rim; its icon is drawn over that box's slice, so an icon is one picture per colour it stands on.
+  const lookOf = (colour: string | undefined): OneChoices['deviceBox'] => (colour === undefined
+    ? choices.deviceBox
+    : { fill: colour, rim: choices.deviceBox.rim });
+  const rowColours = [undefined, ...new Set(found.rows.flatMap((one) => {
+    const colour = colourFor(one.device);
+    return colour === undefined ? [] : [colour];
+  }))];
+  const rowBoxes = new Map(rowColours.map((colour) => [colour, activityRowBox(lookOf(colour), behind)] as const));
+  const iconKey = (icon: string, colour: string | undefined): string => `${icon} ${colour ?? ''}`;
+  const icons = new Map(found.rows.flatMap((one) => {
+    if (one.icon === undefined) return [];
+    const colour = colourFor(one.device);
+    return [[iconKey(one.icon, colour), activityRowIcon(lookOf(colour), behind, one.icon, choices.activityIconGrid.row)] as const];
+  }));
+  const grown = withBankPictures(c, [pad, ...padOn.values(), ...rowBoxes.values(), ...icons.values()]).container;
   const held = picturesByContent(grown);
   const addressOf = (bytes: Uint8Array): number => {
     const address = held.get(contentKey(bytes))?.[0];
@@ -124,8 +143,16 @@ export function withOneDeviceLook(
   const again = deviceLookDraws(grown, choices, iconFor);
   const bytes = Uint8Array.from(grown.blob);
   const point = (draw: Draw, to: number): void => { bytes.set(new Writer(3).u24(to).bytes, draw.at + 3); };
-  for (const draw of again.pads) point(draw, addressOf(pad));
-  for (const one of again.rows) point(one.draw, one.icon === undefined ? addressOf(rowBox) : addressOf(icons.get(one.icon) as Uint8Array));
+  for (const draw of again.pads) {
+    const behind = again.padBehind.get(draw.picture);
+    point(draw, addressOf(behind === undefined ? pad : padOn.get(behind) as Uint8Array));
+  }
+  for (const one of again.rows) {
+    const colour = colourFor(one.device);
+    point(one.draw, one.icon === undefined
+      ? addressOf(rowBoxes.get(colour) as Uint8Array)
+      : addressOf(icons.get(iconKey(one.icon, colour)) as Uint8Array));
+  }
   // The header's title in the activity title's font and its page count in the copy of the count's font in
   // that colour, where the font step added one, `headerCounterFont`.
   const fonts = { title: activityTitleFont(grown), counter: headerCounterFont(grown) };
@@ -146,8 +173,10 @@ export function withOneDeviceLook(
 function deviceLookDraws(
   c: Container, choices: OneChoices, iconFor: (name: string | undefined) => string | undefined,
 ): {
-  pads: Draw[]; rows: { draw: Draw; icon?: string }[]; rowBehind: number | undefined;
+  pads: Draw[]; rows: { draw: Draw; icon?: string; device: string | undefined }[]; rowBehind: number | undefined;
   headerSelects: { at: number; role: 'title' | 'counter' }[];
+  /** The pad pictures drawn on a page filled in a colour of its own, a subscreen's, by picture, with that colour. */
+  padBehind: Map<number, number>;
 } {
   const records = modeRecords(c) ?? [];
   // The device modes and the subscreens their pages open, which draw the same pads and header.
@@ -155,9 +184,15 @@ function deviceLookDraws(
   const slots = new Set(DEVICE_PAGE_SLOTS.map(([x, y]) => `${x},${y}`));
 
   const padPictures = new Set<number>();
+  const padBehind = new Map<number, number>();
   for (const mode of deviceModes) {
     for (const page of records[mode]?.pages ?? []) {
-      for (const draw of pageDraws(c, page.program)) if (slots.has(`${draw.x},${draw.y}`)) padPictures.add(draw.picture);
+      const own = pageOwnColour(c, page.program);
+      for (const draw of pageDraws(c, page.program)) {
+        if (!slots.has(`${draw.x},${draw.y}`)) continue;
+        padPictures.add(draw.picture);
+        if (own !== undefined) padBehind.set(draw.picture, own);
+      }
     }
   }
   const pads = everyDraw(c).filter((draw) => padPictures.has(draw.picture));
@@ -168,7 +203,7 @@ function deviceLookDraws(
   }
 
   const named = new Map(devices(c).filter((one) => one.mode !== undefined).map((one) => [one.mode as number, one.name]));
-  const rows: { draw: Draw; icon?: string }[] = [];
+  const rows: { draw: Draw; icon?: string; device: string | undefined }[] = [];
   let rowBehind: number | undefined;
   const listRows = everyDeviceListRow(c);
   for (const row of listRows) {
@@ -179,9 +214,9 @@ function deviceLookDraws(
     const draws = pageDraws(c, page.program);
     const background = draws.find((one) => one.x === MENU_ROW1_BG[0] && one.y === y);
     if (background === undefined) throw new ComposeError(`the device list row of ${named.get(row.mode) ?? `mode ${row.mode}`} draws no background`);
-    rows.push({ draw: background });
+    rows.push({ draw: background, device: named.get(row.mode) });
     const icon = draws.find((one) => one.x === MENU_ROW1_BG[0] + MENU_ICON_OFFSET[0] && one.y === y + MENU_ICON_OFFSET[1]);
-    if (icon !== undefined) rows.push({ draw: icon, icon: iconFor(named.get(row.mode)) ?? choices.otherDeviceIcon });
+    if (icon !== undefined) rows.push({ draw: icon, icon: iconFor(named.get(row.mode)) ?? choices.otherDeviceIcon, device: named.get(row.mode) });
     rowBehind ??= colourBehind(chromePixels(c, screenProgram(c, page.program) ?? []),
       [[MENU_ROW1_BG[0], y, ...ACTIVITY_ROW_SIZE] as const]);
   }
@@ -211,7 +246,22 @@ function deviceLookDraws(
       throw new ComposeError('a font select chooses the font of a header text and of another text, so it cannot be recoloured alone');
     }
   }
-  return { pads, rows, rowBehind, headerSelects };
+  return { pads, rows, rowBehind, headerSelects, padBehind };
+}
+
+/**
+ * The colour a page's chrome fills the whole screen with where it is not the configuration's background: a subscreen
+ * in a colour of its own, `OneSubscreenPlace.colour`. Undefined for a page drawing the background every device page
+ * draws, read as the pads' colour behind, `activityPadBehind`.
+ */
+export function pageOwnColour(c: Container, program: number): number | undefined {
+  const call = (screenProgram(c, program) ?? []).find((one) => one.opcode === SCREEN_CALL);
+  const fill = call?.targets[0] === undefined ? undefined : (screenProgram(c, call.targets[0]) ?? [])
+    .find((one) => one.opcode === SCREEN_FILL && one.operands[0] === 0 && one.operands[1] === 0
+      && one.operands[2] === SCREEN_WIDTH && one.operands[3] === SCREEN_HEIGHT);
+  if (fill === undefined) return undefined;
+  const colour = ((fill.operands[4] as number) << 8) | (fill.operands[5] as number);
+  return colour === activityPadBehind(c) ? undefined : colour;
 }
 
 /**

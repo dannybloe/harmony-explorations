@@ -30,8 +30,9 @@
  * the input delay, the repeat count and the delay between devices on the Harmony One's and the 650's, and the
  * power on delay, the delay between commands and the repeat count on the 350's, each family stating what it writes,
  * `Family.buildsTiming`.
- * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a command of the definition taken away, a
- * person's inputs and a device key pressed twice, stops both. A person's states are read by the Touch's build, which
+ * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a
+ * person's inputs and a device key pressed twice, stops both. A command of the definition taken away is read by the
+ * build of a model whose family leaves it out, the Harmony One's and the 650's, and stops the 350's and the Touch's. A person's states are read by the Touch's build, which
  * writes them into the device's record.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark: the one build and every
@@ -118,12 +119,8 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], string,
   // How a command is sent has no row here: the Harmony One's build reads every value of it, so none stops the One's
   // build, and who reads each value is told by the model's family, held apart below, `SENDING`, where the Harmony 350's
   // build is the one each value but the count stops.
-  [
-    'command taken away',
-    { device: { commands: { Netflix: { removed: true } } } },
-    'the device Television\'s command Netflix, taken away',
-    false,
-  ],
+  // A command of the definition taken away has no row here: the Harmony One's build leaves it out, so it does not stop
+  // the One's build, and who reads it is told by the model's family, held apart below, `TAKEN_AWAY`.
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 'the device Television\'s Play key, pressed twice', false],
   // Favorites, a screen the Harmony One has and its build opens no activity on yet: the screens it does open one on are
   // read by its build, `harmony-one/oneopeningscreen.test.ts`.
@@ -133,11 +130,13 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], string,
   // An activity key stops the Harmony One's build, which has none, and the Touch's: it is read by the build of a model
   // whose family puts an activity on a stated key, the Harmony 600, 650 and 700's, `statedactivitykeys.test.ts`.
   ['activity key', { activity: { activityKey: 0 } }, 'the activity Watch TV\'s activity key', false],
-  // A language other than English is read by the Touch's build, which writes it into the Context, and by no compiled
-  // family's while their lists hold English alone, `touch-language.test.ts`.
-  ['language', { top: { language: 'nl' } }, 'the remote\'s language', true],
+  // A language other than English is read by the Touch's build, which writes it into the Context, and by a compiled
+  // family's where it has the language's words, the Harmony One's English and Dutch, `onedutch.test.ts`: French, which
+  // no compiled family has words in yet, `touch-language.test.ts`.
+  ['language', { top: { language: 'fr' } }, 'the remote\'s language', true],
   ['favourites', { activity: { favourites: true } }, 'the activity Watch TV\'s hold on the favourites', true],
-  ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 'the activity Watch TV\'s power order', true],
+  // An activity's power order has no row here: the Harmony One's build switches the devices on in it, so it does not
+  // stop the One's build, and who reads it is told by the model's family, held apart below, `POWER_ORDER`.
   // An activity's commands, pauses and sequences run at its start and end have no row here: the Harmony One's build
   // reads them, so none stops the One's build, and who reads each is told by the model's family, held apart below,
   // `STEPS` and `SEQUENCE_STEP`. A step tuning a channel the One's build does not read, so its row stays.
@@ -256,6 +255,20 @@ const H885 = { name: 'Harmony 885', skin: 17 } as const;
  */
 const ALWAYS_SEND: Parameters<typeof document>[1] = { device: { alwaysSendInput: true } };
 const ALWAYS_SEND_PART = 'the device Television\'s input sent every time';
+
+/**
+ * A command of the device's definition taken away, held apart from `KINDS` as the settings are, since who reads it is
+ * told by the model's family, `buildsRemovedCommands`.
+ */
+const TAKEN_AWAY: Parameters<typeof document>[1] = { device: { commands: { Netflix: { removed: true } } } };
+const TAKEN_AWAY_PART = 'the device Television\'s command Netflix, taken away';
+
+/**
+ * An activity's power order, held apart from `KINDS` as the settings are, since who reads it is told by the model's
+ * family, `buildsPowerOrder`, beside the Touch's, which reads it as a document family's.
+ */
+const POWER_ORDER: Parameters<typeof document>[1] = { activity: { powerOrder: ['Receiver', 'Television'] } };
+const POWER_ORDER_PART = 'the activity Watch TV\'s power order';
 
 /**
  * Every member of a device's timing, held apart from `KINDS` as the settings are, since who reads each member is told by
@@ -380,9 +393,13 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['subscreens', SUBSCREENS] as const,
     ['screen label', SCREEN_LABEL] as const,
     ['activity icon', ACTIVITY_ICON] as const,
+    // A button in a colour of its own, an activity's row: read by the Harmony One's build, `onebuttoncolours.test.ts`.
+    ['button colour', { activity: { colour: '#7a2e8a' } }] as const,
     ['favourite channel name', { top: { favourites: [{ device: 'Television', channels: [{ channel: '7', name: 'News' }] }] } }] as const,
     ['power type, inputs and states', STATED_DRIVING] as const,
     ['input sent every time', ALWAYS_SEND] as const,
+    ['command taken away', TAKEN_AWAY] as const,
+    ['power order', POWER_ORDER] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -516,6 +533,52 @@ test('a device\'s power type, its inputs and its states are read by the build of
     const unread = STATED_DRIVING_PARTS.filter((where) => !reads.has(where));
     assert.deepEqual(listed.map((one) => one.message), unread.map((where) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
   }
+});
+
+test('a command of the definition taken away is read by the build of a model whose family leaves it out, the Harmony One\'s and 650\'s, and stops the 350\'s and the Touch\'s', () => {
+  for (const [model, readBy] of [[ONE, ['compiled']], [H650, ['compiled']]] as const) {
+    const read = readRecipe(document(model, TAKEN_AWAY));
+    const part = versionTwoFields(read).filter((one) => one.where === TAKEN_AWAY_PART);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, TAKEN_AWAY), { builtAt: BUILT_AT }), `a command taken away on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, TAKEN_AWAY))).filter((one) => one.code === 'not-built');
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The Harmony 350's family composes its devices its own way and the Touch's build writes every command of the
+  // definition, so both stop, and their checks list the part.
+  for (const model of [H350, TOUCH]) {
+    const read = readRecipe(document(model, TAKEN_AWAY));
+    assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[TAKEN_AWAY_PART, []]], model.name);
+    stopsAsNotBuilt(
+      () => buildFromRecipe(document(model, TAKEN_AWAY), { builtAt: BUILT_AT }),
+      `buildFromRecipe for ${TAKEN_AWAY_PART}`,
+      model.name,
+    );
+    const listed = recipe.check(recipe.open(document(model, TAKEN_AWAY)))
+      .filter((one) => one.message === `the document states ${TAKEN_AWAY_PART}, which the ${model.name}'s build does not read yet`);
+    assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
+  }
+});
+
+test('an activity\'s power order is read by the Touch\'s build and by the build of a model whose family switches the devices on in it, the Harmony One\'s and 650\'s, and stops the 350\'s', () => {
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, POWER_ORDER));
+    const part = versionTwoFields(read).filter((one) => one.where === POWER_ORDER_PART);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, POWER_ORDER), { builtAt: BUILT_AT }), `a power order on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, POWER_ORDER))).filter((one) => one.code === 'not-built');
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The Harmony 350's family switches an activity's devices in the order the document lists its devices, and reads no
+  // order of the activity's own, so its build stops and its check lists the part.
+  const read = readRecipe(document(H350, POWER_ORDER));
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[POWER_ORDER_PART, ['document']]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, POWER_ORDER), { builtAt: BUILT_AT }), `buildFromRecipe for ${POWER_ORDER_PART}`, H350.name);
+  const listed = recipe.check(recipe.open(document(H350, POWER_ORDER)))
+    .filter((one) => one.message === `the document states ${POWER_ORDER_PART}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('a device\'s input sent every time is read by the build of a model whose family builds it, the Harmony One\'s, 650\'s, 350\'s and Touch\'s, and stops the build of one whose family builds nothing from a document', () => {

@@ -15,7 +15,7 @@
  * 2. **English holds every key and every other language the family lists only keys of English**: a second language
  *    is a file of the same shape, whole or in part, and a word it lacks is drawn in English and reported,
  *    `test/families/language.test.ts`.
- * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
+ * 3. **The languages listed are the files held**, English and Dutch, and outside every build the words the
  *    builders ask are English.
  * 4. **Every word is in Latin letters**, the only languages a build takes.
  *
@@ -30,7 +30,7 @@ import { ONE_LANGUAGES, ONE_WORDS, oneLanguages, type OneWords } from '../../../
 import { inLatinLetters, keysAsked, keysAskedIn, textsOf } from '../languagefile.ts';
 
 const FAMILY = fileURLToPath(new URL('../../../src/families/harmony-one/', import.meta.url));
-const ASKED = keysAskedIn(FAMILY, 'ONE_WORDS', ['words.ts', 'english.ts']);
+const ASKED = keysAskedIn(FAMILY, 'ONE_WORDS', ['words.ts', 'english.ts', 'dutch.ts']);
 
 test('every word the builders ask is in the English file, and every word the file holds is asked', () => {
 
@@ -39,7 +39,7 @@ test('every word the builders ask is in the English file, and every word the fil
 
   assert.deepEqual(asked.filter((key) => !keys.includes(key)), [], 'asked by the builders and not in the file');
   assert.deepEqual(keys.filter((key) => !asked.includes(key)), [], 'in the file and asked by no builder');
-  assert.equal(asked.length, 83);
+  assert.equal(asked.length, 84);
 
 });
 
@@ -60,7 +60,7 @@ test('English holds every key, every other language the family lists only keys o
   }
 
   // The languages listed for a document to state, English first; and the words, outside every build, English.
-  assert.deepEqual(oneLanguages(), ['en']);
+  assert.deepEqual(oneLanguages(), ['en', 'nl']);
   assert.deepEqual(keys.filter((key) => ONE_WORDS[key as keyof OneWords] !== ONE_ENGLISH[key as keyof OneWords]), []);
   assert.notEqual(ONE_WORDS, ONE_ENGLISH);
 

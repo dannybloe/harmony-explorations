@@ -103,6 +103,12 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,
+  // A command of a device's definition taken away: left out of its record, keys and page by the shared composer of a
+  // catalogue device, as a codeset without it is laid out.
+  buildsRemovedCommands: true,
+  // An activity's devices switched on, and put on their inputs, in the order the document states, as Logitech's
+  // compiles follow a stored power on order; the order they are switched off in stays All Off's.
+  buildsPowerOrder: true,
   // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: FOUR_SLOT_TIMING,
   // A device's power keys pointed at the long press version a configuration read off a remote holds: its power

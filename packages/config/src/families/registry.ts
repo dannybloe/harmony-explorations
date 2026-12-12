@@ -141,6 +141,27 @@ export function buildsAlwaysSentInput(family: AnyFamily): boolean {
 }
 
 /**
+ * **Whether a family's build from a recipe leaves out a command a document takes away**, version 2's
+ * `RecipeCommand.removed`: a compiled family's where it states so, `Family.buildsRemovedCommands`, the Harmony One's and
+ * the Harmony 600, 650 and 700's. No document family's yet: the Harmony Touch's build writes every command of the
+ * definition. The one place the question is answered, so the reader's table of who reads what, `VERSION_TWO`, and the
+ * shared composer cannot come apart.
+ */
+export function buildsRemovedCommands(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsRemovedCommands === true;
+}
+
+/**
+ * **Whether a compiled family's build switches an activity's devices on in the order a document states**, version 2's
+ * `RecipeActivity.powerOrder`, `Family.buildsPowerOrder`, the Harmony One's and the Harmony 600, 650 and 700's. The
+ * Harmony Touch's build reads it as a document family's, which `VERSION_TWO` says by kind. The one place the question is
+ * answered, so the reader's table and the shared activity composer cannot come apart.
+ */
+export function buildsPowerOrder(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsPowerOrder === true;
+}
+
+/**
  * Whether a family's build from a recipe drives a device by the states a person states, version 2's
  * `RecipeDevice.states`, each whole over the catalogue's state of its name, `statesOver`: a compiled family's where it
  * builds a person's inputs, `buildsStatedInputs`, since the one input plan composes both, and every document family's,
@@ -237,6 +258,15 @@ export function buildsScreenIcons(family: AnyFamily): boolean {
  */
 export function buildsScreenCircles(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsScreenCircles === true;
+}
+
+/**
+ * Whether a family's build from a recipe draws a button in a colour of its own, an activity's or a device's row or a
+ * screen entry's box: a compiled family's where it states so, `Family.buildsButtonColours`, the Harmony One's, and no
+ * document family's, as `buildsScreenCircles`.
+ */
+export function buildsButtonColours(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsButtonColours === true;
 }
 
 /**

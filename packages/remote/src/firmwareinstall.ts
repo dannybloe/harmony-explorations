@@ -87,8 +87,7 @@ import {
  * read; it holds nothing staged to be brought back from, which the install reads off it and says.
  *
  * @privateRemarks
- * The bench's units of the 600's platform, each permitted, and the spare Harmony One, tried first on it; the everyday
- * Harmony One has no label here and is never written.
+ * The bench's units of the 600's platform, each permitted, and the spare Harmony One, tried first on it.
  */
 export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700', 'one_spare'] as const;
 

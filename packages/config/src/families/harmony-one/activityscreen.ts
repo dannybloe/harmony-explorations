@@ -72,7 +72,8 @@ import { characterMap, decode } from '../../screens/text.ts';
 import { valueMaps } from '../../container/valuemap.ts';
 import type { WithChoices } from '../family.ts';
 import {
-  ACTIVITY_ROW_FACE, activityIconOf, activityPadBox, colourBehind, colourUnder, STARTUP_ICON_AT, STARTUP_ICON_SIZE, startupIcon,
+  ACTIVITY_ROW_FACE, activityIconOf, activityPadBox, colour565, colourBehind, colourUnder, STARTUP_ICON_AT, STARTUP_ICON_SIZE,
+  startupIcon,
 } from './activitypictures.ts';
 import { type ExtraFontSet, fontSetOn, measureSet } from '../../drawing/fonttable.ts';
 import { ONE_ADDED_SETS } from './fontsets.ts';
@@ -103,6 +104,8 @@ import {
 
 /** The screen is this wide, in pixels. */
 const SCREEN_WIDTH = 176;
+/** The screen's height, which a subscreen in a colour of its own fills whole. */
+const SCREEN_HEIGHT = 220;
 
 const TAG_ENTERING = 0x06;
 const TAG_LEAVING = 0x07;
@@ -505,7 +508,7 @@ function titleFontAsFarAsKnown(c: Container, choices: OneChoices): number {
     if (!(error instanceof ComposeError)) throw error;
     const like = startupTitleSet(c);
     const added = ONE_ADDED_SETS.find((one) => one.weight === 'startTitleWeight');
-    return (added === undefined ? undefined : fontSetOn(c, like, choices.startTitleWeight, added.background)) ?? like;
+    return (added === undefined ? undefined : fontSetOn(c, like, choices.startTitleWeight, added.background ?? colour565(choices.background))) ?? like;
   }
 }
 
@@ -696,6 +699,8 @@ export function buildOneActivityScreens(
       pages,
       labels: labelsOf(pages),
       counter: counterOf(pages.length),
+      // A colour of its own, RGB565, where the document states one: the subscreen fills the screen with it.
+      ...(screen.colour === undefined ? {} : { colour: colour565(screen.colour) }),
     };
   });
   const signal = bitmaps(c).filter((one) => one.stride === SIGNAL_SIZE[0] && one.rows === SIGNAL_SIZE[1]);
@@ -753,7 +758,10 @@ export function buildOneActivityScreens(
     choices.activityIconGrid.startup,
   );
   const backgroundKey = typeof header.background === 'number' ? contentKeyAt(c, header.background) : undefined;
-  let current = withBankPictures(c, [padBox, icon]).container;
+  // A subscreen in a colour of its own draws its pads in our box smoothed against that colour, one box per colour.
+  const colouredPads = new Map([...new Set(subs.flatMap((sub) => (sub.colour === undefined ? [] : [sub.colour])))]
+    .map((colour) => [colour, activityPadBox(choices.activityBox, colour)] as const));
+  let current = withBankPictures(c, [padBox, icon, ...colouredPads.values()]).container;
   const pictureOf = (now: Container, key: string): number => {
     const address = picturesByContent(now).get(key)?.[0];
     if (address === undefined) throw new ComposeError('a picture the screens draw left the bank');
@@ -886,18 +894,22 @@ export function buildOneActivityScreens(
     labels: OneLabelLine[][][];
     counter: ReturnType<typeof counterOf>;
     back?: { codes: number[]; x: number };
+    /** A subscreen's own colour, RGB565: its chrome fills the screen with it and its pads take the box smoothed on it. */
+    colour?: number;
   }
   const appendWorking = (into: Container, at: number, screen: WorkingMode): Container => appendMode(into, at, screen.own, screen.pageLists, (now, chromeAt) => {
     const counter = screen.counter;
+    const own = screen.colour;
     const chrome: ModeProgram = {
-      length: 2 + inlineLength(screen.title) + backgroundLength + 4
+      length: 2 + inlineLength(screen.title) + (own === undefined ? backgroundLength : 7) + 4
         + (counter === undefined ? 0 : 2 + inlineLength(counter.total) + inlineLength(counter.word))
         + 4 + (counter === undefined ? 0 : 2) + 6 + 1 + 1,
       build: (shifted) => {
         const out = new Writer(chrome.length);
         out.u8(SCREEN_SELECT_FONT).u8(fonts.title);
         inline(out, MODE_TITLE_X, MODE_TITLE_Y, screen.title);
-        drawBackground(out, shifted, now);
+        if (own === undefined) drawBackground(out, shifted, now);
+        else fillBytes(0, 0, { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, colour: own }).forEach((one) => out.u8(one));
         queue(out, header.queued[0]);
         if (counter !== undefined && paging !== undefined) {
           out.u8(SCREEN_SELECT_FONT).u8(paging.totalFont);
@@ -929,7 +941,7 @@ export function buildOneActivityScreens(
           }
           out.u8(SCREEN_SELECT_FONT).u8(fonts.devices);
           inline(out, devicesX, DEVICES_Y, devicesWord);
-          const box = shifted(pictureOf(now, contentKey(padBox)));
+          const box = shifted(pictureOf(now, contentKey(own === undefined ? padBox : colouredPads.get(own) as Uint8Array)));
           onPage.forEach((_, k) => {
             const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
             out.u8(SCREEN_DRAW_IMAGE).u8(x).u8(y).u24(box);
@@ -1000,6 +1012,7 @@ export function buildOneActivityScreens(
       labels: sub.labels,
       counter: sub.counter,
       back: { codes: sub.back, x: sub.backX },
+      ...(sub.colour === undefined ? {} : { colour: sub.colour }),
     });
   });
 

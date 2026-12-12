@@ -21,6 +21,7 @@ export const ONE_ENGLISH: OneWords = {
   exit: 'Exit',
   activityMenuTitle: 'My Activities',
   deviceListTitle: 'Devices',
+  pages: 'pages',
   starting: 'Starting',
   startupLines: ['Keep the remote pointed at', 'your system.'],
   optionsTitle: 'Options',

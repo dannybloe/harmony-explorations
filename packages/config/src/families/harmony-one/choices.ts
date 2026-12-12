@@ -169,6 +169,15 @@ export interface OneChoices extends CommonChoices {
    * one of Logitech's compiles keeps that compile's screen.
    */
   readonly usbNotice: boolean;
+  /**
+   * **The colour behind everything the screens draw**, `#rrggbb`, the setting `BackgroundColour`, which a document states
+   * in `settings`: the whole screen background, drawn by one fill or one picture, and the paper of every fixed picture
+   * of ours drawn on it, the status strip's, the firmware screens', the power off help's and the corners of the
+   * settings buttons, `pictures.ts`, and the two font sets of ours smoothed against the screen, `fontsets.ts`. Black,
+   * Logitech's, by default, which keeps every build as it was. Every other text is smoothed against what is drawn under
+   * it by the blending, and every box of ours against the colour around it, so both follow the colour by themselves.
+   */
+  readonly background: string;
 }
 
 export const ONE_CHOICES: OneChoices = {
@@ -180,6 +189,7 @@ export const ONE_CHOICES: OneChoices = {
   screenSensitivity: 0,
   twelveHourClock: true,
   usbNotice: true,
+  background: '#000000',
   activityBox: { fill: '#166fa7', rim: '#bfeeff' },
   deviceBox: { fill: '#1c9c53', rim: '#e8cbb4' },
   settingsBox: { fill: '#f76100', rim: '#ffefde' },

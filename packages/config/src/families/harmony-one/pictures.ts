@@ -55,12 +55,11 @@ import { bitmapPixels } from '../../screens/render.ts';
 import { bitmapAt, encodeBitmap } from '../../screens/screen.ts';
 import { sameBytes } from '../../support/bytes.ts';
 import { contentKey } from '../../screens/screencategories.ts';
-import { activityBoxRows } from './activitypictures.ts';
+import { activityBoxRows, colour565 } from './activitypictures.ts';
 import type { OneChoices } from './choices.ts';
 
 type Rows = (number | undefined)[][];
 
-const BLACK = 0x0000;
 const WHITE = rgbTo565(255, 255, 255);
 /** A circle icon's circle in the icon font, Material Design Icons: radius 10 of its 24 unit grid, as `close-circle-outline` draws it. */
 const CIRCLE_ICON_RADIUS = 10;
@@ -172,9 +171,9 @@ export const ONE_PICTURES: readonly OnePictureEntry[] = [
  * Row 0 and column 0 lie outside that box and are left empty, showing what is behind the gauge: a choice,
  * as nine of Logitech's ten gauge pictures leave them undrawn, its level 0 drawing them.
  */
-function gaugeRows(level: number): Rows {
+function gaugeRows(level: number, paper: number): Rows {
   if (!Number.isInteger(level) || level < 0 || level > 7) throw new PictureError(`a battery gauge has levels 0 to 7, not ${level}`);
-  const rows: Rows = Array.from({ length: GAUGE.height }, (_, y) => Array.from({ length: GAUGE.width }, (__, x) => (x === 0 || y === 0 ? undefined : BLACK)));
+  const rows: Rows = Array.from({ length: GAUGE.height }, (_, y) => Array.from({ length: GAUGE.width }, (__, x) => (x === 0 || y === 0 ? undefined : paper)));
   // The body's outline from x 1 to 17 and y 1 to 10, and the tip at x 18 and 19 over y 4 to 7.
   for (let x = 1; x <= 17; x += 1) { rows[1]![x] = WHITE; rows[10]![x] = WHITE; }
   for (let y = 1; y <= 10; y += 1) { rows[y]![1] = WHITE; rows[y]![17] = WHITE; }
@@ -205,14 +204,17 @@ function gaugeRows(level: number): Rows {
  */
 export function onePictureOwnRows(entry: OnePictureEntry, choices: OneChoices): Rows {
   const { width, height, drawing } = entry;
-  const black = (): Rows => Array.from({ length: height }, () => new Array<number | undefined>(width).fill(BLACK));
+  // What this module calls black is the screen's background, `OneChoices.background`, black unless a document states
+  // another: every picture here is drawn on the background, so its paper has to be the background's colour.
+  const paper = colour565(choices.background);
+  const black = (): Rows => Array.from({ length: height }, () => new Array<number | undefined>(width).fill(paper));
   switch (drawing.kind) {
     case 'black':
     case 'background':
       return black();
     case 'gauge':
       if (width !== GAUGE.width || height !== GAUGE.height) throw new PictureError(`${entry.name}: a battery gauge is ${GAUGE.width} by ${GAUGE.height}`);
-      return gaugeRows(drawing.level);
+      return gaugeRows(drawing.level, paper);
     case 'icon': {
       const icon = choices.pictureIcons[entry.name as OneIconPicture];
       if (icon === undefined) throw new PictureError(`${entry.name} has no icon among the choices`);
@@ -222,11 +224,11 @@ export function onePictureOwnRows(entry: OnePictureEntry, choices: OneChoices): 
       const cx = drawing.at[0] + drawing.size / 2;
       const cy = drawing.at[1] + drawing.size / 2;
       const radius = (drawing.size * CIRCLE_ICON_RADIUS) / ICON_GRID;
-      return rows.map((line, y) => line.map((v, x) => (v === BLACK && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > radius ? undefined : v)));
+      return rows.map((line, y) => line.map((v, x) => (v === paper && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > radius ? undefined : v)));
     }
     case 'settings box':
       // `activityBoxRows` leaves the corners outside the rounding undrawn; ours are black there, as decided.
-      return activityBoxRows(width, height, choices.settingsBox, BLACK).map((line) => line.map((v) => v ?? BLACK));
+      return activityBoxRows(width, height, choices.settingsBox, paper).map((line) => line.map((v) => v ?? paper));
   }
 }
 
@@ -257,7 +259,8 @@ export function onePictureRows(entry: OnePictureEntry, mask: readonly (readonly 
     throw new PictureError(`${entry.name} is ${width} by ${height}, and the picture it replaces is ${mask[0]?.length ?? 0} by ${mask.length}`);
   }
   const rows = onePictureOwnRows(entry, choices);
-  return mask.map((line, y) => line.map((v, x) => (v === undefined ? undefined : rows[y]![x] ?? BLACK)));
+  const paper = colour565(choices.background);
+  return mask.map((line, y) => line.map((v, x) => (v === undefined ? undefined : rows[y]![x] ?? paper)));
 }
 
 /** Ours of `entry` inside `mask`, encoded: `encodeBitmap` of `onePictureRows`. */

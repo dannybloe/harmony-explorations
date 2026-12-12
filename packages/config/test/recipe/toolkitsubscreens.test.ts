@@ -256,11 +256,12 @@ test('a subscreen is built on the Harmony One and not on the Harmony Touch, and 
 
   // The Harmony One builds one as its favourites page is compiled, so the same document waits on nothing there.
   assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), []);
-  // But a subscreen's own colour is not built there: its screens all draw one black fill under the pad. The Harmony
-  // 650's family draws it, the control.
+  // A subscreen's own colour is built there too, its screen filled with it, `onesubscreencolours.test.ts`, and on the
+  // Harmony 650; the Harmony Touch has no form for it, the control.
   organised.devices[2].subscreens[1].colour = '#2e7d32';
-  assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), ['the device Denon\'s subscreen Sound\'s colour']);
+  assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), []);
   assert.deepEqual(waitsOn({ name: 'Harmony 650', skin: 72 }), []);
+  assert.ok(waitsOn({ name: 'Harmony Touch' }).includes('the device Denon\'s subscreen Sound\'s colour'));
   delete organised.devices[2].subscreens[1].colour;
 
   // The Harmony 300 has no screen, so there is nothing to open a subscreen from.

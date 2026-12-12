@@ -34,7 +34,13 @@ import {
   oneSensitivityOperand,
   oneStartupVariables,
 } from '@freeharmony-sdk/config/build';
-import { stateRecords, type Container } from '@freeharmony-sdk/config/internal';
+import { timestampOf } from '@freeharmony-sdk/config';
+import {
+  CLOCK_FIRST_YEAR,
+  clockLastDayIndex,
+  stateRecords,
+  type Container,
+} from '@freeharmony-sdk/config/internal';
 import { architectureFromVersion, readVersion } from '@freeharmony-sdk/usb/protocol';
 
 /** What a read of a running remote's settings needs of it, and nothing more: no write method is on it. */
@@ -112,6 +118,38 @@ export interface OneLiveSettings {
    * the month counted from 0, the weekday, the month counted from 0 and the year, `reference/config-format/state.md`.
    */
   readonly clock: readonly number[];
+  /**
+   * The clock as a time, `YYYY-MM-DDTHH:MM:SS` in whatever wall clock set it, `oneClockTime`; absent where the seven
+   * bytes are no time.
+   */
+  readonly time?: string;
+}
+
+/**
+ * **The seven clock bytes as a time**, `YYYY-MM-DDTHH:MM:SS`, the second, minute, hour, day from 0, weekday, month from 0
+ * and year less 2000 that state variables 0 to 6 hold, or undefined where they are no time: a field past its range, a
+ * day past the last the firmware holds for its month, `clockLastDayIndex`, or a date the calendar does not have.
+ *
+ * **The weekday is not checked against the date**, where the configuration's clock record is: the firmware's step of the
+ * date at midnight advances the day, the month and the year, `reference/config-format/state.md`, "Variables 0 to 6 are
+ * the clock", and nothing read says it moves the weekday, so a running clock's weekday may lag its date and still be the
+ * clock the remote shows.
+ */
+export function oneClockTime(clock: readonly number[]): string | undefined {
+
+  if (clock.length !== CLOCK_VARIABLES) return undefined;
+
+  const [second, minute, hour, day, , month, year] = clock as [number, number, number, number, number, number, number];
+
+  if (second > 59 || minute > 59 || hour > 23 || month > 11) return undefined;
+  if (day > clockLastDayIndex(month, year)) return undefined;
+
+  // A date the calendar does not have, 29 February of a year the firmware calls leap and the calendar does not.
+  const date = new Date(Date.UTC(CLOCK_FIRST_YEAR + year, month, day + 1));
+  if (date.getUTCMonth() !== month) return undefined;
+
+  return timestampOf(CLOCK_FIRST_YEAR + year, month + 1, day + 1, hour, minute, second);
+
 }
 
 /** A read refused before it sends anything but the version request: another model, or a build nobody read. */
@@ -168,6 +206,8 @@ export async function readOneLiveSettings(
   const assistant = oneStartupVariables(configuration).assistant;
   const assistantValue = assistant === undefined ? undefined : await reader.readRam(at.stateVariables + assistant);
 
+  const time = oneClockTime(clock);
+
   return {
     firmware,
     screenSounds: gate !== 0,
@@ -177,8 +217,18 @@ export async function readOneLiveSettings(
     levelSent: sent,
     ...(assistantValue === undefined ? {} : { startupAssistant: assistantValue < ASSISTANT_HIDDEN }),
     clock,
+    ...(time === undefined ? {} : { time }),
   };
 
+}
+
+/** What a person changed on a pretend Harmony One's Options since it started, `PretendOptions.changedOnRemote`. */
+export interface OneSettingsChanged {
+  readonly screenSounds?: boolean;
+  /** The level 1 to 5 picked, as the document's `screenSensitivity` counts them. */
+  readonly screenSensitivity?: number;
+  /** The Assistant switched on or off, where the configuration has an Assistant; ignored where it has none. */
+  readonly startupAssistant?: boolean;
 }
 
 /**
@@ -186,10 +236,15 @@ export async function readOneLiveSettings(
  * for the pretend remote: the sound gate as the start's last list sets it, the level that list sends both in its copy
  * and in bits 8 to 11 of the word of a panel that did not answer, `0x0081`, and each state variable at the value its
  * record starts it at. Every other address answers 0. Undefined for a build the table does not hold.
+ *
+ * **`changed`, what a person set on Options since**, in the bytes Options' rows leave: the gate open or shut, the level
+ * picked both in the copy kept of the last level sent and in bits 8 to 11 of the word, and the Assistant's variable at
+ * 0, greeting, or at the value hiding it.
  */
 export function oneDataMemoryAtStart(
   configuration: Container,
   firmware: string,
+  changed: OneSettingsChanged = {},
 ): ((dataAddress: number) => number) | undefined {
 
   const at = ONE_LIVE_ADDRESSES[firmware];
@@ -209,6 +264,19 @@ export function oneDataMemoryAtStart(
   (stateRecords(configuration) ?? []).forEach((record, variable) => {
     memory.set(at.stateVariables + variable, record.first & 0xff);
   });
+
+  if (changed.screenSounds !== undefined) memory.set(at.soundGate, changed.screenSounds ? 1 : 0);
+
+  const picked = changed.screenSensitivity === undefined ? undefined : oneSensitivityOperand(changed.screenSensitivity);
+  if (picked !== undefined) {
+    memory.set(at.levelSent, picked);
+    memory.set(at.panelWord[1], ((memory.get(at.panelWord[1]) ?? 0) & ~LEVEL_MASK) | picked);
+  }
+
+  const assistant = oneStartupVariables(configuration).assistant;
+  if (changed.startupAssistant !== undefined && assistant !== undefined) {
+    memory.set(at.stateVariables + assistant, changed.startupAssistant ? 0 : ASSISTANT_HIDDEN);
+  }
 
   return (dataAddress) => memory.get(dataAddress) ?? 0;
 

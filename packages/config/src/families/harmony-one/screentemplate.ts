@@ -63,6 +63,7 @@ import {
 } from '../../compose/screenrecords.ts';
 import { type ValueReader, blobReader, speller, textGlyphs } from '../../shared/spelling.ts';
 import { type CharacterMap, characterMap, decode } from '../../screens/text.ts';
+import { ONE_WORDS } from './words.ts';
 
 export const CALL = 0x7f;
 export const BAND = 0x1f;
@@ -361,7 +362,7 @@ export function wrapLines(word: string, width: number, widthOf: (line: string) =
  */
 export function chrome<F extends string>(title: string | undefined, pages: number, fonts: { title: F; count: F }): Part<F>[] {
   const head: Part<F>[] = title === undefined ? [] : [font(fonts.title), text(title, TITLE_AT[0], TITLE_AT[1])];
-  const count: Part<F>[] = pages > 1 ? [font(fonts.count), text(String(pages), 23, 18), text('pages', 35, 18)] : [];
+  const count: Part<F>[] = pages > 1 ? [font(fonts.count), text(String(pages), 23, 18), text(ONE_WORDS.pages, 35, 18)] : [];
   const again: Part<F>[] = title === undefined ? [] : [...(pages > 1 ? [font(fonts.title)] : []), text(title, TITLE_AT[0], TITLE_AT[1])];
   // The three programs it queues named by their place, as `HEADER`'s are, for a screen numbered from roles.
   return [...head, picture(0, 0), { op: 'queue', step: named(RUN, 'chrome 1') }, ...count,

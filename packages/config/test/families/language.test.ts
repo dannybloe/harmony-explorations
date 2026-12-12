@@ -175,14 +175,15 @@ function inTestLanguage(name: string) {
 for (const [name, model, languages, english, given, lacking] of [
   // Two words each whose English is drawn once, by that word alone, and how many other words the build asks the
   // language for, each named once as lacking.
-  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }, 38],
+  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }, 40],
   ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, FOUR_SLOT_ENGLISH, { offTitle: 'Zz Off', terminateEntry: 'Zz End' }, 18],
 ] as const) {
   test(`a ${model} document in a language its family lists builds in it: the language's words where it has them, the English ones where it lacks them, each lacking one named`, () => {
 
     // The control: no file, so not listed, the check refuses it and the build does not build it.
+    const held = Object.keys(languages);
     const without = inTestLanguage(name);
-    assert.deepEqual(without.listed, ['en']);
+    assert.deepEqual(without.listed, held);
     assert.equal(without.errors.filter((message) => message.includes(TEST)).length, 1, JSON.stringify(without.errors));
     assert.throws(() => buildFromRecipe(without.document, SOURCES), (error: unknown) => error instanceof NotBuiltError);
 
@@ -193,7 +194,7 @@ for (const [name, model, languages, english, given, lacking] of [
 
     withLanguage<OneWords | FourSlotWords>(languages, given, () => {
       const { document, listed, errors } = inTestLanguage(name);
-      assert.deepEqual(listed, ['en', TEST]);
+      assert.deepEqual(listed, [...held, TEST]);
       assert.deepEqual(errors, []);
 
       const built = buildFromRecipe(document, SOURCES);
@@ -216,7 +217,7 @@ for (const [name, model, languages, english, given, lacking] of [
     });
 
     // Taken out again, the language is not listed: the file is what listed it.
-    assert.deepEqual(inTestLanguage(name).listed, ['en']);
+    assert.deepEqual(inTestLanguage(name).listed, held);
 
   });
 }

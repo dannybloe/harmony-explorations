@@ -4200,11 +4200,23 @@ function languagesOf(model: RecipeModel, asked: Asked): readonly string[] {
 }
 
 /**
+ * **What a language the model's list leaves out is**: not built where a compiled family draws the remote's own words
+ * and lists the languages it has a words file for, since every word such a remote shows comes from its configuration
+ * and another file is all a language needs; not on this model where the remote shows no fixed words at all, or where a
+ * document family's list is the languages the remote's own firmware has.
+ */
+function unlistedLanguageCode(model: RecipeModel, taken: readonly string[], asked: Asked): 'not-built' | 'not-on-this-model' {
+  return taken.length > 0 && servedBy(model, asked).family.kind === 'compiled' ? 'not-built' : 'not-on-this-model';
+}
+
+/**
  * **The language of the remote's fixed words**, `Recipe.language`, those that are no name a person gave: a code of two
  * lower case letters, or `'default'`, which drops the choice and leaves English, `DEFAULT_LANGUAGE`. Refused as
- * invalid for a value that is no such code, and as not on this model for a language the model's capabilities do not
- * list, `ModelProperties.languages`, the same list `check` holds a document to. Giving the choice back is judged by
- * neither, so a document holding a language its model does not take can always be put right.
+ * invalid for a value that is no such code, and for a language the model's capabilities do not list,
+ * `ModelProperties.languages`, the same list `check` holds a document to: as not built where a compiled family draws
+ * the remote's words and has no file for it yet, a `NotBuiltError` naming the language, and as not on this model
+ * otherwise, `unlistedLanguageCode`. Giving the choice back is judged by neither, so a document holding a language its
+ * model does not take can always be put right.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  */
@@ -4214,16 +4226,34 @@ export function setLanguage(document: Recipe, language: string | 'default'): Cha
   if (language !== 'default') {
     if (!isLanguageCode(language)) throw new ChangeRefused('invalid', whole, `${String(language)} is no language code of two lower case letters`);
     const taken = languagesOf(document.model, 'recipe.setLanguage');
-    if (!taken.includes(language)) throw new ChangeRefused('not-on-this-model', whole, languageRefusal(document.model.name, language, taken));
+    if (!taken.includes(language)) {
+      // A change refuses what is not built as every change does, by name; the check lists it with its sentence.
+      if (unlistedLanguageCode(document.model, taken, 'recipe.setLanguage') === 'not-built') {
+        return notBuilt(`recipe.setLanguage for the ${document.model.name}'s words in ${language}`);
+      }
+      throw new ChangeRefused('not-on-this-model', whole, languageRefusal(document.model.name, language, taken, 'not-on-this-model'));
+    }
   }
   const next: Recipe = { ...without(document, 'language'), ...stated('language', language === 'default' ? undefined : language) };
   return { document: finished(next, whole), effects: [] };
 }
 
 /** The sentence for a language a model does not take, which the change and the check both say. */
-const languageRefusal = (model: string, language: string, taken: readonly string[]): string => (taken.length === 0
-  ? `a ${model} takes no language: it shows no fixed words a document chooses the language of`
-  : `a ${model} does not take the language ${language}: the languages a document states are ${taken.join(', ')}`);
+const languageRefusal = (
+  model: string,
+  language: string,
+  taken: readonly string[],
+  code: 'not-built' | 'not-on-this-model',
+): string => {
+
+  if (taken.length === 0) return `a ${model} takes no language: it shows no fixed words a document chooses the language of`;
+  if (code === 'not-built') {
+    return `a ${model}'s build has no words in the language ${language} yet: the languages a document states are ${taken.join(', ')}`;
+  }
+
+  return `a ${model} does not take the language ${language}: the languages a document states are ${taken.join(', ')}`;
+
+};
 
 /**
  * The settings a document of the model may state, as its family states them, `settingsOfModel`: undefined where
@@ -5030,7 +5060,7 @@ function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): str
  * `outgrownRoom`. Without those sources nothing is built and the size is not judged.
  *
  * **Two codes for what the model does not take, and an application acts on them differently.** What the model cannot
- * do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it has no words in. What
+ * do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it shows no words in. What
  * its build does not do yet is `not-built`, always an error: a field the build does
  * not read, a key's choice or a setting the build does not write, favourite channels on a model whose build writes
  * none, an activity of a type the build does not make. **A problem about one command of a device is at the command**,
@@ -5127,7 +5157,8 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   if (document.language !== undefined) {
     const taken = languagesOf(document.model, asked);
     if (!taken.includes(document.language)) {
-      say('error', 'not-on-this-model', whole, languageRefusal(document.model.name, document.language, taken));
+      const code = unlistedLanguageCode(document.model, taken, asked);
+      say('error', code, whole, languageRefusal(document.model.name, document.language, taken, code));
     }
   }
 

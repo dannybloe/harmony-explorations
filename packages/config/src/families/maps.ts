@@ -321,10 +321,14 @@ export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, ca
     const device = document.devices.find((one) => one.name === name);
     if (device === undefined) throw new RecipeError(`an activity uses ${name}, which is no device of the document`);
 
-    // A command the person took away is no command of the device for any map, so no default key or screen entry
-    // offers it: the family is asked for the definition's commands and those are left out here, once for every family.
+    // A command the person took away is offered by no default key or screen entry, and the key that would have sent
+    // it is left unbound rather than given the next command the family's key table prefers: the person wants that key
+    // to send nothing. So it stays among the commands the layout is worked out over, marked as not carried, which
+    // drops it after the layout as a code the build cannot carry is dropped, `carriedLayout`; once for every family.
     const removed = removedCommands(device);
-    const commands = maps.commands(device, catalogue).filter((one) => !removed.has(one.name));
+    const commands = maps
+      .commands(device, catalogue)
+      .map((one) => (removed.has(one.name) ? { ...one, carried: false } : one));
     const view = { commands, map: maps.deviceMap(commands) };
     views.set(name, view);
     return view;

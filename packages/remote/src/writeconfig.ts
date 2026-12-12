@@ -105,6 +105,12 @@ import {
 import { HEADER_PROBE, parseHeader, profileFor, readConfig } from './read.ts';
 import { StampError, stampForWrite } from './stamp.ts';
 import { batteryCutOffOf } from './battery.ts';
+import {
+  ONE_ARCHITECTURE,
+  ONE_LIVE_ADDRESSES,
+  readOneLiveSettings,
+  type OneLiveSettings,
+} from './livesettings.ts';
 
 /**
  * A refusal of the write, before anything was sent or at any point after, as opposed to a fault. The words that
@@ -366,7 +372,7 @@ export const CONFIG_WRITE_UNITS = {
   // The two bench Harmony 885s, both permitted to be written, unit A first.
   h885_a: { name: 'the Harmony 885 unit A', model: 'Harmony 885' },
   h885_b: { name: 'the Harmony 885 unit B', model: 'Harmony 885' },
-  // The spare Harmony One, the first write target. Never the everyday One, which has no label here.
+  // The spare Harmony One, the first write target.
   one_spare: { name: 'the spare Harmony One', model: 'Harmony One' },
   // The second hand Harmony 650, and the Harmony 600 and 700.
   h650: { name: 'the Harmony 650', model: 'Harmony 650' },
@@ -498,7 +504,28 @@ export interface ConfigWrite {
    * Why a reading refuses nothing is `battery.ts`'s header.
    */
   readonly onBattery?: (read: BatteryRead) => void;
+  /**
+   * **Read what a person changed on a running Harmony One, before anything is written**, and hand it over: once the
+   * unit is identified and its battery read, in a dry run as in a commit, `readOneLiveSettings` over the configuration
+   * `region` holds, on a Harmony One on a build whose addresses were read, `ONE_LIVE_ADDRESSES`. A read that fails or a
+   * build nobody read is handed over as the reason, and the write goes on; a region that holds no configuration, a
+   * remote running none of its own, and a remote of any other model are not asked and nothing is handed over. Reads of
+   * data memory are all this sends.
+   *
+   * @privateRemarks
+   * What a person sets on a One's Options lives in its data memory until the next start, so it is read before the write
+   * whose restart may put it back.
+   */
+  readonly onLiveSettings?: (read: LiveSettingsRead) => void;
 }
+
+/**
+ * What `ConfigWrite.onLiveSettings` is handed: the settings read and the configuration the remote holds, which says
+ * what each started at, or why none were read.
+ */
+export type LiveSettingsRead =
+  | { readonly live: OneLiveSettings; readonly held: Container }
+  | { readonly notRead: string };
 
 /** What `ConfigWrite.onBattery` is handed: the reading, and the architecture and build it was read on. */
 export interface BatteryRead {
@@ -903,6 +930,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     logAreaIsTheModels(request, wanted, identified);
     await readSavedDelays(request, remote, identified);
     await readTheBattery(request, remote, identified);
+    await readLiveSettings(request, remote, identified);
 
     const { base, blockSize, ceiling } = writeTargetOf(identified.architecture);
 
@@ -1327,6 +1355,67 @@ async function readTheBattery(
       architecture,
       firmware,
     });
+  } catch {
+    // An observer never stops a write.
+  }
+
+}
+
+/**
+ * **What a person changed on a running Harmony One, handed to `ConfigWrite.onLiveSettings`**, once the unit is
+ * identified and its battery read, before anything is compared: `readOneLiveSettings` over the configuration the region
+ * holds, which says where the Assistant's switch is. The version is the one already read, so the remote is asked only
+ * for bytes of data memory. A read that fails is handed over as its reason and the write goes on, as the battery's: a
+ * late answer to one of these reads would fail the compare's first read in its own words, so going on cannot write on a
+ * misread.
+ */
+async function readLiveSettings(
+  request: ConfigWrite | AdoptedConfigWrite,
+  remote: HarmonyRemote,
+  identified: IdentifiedUnit,
+): Promise<void> {
+
+  const say = request.say;
+  const { architecture, identity, versionBytes } = identified;
+
+  if (request.onLiveSettings === undefined || architecture !== ONE_ARCHITECTURE) return;
+
+  // A region that holds no configuration is a remote that runs none of its own, so it has no Options a person could
+  // have changed, and nothing is handed over.
+  let held: Container;
+  try {
+    held = parse(request.region.bytes);
+  } catch (error) {
+    say(`settings on the remote not read: the backup holds no configuration, ${(error as Error).message}`);
+    return;
+  }
+
+  let read: LiveSettingsRead;
+
+  if (ONE_LIVE_ADDRESSES[identity.firmware] === undefined) {
+    read = { notRead: `where firmware ${identity.firmware} keeps its settings is not read` };
+  } else {
+    try {
+      const reader = {
+        getVersion: async () => versionBytes,
+        readRam: (dataAddress: number) => remote.readRam(dataAddress),
+      };
+      read = {
+        live: await readOneLiveSettings(reader, held),
+        held,
+      };
+    } catch (error) {
+      read = { notRead: (error as Error).message };
+    }
+  }
+
+  say('notRead' in read
+    ? `settings on the remote not read: ${read.notRead}`
+    : `settings on the remote: sounds ${read.live.screenSounds ? 'on' : 'off'}, sensitivity `
+      + `${read.live.screenSensitivity ?? 'none'}, clock ${read.live.time ?? 'no time'}`);
+
+  try {
+    request.onLiveSettings(read);
   } catch {
     // An observer never stops a write.
   }

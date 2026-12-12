@@ -100,7 +100,7 @@ import { fillTarget, picturesByContent, withBankPictures } from '../../drawing/p
 import { contentKey } from '../../screens/screencategories.ts';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../inventory/touch.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
-import { activityPadBox } from './activitypictures.ts';
+import { activityPadBox, colour565 } from './activitypictures.ts';
 import { padsBehindBackground } from './activityscreen.ts';
 import { type OneValueMapRole, oneValueMapRoles } from './caseprograms.ts';
 import { CLOCK_HEADER_PROGRAMS, type ClockHeaderProgram, oneClockHeaderEntries } from './clockheader.ts';
@@ -635,6 +635,12 @@ export type ComposedPad =
 export interface OneSubscreenPlace {
   readonly owner: string;
   readonly back: { readonly name: string; readonly mode: number };
+  /**
+   * The subscreen's own colour as its document states it, `#rrggbb`: its chrome fills the screen with it in place of
+   * the background the device pages draw, and its pads are our box smoothed against it. Left out, the subscreen draws
+   * the device pages' background, as every subscreen did before a document could state one.
+   */
+  readonly colour?: string;
 }
 
 /** A stand in page program's length: the chrome's call, a switch of two arms, its join and its two arms. */
@@ -814,6 +820,12 @@ export function withOneDevicePage(
     }),
   }), { copies: made.copies, leads });
 
+  // A subscreen in a colour of its own: our pad box smoothed against the colour, in the bank before anything is read
+  // below, since the bank sits in front of the programs and growing it moves them.
+  const ownColour = subscreen?.colour === undefined ? undefined : colour565(subscreen.colour);
+  const colouredPad = ownColour === undefined ? undefined : activityPadBox(choices.deviceBox, ownColour);
+  if (colouredPad !== undefined) c = withBankPictures(c, [colouredPad]).container;
+
   // 6. Built over the grown configuration with every device mode it held and put in place, every piece read off it:
   // the device pages are built together, as the builder on the path builds them, because a text the new pages draw
   // that a held page draws inline is drawn by reference to that copy, the template's one inline copy,
@@ -854,8 +866,14 @@ export function withOneDevicePage(
   // or more, the place's picture is not known and stays refused below.
   const drawnPictures = new Set(drawnAt.filter((one) => one !== undefined));
   const everyPlace = drawnPictures.size === 1 ? [...drawnPictures][0] : undefined;
-  const padPictures = drawnAt.map((one) => one ?? everyPlace);
-  const pictures = [typeof background === 'number' ? reading.targetOf(background) : background, ...pages.flatMap((page) => page.map((_, k) => {
+  const colouredAt = colouredPad === undefined ? undefined : picturesByContent(c).get(contentKey(colouredPad))?.[0];
+  if (colouredPad !== undefined && colouredAt === undefined) throw new ComposeError('the subscreen\'s pad picture left the bank');
+  const padPictures = drawnAt.map((one) => colouredAt ?? one ?? everyPlace);
+  // A subscreen in a colour of its own fills the whole screen with it, a fill as the background is on a donor of ours.
+  const backdrop = ownColour === undefined
+    ? (typeof background === 'number' ? reading.targetOf(background) : background)
+    : fillTarget(SCREEN_WIDTH, SCREEN_HEIGHT, ownColour);
+  const pictures = [backdrop, ...pages.flatMap((page) => page.map((_, k) => {
     const address = padPictures[k];
     if (address === undefined) throw new ComposeError(`no device page draws a pad at place ${k + 1} to take its picture`);
     return reading.targetOf(address);

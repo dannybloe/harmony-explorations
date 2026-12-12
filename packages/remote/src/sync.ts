@@ -110,6 +110,9 @@ import type {
   LiveSettingsReader,
 } from './livesettings.ts';
 import type {
+  LiveSettingFound,
+} from './livechanges.ts';
+import type {
   BatteryJudgement,
 } from './battery.ts';
 import type {
@@ -287,7 +290,36 @@ export interface SyncOutcome {
    * The thresholds and why they refuse nothing are `battery.ts`'s header.
    */
   readonly battery?: BatteryJudgement;
+  /**
+   * **What a person changed on the remote's own Options**, read off it before anything was written, on the Harmony One,
+   * which keeps what a person sets there in its data memory until its next start: every setting the remote holds
+   * otherwise than its configuration started it at and the document states, `LiveSettingsReport`. On every outcome
+   * reached after the remote was opened and identified, in a dry run as in a commit, where a change was found or the
+   * settings could not be read; absent where nothing differs, before the remote was identified and on every other
+   * model.
+   *
+   * @privateRemarks
+   * The One's counterpart of the saved delays: a dry run's outcome is where an application offers to keep a change
+   * before the write puts the document's value back.
+   */
+  readonly liveSettings?: LiveSettingsReport;
 }
+
+/**
+ * **What a sync found changed on a Harmony One's Options**, `SyncOutcome.liveSettings`: either the settings found, or
+ * why none were read.
+ *
+ * * `found`, every setting a person changed on the remote that the document states otherwise, `LiveSettingFound`,
+ *   with what the remote has once the document is written, never empty: where nothing differs the outcome carries no
+ *   report. **`takeLiveSettings` takes the ones a person keeps into the document**, after which the same sync finds
+ *   nothing to report for them.
+ * * `message`, the same in a sentence for a person, where anything was found.
+ * * `notRead`, why nothing was read: a build whose addresses nobody read, a backup that holds no configuration, or a
+ *   read that failed.
+ */
+export type LiveSettingsReport =
+  | { readonly found: readonly LiveSettingFound[]; readonly message?: string }
+  | { readonly notRead: string };
 
 /**
  * **What a sync found saved on the remote**, `SyncOutcome.savedDelays`: either the delays read, or why they were not.
@@ -962,6 +994,17 @@ export interface PretendOptions {
    * of its own: one frame of the NEC rhythm at 38 kHz, the same on every pretend remote, which stands for no device.
    */
   readonly heard?: PretendHeard;
+  /**
+   * **What a person changed on a pretend Harmony One's Options since it started**, which its data memory then holds in
+   * place of what its configuration started it at: the screen's sounds, the touch panel's level 1 to 5, and the
+   * Assistant's switch where the configuration it holds has an Assistant. Gone once a committed sync has written it,
+   * since the restart that ends the write starts the new configuration. Ignored on every other model.
+   */
+  readonly changedOnRemote?: {
+    readonly screenSounds?: boolean;
+    readonly screenSensitivity?: number;
+    readonly startupAssistant?: boolean;
+  };
 }
 
 /** What a pretend remote hears when it learns, `PretendOptions.heard`. */

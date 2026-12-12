@@ -8,9 +8,10 @@
  */
 import {
   activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
-  type RecipeTarget, recipeTarget, recipeToBuild, sendingRangeRefusal, SENDING_VALUES, type StatedKey, statedKeys,
+  type RecipeTarget, recipeTarget, recipeToBuild, removedCommands, sendingRangeRefusal, SENDING_VALUES, type StatedKey,
+  statedKeys,
 } from '../recipe/recipe.ts';
-import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
+import { buildsActivitySteps, buildsPowerOrder, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
 import { coverage } from '../container/coverage.ts';
 import { trailerAgrees } from '../edit/growth.ts';
@@ -226,6 +227,11 @@ export function composeSetupParts(
     }
   }
   if (unbuiltStep !== undefined) notBuilt(`composeSetupParts for ${unbuiltStep}`);
+  // A donor's activity keeps the donor's start, so the order it switches its devices on in is not composed either.
+  const donorOrdered = setup.activities.find((one) => one.powerOrder !== undefined && donorActivities.has(one.name));
+  if (donorOrdered !== undefined) {
+    notBuilt(`composeSetupParts for the donor's activity ${donorOrdered.name}'s power order`);
+  }
   const donorStepping = stepping.find((one) => donorActivities.has(one.name));
   if (donorStepping !== undefined) {
     throw new AssemblyError(`the activity ${donorStepping.name} states steps at its start or end, and it is the donor's `
@@ -244,6 +250,11 @@ export function composeSetupParts(
     const held = Object.keys(learnedCodesOf(wanted) ?? {})[0];
     if (held !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`);
+    }
+    // And a command taken away, since a donor's device keeps every record, key and page entry the donor gave it.
+    const [takenAway] = removedCommands(wanted);
+    if (takenAway !== undefined && labelOf(wanted.name) !== undefined) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${takenAway}, taken away`);
     }
     // And a device's own screen, which is laid out as the device is composed: a donor's keeps the donor's pages.
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
@@ -313,6 +324,8 @@ export function composeSetupParts(
       const screen = one.screen === undefined ? undefined : catalogueScreenOf(one, one.screen);
       // How the person states it is switched and moved between its inputs and states, over the catalogue's.
       const stated = statedDrivingOf(one);
+      // The commands of its definition the person took away, which the composer leaves out whole.
+      const removed = [...removedCommands(one)];
       return {
         manufacturer,
         model,
@@ -324,6 +337,7 @@ export function composeSetupParts(
         ...(learned === undefined ? {} : { learned }),
         ...(screen === undefined ? {} : { screen }),
         ...(stated === undefined ? {} : { stated }),
+        ...(removed.length === 0 ? {} : { removed }),
       };
     });
     let result;
@@ -1476,7 +1490,20 @@ function composeSetupActivity(
   if (parts.choices.activityKeys !== undefined && !(activity.type in parts.choices.activityKeys)) {
     throw new AssemblyError(`${activity.name}'s type ${activity.type} is not one this assembly knows`);
   }
-  const listed: ActivityDevice[] = activity.devices.map((one) => {
+  // The devices in the order the start switches them on, and so writes their inputs in: the document's power order
+  // where it states one, `Family.buildsPowerOrder`, and the order the activity lists them otherwise. The pauses of its
+  // steps and of its sequences follow it too, as they follow the start's order without one.
+  const ordered = activity.powerOrder === undefined
+    ? activity.devices
+    : activity.powerOrder.map((name) => {
+      const used = activity.devices.find((one) => one.device === name);
+      if (used === undefined) throw new AssemblyError(`${activity.name}'s power order names ${name}, which the activity does not use`);
+      return used;
+    });
+  if (activity.powerOrder !== undefined && !buildsPowerOrder(parts.family)) {
+    notBuilt(`composeSetupActivity for the activity ${activity.name}'s power order on ${parts.family.name}`);
+  }
+  const listed: ActivityDevice[] = ordered.map((one) => {
     const label = labelOf(one.device);
     const group = groupOfDevice(c, label, one.device, composedDevices);
     if (one.input === undefined) return { group, roles: one.roles };
@@ -1774,6 +1801,7 @@ function composeSetupActivity(
     type: activity.type,
     ...ownIcon,
     ...(screen.drawnName === undefined ? {} : { drawnName: screen.drawnName }),
+    ...(activity.colour === undefined ? {} : { colour: activity.colour }),
   };
   const rowed = parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set, rowOptions).bytes);
   const after = parse(parts.family.activityDeviceList(rowed, built.activity));
@@ -1859,7 +1887,14 @@ function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
     ? []
     : [[activity.name, subscreenEntriesOf(activity.screen ?? [], activity.subscreens, commandOf)] as const])));
 
-  return { devices, activities, deviceSubscreens, activitySubscreens };
+  const deviceColours = new Map(setup.devices.flatMap((device) => (device.colour === undefined
+    ? []
+    : [[device.name, device.colour] as const])));
+  const activityColours = new Map(setup.activities.flatMap((activity) => (activity.colour === undefined
+    ? []
+    : [[activity.name, activity.colour] as const])));
+
+  return { devices, activities, deviceSubscreens, activitySubscreens, deviceColours, activityColours };
 
 }
 

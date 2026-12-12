@@ -46,6 +46,7 @@ import {
   LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, drawnAs, drawsCharacter, letterRows, type LetterInks, type OxaniumFaceName,
   type OxaniumWeight,
 } from '../../drawing/lettering.ts';
+import { colour565 } from './activitypictures.ts';
 import type { OneChoices } from './choices.ts';
 import { ONE_FONTS } from './fonts.ts';
 
@@ -118,18 +119,19 @@ export interface OneAddedSet {
   readonly like: number;
   readonly weight?: 'startTitleWeight';
   readonly inksOf?: number;
-  /** RGB565. */
-  readonly background: number;
+  /** RGB565; left out, the screen's background, `OneChoices.background`. */
+  readonly background?: number;
 }
 
 /**
  * The two sets ours carry in place of `ONE_CONTENT_FONT_SETS`, those `oneActivityFonts` adds to a donor: the
  * start up title in the bold 15 of the wide buttons, the only bold 15 every compile holds, lighter, and the
- * page count in the bold 11 of the fixed screens' count, in the activity title's colours. Both on black.
+ * page count in the bold 11 of the fixed screens' count, in the activity title's colours. Both on the screen's
+ * background, `OneChoices.background`, black unless a document states another.
  */
 export const ONE_ADDED_SETS: readonly OneAddedSet[] = [
-  { like: 11, weight: 'startTitleWeight', background: BLACK, drawnBy: 'a start up screen\'s title' },
-  { like: 6, inksOf: 3, background: BLACK, drawnBy: 'the page count of the activity menu, the working screens and the device pages' },
+  { like: 11, weight: 'startTitleWeight', drawnBy: 'a start up screen\'s title' },
+  { like: 6, inksOf: 3, drawnBy: 'the page count of the activity menu, the working screens and the device pages' },
 ];
 
 /** The codes every English compile of skin 54 hands out first, in its order: the space is the 30th. */
@@ -242,7 +244,9 @@ export function buildOneFontTable(choices: OneChoices, options: OneFontTableOpti
     const inks: LetterInks | undefined = one.inksOf === undefined ? undefined : own[one.inksOf]?.inks;
     if (one.inksOf !== undefined && inks === undefined) throw new FontTableError(`an added set takes the colours of set ${one.inksOf}, which the table does not hold`);
     return {
-      ...like, weight: one.weight === undefined ? like.weight : choices[one.weight], background: one.background,
+      ...like,
+      weight: one.weight === undefined ? like.weight : choices[one.weight],
+      background: one.background ?? colour565(choices.background),
       ...(inks === undefined ? {} : { inks }),
     };
   });

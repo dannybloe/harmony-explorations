@@ -163,7 +163,8 @@ export const ACTIVITY_ROW_FACE = 'One15';
  * labels on the activity, the device and, since `pictures.ts` draws the settings screens' buttons, the settings
  * boxes in `labelWeight`, lighter than their face's own, and every other text in its set's weight. Read off the
  * colour under the text, which on a box of ours is its fill, and on a circle behind a screen entry's text,
- * `circles`, RGB565, the circle's colour, so a word on a circle is lettered as a word on a box.
+ * `circles`, RGB565, the circle's colour, so a word on a circle is lettered as a word on a box; a box in a colour of its
+ * own, a row's or an entry's, is given among them too.
  */
 export function oneLabelWeight(choices: OneChoices, circles: readonly number[] = []): WeightFor {
   const fills = new Set([

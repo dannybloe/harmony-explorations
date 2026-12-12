@@ -74,6 +74,22 @@ export type {
   SavedDelaysCleared,
 } from './cleardelays.ts';
 
+// Setting a running Harmony One's clock to the computer's time and reading it back, through the write of one byte of
+// its data memory, on the units of `ONE_CLOCK_UNITS`.
+export {
+  ONE_CLOCK_UNITS,
+  OneClockRefusal,
+  OneClockStopped,
+  oneClockFields,
+  setOneClock,
+} from './oneclock.ts';
+export type {
+  OneClockResult,
+  OneClockSet,
+  OneClockSetter,
+  OneClockUnitLabel,
+} from './oneclock.ts';
+
 // A reset: the configuration checked first, then the firmware where one is given, the configuration written and the
 // saved delays cleared, in that order.
 export { resetRemote } from './reset.ts';
@@ -163,3 +179,5 @@ export type {
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
   SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState,
 } from './sync.ts';
+// What a sync found changed on a Harmony One's Options, `SyncOutcome.liveSettings`.
+export type { LiveSettingsReport } from './sync.ts';

@@ -29,6 +29,7 @@ import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 import { adoptRemote, readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
 import { bytesOfContent, heldBy } from '../../src/adoption.ts';
 import { profileFor } from '../../src/index.ts';
+import { ONE_ARCHITECTURE, oneDataMemoryAtStart } from '../../src/livesettings.ts';
 import { syncDocument, type SyncEvent, type SyncOutcome } from '../../src/write.ts';
 import { FakeClassicRemote, identityFor } from './fake-classic-remote.ts';
 import { failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
@@ -305,13 +306,19 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   // What the remote holds when it is synced, which a sync that sends nothing leaves as it is.
   const before = Uint8Array.from(flash);
 
+  // A Harmony One's data memory as it holds it right after it started on what it holds, as the pretend remote's is.
+  const firmware = scenario.remoteFirmware ?? on.firmware;
+  const memory = on.architecture === ONE_ARCHITECTURE
+    ? oneDataMemoryAtStart(parse(held), `${firmware >> 4}.${firmware & 0x0f}`)
+    : undefined;
   const remote = new FakeClassicRemote({
     architecture: on.architecture,
-    firmware: scenario.remoteFirmware ?? on.firmware,
+    firmware,
     flash,
     flashId: scenario.remoteFlash ?? on.flash,
     identity: identityFor(scenario.onCable ?? 1),
     skin: on.model.skin,
+    ...(memory === undefined ? {} : { ram: memory }),
   });
   // A Harmony Touch's document goes to the Touch's path, which asks the remote's enumeration first: a Touch's product
   // id and skin 99, so the keeper is what that path refuses.

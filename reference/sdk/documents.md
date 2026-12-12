@@ -189,6 +189,12 @@ interface RecipeDevice {
    * change of what a remote holds. Absent for a device that came from no entry. Version 2.
    */
   readonly copiedFrom?: RecipeCopiedFrom;
+  /**
+   * **The colour of the device's button**, written `#rrggbb`: its row on the device lists, drawn as a box in that colour
+   * where the remote draws every device's row in one colour. Absent is that one colour, the look's. Built on the Harmony
+   * One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 ```
 
@@ -271,6 +277,12 @@ interface RecipeActivity {
    * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
    */
   readonly attention?: readonly RecipeAttention[];
+  /**
+   * **The colour of the activity's button**, written `#rrggbb`: its row on the activity menu, drawn as a box in that
+   * colour where the remote draws every activity's row in one colour. Absent is that one colour, the look's. Built on
+   * the Harmony One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 ```
 
@@ -643,6 +655,15 @@ interface SyncOutcome {
    * that warns before writing finds it.
    */
   readonly battery?: BatteryJudgement;
+  /**
+   * **What a person changed on the remote's own Options**, read off it before anything was written, on the Harmony One,
+   * which keeps what a person sets there in its data memory until its next start: every setting the remote holds
+   * otherwise than its configuration started it at and the document states, `LiveSettingsReport`. On every outcome
+   * reached after the remote was opened and identified, in a dry run as in a commit, where a change was found or the
+   * settings could not be read; absent where nothing differs, before the remote was identified and on every other
+   * model.
+   */
+  readonly liveSettings?: LiveSettingsReport;
 }
 ```
 

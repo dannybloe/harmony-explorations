@@ -872,7 +872,7 @@ test('on both references a list of the definition\'s own that sends a command ta
   }
 });
 
-test('on both references a command taken away is offered by no key, listed as taken away, refused by the build in the check\'s words, kept through a refresh and given back by original', () => {
+test('on both references a command taken away is offered by no key, listed as taken away, built on the Harmony One and refused by the Touch\'s build in the check\'s words, kept through a refresh and given back by original', () => {
   const kpns = [['Harmony One', oneTest, 'd4'], ['Harmony Touch', touchTest, 'd5']] as const;
   for (const [model, make, id] of kpns) {
     const document = make();
@@ -938,23 +938,27 @@ test('on both references a command taken away is offered by no key, listed as ta
     );
     assert.deepEqual(coded.document.devices.find((one) => one.id === id)!.commands, { Info: { code } }, model);
 
-    // The build refuses it as not built, in the words the check lists it in; the control is the document before, which
+    // The Harmony One's build leaves it out, so the check lists nothing of it, `commandtakenaway.test.ts`; the
+    // Touch's refuses it as not built, in the words the check lists it in. The control is the document before, which
     // states no field its build does not read.
     const where = 'the device KPN\'s command Info, taken away';
+    const built = model === 'Harmony One';
     assert.deepEqual(unbuiltFields(document), [], model);
-    assert.deepEqual(unbuiltFields(gone).map((one) => one.where), [where], model);
-    assert.throws(
-      () => buildFromRecipe(gone, { builtAt: '2026-11-18T12:00:00' }),
-      notBuilt(`buildFromRecipe for ${where}`),
-      model,
-    );
+    assert.deepEqual(unbuiltFields(gone).map((one) => one.where), built ? [] : [where], model);
+    if (!built) {
+      assert.throws(
+        () => buildFromRecipe(gone, { builtAt: '2026-11-18T12:00:00' }),
+        notBuilt(`buildFromRecipe for ${where}`),
+        model,
+      );
+    }
     const listed = recipe
       .check(gone)
       .filter((one) => one.message.includes('taken away'))
       .map((one) => [one.code, one.place, one.message]);
     const words = `the document states ${where}, which the ${model}'s build does not read yet`;
     // Not built, at the command taken away and not at its device as a whole.
-    assert.deepEqual(listed, [['not-built', { kind: 'command', device: id, command: 'Info' }, words]], model);
+    assert.deepEqual(listed, built ? [] : [['not-built', { kind: 'command', device: id, command: 'Info' }, words]], model);
     assert.deepEqual(recipe.check(gone).filter((one) => one.code === 'unknown-command'), [], model);
 
     // Fetched again it stays taken away; fetched without it, the mark names nothing, which is said and listed.

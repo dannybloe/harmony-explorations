@@ -546,10 +546,12 @@ export function withOneActivityMenuRow(
   const pixels = Array.from({ length: raster.height }, (_, y) => Array.from({ length: raster.width }, (__, x) => raster.pixels[y * raster.width + x] as number));
   const behind = colourBehind(pixels, Array.from({ length: ACTIVITY_MENU_ROWS }, (_, k) =>
     [ROW_PICTURE[0], ROW_PICTURE[1] + SCREEN_ROW_PITCH * k, ...ACTIVITY_ROW_SIZE] as const));
+  // The row's box in the look's colour for every activity, or in the colour its document states, keeping the look's rim.
+  const box = options.colour === undefined ? choices.activityBox : { fill: options.colour, rim: choices.activityBox.rim };
   const ours = {
-    bg: activityRowBox(choices.activityBox, behind),
+    bg: activityRowBox(box, behind),
     icon: activityRowIcon(
-      choices.activityBox,
+      box,
       behind,
       activityIconOf(
         choices,

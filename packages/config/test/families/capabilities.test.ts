@@ -204,7 +204,7 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   // The Harmony One's 16 is its family's, the remote's own, where the model table holds Logitech's 15.
   'harmony-one': {
     architecture: 12, maxDevices: 16, family: { name: 'the Harmony One', kind: 'compiled' }, panel: 'colour',
-    screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE,
+    screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: ONE_SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [ONE_SAFE_MODE_PAGE],
   },
   'harmony-600': {

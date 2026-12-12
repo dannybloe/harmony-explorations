@@ -7,6 +7,7 @@ import { RECORD_SENDING_RANGES } from '../../shared/infrared.ts';
 import { inTheDocumentsLanguage } from '../../shared/language.ts';
 import { oneLanguages } from './words.ts';
 import { listedRefusals } from '../../shared/screenrefusals.ts';
+import { ComposeError } from '../../support/refusal.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -61,6 +62,10 @@ export const ONE: Family<OneChoices> = {
   // from the left key below the screen, as Logitech's favourites page on the One is, `composeOneDeviceScreen` and
   // `buildOneActivityScreens`.
   buildsSubscreens: true,
+  // A subscreen in a colour of its own where a document states one: its chrome fills the screen with the colour and
+  // its pads are our box smoothed against it, `withOneDevicePage` and `composeOneActivityScreen`'s subscreens; one
+  // stating none draws the screen above's background, as before.
+  buildsSubscreenColours: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
@@ -68,6 +73,9 @@ export const ONE: Family<OneChoices> = {
   // colour circle, drawn on the entry's pad by the look, `withScreenEntryLooks`, on device pages and working screens.
   buildsScreenIcons: true,
   buildsScreenCircles: true,
+  // A button in a colour of its own: an activity's row, `withOneActivityMenuRow`, a device's row, `withOneDeviceLook`,
+  // and a screen entry's box on a screen or a subscreen, `withScreenEntryLooks`; the settings screens keep their colour.
+  buildsButtonColours: true,
   // An activity's own icon: drawn on its menu row and its start up screen in place of its type's,
   // `activityIconOf`.
   buildsActivityIcons: true,
@@ -85,6 +93,12 @@ export const ONE: Family<OneChoices> = {
   // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,
+  // A command of a device's definition taken away: left out of its record, keys and page by the shared composer of a
+  // catalogue device, as a codeset without it is laid out.
+  buildsRemovedCommands: true,
+  // An activity's devices switched on, and put on their inputs, in the order the document states, as Logitech's
+  // compiles follow a stored power on order; the order they are switched off in stays All Off's.
+  buildsPowerOrder: true,
   // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: ONE_TIMING,
   // As many devices as the firmware's infrared queue tells apart, one more than Logitech's software allowed.
@@ -109,6 +123,10 @@ export const ONE: Family<OneChoices> = {
   // The row draws the name as the activity's screens draw it, cut short where they cut it.
   composeActivityRow: (c, label, set, menu, marker, options) => {
     const drawn = oneActivityRowName(label, options.drawnName);
+    // A row in a colour of its own is drawn in our pictures, which take the activity's type.
+    if (options.type === undefined && options.colour !== undefined) {
+      throw new ComposeError('a row in a colour of its own is drawn in our pictures, which take the activity\'s type');
+    }
     return options.type === undefined
       ? composeOneActivityRow(c, drawn, set, menu, marker, options)
       : withOneActivityMenuRow(c, drawn, set, menu, marker, options);

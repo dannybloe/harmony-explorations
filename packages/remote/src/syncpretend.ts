@@ -62,8 +62,11 @@ import {
 } from './read.ts';
 import {
   ONE_ARCHITECTURE,
+  ONE_LIVE_ADDRESSES,
   oneDataMemoryAtStart,
+  readOneLiveSettings,
   type LiveSettingsReader,
+  type OneSettingsChanged,
 } from './livesettings.ts';
 import {
   ADOPTABLE_MODELS,
@@ -93,6 +96,7 @@ import {
   identityOf,
   type BatteryRead,
   type ConfigWriteStep,
+  type LiveSettingsRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
 import {
@@ -136,6 +140,7 @@ import {
   deliverDocuments,
   intoFile,
   intoFlash,
+  liveSettingsReport,
   reporterOf,
   said,
   savedDelaysReport,
@@ -186,6 +191,14 @@ interface PretendState {
   touch: PretendTouchHeld | undefined;
   /** What it hears when it learns, `PretendOptions.heard`. */
   readonly heard: PretendHeard | undefined;
+  /** What a person changed on a Harmony One's Options since it started, until a committed write restarts it. */
+  changed: OneSettingsChanged | undefined;
+  /**
+   * **The configuration it last started on**, which its data memory was seeded from: what it held when it was made, and
+   * what a committed write left once it restarted. A write that stops part way leaves the remote running the
+   * configuration it started on, whatever its flash holds by then.
+   */
+  running: Uint8Array | undefined;
 }
 
 /** What a pretend Harmony Touch holds, `PretendState.touch`, in the shapes an adoption record holds them in. */
@@ -298,6 +311,8 @@ export function pretendRemote(options: PretendOptions): PretendRemote {
     heldSources: options.heldSources,
     touch: undefined,
     heard: options.heard,
+    changed: options.changedOnRemote,
+    running: region === undefined ? undefined : Uint8Array.from(region),
   };
   const remote: PretendRemote = { kind: 'pretend', model: options.model, holds: () => state.holds };
   PRETEND.set(remote, state);
@@ -708,6 +723,41 @@ export function adoptPretendTouch(remote: PretendRemote): TouchAdoptionResult {
 }
 
 /**
+ * **What a person changed on a pretend Harmony One, read as the real write reads it**, `ConfigWrite.onLiveSettings`:
+ * `readOneLiveSettings` over the configuration it holds and its data memory as it started on it, with what a person
+ * changed since, `PretendOptions.changedOnRemote`; the reason instead on a build whose addresses were not read, in the
+ * words the real write gives; nothing where it runs no configuration of its own, as the real write hands nothing over
+ * for a backup that holds none.
+ */
+async function pretendLiveSettings(state: PretendState, firmware: string): Promise<LiveSettingsRead | undefined> {
+
+  // Running no configuration of its own, it has no Options a person could have changed.
+  if (state.running === undefined) return undefined;
+
+  if (ONE_LIVE_ADDRESSES[firmware] === undefined) return { notRead: `where firmware ${firmware} keeps its settings is not read` };
+
+  try {
+
+    const held = parse(state.running);
+    // Defined: the build's addresses were found just above, and that table is all the function asks.
+    const memory = oneDataMemoryAtStart(held, firmware, state.changed)!;
+    const reader: LiveSettingsReader = {
+      getVersion: async () => encodeVersionBlock({ architecture: ONE_ARCHITECTURE, skin: state.skin, firmware: state.firmware }),
+      readRam: async (dataAddress) => memory(dataAddress),
+    };
+
+    return {
+      live: await readOneLiveSettings(reader, held),
+      held,
+    };
+
+  } catch (error) {
+    return { notRead: said(error) };
+  }
+
+}
+
+/**
  * The pretend remote's write into flash, in `writeConfiguration`'s steps and order: asked which unit it is, every block
  * that differs read and compared, nothing to write where none differs, a dry run ended there, a stop honoured there and
  * nowhere later, then the blocks erased and written one by one, the whole read back and the restart. **The blocks are
@@ -722,6 +772,7 @@ function pretendFlashWrite(
   name: string,
   onSavedDelays: (read: SavedDelaysRead) => void,
   onBattery: (read: BatteryRead) => void,
+  onLiveSettings: (read: LiveSettingsRead) => void,
   through?: PretendThroughRecord,
 ): FlashWrite {
   return async (onStep) => {
@@ -765,6 +816,10 @@ function pretendFlashWrite(
         firmware,
       });
     }
+    // What a person changed on a Harmony One, read where the real write reads it: once its battery is read, over the
+    // configuration it holds, on a build whose addresses were read, and the reason instead where it cannot be.
+    const live = architecture === ONE_ARCHITECTURE ? await pretendLiveSettings(state, firmware) : undefined;
+    if (live !== undefined) onLiveSettings(live);
     // Every model a document is synced into flash for has a write target, `CONFIG_WRITE_MODELS`; the refusal is
     // `writeConfiguration`'s own for an architecture with none.
     const blockSize = ERASE_BLOCK_SIZE[state.architecture ?? -1];
@@ -826,6 +881,9 @@ function pretendFlashWrite(
     onStep({ step: 'restarting' });
     await pause(state);
     if (failIn === 'restart') throw new Error(PRETEND_FAILS.restart);
+    // Restarted on the new configuration, whose start puts back what a person changed on a Harmony One's Options.
+    state.changed = undefined;
+    state.running = Uint8Array.from(region);
     // Restarted on the new configuration, whose restore reads back what its devices were saved under and sweeps the
     // rest, as the remote's own store does at that start; a configuration with no restore sweeps nothing, as the empty
     // one does on a remote, so the store stays as it was.
@@ -1189,6 +1247,9 @@ export async function syncPretend(
     const onBattery = (read: BatteryRead): void => {
       r.battery(batteryReport(read, built.bytes));
     };
+    const onLiveSettings = (read: LiveSettingsRead): void => {
+      r.liveSettings(liveSettingsReport(read, built.bytes, document));
+    };
 
     // Once a write has begun the record states its moment, and once the new configuration is whole it states what the
     // pretend remote then holds, read as a read of the remote reads the region.
@@ -1204,6 +1265,7 @@ export async function syncPretend(
       remote.model.name,
       onSavedDelays,
       onBattery,
+      onLiveSettings,
       through,
     ), onWhole, onBegun);
   }
@@ -1300,12 +1362,12 @@ export function pretendReader(remote: PretendRemote): PretendRead {
     // settings, `readOneLiveSettings`, tried with nothing attached. No other model's data memory is pretended.
     readRam: async (dataAddress) => {
       await pause(state);
-      if (state.architecture !== ONE_ARCHITECTURE || state.region === undefined) {
-        throw new Error(`a pretend ${remote.model.name} holding ${state.region === undefined ? 'nothing' : 'a configuration'} keeps no data memory to read`);
+      if (state.architecture !== ONE_ARCHITECTURE || state.running === undefined) {
+        throw new Error(`a pretend ${remote.model.name} holding ${state.running === undefined ? 'nothing' : 'a configuration'} keeps no data memory to read`);
       }
       // The build as its version block states it, read back the way a read of the remote reads it.
       const { firmware } = readVersion(encodeVersionBlock({ architecture: ONE_ARCHITECTURE, skin: state.skin, firmware: state.firmware }));
-      const memory = oneDataMemoryAtStart(parse(state.region), firmware);
+      const memory = oneDataMemoryAtStart(parse(state.running), firmware, state.changed);
       if (memory === undefined) throw new Error(`a pretend Harmony One on firmware ${firmware} keeps no data memory to read`);
       return memory(dataAddress);
     },

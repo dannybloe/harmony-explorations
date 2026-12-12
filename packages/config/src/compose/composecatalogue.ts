@@ -36,7 +36,7 @@
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueCommand, CatalogueDevice, CatalogueSource } from '../catalogue/catalogue.ts';
-import type { DeviceDriving, DeviceInputs, DeviceState, DeviceTiming } from '../catalogue/driving.ts';
+import type { DeviceDriving, DeviceInputs, DeviceState, DeviceTiming, DriveStep } from '../catalogue/driving.ts';
 import { type Container, parse } from '../container/gspm.ts';
 import type { DelayDefaults } from '../families/family.ts';
 import { choicesOf, familyOf, sendsOf } from '../families/registry.ts';
@@ -137,6 +137,15 @@ export interface CatalogueDeviceRequest {
    * as from the catalogue's alone, a device with no power among them.
    */
   readonly stated?: StatedDriving;
+  /**
+   * **The commands of the definition a person took away**, by the catalogue's name, the document's
+   * `RecipeCommand.removed`: no record, no key and no page entry carries one. The layout is worked out over every
+   * command and each taken away dropped after, `carriedLayout`, so a key that would have sent one is left unbound and
+   * the next entry takes its place on the page, as the family's maps answer a device's default map, `resolveMaps`. A
+   * name the codeset does not hold is refused, as is a power, input or state step that still sends one, since that
+   * step would send a command the person took away.
+   */
+  readonly removed?: readonly string[];
 }
 
 /**
@@ -503,6 +512,81 @@ function catalogueCodes(
 }
 
 /**
+ * **A device's codes without the commands a person took away**, `CatalogueDeviceRequest.removed`: their names gone from
+ * `byName`, which every later step of a composition names and sends by, so no record, key or page entry is made for
+ * one. The layout is not worked out from these: it is worked out over the codeset's every name and what is not carried
+ * dropped after, `carriedLayout`, so a key whose command is taken away is left unbound, since the person who took it
+ * away wants that key to send nothing, not the next command its key table prefers. The press count stays judged over
+ * the whole codeset, as `catalogueCodes` judges it, since taking one command away changes how none of the others is
+ * sent.
+ *
+ * Refused, naming `where`: a name the codeset does not hold, since a mark naming no command takes nothing away; and a
+ * step of the device's power, inputs, states or channel tuning, the person's over the definition's, that still sends
+ * one, since that step would send a command the person took away. The toolkit's check lists both before a build.
+ */
+function withoutTakenAway(
+  codes: CatalogueCodes,
+  removed: readonly string[] | undefined,
+  where: string,
+): CatalogueCodes {
+
+  if (removed === undefined || removed.length === 0) return codes;
+
+  for (const name of removed) {
+    if (!codes.byName.has(name)) throw new ComposeError(`${where} has no command called ${name} to take away`);
+  }
+
+  const gone = new Set(removed);
+  const sent = drivingListsSending(codes.driving, gone);
+  if (sent !== undefined) {
+    throw new ComposeError(`${where} sends ${sent.command} in its ${sent.list}, and ${sent.command} is taken away`);
+  }
+
+  const byName = new Map([...codes.byName].filter((entry) => !gone.has(entry[0])));
+
+  return {
+    ...codes,
+    byName,
+  };
+
+}
+
+/**
+ * The first list of a device's driving that sends one of `commands`, with the list named as the toolkit names it, or
+ * undefined where none does: the power's on, off, toggle and reset, the channel tuning's four, the inputs' next,
+ * previous, start and finish and each input's own steps, and each state's ways to its values and its own four lists.
+ */
+function drivingListsSending(
+  driving: DeviceDriving,
+  commands: ReadonlySet<string>,
+): { readonly list: string; readonly command: string } | undefined {
+
+  const { power, channelTuning, inputs, states } = driving;
+  const lists: [string, readonly DriveStep[] | undefined][] = [
+    ...(['on', 'off', 'toggle', 'onReset'] as const).map((one): [string, readonly DriveStep[] | undefined] => [`power ${one}`, power?.[one]]),
+    ...(['start', 'finish', 'greaterTen', 'greaterHundred'] as const)
+      .map((one): [string, readonly DriveStep[] | undefined] => [`channel tuning ${one}`, channelTuning?.[one]]),
+    ...(['next', 'previous', 'start', 'finish'] as const)
+      .map((one): [string, readonly DriveStep[] | undefined] => [`inputs ${one}`, inputs?.[one]]),
+    ...(inputs?.list ?? []).map((one): [string, readonly DriveStep[] | undefined] => [`input ${one.name}`, one.commands]),
+    ...[...(states ?? new Map<string, DeviceState>())].flatMap(([name, state]): [string, readonly DriveStep[] | undefined][] => [
+      ...(['next', 'previous', 'start', 'finish'] as const)
+        .map((one): [string, readonly DriveStep[] | undefined] => [`state ${name} ${one}`, state[one]]),
+      ...state.values.flatMap((value) => (value.select ?? [])
+        .map((way): [string, readonly DriveStep[] | undefined] => [`state ${name} ${value.name}`, way.steps])),
+    ]),
+  ];
+
+  for (const [list, steps] of lists) {
+    const step = (steps ?? []).find((one) => (one.kind === 'send' || one.kind === 'hold') && commands.has(one.command));
+    if (step !== undefined && 'command' in step) return { list, command: step.command };
+  }
+
+  return undefined;
+
+}
+
+/**
  * The commands a person tuned that the codeset does not hold, or whose code does not compose, refused in the words a
  * composition refuses them with: a tuning of a command the device is not given would be a value no record carries.
  */
@@ -724,19 +808,24 @@ export function catalogueScreenCommands(
     readonly model: string;
     readonly learned?: Readonly<Record<string, ComposeLearned>>;
     readonly stated?: StatedDriving;
+    /** The commands a person took away, which leave their keys unbound, `CatalogueDeviceRequest.removed`. */
+    readonly removed?: readonly string[];
   },
   hardKeys: readonly HardKey[],
 ): string[] {
 
-  const { byName, composable } = catalogueCodes(
+  const codes = catalogueCodes(
     archive,
     device.manufacturer,
     device.model,
     device.learned,
     device.stated,
   );
+  const { byName, composable } = codes;
+  // Laid out over every name and what the person took away then dropped, as the composer lays the device out.
+  const removed = new Set(device.removed);
   const wanted = [...byName]
-    .filter((entry) => composable(entry[1]))
+    .filter((entry) => composable(entry[1]) && !removed.has(entry[0]))
     .map((entry) => entry[0]);
 
   return wholeDeviceScreen(deviceModeLayout([...byName.keys()], hardKeys), wanted);
@@ -765,8 +854,10 @@ export function catalogueScreenNames(
   }
 
   const byName = codesByName(archive.commands(entry.codeset), device.learned);
+  // Laid out over every name, and what the person took away then dropped from the screen, as the composer drops it.
+  const removed = new Set(device.removed);
 
-  return deviceModeLayout([...byName.keys()], hardKeys).screen;
+  return deviceModeLayout([...byName.keys()], hardKeys).screen.filter((name) => !removed.has(name));
 
 }
 
@@ -793,7 +884,11 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   if (!full && request.screen !== undefined) {
     throw new ComposeError('a screen is stated for a whole device, whose commands are every one the catalogue holds');
   }
-  const codes = catalogueCodes(archive, manufacturer, model, request.learned, request.stated);
+  // The commands the person took away are gone from the codes before anything reads them, so no record, key or entry
+  // is made for them; the layout alone is worked out over the codeset's every name, below, so a key that would have
+  // sent one is left unbound rather than given the next command its key table prefers.
+  const everyCode = catalogueCodes(archive, manufacturer, model, request.learned, request.stated);
+  const codes = withoutTakenAway(everyCode, request.removed, `${manufacturer} ${model}`);
   const { entry, available, byName, driving, composable } = codes;
   // A person's tuning of a command, on every record built from it, by the catalogue's name of the command; a
   // command named that the device does not have or cannot send is refused before anything is decided.
@@ -807,7 +902,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   // differently per family; a configuration no family serves has no table to lay a whole device out by.
   const hardKeys = full ? familyOf(c)?.deviceModeKeys : undefined;
   if (full && hardKeys === undefined) throw new ComposeError(`no family states which command a key takes on arch ${c.architecture}`);
-  const layout = hardKeys === undefined ? undefined : deviceModeLayout([...byName.keys()], hardKeys);
+  const layout = hardKeys === undefined ? undefined : deviceModeLayout([...everyCode.byName.keys()], hardKeys);
   const leftOut = full ? [...byName].filter(([, keycode]) => !composable(keycode)).map(([name]) => name) : [];
   const wanted = full
     ? [...byName].filter(([, keycode]) => composable(keycode)).map(([name]) => name)

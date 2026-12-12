@@ -34,6 +34,7 @@ import {
 import {
   writeConfiguration,
   type BatteryRead,
+  type LiveSettingsRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
 import {
@@ -64,6 +65,7 @@ import {
   fileWritten,
   intoFile,
   intoFlash,
+  liveSettingsReport,
   reporterOf,
   said,
   savedDelaysReport,
@@ -160,6 +162,9 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
     },
     onBattery: (read: BatteryRead): void => {
       r.battery(batteryReport(read, built.bytes));
+    },
+    onLiveSettings: (read: LiveSettingsRead): void => {
+      r.liveSettings(liveSettingsReport(read, built.bytes, document));
     },
   } as const;
 

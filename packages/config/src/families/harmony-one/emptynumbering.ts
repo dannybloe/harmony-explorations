@@ -48,7 +48,7 @@ import {
 import {
   type ClockHours, type OneFixedScreensSpec, oneFixedHitPages, oneFixedScreenNames, oneFixedScreenTemplates,
 } from './fixedscreens.ts';
-import { DISPLAY_TEST_CODE, STATUS_CODES, ONE_STATUS_TEMPLATES, type OneStatusScreensSpec } from './statusscreens.ts';
+import { DISPLAY_TEST_CODE, STATUS_CODES, oneStatusTemplates, type OneStatusScreensSpec } from './statusscreens.ts';
 import { type OneHelpScreensSpec, helpScreens } from './helpscreens.ts';
 import { type OneActivityMenuSpec, activityMenuScreen } from './activitymenu.ts';
 import {
@@ -260,7 +260,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   const screens = {
     firmware: walks.firmware.map((walk, mode) => screen(walk, `firmware:${ONE_FIRMWARE_SCREENS[mode] as string}`, oneFirmwarePicturePlaces(mode))),
     fixed: fixedTemplates.map((one, k) => template('fixed', k, `fixed:${one.name}`, one)),
-    status: ONE_STATUS_TEMPLATES.map((one, k) => template('status', k, `status:${STATUS_CODES.filter((code) => code !== DISPLAY_TEST_CODE)[k] as number}`, one)),
+    status: oneStatusTemplates().map((one, k) => template('status', k, `status:${STATUS_CODES.filter((code) => code !== DISPLAY_TEST_CODE)[k] as number}`, one)),
     help: helpScreens([]).map((one, k) => template('help', k, k === 0 ? 'help:attempt' : 'help:after', one)),
     'activity menu': [template('activity menu', 0, 'activity menu', activityMenuScreen([]))],
     'device lists': EMPTY_DEVICE_LISTS.map((shape, k) => template('device lists', k, k === 0 ? 'idle device list' : 'device list', deviceListScreen(shape))),

@@ -57,6 +57,7 @@ import { activityPadBehind } from './activityscreen.ts';
 import type { OneChoices } from './choices.ts';
 import { ONE_PAD_HEIGHT, ONE_PAD_WIDTH } from './labels.ts';
 import { DEVICE_PAGE_SLOTS } from './menus.ts';
+import { pageOwnColour } from './devicelook.ts';
 
 /** Samples per pixel side when a pixel's coverage by the circle is measured. */
 const SAMPLES = 4;
@@ -137,12 +138,16 @@ interface Pad {
   select?: number;
   /** The font its texts are drawn in. */
   font?: number;
+  /** The colour its page fills the screen with where it is a subscreen's own, RGB565, `pageOwnColour`. */
+  behind?: number;
   label: string;
   texts: PadText[];
   /** What it shows and what stands behind it, its defaults filled in. */
   entry: ScreenEntryLook;
   /** Whether the document states the circle, so one too small for its text is kept rather than left out. */
   circleStated: boolean;
+  /** The box's own colour as the document states it, `RecipeScreenCommand.colour`, `#rrggbb`; absent is its kind's. */
+  box?: string;
 }
 
 /**
@@ -226,6 +231,7 @@ function padsOf(c: Container, choices: OneChoices, stated: ScreenEntriesStated |
 
     for (const page of records[mode]?.pages ?? []) {
       const instructions = pageInstructions(c, page.program);
+      const behind = pageOwnColour(c, page.program);
 
       for (const [x, y] of DEVICE_PAGE_SLOTS) {
         const draw = instructions.find((one) => one.opcode === SCREEN_DRAW_IMAGE && one.operands[0] === x && one.operands[1] === y);
@@ -270,10 +276,12 @@ function padsOf(c: Container, choices: OneChoices, stated: ScreenEntriesStated |
           look: owner.look,
           ...(select === undefined ? {} : { select: select.start }),
           ...(font === undefined ? {} : { font }),
+          ...(behind === undefined ? {} : { behind }),
           label,
           texts,
           entry,
           circleStated: own?.circle !== undefined && own.circle !== false,
+          ...(own?.colour === undefined ? {} : { box: own.colour }),
         });
         index += 1;
       }
@@ -343,7 +351,8 @@ export function withScreenEntryLooks(
 ): ScreenEntryLooksDrawn {
 
   const pads = padsOf(c, choices, stated);
-  const plain = pads.every((pad) => pad.entry.circle === undefined && typeof pad.entry.shows === 'object' && 'text' in pad.entry.shows);
+  const plain = pads.every((pad) => pad.entry.circle === undefined && pad.box === undefined
+    && typeof pad.entry.shows === 'object' && 'text' in pad.entry.shows);
 
   if (plain) return { container: c, faces: [...faces], darkCopies: [], circleColours: [] };
 
@@ -378,7 +387,9 @@ export function withScreenEntryLooks(
     }
 
     const light = lightOf(pad);
-    const ink = circle === undefined ? light : (inkOn(circle.hex, [hexOf(light), hexOf(darkInk)]) === hexOf(darkInk) ? darkInk : light);
+    // The ink is chosen against what the text or the icon stands on: the circle, or a box in a colour of its own.
+    const ground = circle?.hex ?? pad.box;
+    const ink = ground === undefined ? light : (inkOn(ground, [hexOf(light), hexOf(darkInk)]) === hexOf(darkInk) ? darkInk : light);
     const icon = typeof shows === 'object' && 'icon' in shows ? { name: shows.icon, ink } : undefined;
 
     return {
@@ -386,7 +397,7 @@ export function withScreenEntryLooks(
       ...(circle === undefined ? {} : { circle }),
       ...(icon === undefined ? {} : { icon }),
       cut: !text,
-      dark: text && circle !== undefined && ink === darkInk && pad.select !== undefined && pad.font !== undefined,
+      dark: text && ground !== undefined && ink === darkInk && pad.select !== undefined && pad.font !== undefined,
     };
   });
 
@@ -407,9 +418,12 @@ export function withScreenEntryLooks(
 
   // 2. The pictures, in the bank, each once.
   const pictureOf = (one: Drawn): Uint8Array | undefined => {
-    if (one.circle === undefined && one.icon === undefined) return undefined;
-    const behind = activityPadBehind(current);
-    let rows = activityBoxRows(ONE_PAD_WIDTH, ONE_PAD_HEIGHT, one.pad.look === 'activity' ? choices.activityBox : choices.deviceBox, behind);
+    if (one.circle === undefined && one.icon === undefined && one.pad.box === undefined) return undefined;
+    const behind = one.pad.behind ?? activityPadBehind(current);
+    const kind = one.pad.look === 'activity' ? choices.activityBox : choices.deviceBox;
+    // A box in a colour of its own keeps its kind's rim, so it reads as the same kind of button.
+    const look = one.pad.box === undefined ? kind : { fill: one.pad.box, rim: kind.rim };
+    let rows = activityBoxRows(ONE_PAD_WIDTH, ONE_PAD_HEIGHT, look, behind);
     if (one.circle !== undefined) rows = colourButtonRows(rows, one.circle.hex, one.circle.diameter, outline);
     if (one.icon !== undefined) {
       const grid = one.circle === undefined ? choices.entryIconGrid.onBox : choices.entryIconGrid.onCircle;
@@ -463,9 +477,11 @@ export function withScreenEntryLooks(
     if (landed === 0) break;
   }
 
+  // The colours a text stands on that are not a kind's box, which the blending letters as a box's label: a circle's,
+  // or a box's of its own where no circle stands on it.
   const circleColours = [...new Set(drawn
-    .filter((one) => one.circle !== undefined && !one.cut)
-    .map((one) => rgbTo565(...(channels(one.circle!.hex) as [number, number, number]))))];
+    .flatMap((one) => (one.cut ? [] : one.circle !== undefined ? [one.circle.hex] : one.pad.box !== undefined ? [one.pad.box] : []))
+    .map((hex) => rgbTo565(...(channels(hex) as [number, number, number]))))];
 
   return { container: current, faces: allFaces, darkCopies, circleColours };
 

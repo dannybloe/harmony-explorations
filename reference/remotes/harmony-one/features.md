@@ -151,6 +151,12 @@ Assistant's variable, which the cable reads on this model while the remote runs,
 level sent read over the cable as set, and the clock reads over the cable as running,
 [behaviour.md](behaviour.md#the-clock).
 
+**A sync reads them before it writes** and reports each a person changed since the start that the document states
+otherwise, `SyncOutcome.liveSettings`: the sounds against the gate the start sets, the level only where the start sends
+one, and the Assistant's switch where the configuration has one. Writing the document puts back the sounds and a stated
+level, since the start sets both at every start; what it does to the Assistant's switch turns on whether the restart
+after a write is warm or cold. Not yet seen on a remote.
+
 ## Learning
 
 "IR Learning Yes (Up to 200 Khz)", in Logitech's manual. **Its 3.4 build learns as the Harmony 650's 0.2

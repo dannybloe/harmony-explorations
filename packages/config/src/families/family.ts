@@ -445,6 +445,10 @@ export interface ScreenEntriesStated {
   readonly activities: ReadonlyMap<string, readonly (RecipeScreenCommand | undefined)[]>;
   readonly deviceSubscreens?: ReadonlyMap<string, readonly (readonly (RecipeScreenCommand | undefined)[])[]>;
   readonly activitySubscreens?: ReadonlyMap<string, readonly (readonly (RecipeScreenCommand | undefined)[])[]>;
+  /** Per device by its name, the colour of its row where the setup states one, `RecipeDevice.colour`. */
+  readonly deviceColours?: ReadonlyMap<string, string>;
+  /** Per activity by its name, the colour of its row where the setup states one, `RecipeActivity.colour`. */
+  readonly activityColours?: ReadonlyMap<string, string>;
 }
 
 export interface Family<Choices extends CommonChoices = CommonChoices> {
@@ -533,10 +537,11 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly buildsSubscreens?: true;
   /**
    * **Whether the family's build draws a subscreen in a colour of its own**, `RecipeSubscreen.colour` where a document
-   * states one and a shade of the screen above where it does not. True on the Harmony 600, 650 and 700's family, whose
-   * screens draw a flat background per look; absent on the Harmony One's, whose screens all draw one black fill under
-   * the pad, and then a document stating a subscreen's colour is refused as not built, `VERSION_TWO`. The question is
-   * the registry's, `buildsSubscreenColours`.
+   * states one. True on the Harmony 600, 650 and 700's family, whose screens draw a flat background per look and a
+   * subscreen stating none a shade of the screen above; and on the Harmony One's, whose subscreen fills the screen with
+   * the colour and draws its pads on it, and stating none draws the background of the screen above. Absent elsewhere,
+   * and then a document stating a subscreen's colour is refused as not built, `VERSION_TWO`. The question is the
+   * registry's, `buildsSubscreenColours`.
    */
   readonly buildsSubscreenColours?: true;
   /**
@@ -571,6 +576,15 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's, `buildsScreenCircles`.
    */
   readonly buildsScreenCircles?: true;
+  /**
+   * **Whether the family's build from a recipe draws a button in a colour of its own**, version 2's
+   * `RecipeActivity.colour` for an activity's row on the activity menu, `RecipeDevice.colour` for a device's row on the
+   * device lists, and `RecipeScreenCommand.colour` for an entry's box on a screen or a subscreen. True on the Harmony
+   * One's, whose rows and pads are boxes of ours a draw names each, so one draw is pointed at a box of its colour;
+   * absent where the build does not, the Harmony 600, 650 and 700's, whose entries are labels on one background picture, and then every route
+   * refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's, `buildsButtonColours`.
+   */
+  readonly buildsButtonColours?: true;
   /**
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
@@ -644,6 +658,34 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * question is the registry's, `buildsAlwaysSentInput`.
    */
   readonly buildsAlwaysSentInput?: true;
+  /**
+   * **Whether the family's build from a recipe leaves out a command of a device's definition the document takes away**,
+   * version 2's `RecipeCommand.removed`: its record and its page entry go, and every key that would have sent it is left
+   * unbound, in device mode and in every activity whose key reached it through the device, rather than given the next
+   * command its key table prefers; a key the document maps keeps what it maps. The family's maps answer a device's
+   * default map the same way, `resolveMaps`. True on the Harmony One's and the Harmony 600, 650 and 700's, whose
+   * builds compose a recipe's devices through the shared composer of a catalogue device,
+   * `CatalogueDeviceRequest.removed`; a device the donor configuration already holds is refused as not built. Absent
+   * where the build does not, and then every route refuses a document taking one away as not built, `VERSION_TWO`. The
+   * question is the registry's, `buildsRemovedCommands`.
+   */
+  readonly buildsRemovedCommands?: true;
+  /**
+   * **Whether the family's build switches an activity's devices on in the order the document states**, version 2's
+   * `RecipeActivity.powerOrder`: the start's writes of 1 to the devices' power, and then their inputs, in that order,
+   * where without one they follow the order the activity lists its devices. Logitech's compiles of a Harmony One and a
+   * Harmony 650 switch an activity's devices on in the stored power on order of its roles and write the inputs in the
+   * order the devices are switched on, `reference/logitech/service.md`, "A compile does not always switch an activity's
+   * devices on in the stored power on order", and `activityStartTargets`; what follows the start, the activity's own
+   * device list and its Help, reads the order off the start. True on the Harmony One's and the Harmony 600, 650 and
+   * 700's, whose builds compose a recipe's activities through the shared activity composer; an activity the donor
+   * configuration already holds is refused. **The order devices are switched off in is not changed by it**: on these
+   * remotes All Off is one list for the whole remote, and an activity's start switches the devices it does not use off
+   * in that list's order, and no compile read shows a stored power off order changing either. Absent where the build
+   * does not, and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the
+   * registry's, `buildsPowerOrder`.
+   */
+  readonly buildsPowerOrder?: true;
   /**
    * **Whether the family's build switches an activity's devices in the order the document lists its devices**, rather
    * than in the order the activity lists them: the Harmony 300 and 350's, whose activity composer switches them in the

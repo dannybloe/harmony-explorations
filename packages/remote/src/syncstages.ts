@@ -44,12 +44,17 @@ import {
   type ConfigWriteResult,
   type BatteryRead,
   type ConfigWriteStep,
+  type LiveSettingsRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
 import {
   judgeBattery,
   type BatteryJudgement,
 } from './battery.ts';
+import {
+  liveSettingsAgainst,
+  liveSettingsWords,
+} from './livechanges.ts';
 import {
   RUN_STOPPED,
   SYNC_LINES,
@@ -61,6 +66,7 @@ import {
 } from './touchsync.ts';
 
 import type {
+  LiveSettingsReport,
   SavedDelaysReport,
   SyncAttention,
   SyncEvent,
@@ -165,6 +171,8 @@ export interface Reporter {
   readonly savedDelays: (report: SavedDelaysReport) => void;
   /** The battery judged, `SyncOutcome.battery`, on every outcome after it was read, as the saved delays are. */
   readonly battery: (judgement: BatteryJudgement) => void;
+  /** What a person changed on a Harmony One, `SyncOutcome.liveSettings`, on every outcome after it found something. */
+  readonly liveSettings: (report: LiveSettingsReport) => void;
 }
 
 /**
@@ -200,6 +208,8 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
   let saved: SavedDelaysReport | undefined;
   // The battery judged, attached the same way.
   let judged: BatteryJudgement | undefined;
+  // What a person changed on a Harmony One, attached the same way.
+  let changed: LiveSettingsReport | undefined;
   const end = (given: SyncOutcome): SyncOutcome => {
     const withLeft: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
     const withCut: SyncOutcome = cut.length === 0 ? withLeft : {
@@ -208,7 +218,8 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
     };
     const withRecord: SyncOutcome = kept === undefined ? withCut : { ...withCut, record: kept };
     const withSaved: SyncOutcome = saved === undefined ? withRecord : { ...withRecord, savedDelays: saved };
-    const outcome: SyncOutcome = judged === undefined ? withSaved : { ...withSaved, battery: judged };
+    const withJudged: SyncOutcome = judged === undefined ? withSaved : { ...withSaved, battery: judged };
+    const outcome: SyncOutcome = changed === undefined ? withJudged : { ...withJudged, liveSettings: changed };
     say(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}, the remote ${outcome.remote}`
       + `${outcome.state === undefined ? '' : `, ${outcome.state}`}${outcome.message === undefined ? '' : `: ${outcome.message}`}`);
     emit({ kind: 'outcome', outcome });
@@ -270,7 +281,41 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
       say(`battery ${judgement.millivolts} mV, ${judgement.state}${low}${cut}`);
 
     },
+    liveSettings: (report) => {
+
+      // On the outcome only where it has something to say: a change found, or why nothing was read.
+      if ('notRead' in report || report.found.length > 0) changed = report;
+
+      const what = 'notRead' in report ? `not read, ${report.notRead}` : report.message ?? 'nothing that differs from the document';
+      say(`changed on the remote: ${what}`);
+
+    },
   };
+}
+
+/**
+ * **What a person changed on a Harmony One, held against the configuration about to be written**,
+ * `SyncOutcome.liveSettings`: the settings read set against what the configuration the remote holds started each at
+ * and what the document states, `liveSettingsAgainst`, and the sentence that says the same for a person.
+ */
+export function liveSettingsReport(
+  read: LiveSettingsRead,
+  bytes: Uint8Array,
+  document: Recipe,
+): LiveSettingsReport {
+
+  if ('notRead' in read) return { notRead: read.notRead };
+
+  const found = liveSettingsAgainst(
+    read.live,
+    read.held,
+    document,
+    parse(bytes),
+  );
+  const message = liveSettingsWords(found);
+
+  return message === undefined ? { found } : { found, message };
+
 }
 
 /**

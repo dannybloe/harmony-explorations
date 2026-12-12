@@ -1298,6 +1298,29 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
+  // An activity's row, a device's row and the first command entry of the activity's screen, each in a colour of its
+  // own, stated directly in the document: the toolkit's changes take no button colour yet.
+  'each-activity-and-device-row-shows-a-background-colour-of-its-own': {
+    state(base) {
+
+      const first = firstActivity(base);
+      const device = devicesOf(first)[0];
+
+      const activities = base.activities.map((one) => (one.id !== first.id ? one : {
+        ...one,
+        colour: '#7a2e8a',
+        ...(one.screen === undefined ? {} : {
+          screen: one.screen.map((item, k) => (k === 0 && 'device' in item ? { ...item, colour: '#d9a400' } : item)),
+        }),
+      }));
+
+      const devices = base.devices.map((one) => (one.id !== device ? one : { ...one, colour: '#a0522d' }));
+
+      return { ...base, activities, devices };
+
+    },
+  },
+
   // The first activity's devices switched in the reverse of their order.
   'devices-switch-on-and-off-in-the-configured-order': {
     state(base) {
@@ -1769,6 +1792,6 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
     'a step names its device the same way inside the activity and outside it, so the bytes tell the two apart only by the device; the tests of sequences and steps on the Harmony One and the Harmony 650 hold it',
-  'each-activity-and-device-row-shows-a-background-colour-of-its-own':
-    'no document field states a colour for one activity or one device yet, so there is nothing to state it with',
+  'devices-switch-off-in-the-configured-order':
+    'no document field states an order to switch devices off in; a start and All Off switch them off in one list for the whole remote',
 };

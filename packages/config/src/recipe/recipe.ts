@@ -67,7 +67,10 @@ import {
   buildsDeviceScreens,
   buildsFavourites,
   buildsLearnedCodes,
+  buildsPowerOrder,
+  buildsRemovedCommands,
   buildsScreenCircles,
+  buildsButtonColours,
   buildsScreenIcons,
   buildsSubscreens,
   buildsSubscreenColours,
@@ -346,6 +349,12 @@ export interface RecipeDevice {
    * change of what a remote holds. Absent for a device that came from no entry. Version 2.
    */
   readonly copiedFrom?: RecipeCopiedFrom;
+  /**
+   * **The colour of the device's button**, written `#rrggbb`: its row on the device lists, drawn as a box in that colour
+   * where the remote draws every device's row in one colour. Absent is that one colour, the look's. Built on the Harmony
+   * One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 
 /**
@@ -1125,6 +1134,38 @@ function alwaysSentInputReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads an activity's power order**, `RecipeActivity.powerOrder`: every document family's build, the Harmony
+ * Touch's, and the build of a model whose compiled family switches the devices on in it, `buildsPowerOrder`, the
+ * Harmony One's and the Harmony 600, 650 and 700's. Told by the family and not by its kind, as the settings are.
+ */
+function powerOrderReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsPowerOrder(family) ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
+    throw error;
+  }
+}
+
+/**
+ * **Who reads a command of a device's definition taken away**, `RecipeCommand.removed`: the build of a model whose
+ * family leaves it out, `buildsRemovedCommands`, the Harmony One's and the Harmony 600, 650 and 700's, and no other.
+ * Told by the family and not by its kind, as the settings are.
+ */
+function removedCommandsReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsRemovedCommands(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads a person's states**, `RecipeDevice.states`: the build of a model whose family drives a device by them,
  * `buildsStatedStates`, a compiled family's with the inputs and the Harmony Touch's, and no other.
  */
@@ -1231,7 +1272,7 @@ function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
 
 /**
  * **A subscreen's own colour, one part each**, read by the build of a model whose family draws a subscreen in a colour of
- * its own, `buildsSubscreenColours`, the Harmony 600, 650, 665 and 700's, and no other, so a document stating one is
+ * its own, `buildsSubscreenColours`, the Harmony One's and the Harmony 600, 650, 665 and 700's, so a document stating one is
  * refused as not built where its family draws every subscreen in its owner's look.
  */
 function subscreenColourParts(subscreens: readonly RecipeSubscreen<unknown>[], model: RecipeModel): VersionTwoPart[] {
@@ -1246,6 +1287,21 @@ function subscreenColoursReadBy(model: RecipeModel): readonly BuildKind[] {
     const { family } = chooseByModel(model);
 
     return buildsSubscreenColours(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
+ * **Who reads a button's own colour**, an activity's row, a device's row or a screen entry's box: the build of a model
+ * whose compiled family draws it, `buildsButtonColours`, the Harmony One's, and no other.
+ */
+function buttonColoursReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsButtonColours(family) ? [family.kind] : [];
   } catch (error) {
     if (error instanceof NoFamilyError) return [];
     throw error;
@@ -1284,6 +1340,7 @@ function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, call
       ...(shown === undefined ? [] : [{ what: shown, readBy: entryLookReadBy(model, 'shows') }]),
       ...(item.circle === undefined || item.circle === false ? []
         : [{ what: `${called} ${at + 1}'s circle`, readBy: entryLookReadBy(model, 'circle') }]),
+      ...(item.colour === undefined ? [] : [{ what: `${called} ${at + 1}'s colour`, readBy: buttonColoursReadBy(model) }]),
     ];
   });
 }
@@ -1559,8 +1616,8 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     ],
   },
   {
-    // A command taken away is not built: no build leaves a command of the definition out yet,
-    // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
+    // A command taken away is read by the build of a model whose family leaves it out, `removedCommandsReadBy`; every
+    // other build refuses a document taking one away rather than send it. How a command is sent is one part per
     // value stated, each read by the build of a model whose family builds that value, `sendingReadBy`, so a refusal
     // names the value a family does not build.
     owner: 'device', member: 'commands',
@@ -1573,7 +1630,9 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
       ...SENDING_VALUES
         .filter((one) => command.sending?.[one] !== undefined)
         .map((one) => ({ what: `command ${name}'s ${one}`, readBy: sendingReadBy(model, one), command: name })),
-      ...(command.removed === true ? [{ what: `command ${name}, taken away`, command: name }] : []),
+      ...(command.removed === true
+        ? [{ what: `command ${name}, taken away`, readBy: removedCommandsReadBy(model), command: name }]
+        : []),
     ]),
   },
   { owner: 'device', member: 'keys', form: 'double', parts: doubles() },
@@ -1618,7 +1677,13 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (_value, model) => [{ what: 'icon', readBy: activityIconReadBy(model) }],
   },
   { owner: 'activity', member: 'favourites', parts: entire('hold on the favourites', DOCUMENTS) },
-  { owner: 'activity', member: 'powerOrder', parts: entire('power order', DOCUMENTS) },
+  // The order an activity switches its devices on in: read by the Touch's build and by the build of a model whose
+  // compiled family switches them on in it, `powerOrderReadBy`.
+  {
+    owner: 'activity',
+    member: 'powerOrder',
+    parts: (_value, model) => [{ what: 'power order', readBy: powerOrderReadBy(model) }],
+  },
   { owner: 'activity', member: 'start', parts: extraSteps('at its start') },
   { owner: 'activity', member: 'end', parts: extraSteps('at its end') },
   // An activity's own sequences and a screen entry naming one: read by the Touch's build, and by a compiled family's
@@ -1639,12 +1704,18 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'activity', member: 'screen', form: 'shows',
     parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model)
-      .filter((one) => !one.what.endsWith('circle')),
+      .filter((one) => !one.what.endsWith('circle') && !one.what.endsWith('colour')),
   },
   {
     owner: 'activity', member: 'screen', form: 'circle',
     parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model)
       .filter((one) => one.what.endsWith('circle')),
+  },
+  // An entry's button in a colour of its own: read by the build of a model whose family draws it, `buttonColoursReadBy`.
+  {
+    owner: 'activity', member: 'screen', form: 'colour',
+    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model)
+      .filter((one) => one.what.endsWith('colour')),
   },
   {
     owner: 'activity', member: 'screen', form: 'sequence',
@@ -1669,6 +1740,10 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   { owner: 'activity', member: 'keys', form: 'double', parts: doubles(DOCUMENTS) },
   { owner: 'activity', member: 'enabled', parts: entire('switch', EVERY_BUILD) },
   { owner: 'activity', member: 'attention', parts: entire('attention mark', EVERY_BUILD) },
+  // An activity's and a device's button in a colour of its own, its row on the menu: read by the build of a model whose
+  // family draws it, `buttonColoursReadBy`.
+  { owner: 'activity', member: 'colour', parts: (_value, model) => [{ what: 'colour', readBy: buttonColoursReadBy(model) }] },
+  { owner: 'device', member: 'colour', parts: (_value, model) => [{ what: 'colour', readBy: buttonColoursReadBy(model) }] },
 ];
 
 /**
@@ -1787,6 +1862,11 @@ export interface RecipeScreenCommand {
   readonly icon?: string;
   readonly blank?: true;
   readonly circle?: string | false;
+  /**
+   * **The colour of the entry's button**, written `#rrggbb`: the box it is drawn on, where the remote draws every entry
+   * of a screen in its kind's one colour. Absent is that colour. A circle stands on it as on any box.
+   */
+  readonly colour?: string;
 }
 
 /**
@@ -1912,9 +1992,10 @@ export interface RecipeSubscreen<Item = RecipeScreenItem> {
   readonly name: string;
   readonly screen: readonly Item[];
   /**
-   * **The subscreen's own background colour**, written `#rrggbb`. Left out, a family that draws subscreens in a colour of
-   * their own derives one from the screen it opens from, a shade of the device's or the activity's colour; built on the
-   * Harmony 600, 650, 665 and 700, `Family.buildsSubscreenColours`, and refused as not built on every other model.
+   * **The subscreen's own background colour**, written `#rrggbb`. Left out, the Harmony 600, 650, 665 and 700 derive one
+   * from the screen it opens from, a shade of the device's or the activity's colour, and the Harmony One draws the
+   * background of the screen above; built on those five, `Family.buildsSubscreenColours`, and refused as not built on
+   * every other model.
    * Version 2.
    */
   readonly colour?: string;
@@ -2168,6 +2249,12 @@ export interface RecipeActivity {
    * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
    */
   readonly attention?: readonly RecipeAttention[];
+  /**
+   * **The colour of the activity's button**, written `#rrggbb`: its row on the activity menu, drawn as a box in that
+   * colour where the remote draws every activity's row in one colour. Absent is that one colour, the look's. Built on
+   * the Harmony One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 
 /**
@@ -2873,7 +2960,7 @@ function commandsOf(value: unknown, what: string): Record<string, RecipeCommand>
  * the caller gates; a device's screen is of version 2 whole.
  */
 function screenCommand(one: Json, what: string): RecipeScreenCommand {
-  fields(one, what, ['device', 'command'], ['label', 'icon', 'blank', 'circle']);
+  fields(one, what, ['device', 'command'], ['label', 'icon', 'blank', 'circle', 'colour']);
   if (one.blank !== undefined && one.blank !== true) {
     throw new RecipeError(`${what} shows nothing only as true, and a text or an icon is said by leaving blank out`);
   }
@@ -2884,6 +2971,7 @@ function screenCommand(one: Json, what: string): RecipeScreenCommand {
     ...(one.icon === undefined ? {} : { icon: text(one.icon, `${what}'s icon`) }),
     ...(one.blank === undefined ? {} : { blank: true as const }),
     ...(one.circle === undefined ? {} : { circle: screenCircle(one.circle, `${what}'s circle`) }),
+    ...(one.colour === undefined ? {} : { colour: buttonColour(one.colour, `${what}'s colour`) }),
   };
 }
 
@@ -2891,6 +2979,15 @@ function screenCommand(one: Json, what: string): RecipeScreenCommand {
  * A screen entry's circle, `RecipeScreenCommand.circle`: `false` for none, one of the colour keys by its name,
  * `SCREEN_COLOUR_KEYS`, or a colour written `#rrggbb`.
  */
+/**
+ * A button's own colour, `RecipeActivity.colour`, `RecipeDevice.colour` and `RecipeScreenCommand.colour`: a colour
+ * written `#rrggbb`. Whether its kind's words read on it is the family's to judge.
+ */
+function buttonColour(value: unknown, what: string): string {
+  if (typeof value === 'string' && colourChannels(value) !== undefined) return value;
+  throw new RecipeError(`${what} is not a colour written #rrggbb`);
+}
+
 function screenCircle(value: unknown, what: string): string | false {
   if (value === false) return false;
   if (typeof value === 'string' && ((SCREEN_COLOUR_KEYS as readonly string[]).includes(value) || colourChannels(value) !== undefined)) return value;
@@ -2918,6 +3015,7 @@ function screenItem(value: unknown, what: string, version: number, sequences: Re
   if (one.label !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'label', `${what}'s label`);
   if (one.icon !== undefined || one.blank !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'shows', `${what}'s icon or blank`);
   if (one.circle !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'circle', `${what}'s circle`);
+  if (one.colour !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'colour', `${what}'s colour`);
   return screenCommand(one, what);
 }
 
@@ -3372,6 +3470,7 @@ export function readRecipe(json: unknown): Recipe {
       ...(subscreens === undefined ? {} : { subscreens }),
       ...(d.commands === undefined ? {} : { commands: commandsOf(d.commands, what) }),
       ...(d.copiedFrom === undefined ? {} : { copiedFrom: copiedFromOf(d.copiedFrom, `${what}'s copiedFrom`) }),
+      ...(d.colour === undefined ? {} : { colour: buttonColour(d.colour, `${what}'s colour`) }),
     };
   });
   const activities = list(top.activities, 'the activities').map((value, k): RecipeActivity => {
@@ -3450,6 +3549,7 @@ export function readRecipe(json: unknown): Recipe {
       // Switched off is said only as false: on is what an activity is when the field is left out.
       ...(a.enabled === undefined ? {} : { enabled: switchedOff(a.enabled, `${what}'s enabled`) }),
       ...(a.attention === undefined ? {} : { attention: attentionOf(a.attention, `${what}'s attention`) }),
+      ...(a.colour === undefined ? {} : { colour: buttonColour(a.colour, `${what}'s colour`) }),
     };
   });
   // The favourite channels belong to one activity: two holding them would leave which one the remote shows to a

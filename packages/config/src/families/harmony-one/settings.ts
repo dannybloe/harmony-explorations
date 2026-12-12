@@ -1,7 +1,8 @@
 /**
  * **The Harmony One's own settings as a document states them**, `FamilySettings` in `families/settings.ts`: how long
  * the screen stays lit, whether the Remote Assistant greets the remote at start, whether the configuration keeps the
- * welcome tour and the Assistant at all, and whether the remote starts with its screen's sounds on. A document states
+ * welcome tour and the Assistant at all, whether the remote starts with its screen's sounds on, and the colour behind
+ * everything the screens draw, `BackgroundColour`, the one taking a colour, `FamilySettings.colours`. A document states
  * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
  * every model alike; `choices` keeps the family's other choices, the look among them.
  *
@@ -35,6 +36,7 @@ import type { Container } from '../../container/gspm.ts';
 import { stateRecords } from '../../container/sections.ts';
 import { timers } from '../../container/tables.ts';
 import { ComposeError } from '../../support/refusal.ts';
+import { WHITE_TEXT_CONTRAST, contrastWithWhite } from '../../support/colour.ts';
 import {
   choicesRefusal,
   statedSettings,
@@ -104,6 +106,30 @@ const CLOCK_NAMES = [
   { value: true, name: '12 hour' },
   { value: false, name: '24 hour' },
 ];
+
+/**
+ * **The screens' background as a colour of the person's choice**, the setting's name in a document, Logitech's name for
+ * the same choice on a Harmony Touch: a colour, `#rrggbb`, with no row of its own, since unstated the build draws
+ * Logitech's black, `OneChoices.background`.
+ */
+const BACKGROUND_COLOUR = 'BackgroundColour';
+
+/**
+ * **Why the screens' background does not take `value`**, or undefined where it does: a value that is no `#rrggbb`, and a
+ * colour too light for the white text the One's screens draw on their background, their body, their buttons' words and
+ * the clock, at the contrast every screen family is judged at, `WHITE_TEXT_CONTRAST`.
+ */
+function backgroundRefusal(value: unknown): string | undefined {
+
+  const contrast = typeof value === 'string' ? contrastWithWhite(value) : undefined;
+
+  if (contrast === undefined) return `${BACKGROUND_COLOUR} takes a colour written #rrggbb`;
+  if (contrast >= WHITE_TEXT_CONTRAST) return undefined;
+
+  return `${BACKGROUND_COLOUR}: ${value as string} is too light for the white text a Harmony One draws on its `
+    + `background, a contrast of ${contrast.toFixed(1)} to 1 where ${WHITE_TEXT_CONTRAST} to 1 is the least taken`;
+
+}
 
 /** The yes or no settings whose value on the build does not write yet, the module header: the Assistant and the tour. */
 const ON_WAITS: readonly string[] = ['startupAssistant', 'welcomeTour'];
@@ -203,13 +229,15 @@ export const ONE_SETTINGS: FamilySettings = {
     },
   ],
   notBuilt: [],
+  colours: [{ name: BACKGROUND_COLOUR, label: 'Background colour' }],
   refusedValue: (name, value) => {
+    if (name === BACKGROUND_COLOUR) return backgroundRefusal(value);
     if (name === 'GlowTime') return screenLightRefusal(value);
     if (name === 'screenSensitivity') return sensitivityRefusal(value);
     return yesOrNoRefusal(name, value);
   },
   unbuiltValue: (name, value) => value === true && ON_WAITS.includes(name),
-  settingChoices: Object.values(ONE_SETTING_CHOICES),
+  settingChoices: [...Object.values(ONE_SETTING_CHOICES), 'background'],
 };
 
 /**
@@ -221,7 +249,7 @@ export function oneSettingChoices(
   recipe: Recipe,
   route: string,
   options: StatedSettingsOptions = {},
-): Pick<OneChoices, OneSettingMember> {
+): Pick<OneChoices, OneSettingMember | 'background'> {
 
   const values = statedSettings(
     ONE_SETTINGS,
@@ -237,7 +265,13 @@ export function oneSettingChoices(
 
   // Each row's value is of the kind its member holds, the row's `takes` says so and `statedSettings` judged it, which
   // the type system cannot follow through the table of names.
-  return Object.fromEntries(members) as Pick<OneChoices, OneSettingMember>;
+  const rows = Object.fromEntries(members) as Pick<OneChoices, OneSettingMember>;
+
+  // The background colour is no row, so `statedSettings`, which judged it with the rest, answers none for it: the
+  // document's colour where it states one, Logitech's black where it does not.
+  const background = recipe.settings?.[BACKGROUND_COLOUR];
+
+  return { ...rows, background: typeof background === 'string' ? background : ONE_CHOICES.background };
 
 }
 

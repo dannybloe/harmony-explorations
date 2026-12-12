@@ -41,7 +41,7 @@
 import { ScreenRecordError } from '../../compose/screenrecords.ts';
 import { ONE_FIRMWARE_SCREENS, oneFirmwareSlots } from './firmwarescreens.ts';
 import { oneFixedScreenTemplates } from './fixedscreens.ts';
-import { ONE_STATUS_TEMPLATES } from './statusscreens.ts';
+import { oneStatusTemplates } from './statusscreens.ts';
 import { type HelpDevice, helpScreens } from './helpscreens.ts';
 import { activityMenuScreen, activityMenuSlotRoles } from './activitymenu.ts';
 import { type DeviceListShape, deviceListScreen, deviceListSlotRoles } from './devicelists.ts';
@@ -278,7 +278,7 @@ export function screenSetWalks(forms: ScreenSetForms): Record<OneScreenSet, Scre
   return {
     firmware: ONE_FIRMWARE_SCREENS.map((id, mode) => firmwareWalk(mode, id)),
     fixed: oneFixedScreenTemplates(forms.year, forms.tour, forms.hours).map((screen) => templateWalk('fixed', screen, `fixed:${screen.name}`)),
-    status: ONE_STATUS_TEMPLATES.map((screen) => templateWalk('status', screen, 'status:every')),
+    status: oneStatusTemplates().map((screen) => templateWalk('status', screen, 'status:every')),
     help: helpScreens(forms.helpDevices).map((screen) => templateWalk('help', screen, 'help:after')),
     'activity menu': [rolesWalk('activity menu', activityMenuScreen(forms.activities), activityMenuSlotRoles(forms.activities), 'activity menu')],
     // Every device list is drawn by one template and called alike, so each is named by its place in the description.

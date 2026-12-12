@@ -50,6 +50,7 @@ import {
   TIMER_START, type TemplateScreen, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens,
   centred, chrome, describeTemplateScreens, font,
 } from './screentemplate.ts';
+import { perLanguage } from '../../shared/language.ts';
 import { ONE_WORDS } from './words.ts';
 
 /** The status code whose screen the firmware draws from a configuration; `fixedscreens.ts` builds it. */
@@ -102,13 +103,21 @@ export const STATUS_SCREEN_FONTS: readonly StatusScreenFont[] = ['title', 'body'
 /** The codes this module builds, every code but the display test's, in code order. */
 const BUILT_CODES: readonly number[] = STATUS_CODES.filter((code) => code !== DISPLAY_TEST_CODE);
 
-const SCREENS: readonly TemplateScreen<StatusScreenFont>[] = BUILT_CODES.map((code) => statusScreen<StatusScreenFont>(code, { title: 'title', body: 'body' }));
+// Made once per language a build speaks, since the screens draw the language's words: a table made as the module
+// loads would draw English whatever the document states.
+const SCREENS = perLanguage((): readonly TemplateScreen<StatusScreenFont>[] =>
+  BUILT_CODES.map((code) => statusScreen<StatusScreenFont>(code, { title: 'title', body: 'body' })));
 
 /** The screens' names, in the order a description lists them, which is code order. */
-export const ONE_STATUS_SCREENS: readonly string[] = SCREENS.map((one) => one.name);
+export const ONE_STATUS_SCREENS: readonly string[] = SCREENS().map((one) => one.name);
 
-/** The twenty nine as templates, in code order, for a configuration numbered from nothing, `numbering.ts`. */
-export const ONE_STATUS_TEMPLATES: readonly TemplateScreen<StatusScreenFont>[] = SCREENS;
+/**
+ * The twenty nine as templates, in code order, for a configuration numbered from nothing, `numbering.ts`, in the
+ * language spoken when asked.
+ */
+export function oneStatusTemplates(): readonly TemplateScreen<StatusScreenFont>[] {
+  return SCREENS();
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // Which mode each screen is.
@@ -146,14 +155,14 @@ export type OneStatusScreensDescribed = TemplateScreensDescribed<StatusScreenFon
  * every value is taken from, so a caller can blind every byte the description does not read.
  */
 export function describeOneStatusScreens(c: Container, layout: ContainerLayout, read?: ValueReader): OneStatusScreensDescribed {
-  return describeTemplateScreens(c, layout, SCREENS, oneStatusScreenModes(c), STATUS_SCREEN_FONTS, read);
+  return describeTemplateScreens(c, layout, SCREENS(), oneStatusScreenModes(c), STATUS_SCREEN_FONTS, read);
 }
 
 export type BuiltOneStatusScreens = BuiltTemplateScreens;
 
 /** The screens built from a description, in mode order; everything but the description's numbers is generated. */
 export function buildOneStatusScreens(c: Container, spec: OneStatusScreensSpec): BuiltOneStatusScreens {
-  return buildTemplateScreens(c, spec, SCREENS);
+  return buildTemplateScreens(c, spec, SCREENS());
 }
 
 /** A layout with these screens swapped for the built ones, where the configuration's sat. */

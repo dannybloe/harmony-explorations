@@ -4,13 +4,13 @@
  * pickers, the status and firmware screens, the power off help, the welcome tour and the Remote Assistant. A device's
  * name, an activity's name and a command's label are the document's or the catalogue's and are not here.
  *
- * **The shape is `OneWords`, and a language is a file of that shape**: `english.ts` is the first and so far the only
- * one, and a second is another file of the same keys, entered in `ONE_LANGUAGES`, which lists it for a document to
+ * **The shape is `OneWords`, and a language is a file of that shape**: `english.ts` is the first and `dutch.ts` the
+ * second, and another is a file of the same keys, entered in `ONE_LANGUAGES`, which lists it for a document to
  * state. The English file holds every key; another may hold some, and a word it lacks is drawn in English and
  * reported, `shared/language.ts`. The words a screen draws in lines at fixed places are tuples, so a translation has to say the same thing in as
  * many lines as the screen has places for; a block a screen centres, a status screen's or an assistant screen's, takes
- * any number of lines. Words are taken in Latin letters only, and never copied from Logitech's translations of these
- * screens, which are theirs.
+ * any number of lines. Words are taken in Latin letters only. A language Logitech compiled a One in takes that compile's
+ * words, as the English file takes their English compiles', since they are what a person who owns that One knows.
  *
  * **Every fixed word is here, and no reader finds a screen by one.** The family's readers find each screen, font and
  * name by the configuration's structure, its lists, records, handlers and the places things are drawn, so a
@@ -22,6 +22,7 @@
  * `test/families/harmony-one/onewords.test.ts` holds the file to the keys the builders ask, both ways.
  */
 import { spokenWords } from '../../shared/language.ts';
+import { ONE_DUTCH } from './dutch.ts';
 import { ONE_ENGLISH } from './english.ts';
 
 /** Lines a screen draws at fixed places, as many as it has places. */
@@ -52,6 +53,8 @@ export interface OneWords {
   readonly activityMenuTitle: string;
   /** The device lists' title. */
   readonly deviceListTitle: string;
+  /** The word after a screen's page total at the top, "2 pages", on a screen of several pages. */
+  readonly pages: string;
   /** What an activity's start up screen draws before its name, as one title with it. */
   readonly starting: string;
   /** The two lines every start up screen draws under its title. */
@@ -158,7 +161,10 @@ export interface OneWords {
  * Every language this family's words are written in, by the code a document states it by, English first and complete;
  * the family lists these for a document to state, `oneLanguages`.
  */
-export const ONE_LANGUAGES: Readonly<Record<string, Partial<OneWords>>> = { en: ONE_ENGLISH };
+export const ONE_LANGUAGES: Readonly<Record<string, Partial<OneWords>>> = {
+  en: ONE_ENGLISH,
+  nl: ONE_DUTCH,
+};
 
 /** The codes of the languages this family has words in, English first: the languages a document of it may state. */
 export function oneLanguages(): readonly string[] {

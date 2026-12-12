@@ -41,7 +41,8 @@ import { catalogueScreenNames, learnedCodesOf } from '../compose/composecatalogu
 import type { HardKey } from '../compose/devicemode.ts';
 import { LETTER_CODES_BEYOND_ASCII, lettersOf, undrawnCharactersRefusal } from '../drawing/lettering.ts';
 import {
-  activityEntryLabel, isSubscreenEntry, screenAndSubscreenEntries, takingPart, type BuildRefusal, type Recipe, type RecipeDevice,
+  activityEntryLabel, isSubscreenEntry, removedCommands, screenAndSubscreenEntries, takingPart, type BuildRefusal, type Recipe,
+  type RecipeDevice,
 } from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
 
@@ -153,10 +154,13 @@ function knownDevicePageLabels(device: RecipeDevice, sources: DrawnTextSources):
   if (sources.catalogue === undefined || at <= 0) return undefined;
 
   const learned = learnedCodesOf(device);
+  // A command taken away is on no page, so its name is no text a build draws.
+  const removed = [...removedCommands(device)];
   const entry = {
     manufacturer: device.device.slice(0, at),
     model: device.device.slice(at + 1),
     ...(learned === undefined ? {} : { learned }),
+    ...(removed.length === 0 ? {} : { removed }),
   };
 
   try {

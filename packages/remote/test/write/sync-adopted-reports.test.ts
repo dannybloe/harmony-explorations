@@ -83,7 +83,7 @@ test('the reports a sync of the Harmony One\'s reference through its record puts
   // full path, 368 bytes, each time, and on the fast path the second sync's few blocks hold seven reports fewer.
   assert.deepEqual(costOf(first), {
     erased: [15, 15],
-    full: { sent: 18856, answered: 151232 },
+    full: { sent: 18856, answered: 151233 },
     fast: { sent: 16753, answered: 25715 },
   });
   // The reference again at a later moment: three blocks written.

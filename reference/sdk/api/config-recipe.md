@@ -429,7 +429,7 @@ write may fill is over the limit, naming the size built and the room there is, a
 `outgrownRoom`. Without those sources nothing is built and the size is not judged.
 
 **Two codes for what the model does not take, and an application acts on them differently.** What the model cannot
-do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it has no words in. What
+do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it shows no words in. What
 its build does not do yet is `not-built`, always an error: a field the build does
 not read, a key's choice or a setting the build does not write, favourite channels on a model whose build writes
 none, an activity of a type the build does not make. **A problem about one command of a device is at the command**,
@@ -958,9 +958,11 @@ function setLanguage(document: Recipe, language: string | 'default'): Change
 
 **The language of the remote's fixed words**, [`Recipe.language`](config.md#recipe), those that are no name a person gave: a code of two
 lower case letters, or `'default'`, which drops the choice and leaves English, `DEFAULT_LANGUAGE`. Refused as
-invalid for a value that is no such code, and as not on this model for a language the model's capabilities do not
-list, [`ModelProperties.languages`](config.md#modelproperties), the same list [`check`](#recipecheck) holds a document to. Giving the choice back is judged by
-neither, so a document holding a language its model does not take can always be put right.
+invalid for a value that is no such code, and for a language the model's capabilities do not list,
+[`ModelProperties.languages`](config.md#modelproperties), the same list [`check`](#recipecheck) holds a document to: as not built where a compiled family draws
+the remote's words and has no file for it yet, a [`NotBuiltError`](config.md#notbuilterror) naming the language, and as not on this model
+otherwise, `unlistedLanguageCode`. Giving the choice back is judged by neither, so a document holding a language its
+model does not take can always be put right.
 
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 

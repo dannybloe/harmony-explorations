@@ -81,8 +81,8 @@ export interface FakeClassicRemoteOptions {
    */
   readonly flashId?: readonly [number, number];
   readonly identity: Uint8Array;
-  /** What data memory answers, by address; 0 elsewhere. */
-  readonly ram?: Readonly<Record<number, number>>;
+  /** What data memory answers, by address, or for every address; 0 elsewhere. */
+  readonly ram?: Readonly<Record<number, number>> | ((address: number) => number);
   /** The skin the version block states, which an adoption reads the model by; 0 where a test does not need it. */
   readonly skin?: number;
   /** The version block's software type: 0, the application, when absent; 4 is safe mode. */
@@ -144,7 +144,9 @@ export class FakeClassicRemote {
 
   async readRam(address: number): Promise<number> {
     this.note(`readRam 0x${address.toString(16)}`);
-    return this.options.ram?.[address] ?? 0;
+    const ram = this.options.ram;
+    if (typeof ram === 'function') return ram(address);
+    return ram?.[address] ?? 0;
   }
 
   async readSetting(setting: number): Promise<number> {

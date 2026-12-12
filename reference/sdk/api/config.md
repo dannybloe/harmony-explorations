@@ -3530,6 +3530,12 @@ interface RecipeActivity {
    * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
    */
   readonly attention?: readonly RecipeAttention[];
+  /**
+   * **The colour of the activity's button**, written `#rrggbb`: its row on the activity menu, drawn as a box in that
+   * colour where the remote draws every activity's row in one colour. Absent is that one colour, the look's. Built on
+   * the Harmony One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 ```
 
@@ -3754,6 +3760,12 @@ interface RecipeDevice {
    * change of what a remote holds. Absent for a device that came from no entry. Version 2.
    */
   readonly copiedFrom?: RecipeCopiedFrom;
+  /**
+   * **The colour of the device's button**, written `#rrggbb`: its row on the device lists, drawn as a box in that colour
+   * where the remote draws every device's row in one colour. Absent is that one colour, the look's. Built on the Harmony
+   * One, `Family.buildsButtonColours`, and refused as not built on every other model. Version 2.
+   */
+  readonly colour?: string;
 }
 ```
 
@@ -3951,6 +3963,11 @@ interface RecipeScreenCommand {
   readonly icon?: string;
   readonly blank?: true;
   readonly circle?: string | false;
+  /**
+   * **The colour of the entry's button**, written `#rrggbb`: the box it is drawn on, where the remote draws every entry
+   * of a screen in its kind's one colour. Absent is that colour. A circle stands on it as on any box.
+   */
+  readonly colour?: string;
 }
 ```
 
@@ -4086,9 +4103,10 @@ interface RecipeSubscreen<Item = RecipeScreenItem> {
   readonly name: string;
   readonly screen: readonly Item[];
   /**
-   * **The subscreen's own background colour**, written `#rrggbb`. Left out, a family that draws subscreens in a colour of
-   * their own derives one from the screen it opens from, a shade of the device's or the activity's colour; built on the
-   * Harmony 600, 650, 665 and 700, `Family.buildsSubscreenColours`, and refused as not built on every other model.
+   * **The subscreen's own background colour**, written `#rrggbb`. Left out, the Harmony 600, 650, 665 and 700 derive one
+   * from the screen it opens from, a shade of the device's or the activity's colour, and the Harmony One draws the
+   * background of the screen above; built on those five, `Family.buildsSubscreenColours`, and refused as not built on
+   * every other model.
    * Version 2.
    */
   readonly colour?: string;

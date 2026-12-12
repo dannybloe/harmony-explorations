@@ -20,9 +20,12 @@
 export { PROFILES, profileFor, readConfig, ReadError } from './read.ts';
 export type { ConfigRead, ConfigReader, ReadOptions, ReadProgress, RemoteProfile } from './read.ts';
 
-// What a running Harmony One holds of the settings a person changes on it, read off its data memory.
-export { LiveSettingsRefusal, ONE_LIVE_ADDRESSES, readOneLiveSettings } from './livesettings.ts';
+// What a running Harmony One holds of the settings a person changes on it, read off its data memory, its clock as a
+// time among them; and what of it a person changed since it started, held against a document and taken into it.
+export { LiveSettingsRefusal, ONE_LIVE_ADDRESSES, oneClockTime, readOneLiveSettings } from './livesettings.ts';
 export type { LiveSettingsReader, OneLiveAddresses, OneLiveSettings } from './livesettings.ts';
+export { liveSettingsAgainst, takeLiveSettings } from './livechanges.ts';
+export type { LiveSettingFound, LiveSettingName } from './livechanges.ts';
 
 // A remote's battery read and judged before a write, by its configuration's curve and its firmware's cut off.
 export {

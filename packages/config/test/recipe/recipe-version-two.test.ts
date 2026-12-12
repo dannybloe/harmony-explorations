@@ -104,7 +104,8 @@ test('a device\'s screen is stated whole, an empty list for none, each entry a c
   assert.deepEqual(readBack(document({ device: { screen } })).devices[0]!.screen, screen);
   refuses('device', 'screen', [
     [[{ device: 'Television' }], /screen item 1 has no command/],
-    [[{ device: 'Television', command: 'Netflix', colour: 'red' }], /has a field colour no recipe has/],
+    [[{ device: 'Television', command: 'Netflix', colour: 'red' }], /colour is not a colour written #rrggbb/],
+    [[{ device: 'Television', command: 'Netflix', tint: 'red' }], /has a field tint no recipe has/],
     [[{ device: 'Television', command: 'Netflix', label: '' }], /label is not a name/],
     [[{ sequence: 'Films' }], /screen item 1 has a field sequence no recipe has/],
     [{ device: 'Television', command: 'Netflix' }, /screen is not a list/],
@@ -501,8 +502,8 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     on: { top: { favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
     parts: 1,
   },
-  // A language other than English, which is the one that waits: English stated waits on nothing.
-  'document.language': { on: { top: { language: 'nl' } }, parts: 1 },
+  // A language the Harmony One has no words in, which is the one that waits: English and Dutch stated wait on nothing.
+  'document.language': { on: { top: { language: 'fr' } }, parts: 1 },
   // On the Harmony 350, whose family keeps no place for an input delay and whose build reads no second repeat count: who
   // reads each member is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One most are read by its
   // compiled build.
@@ -576,7 +577,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // the model having no place for one, the Harmony 650's, 300's and 350's, `unbuilt-fields.test.ts`.
   'activity.icon': { on: { top: { model: H600 }, activity: { icon: 'television-play' } }, parts: 1 },
   'activity.favourites': { on: { activity: { favourites: true } }, parts: 1 },
-  'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, parts: 1 },
+  // On the Harmony 350, whose family switches an activity's devices in the document's order of devices: who reads a
+  // power order is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One it is read by its build.
+  'activity.powerOrder': { on: { top: { model: H350 }, activity: { powerOrder: ['Television', 'Receiver'] } }, parts: 1 },
   // On the Harmony 350, whose family builds no extra step, as the sequences are: who reads an activity's steps is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One its commands and pauses are read by its
   // compiled build.
@@ -592,6 +595,11 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // reads them is told by the model's family, `buildsScreenIcons` and `buildsScreenCircles`.
   'activity.screen.shows': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', icon: 'filmstrip' }] } }, parts: 1 },
   'activity.screen.circle': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', circle: 'red' }] } }, parts: 1 },
+  // A button in a colour of its own, on the Harmony 350, whose family draws no screen: who reads it is told by the
+  // model's family, `buildsButtonColours`, the Harmony One's, `onebuttoncolours.test.ts`.
+  'activity.screen.colour': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', colour: '#7a2e8a' }] } }, parts: 1 },
+  'activity.colour': { on: { top: { model: H350 }, activity: { colour: '#7a2e8a' } }, parts: 1 },
+  'device.colour': { on: { top: { model: H350 }, device: { colour: '#a0522d' } }, parts: 1 },
   'activity.screen.sequence': {
     on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, parts: 1,
     alone: { top: { model: H350 }, activity: { screen: [{ sequence: 'Films' }] } },
@@ -681,9 +689,10 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps, and
   // the device's own screen by the Harmony One's, whose family builds it as stated, the activity screen entry's
   // label by the Harmony One's, whose family draws it, the device's inputs and states by the Harmony One's, whose
-  // family composes a person's inputs over the catalogue's and the states they set, and its delay between commands and
-  // repeat count by the Harmony One's, whose family writes both.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end', 'timing'];
+  // family composes a person's inputs over the catalogue's and the states they set, its delay between commands and
+  // repeat count by the Harmony One's, whose family writes both, the command taken away by the Harmony One's, whose
+  // family leaves it out, and the activity's power order by the Harmony One's, whose family switches the devices on in it.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end', 'timing', 'powerOrder'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
@@ -691,7 +700,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // The sequences and the screens, of the device and of the activity, the held key's pace, and the inputs and states.
   assert.deepEqual(unbuiltFields(all).filter((one) => ['sequences', 'screen', 'inputs', 'states'].includes(one.field)), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('heldPaceMs')), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 16);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 18);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('taken away')), []);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

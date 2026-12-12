@@ -151,7 +151,8 @@ export function composeOneDeviceScreen(
     if (s === 0) return;
     const from = screen.from as number;
     const back = { name: names[from] as string, mode: mode + from };
-    current = withOneDevicePage(current, mode + s, names[s] as string, pads[s] as ComposedPad[], keys, choices, { owner: label, back });
+    const colour = screen.colour === undefined ? {} : { colour: screen.colour };
+    current = withOneDevicePage(current, mode + s, names[s] as string, pads[s] as ComposedPad[], keys, choices, { owner: label, back, ...colour });
   });
   const subscreens = screens.slice(1).map((_, s) => mode + 1 + s);
 

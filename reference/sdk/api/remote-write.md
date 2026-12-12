@@ -570,6 +570,8 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 One call for a remote on the cable and for a pretend one, the remote opened as its model is learned on, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a screen variable, so it is here and not on `./read`.
 
+What a sync found changed on a Harmony One's Options, [`SyncOutcome.liveSettings`](#syncoutcome).
+
 ### `AdoptedDocumentKeeper`
 
 ```ts
@@ -973,6 +975,27 @@ What a learn is given.
 
 Uses [`LearnRemote`](#learnremote), [`AgreedLearnEvent`](usb-types.md#agreedlearnevent).
 
+### `LiveSettingsReport`
+
+```ts
+type LiveSettingsReport =
+  | { readonly found: readonly LiveSettingFound[]; readonly message?: string }
+  | { readonly notRead: string };
+```
+
+**What a sync found changed on a Harmony One's Options**, [`SyncOutcome.liveSettings`](#syncoutcome): either the settings found, or
+why none were read.
+
+* `found`, every setting a person changed on the remote that the document states otherwise, [`LiveSettingFound`](remote.md#livesettingfound),
+  with what the remote has once the document is written, never empty: where nothing differs the outcome carries no
+  report. **[`takeLiveSettings`](remote.md#takelivesettings) takes the ones a person keeps into the document**, after which the same sync finds
+  nothing to report for them.
+* `message`, the same in a sentence for a person, where anything was found.
+* `notRead`, why nothing was read: a build whose addresses nobody read, a backup that holds no configuration, or a
+  read that failed.
+
+Uses [`LiveSettingFound`](remote.md#livesettingfound).
+
 ### `PretendFailure`
 
 ```ts
@@ -1092,6 +1115,17 @@ interface PretendOptions {
    * of its own: one frame of the NEC rhythm at 38 kHz, the same on every pretend remote, which stands for no device.
    */
   readonly heard?: PretendHeard;
+  /**
+   * **What a person changed on a pretend Harmony One's Options since it started**, which its data memory then holds in
+   * place of what its configuration started it at: the screen's sounds, the touch panel's level 1 to 5, and the
+   * Assistant's switch where the configuration it holds has an Assistant. Gone once a committed sync has written it,
+   * since the restart that ends the write starts the new configuration. Ignored on every other model.
+   */
+  readonly changedOnRemote?: {
+    readonly screenSounds?: boolean;
+    readonly screenSensitivity?: number;
+    readonly startupAssistant?: boolean;
+  };
 }
 ```
 
@@ -1283,6 +1317,15 @@ interface SyncOutcome {
    * that warns before writing finds it.
    */
   readonly battery?: BatteryJudgement;
+  /**
+   * **What a person changed on the remote's own Options**, read off it before anything was written, on the Harmony One,
+   * which keeps what a person sets there in its data memory until its next start: every setting the remote holds
+   * otherwise than its configuration started it at and the document states, `LiveSettingsReport`. On every outcome
+   * reached after the remote was opened and identified, in a dry run as in a commit, where a change was found or the
+   * settings could not be read; absent where nothing differs, before the remote was identified and on every other
+   * model.
+   */
+  readonly liveSettings?: LiveSettingsReport;
 }
 ```
 
@@ -1302,7 +1345,7 @@ still handed the remote's own changes up and committed, so it is `written`.
 or switch, since an application's user has none of them; what an application acts
 on is `result`, `remote`, `phase` and `state`.
 
-Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`SavedDelaysReport`](remote-types.md#saveddelaysreport), [`BatteryJudgement`](remote.md#batteryjudgement).
+Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`SavedDelaysReport`](remote-types.md#saveddelaysreport), [`BatteryJudgement`](remote.md#batteryjudgement), [`LiveSettingsReport`](#livesettingsreport).
 
 ### `SyncPhase`
 
@@ -2073,6 +2116,8 @@ Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firm
 
 Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
 
+Setting a running Harmony One's clock to the computer's time and reading it back, through the write of one byte of its data memory, on the units of [`ONE_CLOCK_UNITS`](#one_clock_units).
+
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
 ```ts
@@ -2336,13 +2381,22 @@ interface ConfigWrite {
    * caller, and a read that fails is said in the account and handed over as nothing, so the write goes on.
    */
   readonly onBattery?: (read: BatteryRead) => void;
+  /**
+   * **Read what a person changed on a running Harmony One, before anything is written**, and hand it over: once the
+   * unit is identified and its battery read, in a dry run as in a commit, `readOneLiveSettings` over the configuration
+   * `region` holds, on a Harmony One on a build whose addresses were read, `ONE_LIVE_ADDRESSES`. A read that fails or a
+   * build nobody read is handed over as the reason, and the write goes on; a region that holds no configuration, a
+   * remote running none of its own, and a remote of any other model are not asked and nothing is handed over. Reads of
+   * data memory are all this sends.
+   */
+  readonly onLiveSettings?: (read: LiveSettingsRead) => void;
 }
 ```
 
 What [`writeConfiguration`](#writeconfiguration) is given: the configuration, the backup of the remote it is compared against, the
 unit it may write, and whom it tells what it does.
 
-Uses [`ConfigWriteUnit`](#configwriteunit), [`UnitRecords`](#unitrecords), [`ConfigWriteStamp`](#configwritestamp), [`HarmonyRemote`](usb.md#harmonyremote), [`ConfigWriteStep`](#configwritestep), [`SavedDelaysRead`](remote-types.md#saveddelaysread), [`BatteryRead`](remote-types.md#batteryread).
+Uses [`ConfigWriteUnit`](#configwriteunit), [`UnitRecords`](#unitrecords), [`ConfigWriteStamp`](#configwritestamp), [`HarmonyRemote`](usb.md#harmonyremote), [`ConfigWriteStep`](#configwritestep), [`SavedDelaysRead`](remote-types.md#saveddelaysread), [`BatteryRead`](remote-types.md#batteryread), [`LiveSettingsRead`](remote-types.md#livesettingsread).
 
 ### `ConfigWriteModel`
 
@@ -2768,6 +2822,118 @@ before anything is sent, [`FirmwareInstall.stop`](#firmwareinstall) says where. 
 
 Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
 
+### `ONE_CLOCK_UNITS`
+
+```ts
+const ONE_CLOCK_UNITS: readonly ['one_spare']
+```
+
+**The units whose clock may be set**, by their records' names: the spare Harmony One, the one Harmony One the
+configuration write may write. Never the everyday One, which has no record here.
+
+### `oneClockFields`
+
+```ts
+function oneClockFields(when: Date): Uint8Array
+```
+
+**The seven clock bytes for `when`, in the order of the state variables**: second, minute, hour, the day of the month
+from 0, the weekday from Sunday, the month from 0 and the year less 2000, in the computer's wall clock time, the time
+every stamp of ours is written in, [`localTimestamp`](config.md#localtimestamp). The same encoder as the configuration's clock record, so the clock
+set and the stamp cannot count a field differently. Throws [`OneClockRefusal`](#oneclockrefusal) for a year the clock cannot hold.
+
+### `OneClockRefusal`
+
+```ts
+class OneClockRefusal extends Error {}
+```
+
+A set that stops before sending anything, with the reason in its message.
+
+### `OneClockResult`
+
+```ts
+interface OneClockResult {
+  /** `dry run`, nothing sent; `set`, the clock written and read back within a few seconds of the time written. */
+  readonly outcome: 'dry run' | 'set';
+  /** The clock as it was read before anything was written, `YYYY-MM-DDTHH:MM:SS`, or undefined where it is no time. */
+  readonly before: string | undefined;
+  /** The seven bytes read before anything was written. */
+  readonly beforeBytes: readonly number[];
+  /** The time written, on a commit, in the computer's wall clock time as every stamp of ours is. */
+  readonly written?: string;
+  /** The clock read back after the writes, on a commit. */
+  readonly readBack?: string;
+}
+```
+
+What a clock set did.
+
+### `OneClockSet`
+
+```ts
+interface OneClockSet {
+  /** Which unit, by its record's name; any other is refused before anything is opened. */
+  readonly unit: string;
+  /** The unit's identity block as its record holds it, which the rail compares the remote's with. */
+  readonly permittedUnit: Uint8Array;
+  /** Opens the remote. */
+  readonly open: () => Promise<OneClockSetter>;
+  /** The journal: every line the set reports, in order. Required, as every write's is. */
+  readonly line: (text: string) => void;
+  /** Send the writes. Absent or false, the set reads the clock, says what it would write and stops. */
+  readonly commit?: boolean;
+  /** The time to set, asked once just before the first write; the computer's own clock when absent. */
+  readonly now?: () => Date;
+}
+```
+
+What a clock set is asked to do, and with what.
+
+Uses [`OneClockSetter`](#oneclocksetter).
+
+### `OneClockSetter`
+
+```ts
+interface OneClockSetter {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it. */
+  readUnitIdentity(): Promise<Uint8Array>;
+  /** One byte of the remote's data memory, as `HarmonyRemote.readRam` gives it. */
+  readRam(dataAddress: number): Promise<number>;
+  /** `HarmonyRemote.writeRam`, behind `assertRamWriteAllowed`. */
+  writeRam(
+    p: {
+      readonly architecture?: number | undefined;
+      readonly identityBlock: Uint8Array;
+      readonly permittedUnit: Uint8Array;
+    },
+    dataAddress: number,
+    value: number,
+  ): Promise<void>;
+  close(): Promise<void>;
+}
+```
+
+What setting the clock needs of a remote: the reads that judge it and the one byte write.
+
+### `OneClockStopped`
+
+```ts
+class OneClockStopped extends Error {}
+```
+
+A set whose clock did not read back as written, with what was read in its message.
+
+### `OneClockUnitLabel`
+
+```ts
+type OneClockUnitLabel = (typeof ONE_CLOCK_UNITS)[number];
+```
+
+Uses [`ONE_CLOCK_UNITS`](#one_clock_units).
+
 ### `RemoteDiffers`
 
 ```ts
@@ -2857,6 +3023,23 @@ type SavedDelaysClearUnitLabel = (typeof SAVED_DELAYS_CLEAR_UNITS)[number];
 ```
 
 Uses [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units).
+
+### `setOneClock`
+
+```ts
+async function setOneClock(request: OneClockSet): Promise<OneClockResult>
+```
+
+**Set a running Harmony One's clock to the computer's time, and read it back.** Read first, the same in a dry run and
+a commit: the remote's version, which has to be a Harmony One on a build whose addresses were read; its identity
+block, against the record; the seven clock bytes. Then, on a commit: the second set to 0, the other six from the year
+down, the second last, every write through the rail, and the seven bytes read again, which must give a time no
+earlier than the one written and at most a few seconds after it.
+
+Refused with [`OneClockRefusal`](#oneclockrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws, before
+its write is sent; a clock that does not read back as written stops with [`OneClockStopped`](#oneclockstopped).
+
+Uses [`OneClockSet`](#oneclockset), [`OneClockResult`](#oneclockresult).
 
 ### `UnitRecords`
 

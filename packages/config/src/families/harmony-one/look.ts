@@ -9,13 +9,13 @@
 import { type BlendedSet, checkBlendedLetters, withBlendedLetters } from '../../drawing/blending.ts';
 import { type FontSet, IMAGE_SET_HEADER, fontSets, glyphOf } from '../../screens/font.ts';
 import { type SetFace, withOxaniumFonts } from '../../drawing/fonttable.ts';
-import { ComposeError } from '../../shared/core.ts';
+import { ComposeError, nameOfLabel } from '../../shared/core.ts';
 import { buildOneFontTable, oneGlyphOrder } from './fontsets.ts';
 import { lettersOf } from '../../drawing/lettering.ts';
 import { characterMap } from '../../screens/text.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import type { Container } from '../../container/gspm.ts';
-import { oneLabelWeight } from './activitypictures.ts';
+import { colour565, oneLabelWeight } from './activitypictures.ts';
 import { oneActivityFonts } from './activityscreen.ts';
 import { withCentredPadLabels } from './centring.ts';
 import type { OneChoices } from './choices.ts';
@@ -100,14 +100,18 @@ export function withOneLook(
   entries?: ScreenEntriesStated,
 ): { container: Container; blended: readonly BlendedSet[] } {
 
+  // A device's row in the colour its document states, by the name the configuration stores, a space an underscore.
+  const colours = new Map([...entries?.deviceColours ?? []].map(([name, colour]) => [nameOfLabel(name), colour]));
   const looked = withOneDeviceLook(c, choices, (name) => {
     const type = deviceType(name);
     return type === undefined ? undefined : choices.deviceIcons[type];
-  });
+  }, (name) => (name === undefined ? undefined : colours.get(nameOfLabel(name))));
   // Each pad as its entry's look, after the labels are centred, so a circle is sized to hold a text where
   // it is drawn, and before the blending, which smooths a text on a circle against the circle's colour.
   const drawn = withScreenEntryLooks(withCentredPadLabels(looked), faces, choices, entries);
-  const blending = withBlendedLetters(takeApart(drawn.container), drawn.faces, oneLabelWeight(choices, drawn.circleColours));
+  // A row in a colour of its own is a box of ours as any other, so its name is lettered as a label on a box.
+  const rowColours = [...entries?.deviceColours?.values() ?? [], ...entries?.activityColours?.values() ?? []].map(colour565);
+  const blending = withBlendedLetters(takeApart(drawn.container), drawn.faces, oneLabelWeight(choices, [...drawn.circleColours, ...rowColours]));
   const blended = layOutContainer(blending.layout).container;
   checkBlendedLetters(blended, drawn.faces, blending.blended);
   const lit = withScreenLight(blended, choices.screenLightSeconds);
