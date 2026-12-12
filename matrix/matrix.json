@@ -698,8 +698,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T191933Z-ir-test-harmony-one-a-device-always-on-an-input-from-a-menu-and-the-remote-assistant-after-a-start.json: the Denon stated always on; TV kijken from Off sent LG TV's PowerOn, KPN's PowerToggle and the Denon's input and no Denon power, twice, and Off sent LG TV's PowerOff and KPN's PowerToggle and nothing for the Denon; Help's attempt still sent the Denon's PowerOn and Info."
     },
     "harmony-300": {
      "can": true,
@@ -714,22 +714,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -744,7 +744,7 @@
    "old": [
     "R14"
    ],
-   "notes": "Not built on the One, 300, 350 (probe); 600 family: \"always on was not shown on any model\" (R14); Touch builds it (probe)."
+   "notes": "Built on the One and the 600 family as Logitech's compiles show it (a MyHarmony sync of the bench 700 and the spare One with one device always on): the power variable starts at 1 with no transitions, All Off and other starts leave it, Help still asks about it and sends its power on. Not built on the 300, 350 and Touch."
   },
   {
    "id": "a-device-kept-on-between-activities-stays-on-when-switching",
@@ -1192,8 +1192,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T191933Z-ir-test-harmony-one-a-device-always-on-an-input-from-a-menu-and-the-remote-assistant-after-a-start.json: Satelliet, the Philips TV on Satellite through its menu: a first code, 17.2 s later one code, a gap of 0.41 s, 19 frames 85 ms apart, the key held about 2 s, then two codes 0.26 s apart, the shape the build sends (PowerToggle, Source, DirectionUp held, DirectionDown, OK); the monitor names no Philips code."
     },
     "harmony-300": {
      "can": true,
@@ -1208,22 +1208,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -1234,7 +1234,7 @@
    "old": [
     "R15"
    ],
-   "notes": "Refused by the composer on every compiled model (R15 reasons)."
+   "notes": "Built on the One and the 600 family as the compiles show a menu input: open, a wait of three tenths, a key held for a time as a record of its own, steps down and choose. Other shapes no compile shows stay refused."
   },
   {
    "id": "a-device-s-input-is-sent-every-time-an-activity-starts-when-set-so",
@@ -4799,8 +4799,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T191933Z-ir-test-harmony-one-a-device-always-on-an-input-from-a-menu-and-the-remote-assistant-after-a-start.json: after the write the Remote Assistant's welcome showed in Dutch; after TV kijken started, \"De afstandsbediening heeft uw systeem nu voor deze activiteit ingesteld.\" and then the screen to press Help if a device is not set up, as seen on the remote; earlier the welcome was hidden from Options and the check did not show."
     },
     "harmony-300": {
      "can": false
@@ -5329,66 +5329,42 @@
    "release": "0.1",
    "remotes": {
     "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-300": {
-     "can": false
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-350": {
-     "can": false
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-600": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "slideshow, pictures, photo: no 600 document holds one. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Searched \"slideshow\", \"photo\", \"picture frame\" in the 650 test notes, todo-compile-650, the 650 bench tests, run files, documents and the findings lines naming the 650."
-     }
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Searched the 665 test note whole, its bench tests and run files, the lab folders for the 665, the run tests and the findings archive for \"slideshow\", \"picture\", \"photo\", \"idle\"; nothing writes or shows one, on the 665 or on the Harmony 600, 650 or 700."
-     }
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"slideshow\", \"photo\", \"picture\" shown while idle; no 700 document holds pictures of a person's own in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     },
     "harmony-touch": {
-     "can": true,
-     "shown": false,
-     "state": "not settled",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "No slideshow was set or watched; only single backgrounds were seen (a picture of ours and a plain blue colour). Words: slideshow, pictures, photo, idle. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
-     }
+     "can": false,
+     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
     }
    },
    "old": [
     "R53"
    ],
-   "notes": "Only the One's page describes one."
+   "notes": "Not offered on any remote. Logitech's One compiles hold a charging screen and three photographs of their own in a ring; nothing of it is built."
   },
   {
    "id": "find-the-remotes-attached-to-the-computer-and-see-which-model-each-is",
@@ -6865,8 +6841,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T183047Z-ir-test-harmony-one-channel-numbers-the-remote-assistant-page-colours-and-the-enter-key.json: E in TV kijken sent the Denon's ModeMusic, which only scan 13 sends in that build; Off, Activities and Help seen as 37, 34 and 38 in earlier runs, packages/silhouettes/src/models/one.ts; every key of the drawing now carries its scan."
     },
     "harmony-300": {
      "can": true,
