@@ -73,6 +73,8 @@ import {
   ADOPTION_RECORD_KIND,
   ADOPTION_RECORD_VERSION,
   AdoptionError,
+  adoptFileBasedRemote,
+  adoptRemote,
   adoptableModelOf,
   bytesOfContent,
   documentsContent,
@@ -83,6 +85,7 @@ import {
   notAdoptedBecause,
   recordAfterDocuments,
   recordAfterWrite,
+  recordWithFoundDocuments,
   type AdoptedDocument,
   type AdoptedPicture,
   type AdoptionReader,
@@ -435,6 +438,20 @@ interface PretendThroughRecord {
   readonly unfinished: boolean;
 }
 
+/**
+ * **What a sync through a record asks of a pretend remote's write beyond the record**, the two options of
+ * `SyncRequest` a write into flash through a record reads, as the write path of a remote on the cable is asked them.
+ */
+interface PretendRecordOptions {
+  /**
+   * `SyncRequest.force`: called where the pretend remote differs from the record, in place of stopping there; it takes
+   * the fresh backup and the write goes on as if the remote held what the record says.
+   */
+  readonly force?: () => Promise<void>;
+  /** `SyncRequest.noBackup`: nothing compared, and every block the new configuration lands in written. */
+  readonly noBackup?: boolean;
+}
+
 /** `bytes` as a region of `length` bytes, erased past their end and cut short at it, as a read of the region gives it. */
 function regionOf(bytes: Uint8Array | undefined, length: number): Uint8Array {
 
@@ -774,6 +791,7 @@ function pretendFlashWrite(
   onBattery: (read: BatteryRead) => void,
   onLiveSettings: (read: LiveSettingsRead) => void,
   through?: PretendThroughRecord,
+  asked: PretendRecordOptions = {},
 ): FlashWrite {
   return async (onStep) => {
     await pause(state);
@@ -832,12 +850,21 @@ function pretendFlashWrite(
     const target = Uint8Array.from(region);
     target.set(bytes, 0);
     // A remote changed since its record is found by the compare, before anything is erased, in a dry run as in a commit:
-    // told so, `PretendOptions.differs`, or, through a record, holding other bytes than the record's copy.
-    const recordDiffers = through !== undefined && regionDiffers(region, bytes, through, blockSize);
-    pretendDiffers(state.differs || recordDiffers, request, { bytes: held, blockSize, onStep });
-    const blocks = blocksDiffering(region, target, 0, blockSize);
+    // told so, `PretendOptions.differs`, or, through a record, holding other bytes than the record's copy. With no
+    // backup through a record nothing is compared, as on the cable, so nothing is found.
+    const noBackup = through !== undefined && asked.noBackup === true;
+    const recordDiffers = !noBackup && through !== undefined && regionDiffers(region, bytes, through, blockSize);
+    const differs = !noBackup && (state.differs || recordDiffers);
+    // Asked to force, a remote that differs gets a fresh backup and is written as one that holds what it says.
+    if (differs && through !== undefined && asked.force !== undefined) await asked.force();
+    else pretendDiffers(differs, request, { bytes: held, blockSize, onStep });
+    // With no backup, every block the new configuration lands in, as the write path plans it, `planOn`.
+    const blocks = noBackup
+      ? Array.from({ length: Math.ceil(bytes.length / blockSize) }, (_, k) => k * blockSize)
+      : blocksDiffering(region, target, 0, blockSize);
     if (blocks.length === 0) return { outcome: 'nothing to write', blocks };
-    for (let done = 1; done <= blocks.length; done += 1) {
+    // With no backup no block is read to compare, so there is no compare to report or to fail.
+    for (let done = 1; done <= (noBackup ? 0 : blocks.length); done += 1) {
       await pause(state);
       // A read that stops part way, at the block half way through, before it is reported compared, as the real write
       // reports a block only once it is read. With one block to compare, no block is reported and the failure shows
@@ -927,8 +954,11 @@ function pretendFileWrite(
   failIn: PretendFailure | undefined,
   name: string,
   through?: PretendThroughRecord,
+  asked: PretendRecordOptions = {},
 ): FileWrite {
   return async (onStep) => {
+    // With no backup through a record the file is not read before the open for writing, as on the cable.
+    const noBackup = through !== undefined && asked.noBackup === true;
     // What a read of the file it holds reports: its pieces, the file served without its end marker, as a read leaves it.
     const read = (step: 'reading' | 'reading-back', whole: Uint8Array | undefined): void => {
       const total = whole === undefined ? 0 : whole.length - FILE_END_MARKER.length;
@@ -936,7 +966,7 @@ function pretendFileWrite(
     };
     await pause(state);
     if (failIn === 'identify') throw new Error(PRETEND_FAILS.identify);
-    read('reading', state.region);
+    if (!noBackup) read('reading', state.region);
     // Through a record, the remote held to the record's printing and unit before it is said to be identified, as the
     // file write holds the skin its identity file states and its `/sys/guid` to them; the unit by the same rail.
     if (through !== undefined) {
@@ -954,19 +984,25 @@ function pretendFileWrite(
     const held = state.region;
     // Told it differs, `PretendOptions.differs`, or, through a record, holding a whole configuration that is neither the
     // record's nor this one, which the file write's judgement refuses.
-    const recordDiffers = through !== undefined && fileDiffers(held, bytes, through.copy);
-    pretendDiffers(state.differs || recordDiffers, request);
+    const recordDiffers = !noBackup && through !== undefined && fileDiffers(held, bytes, through.copy);
+    const differs = !noBackup && (state.differs || recordDiffers);
+    // Asked to force, a remote that differs gets a fresh backup and is written as one that holds what it says.
+    const forced = differs && through !== undefined && asked.force !== undefined;
+    if (forced) await asked.force!();
+    else pretendDiffers(differs, request);
     onStep({
       step: 'compared',
-      holds: held === undefined ? 'no configuration' : byteUtil.sameBytes(held, bytes) ? 'this configuration'
-        : state.differs ? 'another configuration' : 'the backup',
+      holds: noBackup ? 'not read' : held === undefined ? 'no configuration'
+        : byteUtil.sameBytes(held, bytes) ? 'this configuration'
+          : forced ? 'what its record says' : state.differs ? 'another configuration' : 'the backup',
     });
     const chunks = chunksFor(bytes).length;
     if (!request.commit) return { written: false, bytes: bytes.length, chunks };
     // The one point a stop is honoured, as in the real write: everything read and judged, and nothing sent.
     if (request.stop?.aborted === true) throw new FileWriteStopped('stopped before anything was written');
-    // The write reads what the remote holds once more, the reads its rail judges, before the open for writing.
-    read('reading', state.region);
+    // The write reads what the remote holds once more, the reads its rail judges, before the open for writing; with no
+    // backup it does not.
+    if (!noBackup) read('reading', state.region);
     onStep({ step: 'writing', done: 0, total: chunks });
     // The open erases the whole file before the remote answers it, so from here it holds no configuration of ours, and
     // nothing of what it held that differed from its record.
@@ -1050,7 +1086,8 @@ function pretendAnswer(
       // record, a remote holding documents under other tags than the record's differs too, where the real answerer
       // finds it by the tags the remote asks with; the outcome is the same, `differs` with the remote as it was.
       const otherTags = through?.holding !== undefined && tagsDiffer(touchHeldOf(state), through.holding);
-      if ((state.differs || otherTags) && request.whenTheRemoteDiffers !== 'write') {
+      // Asked to force it, the run goes on, and what it held is the record's backup once it finished, as on the cable.
+      if ((state.differs || otherTags) && request.whenTheRemoteDiffers !== 'write' && request.force !== true) {
         const reason = PRETEND_FAILS.differs;
         report(`sync: refused, ${reason}`);
         return { ending: 'refused', reason, acted: true, stage: 'hand over', lists: 1, answered: 1, handedUp: [], notHeld: true };
@@ -1085,6 +1122,9 @@ function pretendAnswer(
       state.differs = false;
       // What it holds from now on, each document under the tag it was answered with, which the outcome states as the
       // answerer's does, `TouchSyncOutcome.held`, and an adoption or a check of its record reads.
+      // What it held when the sync down began, each document under its tag, as the answerer finds it,
+      // `TouchSyncOutcome.found`; a pretend remote has every body in hand.
+      const found = touchHeldOf(state).documents;
       state.touch = touchHeldOfSet(set);
       return {
         ending: 'finished',
@@ -1094,6 +1134,7 @@ function pretendAnswer(
         answered: lists.reduce((a, b) => a + b, 0),
         handedUp: [],
         held: state.touch.documents,
+        found,
       };
     },
   };
@@ -1226,10 +1267,45 @@ export async function syncPretend(
       }
     }
 
+    // The record the write goes through: the one judged, or, once a sync asked to force found the pretend remote
+    // differing from it, the record of a fresh adoption of it, as a sync of a remote on the cable takes one.
+    let current = adoption;
+    const builtAt = sourced.sources.builtAt;
+
+    /** `SyncRequest.force` through a record, and never with no backup, which compares nothing. */
+    const force = async (): Promise<void> => {
+
+      r.say('asked to force a remote that differs from its record: what it holds now is read twice, as an adoption '
+        + 'reads it, to be the record\'s backup in place of the one it held');
+
+      const read = way === 'file' ? undefined : pretendReader(remote);
+      const fresh = read === undefined
+        ? await adoptFileBasedRemote(pretendFileReader(remote))
+        : await adoptRemote(read.reader, read.profile);
+
+      if (fresh.unit !== current!.unit || fresh.model !== current!.model) {
+        throw new ConfigWriteRefusal(`the remote read for a fresh backup is a ${fresh.model} that is not the record's `
+          + 'unit, so its read is not taken, and nothing was written');
+      }
+
+      current = fresh;
+
+      // Kept before anything is written, as a sync of a remote on the cable keeps it; a dry run keeps nothing.
+      if (request.commit && keeper?.kind === 'adopted') keeper.keep(built.bytes, { ...fresh, builtAt });
+      if (request.commit && keeper?.kind === 'adopted-file') keeper.keep(built.bytes, fresh);
+      if (request.commit) r.record(fresh);
+
+    };
+
+    const asked = {
+      ...(through !== undefined && request.force === true && request.noBackup !== true ? { force } : {}),
+      ...(request.noBackup === true ? { noBackup: true } : {}),
+    };
+
     if (way === 'file') {
 
       // Once the new configuration has read back whole, the record states it, as an attached sync's does.
-      const onWhole = adoption === undefined ? undefined : () => r.record(recordAfterWrite(adoption, built.bytes));
+      const onWhole = adoption === undefined ? undefined : () => r.record(recordAfterWrite(current!, built.bytes));
 
       return intoFile(r, pretendFileWrite(
         state,
@@ -1238,6 +1314,7 @@ export async function syncPretend(
         failIn,
         remote.model.name,
         through,
+        asked,
       ), onWhole);
     }
 
@@ -1254,8 +1331,8 @@ export async function syncPretend(
     // Once a write has begun the record states its moment, and once the new configuration is whole it states what the
     // pretend remote then holds, read as a read of the remote reads the region.
     const onWhole = through === undefined ? undefined
-      : () => r.record(recordAfterWrite(adoption!, regionOf(state.region, through.copy.length)));
-    const onBegun = begun === undefined ? undefined : () => r.record(begun);
+      : () => r.record(recordAfterWrite(current!, regionOf(state.region, through.copy.length)));
+    const onBegun = begun === undefined ? undefined : () => r.record({ ...current!, builtAt });
 
     return intoFlash(r, request, pretendFlashWrite(
       state,
@@ -1267,6 +1344,7 @@ export async function syncPretend(
       onBattery,
       onLiveSettings,
       through,
+      asked,
     ), onWhole, onBegun);
   }
 
@@ -1300,7 +1378,10 @@ export async function syncPretend(
       return undefined;
     },
     finished: (outcome: TouchSyncOutcome) => {
-      if (outcome.held !== undefined) r.record(recordAfterDocuments(record, outcome.held));
+      if (outcome.held === undefined) return;
+      // Asked to force, what the remote held when the sync down began is the record's backup where it differed.
+      const base = request.force === true ? recordWithFoundDocuments(record, outcome.found ?? []) : record;
+      r.record(recordAfterDocuments(base, outcome.held));
     },
   });
 

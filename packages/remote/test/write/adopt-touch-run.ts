@@ -95,7 +95,7 @@ export function pictureAddresses(): readonly string[] {
 export const PICTURE_TAGS: readonly string[] = ['first-picture', 'first-twin'];
 
 /** A tag that no step ever answers with, for a document changed by another computer. */
-const ANOTHER_TAG = 'changed-elsewhere';
+export const ANOTHER_TAG = 'changed-elsewhere';
 
 /**
  * The invented account with its two favourites addresses in the forms the read back's rail names: the household
@@ -182,6 +182,9 @@ export interface Step {
   readonly keeper?: 'adopted-document' | 'adopted';
   /** A sync asked to write a remote that differs from its record all the same, `SyncRequest.whenTheRemoteDiffers`. */
   readonly writeWhenItDiffers?: boolean;
+  /** A sync asked to force a remote that differs, `SyncRequest.force`, or for no backup, `SyncRequest.noBackup`. */
+  readonly force?: boolean;
+  readonly noBackup?: boolean;
   /** From this step on, the provisioning read states another account than the record's addresses name. */
   readonly otherAccount?: boolean;
 }
@@ -513,6 +516,8 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
             : { builtAt: '2026-11-14T10:00:00', account: account as never },
           commit: step.commit ?? true,
           ...(step.writeWhenItDiffers === true ? { whenTheRemoteDiffers: 'write' as const } : {}),
+          ...(step.force === true ? { force: true } : {}),
+          ...(step.noBackup === true ? { noBackup: true } : {}),
           onEvent: (event) => words.push(wordOf(event)),
           journal: (line) => lines.push(line),
         });

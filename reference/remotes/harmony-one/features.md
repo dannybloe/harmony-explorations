@@ -98,6 +98,14 @@ way looks right on a One.
 * **A favourite is not a key binding**: it is a value of a state variable whose lists send through the
   number sender, base slot 16, in Logitech's compiles. A channel with a leading zero spells its digits out
   instead. The format is [the state reference](../../config-format/state.md).
+* **A document states no favourites for this model; a takeover makes them a subscreen**: a setup taken
+  over with favourites gets each activity's page as a subscreen of the activity named "Favorites", the word
+  the left key below the screen drew, opened by the first entry of its screen, since a subscreen is opened
+  from a pad and not from that key; each favourite an entry tuning its channel through its device, under
+  its label. Built from Logitech's two compiles holding favourites, three channels and five with two
+  leading zeros, the subscreen's entries send the same codes in the same order, read back from the built
+  file; not yet seen on a unit. None of those compiles draws a channel's logo, and a document carries none
+  for this model: an entry draws its label.
 
 ## Sequences
 

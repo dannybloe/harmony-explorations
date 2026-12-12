@@ -30,7 +30,7 @@ import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { Container } from '../container/gspm.ts';
 import { undrawnCharactersRefusal } from '../drawing/lettering.ts';
 import type { Family } from '../families/family.ts';
-import { activityEntryLabel, screenAndSubscreenEntries, type BuildRefusal, type Recipe } from '../recipe/recipe.ts';
+import { activityEntryLabel, channelEntryLabel, isChannelEntry, screenAndSubscreenEntries, type BuildRefusal, type Recipe } from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
 import { ResourceError } from '../support/resources.ts';
 import { drawnNameRefusal } from './core.ts';
@@ -279,6 +279,19 @@ export function screenJudge<Judged>(parts: ScreenJudgeParts<Judged>): ScreenJudg
             owner,
             code: 'not-on-this-model',
             message: `${screen} opens the subscreen ${one.item.subscreen}, whose name it cannot draw: ${why}`,
+          });
+        }
+        continue;
+      }
+
+      if (isChannelEntry(one.item)) {
+        // A channel is drawn by its label, or by the channel where it states none.
+        const why = judge(channelEntryLabel(one.item));
+        if (why !== undefined) {
+          refused.push({
+            owner,
+            code: 'not-on-this-model',
+            message: `${screen} tunes the channel ${one.item.channel}, whose label it cannot draw: ${why}`,
           });
         }
         continue;

@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, channelEntryLabel, deviceEntryLabel, deviceNumbers, isChannelEntry, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, removedCommands, sendingRangeRefusal, SENDING_VALUES, type StatedKey,
   statedKeys,
 } from '../recipe/recipe.ts';
@@ -347,6 +347,8 @@ export function composeSetupParts(
         ...(screen === undefined ? {} : { screen }),
         ...(stated === undefined ? {} : { stated }),
         ...(removed.length === 0 ? {} : { removed }),
+        // A device the person keeps always on starts on and joins no list that switches devices off.
+        ...(one.power?.alwaysOn === true ? { alwaysOn: true } : {}),
       };
     });
     let result;
@@ -529,7 +531,14 @@ export function composeSetupParts(
     // A device with no power has no power variable, so no help asks about it, and no power type is passed on.
     const type = composedDevices.get(name)?.power?.type;
     const power = type === 'none' ? undefined : type;
-    return { name, label, ...(power === undefined ? {} : { power }) };
+    // An always on device, whose power transitions the family takes out once its builders have read them, `withAlwaysOn`.
+    const alwaysOn = power !== undefined && composedDevices.get(name)?.request.alwaysOn === true;
+    return {
+      name,
+      label,
+      ...(power === undefined ? {} : { power }),
+      ...(alwaysOn ? { alwaysOn: true } : {}),
+    };
   });
   return {
     container: c,
@@ -796,7 +805,10 @@ export function activityStepRefusals(
 
     const pauseGroups = activity.devices.map((one) => deviceOf.get(one.device) ?? -1);
     const used = new Set(activity.devices.map((one) => one.device));
-    const switchingOff = recipe.devices.filter((one) => !used.has(one.name) && one.poweredOnBetweenActivities !== true).length;
+    // A device kept on between activities or always on is switched off by no start.
+    const switchingOff = recipe.devices
+      .filter((one) => !used.has(one.name) && one.poweredOnBetweenActivities !== true && one.power?.alwaysOn !== true)
+      .length;
 
     for (const when of ['start', 'end'] as const) {
 
@@ -1109,7 +1121,8 @@ function placelessMembers(
 
     if (waits === undefined) {
       try {
-        waits = inputPlanWaits(inputPlan(driving), driving.timing);
+        // Planned as every compiled family's build plans the inputs, a send held for a time among them.
+        waits = inputPlanWaits(inputPlan(driving, { heldSends: true }), driving.timing);
       } catch (error) {
         if (!(error instanceof ComposeError)) throw error;
         return undefined;
@@ -1693,6 +1706,10 @@ function composeSetupActivity(
         ...(subscreen.colour === undefined ? {} : { colour: subscreen.colour }),
       };
     }
+    // A channel tuned through a device: the channel's own list, under its label, `composeChannelOf`.
+    if (isChannelEntry(item)) {
+      return { label: channelEntryLabel(item), list: composeChannelOf(item, `activity ${activity.name}'s screen`) };
+    }
     if ('device' in item) {
       const group = groupOfDevice(c, labelOf(item.device), item.device, composedDevices);
       // The item of the device's own screen drawn as the command is under the label its screen states for it,
@@ -1745,8 +1762,10 @@ function composeSetupActivity(
   // list of its own too, handing the number to the device's number sender record or spelling its digits, composed
   // before the steps that call it, `composeChannel`: no compile of Logitech's for these remotes holds a channel at an
   // activity's start or end either, so that call is ours as well, of a list in the shape their favourite channels take.
-  // `composeSetupParts` has stopped any step the family does not build as not built.
-  const composeChannelOf = (step: RecipeChannelStep, what: string): number => {
+  // `composeSetupParts` has stopped any step the family does not build as not built. An entry of the screen tuning a
+  // channel calls such a list as well, as a favourite of Logitech's does, so this is a declaration the screen's rows,
+  // laid out above, reach.
+  function composeChannelOf(step: RecipeChannelStep, what: string): number {
 
     const shape = parts.family.numberSender;
     const device = setup.devices.find((one) => one.name === step.device);
@@ -1777,7 +1796,7 @@ function composeSetupActivity(
 
     return made.list;
 
-  };
+  }
   const ownSteps = (when: 'start' | 'end'): readonly OwnStep[] => activity[when] ?? [];
   const callsOf = (when: 'start' | 'end', what: string): Map<string, number> => {
 
@@ -1947,7 +1966,10 @@ function catalogueTypes(setup: Recipe, archive: CatalogueSource | undefined): (n
 function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
 
   // An entry opening a subscreen is undefined, so each entry keeps its place among the pads a composer lays out.
-  const commandOf = (item: object): RecipeScreenCommand | undefined => ('device' in item && !isSubscreenEntry(item) ? item as RecipeScreenCommand : undefined);
+  // A channel's entry states no look of its own either, `RecipeChannelEntry`, and is drawn by its label.
+  const commandOf = (item: object): RecipeScreenCommand | undefined => ('device' in item && !isSubscreenEntry(item) && !isChannelEntry(item)
+    ? item as RecipeScreenCommand
+    : undefined);
   const devices = new Map(setup.devices.flatMap((device): [string, readonly (RecipeScreenCommand | undefined)[]][] => (device.screen === undefined
     ? []
     : [[device.name, device.screen.map(commandOf)]])));

@@ -1262,7 +1262,7 @@ test('the Harmony One\'s check lists an activity screen entry\'s label its build
     // The activity's own entries, the first that sends a command given `label`.
     const first = (activity.screen ?? []).findIndex((item) => 'device' in item);
     const items = (activity.screen ?? []).flatMap((item, at) => {
-      if (!('device' in item)) return [];
+      if (!('command' in item)) return [];
       const entry = { device: deviceId(item.device), command: item.command };
       return [at === first ? { ...entry, label } : entry];
     });

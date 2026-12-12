@@ -663,7 +663,7 @@ function accented(name: string, label: string, device = 'T\u00e9l\u00e9'): Recip
   const first = (activity.screen ?? []).findIndex((item) => 'device' in item);
   // The activity's own command entries, as `setScreen` takes them, the first given `label`.
   const items = (activity.screen ?? []).flatMap((item, at) => {
-    if (!('device' in item)) return [];
+    if (!('command' in item)) return [];
     const entry = { device: idOf(item.device), command: item.command };
     return [at === first ? { ...entry, label } : entry];
   });
@@ -908,7 +908,7 @@ function spreadLetters(name: string, drawn: string, undrawn: string): Recipe {
   const at = (first.screen ?? []).findIndex((item) => 'device' in item);
   const entryLabel = take(toDraw);
   const items = (first.screen ?? []).flatMap((item, k) => {
-    if (!('device' in item)) return [];
+    if (!('command' in item)) return [];
     const entry = { device: idOf(item.device), command: item.command };
     return [k === at ? { ...entry, label: entryLabel } : entry];
   });

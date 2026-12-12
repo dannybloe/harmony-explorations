@@ -1025,24 +1025,35 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
-  // A device whose inputs are reached through its own menu: a press that opens it, a step through it and a press
-  // that chooses, around a list without steps, the shape the catalogue states such a device in.
+  // A device whose inputs are reached through its own menu in the shape Logitech's compiles hold for one: each input
+  // opens the menu, waits three tenths, holds a key for two seconds, steps down once more for each input before it
+  // and chooses.
   'a-device-that-picks-its-input-from-an-on-screen-menu-ends-on-the-right': {
     state(base) {
 
       return firstTaken(base, eachOnce(devicesOnInputs(base)), (chosen) => {
 
-        const list = inputListOf(base, chosen.device).map((input): DeviceInput => ({ name: input.name }));
         const open = commandOf(base, chosen.device);
-        const step = commandOf(base, chosen.device, [open]);
-        const choose = commandOf(base, chosen.device, [open, step]);
+        const held = commandOf(base, chosen.device, [open]);
+        const down = commandOf(base, chosen.device, [open, held]);
+        const choose = commandOf(base, chosen.device, [open, held, down]);
 
+        const list = inputListOf(base, chosen.device).map((input, k): DeviceInput => ({
+          name: input.name,
+          commands: [
+            { kind: 'send', command: open },
+            { kind: 'wait', ms: 300 },
+            { kind: 'send', command: held, holdMs: 2000 },
+            ...Array.from({ length: k + 1 }, () => ({ kind: 'send' as const, command: down })),
+            { kind: 'send', command: choose },
+          ],
+        }));
+
+        // The steps through the list go: each input is reached by its own commands, as on the compiles.
         return recipe.setDevice(base, chosen.device, {
           inputs: {
             list,
-            start: [{ kind: 'send', command: open }],
-            next: [{ kind: 'send', command: step }],
-            finish: [{ kind: 'send', command: choose }],
+            next: [],
           },
         }).document;
 

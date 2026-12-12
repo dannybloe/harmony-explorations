@@ -59,7 +59,7 @@ import {
 import { carriedLayout, deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
 import { drivingSendingInputsEveryTime } from './alwayssend.ts';
 import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
-import { commandIndex, composeDeviceInputs, type ComposedInputs, inputPlan } from './inputs.ts';
+import { commandIndex, composeDeviceInputs, type ComposedInputs, heldSendKey, inputPlan } from './inputs.ts';
 export * from './donorinfrared.ts';
 export * from './cataloguecodes.ts';
 
@@ -98,6 +98,11 @@ export interface CatalogueDeviceRequest {
   readonly powerSteps?: boolean;
   /** False leaves the device out of the lists that switch devices off. Default true. */
   readonly powerOff?: boolean;
+  /**
+   * **The device is always on**, `RecipeDevice.power.alwaysOn`: its power variable starts at 1,
+   * `ComposeDevice.alwaysOn`, and it joins no list that switches devices off, as `powerOff` false leaves it out.
+   */
+  readonly alwaysOn?: boolean;
   /** Compose the catalogue's inputs and states too, the 600 family and the Harmony One. Default false. */
   readonly inputs?: boolean;
   /**
@@ -331,8 +336,17 @@ export interface CatalogueDevicePlan {
   /** The commands asked for or, under `full`, every one whose code composes, in catalogue order. */
   readonly wanted: readonly string[];
   readonly labels: readonly string[];
-  /** `wanted`, then the inputs' own commands: one name per command record, in record order. */
+  /**
+   * `wanted`, then the inputs' own commands, then each command an input holds for a time, under the command's own name:
+   * one name per command record, in record order. A name is first found at the command's own record, `commandIndex`.
+   */
   readonly commandNames: readonly string[];
+  /**
+   * **The record of each send an input holds for a time**, by `heldSendKey`, its place among the device's commands: the
+   * long press version of the code, `ComposeCommand.holdMs`, a record of its own beside the one the command's key
+   * sends, which `composeDeviceInputs` sends for that step.
+   */
+  readonly held: ReadonlyMap<string, number>;
   readonly leftOut: readonly string[];
   readonly layout: ReturnType<typeof deviceModeLayout> | undefined;
   readonly power: CataloguePower | undefined;
@@ -601,6 +615,23 @@ function refuseUntunable(codes: CatalogueCodes, sending: Readonly<Record<string,
 }
 
 /**
+ * **What of a person's tuning reaches a step held for a time**, a power step or an input's held send: the count, the
+ * hold and the lead in, and not the held wait or the pace, since the step's record is one block the remote never
+ * repeats, so there is no repeat for either to time.
+ */
+function stepSending(one: CommandSending | undefined): CommandSending | undefined {
+
+  if (one === undefined) return undefined;
+
+  return {
+    ...(one.copies === undefined ? {} : { copies: one.copies }),
+    ...(one.holdMs === undefined ? {} : { holdMs: one.holdMs }),
+    ...(one.leadInUs === undefined ? {} : { leadInUs: one.leadInUs }),
+  };
+
+}
+
+/**
  * A catalogue device's power steps with a person's tuning of the commands they send, `CatalogueCodes.tuned`, the
  * catalogue's names beside the steps step for step, `CataloguePower.onCommands`: the one derivation of a tuned power
  * step, for a composition and for the check of a tuning before one.
@@ -615,13 +646,8 @@ function tunedPower(
   sending: Readonly<Record<string, CommandSending>> | undefined,
 ): CataloguePower {
 
-  const forStep = (one: CommandSending | undefined): CommandSending | undefined => (one === undefined ? undefined : {
-    ...(one.copies === undefined ? {} : { copies: one.copies }),
-    ...(one.holdMs === undefined ? {} : { holdMs: one.holdMs }),
-    ...(one.leadInUs === undefined ? {} : { leadInUs: one.leadInUs }),
-  });
   const steps = (all: readonly ComposePowerStep[], names: readonly string[]): ComposePowerStep[] => all
-    .map((one, k) => codes.tuned(names[k]!, one, forStep(sending?.[names[k]!])));
+    .map((one, k) => codes.tuned(names[k]!, one, stepSending(sending?.[names[k]!])));
 
   return {
     ...power,
@@ -940,13 +966,21 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
 
   // The inputs' own commands, appended after the screen's and named the way the rules name them, so
   // `composeDeviceInputs` finds each by name; one already asked for is not composed twice.
-  const plan = request.inputs === true ? inputPlan(driving) : undefined;
+  //
+  // **A send an input holds for a time is a command of its own after them**, the long press version of its code with no
+  // held block and no lead in, as a power step held for a time is built: Logitech's compiles of a Philips television
+  // whose inputs are picked from its own menu, on a Harmony 700 and on a Harmony One, send its DirectionUp held for two
+  // seconds as a record of its own, nineteen frames, beside the record its key sends. Its count, its hold and its lead in
+  // are a person's where tuned, as a power step's are, `stepSending`.
+  const plan = request.inputs === true ? inputPlan(driving, { heldSends: true }) : undefined;
   const commandNames: string[] = [...wanted];
   const inputCommands: ComposeCommand[] = [];
+  const held = new Map<string, number>();
   if (plan !== undefined) {
     const catalogueNames = [...byName.keys()];
-    const sent = new Set([...plan.states, ...(plan.input === undefined ? [] : [plan.input])]
-      .flatMap((one) => one.transitions.flatMap((t) => t.steps.flatMap((s) => (s.kind === 'send' ? [s.command] : [])))));
+    const sends = [...plan.states, ...(plan.input === undefined ? [] : [plan.input])]
+      .flatMap((one) => one.transitions.flatMap((t) => t.steps.flatMap((s) => (s.kind === 'send' ? [s] : []))));
+    const sent = new Set(sends.filter((one) => one.holdMs === undefined).map((one) => one.command));
     for (const name of sent) {
       try {
         commandIndex(commandNames, name);
@@ -961,6 +995,15 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
       // Tuned by the catalogue's spelling of the name, which is what a person's tuning is keyed by.
       inputCommands.push(tuned(spelt, { stated: keycode }));
     }
+    for (const one of sends) {
+      if (one.holdMs === undefined || held.has(heldSendKey(one.command, one.holdMs))) continue;
+      const spelt = catalogueNames[commandIndex(catalogueNames, one.command)] as string;
+      const keycode = byName.get(spelt) as string;
+      if (!composable(keycode)) throw new ComposeError(`the inputs hold ${one.command}, whose code does not compose`);
+      held.set(heldSendKey(one.command, one.holdMs), commands.length + inputCommands.length);
+      commandNames.push(one.command);
+      inputCommands.push(codes.tuned(spelt, { stated: keycode, holdMs: one.holdMs }, stepSending(sending?.[spelt])));
+    }
   }
 
   const powerOnDelay = request.powerOnDelay ?? power?.powerOnDelay;
@@ -969,7 +1012,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   // all, `ComposeDevice.interDeviceDelayStated`: the value itself is already the person's over the catalogue's here.
   const delayStated = request.stated?.timing?.interDeviceDelay !== undefined;
   return {
-    entry, available, driving, wanted, labels, commandNames, leftOut, layout, power, plan,
+    entry, available, driving, wanted, labels, commandNames, held, leftOut, layout, power, plan,
     device: {
       label, commands: [...commands, ...inputCommands], power: powerIndex,
       // A device with no power has no power variable, `ComposeDevice.noPower`, and so no steps.
@@ -980,6 +1023,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
       ...(interDeviceDelay === undefined ? {} : { interDeviceDelay }),
       ...(delayStated ? { interDeviceDelayStated: true } : {}),
       ...(request.number === undefined ? {} : { number: request.number }),
+      ...(request.alwaysOn === true ? { alwaysOn: true } : {}),
     },
   };
 }
@@ -1000,10 +1044,18 @@ export function composeCatalogueDevice(
   // The inputs before the power variable joins the off lists, the input composer's own test's order:
   // its variables go in at `narrow`, below which the power variable already sits.
   const inputs = plan === undefined ? undefined
-    : composeDeviceInputs(current, { device, label, commandNames, driving });
+    : composeDeviceInputs(current, {
+      device,
+      label,
+      commandNames,
+      held: planned.held,
+      driving,
+    });
   if (inputs !== undefined) current = parse(inputs.bytes);
-  // A device with no power to switch has no variable to join to the off lists.
-  const joined = request.powerOff === false || device.variable === undefined ? undefined : joinPowerOff(current, device.variable);
+  // A device with no power to switch has no variable to join to the off lists, and an always on device is switched
+  // off by none of them.
+  const offLists = request.powerOff !== false && request.alwaysOn !== true;
+  const joined = !offLists || device.variable === undefined ? undefined : joinPowerOff(current, device.variable);
   if (joined !== undefined) current = parse(joined.bytes);
 
   // A pad for a power command performs the power action where that action is the command alone, rather than the

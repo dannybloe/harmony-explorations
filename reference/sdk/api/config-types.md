@@ -927,6 +927,12 @@ interface ComposedDeviceNote {
   readonly label: string;
   /** The power type the catalogue states, where it states one: a toggle sends the same steps on and off. */
   readonly power?: 'discrete' | 'toggle';
+  /**
+   * **The device is always on**, `RecipeDevice.power.alwaysOn`: its power variable starts at 1 and still holds its
+   * transitions, so the builders ask about it as about any device, and the family takes them out after its builders,
+   * `withAlwaysOn` in `shared/power.ts`.
+   */
+  readonly alwaysOn?: true;
 }
 ```
 
@@ -1009,6 +1015,16 @@ interface ComposeDevice {
    * and 700 keeps its delay variables. `powerOn` and `powerOff` are refused beside it.
    */
   readonly noPower?: true;
+  /**
+   * **The device is always on**, `RecipeDevice.power.alwaysOn`: its power variable starts at 1, on, where every other
+   * device's starts at 0, as Logitech's compiles of a Harmony One and a Harmony 700 start an always on device's. The
+   * transitions are composed as any device's, so whatever is built from them, an activity's Help asking whether the
+   * device is on and sending its power on again, is built as for any device; `withAlwaysOn` in `shared/power.ts` takes
+   * them out once nothing more reads them, as those compiles hold the variable. Nothing switches the device off from the
+   * start either, since a variable that starts at 1 joins no list of devices switched off, `switchedPowerVariables`.
+   * Ignored beside `noPower`, which has no variable to start.
+   */
+  readonly alwaysOn?: true;
 }
 ```
 
@@ -1641,6 +1657,17 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsStatedPower?: true;
   /**
+   * **Whether the family's build from a recipe keeps a device a document states always on**, version 2's
+   * `RecipeDevice.power.alwaysOn`: the device's power starts at on and nothing switches it, so All Off and the starts of
+   * the activities that do not use it leave it alone, and an activity's Help still asks whether it is on and sends its
+   * power on again, as Logitech's compiles of a Harmony One and a Harmony 700 hold it, `withAlwaysOn` in
+   * `shared/power.ts`. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds compose a recipe's
+   * devices through the shared composer of a catalogue device; a device the donor configuration already holds keeps the
+   * donor's power and is refused as not built. Absent where the build does not. The question is the registry's,
+   * `buildsAlwaysOn`.
+   */
+  readonly buildsAlwaysOn?: true;
+  /**
    * **Whether the family's build from a recipe moves a device between its inputs as a person states them**, version 2's
    * `RecipeDevice.inputs`, each member over the catalogue's, `inputsOver`, handed to the shared composer of a catalogue
    * device, `CatalogueDeviceRequest.stated`, whose input plan composes the input variable and the states it writes from
@@ -1808,6 +1835,18 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * activity no screen**, the Harmony 300 and 350's; the Harmony 880 and 885's refuses, not read yet.
    */
   activityScreenItems?(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]>;
+  /**
+   * **The favourite channels each activity shows**, by the activity's value: the page of them its working screen opens,
+   * as Logitech's compiles build it, with the word the working screen draws on what opens it, "Favorites" below a
+   * Harmony One's screen and "Favorite Channels" in a Harmony 650's first corner, and the page's entries, page by page in
+   * this family's item order, each with its drawn label and the list it runs. An activity showing none is left out. Read
+   * by the takeover, which makes such a page a subscreen of the person's own, since a document for these remotes states
+   * no favourites, `finishTakeover`. The Harmony One's reads the left key below the working screen, `oneActivityFavourites`;
+   * the Harmony 600, 650 and 700's the corner entering a page whose own first corner comes back,
+   * `fourSlotActivityFavourites`. **Absent on a family that reads none**: the Harmony 300 and 350 hold favourites on keys
+   * of a device's own map, `deviceFavourites`, and the Harmony 880 and 885's are not read.
+   */
+  activityFavourites?(c: Container): ReadonlyMap<number, { readonly label: string; readonly items: readonly DeviceScreenItem[] }>;
   /**
    * **The activities a family reads itself, where its configurations keep no record of one**, which the inventory's
    * reader, `activities`, finds none of: the Harmony 300 and 350's Watch TV, one list bound to the key's press,
@@ -2584,13 +2623,14 @@ type MapScreenEntry =
   | RecipeScreenCommand
   | { readonly sequence: string; readonly label?: string }
   | { readonly label: string; readonly client: string }
-  | RecipeSubscreenEntry;
+  | RecipeSubscreenEntry
+  | RecipeChannelEntry;
 ```
 
 One entry of an activity's or a resolved screen list: a device's command, one of the activity's sequences by its
-name, or an entry the remote acts on itself.
+name, an entry the remote acts on itself, or a channel tuned through a device, which only a document states.
 
-Uses [`RecipeScreenCommand`](config.md#recipescreencommand), [`RecipeSubscreenEntry`](config.md#recipesubscreenentry).
+Uses [`RecipeScreenCommand`](config.md#recipescreencommand), [`RecipeSubscreenEntry`](config.md#recipesubscreenentry), [`RecipeChannelEntry`](config.md#recipechannelentry).
 
 ### `MapSurface`
 

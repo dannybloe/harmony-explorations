@@ -1,6 +1,6 @@
 /**
- * Joining power off across activities and keeping a device on between them: edits of existing lists that
- * every family makes the same way.
+ * Joining power off across activities, keeping a device on between them, and keeping a device always on: edits of
+ * existing lists and records that every family makes the same way.
  */
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { Writer } from '../container/emit.ts';
@@ -13,7 +13,9 @@ import { appendValueMapCase, caseProgram } from './menus.ts';
 import { excise, relocate } from '../edit/relocate.ts';
 import { pointers } from '../edit/growth.ts';
 import { SCREEN_END, screenProgram } from '../screens/screen.ts';
-import { ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, taggedList } from '../container/sections.ts';
+import {
+  ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, STATE_RECORD_HEADER, STATE_VALUE_LENGTH, stateRecords, taggedList,
+} from '../container/sections.ts';
 import { appendActionLists, ComposeError, restamped } from './core.ts';
 
 /*
@@ -40,6 +42,69 @@ export interface JoinedPowerOff {
   allOff: number | undefined;
   /** The enter lists that gained a write, one per activity, in base slot 9 order. */
   enterLists: number[];
+}
+
+/**
+ * **The power variables the remote switches off**, in base slot 13's order: every device's `Power` variable but those
+ * that start at 1. **A variable that starts at 1 is an always on device's**, `RecipeDevice.power.alwaysOn`: Logitech's
+ * compiles of a Harmony One and a Harmony 700 with a device set always on start its power at 1 and leave it out of
+ * All Off, and every other device's power in every compile read starts at 0. So the forms of switching off for fewer
+ * than two devices, which hold that every device with power is switched off, count these alone, and a device kept on
+ * from the start is never taken for one left on by mistake.
+ */
+export function switchedPowerVariables(c: Container): number[] {
+
+  const records = stateRecords(c) ?? [];
+
+  return deviceVariables(c)
+    .filter((one) => one.property === 'Power' && records[one.index]?.first !== 1)
+    .map((one) => one.index);
+
+}
+
+/**
+ * **An always on device's power as Logitech's compiles hold it**: each of `variables`, a device's `Power` variable that
+ * starts at 1, keeps its name, its start and its maximum and loses both its transitions, so the start of an activity
+ * that writes it 1 runs nothing and nothing switches it off. Read off a Harmony 700 and a spare Harmony One after a
+ * MyHarmony sync with a Denon receiver set always on, each against the same setup without it: that and nothing else of
+ * the variable changed, All Off and the starts of the activities that do not use the device no longer write it 0, an
+ * activity's Help still asks whether the device is on and sends its power on, and the list the on transition ran, with
+ * the power on delay's on the Harmony 700, is gone.
+ *
+ * **Run last**, after every builder that reads the transitions: an activity's Help reads what a device's power on sends
+ * off its transition to 1, `describeActivityHelp`, which is how it asks about an always on device as those compiles do.
+ * The record shrinks by its transitions, a length change made through `excise`; the lists they ran are left for the
+ * caller, which drops those nothing reaches now, `withAlwaysOnDevices`. Refused for a variable that is no device's power,
+ * that does not start at 1, or that holds no transitions to take out.
+ */
+export function withAlwaysOn(c: Container, variables: readonly number[]): Uint8Array {
+
+  let current = c;
+
+  for (const variable of variables) {
+
+    const power = deviceVariables(current).find((one) => one.index === variable);
+    if (power === undefined || power.property !== 'Power') {
+      throw new ComposeError(`state variable ${variable} is not a device's Power variable`);
+    }
+    const record = (stateRecords(current) ?? [])[variable];
+    if (record === undefined || record.first !== 1 || record.values.length === 0) {
+      throw new ComposeError(`${power.device}'s power does not start on with transitions to take out`);
+    }
+
+    // The count goes to 0 and the transitions after the seven byte header are cut, one piece, so every pointer above
+    // them moves down with what it names.
+    const at = current.blobOffsetOf(record.address);
+    if (at === undefined) throw new ComposeError(`${power.device}'s power record is outside the container`);
+    const cut = excise(current, at + STATE_RECORD_HEADER, STATE_VALUE_LENGTH * record.values.length);
+    cut.bytes[at + 4] = 0;
+    cut.bytes[at + 5] = 0;
+    current = parse(cut.bytes);
+
+  }
+
+  return restamped(Uint8Array.from(current.blob));
+
 }
 
 /**
@@ -151,7 +216,7 @@ function idleOffRecord(c: Container, variable: number): IdleOffRecord {
   const roles = handlerSetRoles(c);
   const lists = c.actionLists() ?? [];
   const maps = valueMaps(c) ?? [];
-  const power = new Set(deviceVariables(c).filter((one) => one.property === 'Power').map((one) => one.index));
+  const power = new Set(switchedPowerVariables(c));
   const allOff = allOffList(c)?.list;
   const found: IdleOffRecord[] = [];
   sets?.addresses.forEach((address, index) => {
@@ -196,7 +261,7 @@ function firstPowerOffs(c: Container, variable: number): Uint8Array {
   const record = idleOffRecord(c, variable);
   const write = (one: number): [number, number] => [0, STATE_WRITE_BASE + one];
   // Every other device has to be the one the case already switches off, or none, else one is left on.
-  const others = deviceVariables(c).filter((one) => one.property === 'Power' && one.index !== variable).map((one) => one.index);
+  const others = switchedPowerVariables(c).filter((one) => one !== variable);
   if (record.target === undefined) {
     if (others.length > 0) throw new ComposeError(`devices ${others.join(', ')} have a power variable and nothing switches them off`);
     return restamped(appendValueMapCase(c, record.map, 0, caseProgram(STATE_WRITE_BASE + variable, 0)).blob);
@@ -268,7 +333,7 @@ function switchedOffWhenIdle(c: Container): number[] {
   const allOff = allOffList(c);
   if (allOff !== undefined) return allOff.variables;
 
-  const power = deviceVariables(c).filter((one) => one.property === 'Power').map((one) => one.index);
+  const power = switchedPowerVariables(c);
   const [only] = power;
   if (power.length === 1 && only !== undefined) {
     const record = idleOffRecord(c, only);

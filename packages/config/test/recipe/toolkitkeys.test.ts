@@ -366,6 +366,7 @@ const entryText = (document: Recipe, entry: MapScreenEntry | ScreenAnswer['items
   if ('client' in entry) return `client ${entry.client} ${entry.label}`;
   if ('sequence' in entry) return `sequence ${entry.sequence} ${entry.label ?? '-'}`;
   if ('subscreen' in entry) return `subscreen ${entry.subscreen}`;
+  if ('channel' in entry) return `channel ${entry.channel} ${entry.label ?? '-'}`;
   const device = document.devices.find((one) => one.name === entry.device)?.id ?? entry.device;
   return `${device}.${entry.command} ${entry.label ?? '-'}`;
 };

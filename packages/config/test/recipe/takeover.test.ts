@@ -324,8 +324,9 @@ const statedScreens = (document: Recipe) => {
   const nameOf = new Map(document.devices.map((device) => [device.id ?? device.name, device.name]));
 
   return document.activities.map((activity) => (activity.screen ?? []).map((item) => {
-    if ('device' in item) return { device: nameOf.get(item.device) ?? item.device, command: item.command, label: item.label };
+    if ('command' in item) return { device: nameOf.get(item.device) ?? item.device, command: item.command, label: item.label };
     if ('subscreen' in item) return { subscreen: item.subscreen };
+    if ('channel' in item) return { device: nameOf.get(item.device) ?? item.device, channel: item.channel, label: item.label };
     return {
       sequence: item.sequence,
       steps: activity.sequences!.find((one) => one.name === item.sequence)!.steps,
@@ -1647,9 +1648,10 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // word, where a build would draw the key's circle or symbol by default; and each device's delays, 375
   // bytes, stated where the compile waits otherwise than a build would and the check takes them, which leaves out the
   // power on delay and the delay between commands of the device with no power, which it keeps no place for; and the
-  // Thomson television's input type and input its power on puts back, 72 bytes.
+  // Thomson television's input type and input its power on puts back, 72 bytes; and TV kijken's six favourite channels
+  // through the box as a subscreen with the entry opening it first on its screen, 370 bytes.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 780170);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 780540);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.

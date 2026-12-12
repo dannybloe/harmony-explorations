@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 259.791 1004"
      role="img" aria-labelledby="title desc" class="silhouette silhouette-one">
   <title id="title">Harmony One, front face</title>
-  <desc id="desc">Outline drawing of the Harmony One front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 44 buttons, of which 41 carry a measured scan code. Its screen is a touch surface, so a press there goes through the hit map rather than the keypad. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
+  <desc id="desc">Outline drawing of the Harmony One front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 44 buttons, of which 42 carry a measured scan code. Its screen is a touch surface, so a press there goes through the hit map rather than the keypad. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
 
   <!--
     GENERATED FILE. Do not edit.
@@ -242,7 +242,7 @@
       <g class="layer-icons"><g transform="translate(69.618 910.003) scale(5.5)"><path class="mark mark-fill" d="M -1 -0.248 H -0.248 V -0.903 H 0.248 V -0.248 H 1 V 0.248 H 0.248 V 0.903 H -0.248 V 0.248 H -1 Z" fill="#222" stroke="none" /></g></g>
       <text class="lbl layer-text" x="69.618" y="930.33" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">clear</text>
     </g>
-    <g class="key-group" id="k-enter" data-name="Enter" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-enter" data-name="Enter" data-kind="keypad" data-src="printed" data-scan="13">
       <path class="key" d="M 194.175 915.473 C 194.175 919.152 191.196 922.13 187.508 922.13 L 175.452 922.13 C 171.783 922.13 168.795 919.152 168.795 915.473 L 168.795 904.542 C 168.795 900.853 171.783 897.885 175.452 897.885 L 187.508 897.885 C 191.196 897.885 194.175 900.853 194.175 904.542 L 194.175 915.473 Z" fill="#fff" stroke="#666" stroke-width="1.4" />
       <text class="lbl layer-text" x="181.485" y="915.257" font-size="15" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">E</text>
       <text class="lbl layer-text" x="181.485" y="930.33" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">enter</text>

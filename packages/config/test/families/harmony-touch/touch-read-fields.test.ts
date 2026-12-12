@@ -319,6 +319,10 @@ const CASES: Case[] = [
     change: (d) => { device(d, 'Blu-ray').colour = '#204060'; },
   },
   {
+    row: 'activity screen channel', label: 'a screen entry tuning a channel', expect: 'not read', where: 'the activity Watch TV\'s screen item 1, tuning the channel 12 through LG TV',
+    change: (d) => { activity(d, 'Watch TV').screen[0] = { device: 'LG TV', channel: '12' }; },
+  },
+  {
     row: 'activity screen colour', label: 'a screen entry\'s button colour', expect: 'not read', where: 'the activity Watch TV\'s screen item 1\'s colour',
     change: (d) => { activity(d, 'Watch TV').screen[0].colour = '#204060'; },
   },
@@ -338,7 +342,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [31, 24, 5]);
+  assert.deepEqual(counts, [31, 25, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -371,5 +375,5 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [31, 24, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [31, 25, 5]);
 });

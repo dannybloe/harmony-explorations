@@ -56,7 +56,7 @@ import { capabilitiesOf } from '../families/capabilities.ts';
 import { chooseByModel } from '../families/registry.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import { deviceVersion } from './library.ts';
-import { RecipeError } from './recipe.ts';
+import { isChannelEntry, RecipeError } from './recipe.ts';
 import type {
   Recipe,
   RecipeActivity,
@@ -1056,6 +1056,19 @@ class Adapter {
       if (fate.fate === 'left') return;
       if (fate.fate === 'absent') {
         entriesLeft.push({ left: 'screen-entry', owner: from, entry: at, ...notCopied(item.device) });
+        return;
+      }
+
+      // A channel goes with its device and its label; whether the model's build tunes one is what the check says.
+      if (isChannelEntry(item)) {
+        entries.push({
+          at,
+          item: {
+            device: fate.id,
+            channel: item.channel,
+            ...(item.label === undefined ? {} : { label: item.label }),
+          },
+        });
         return;
       }
 

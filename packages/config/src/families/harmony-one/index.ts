@@ -9,7 +9,7 @@ import { oneLanguages } from './words.ts';
 import { listedRefusals } from '../../shared/screenrefusals.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
-import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
+import { oneActivityFavourites, oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
 import { ONE_SETTINGS, oneChoicesRefusal, oneConfigurationSettings, oneRecipeChoices } from './settings.ts';
@@ -45,6 +45,7 @@ export const ONE: Family<OneChoices> = {
   screenItems: oneScreenItems,
   drawsName: oneDrawsName,
   activityScreenItems: oneActivityScreenItems,
+  activityFavourites: oneActivityFavourites,
   activityKeyRules: ONE_ACTIVITY_KEYS,
   deviceModeKeys: ONE_HARD_KEYS,
   // A recipe's key choices: an activity's through the shared composer, device mode's rebound in place.
@@ -93,6 +94,9 @@ export const ONE: Family<OneChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device a document states always on: its power starts at on and nothing switches it off, as Logitech's
+  // compiles hold one, `withAlwaysOn`.
+  buildsAlwaysOn: true,
   // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,

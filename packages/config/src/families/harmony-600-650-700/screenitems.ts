@@ -143,6 +143,33 @@ export function fourSlotActivityScreenItems(c: Container): Map<number, DeviceScr
 }
 
 /**
+ * **The favourite channels each activity shows, by the activity's value**, the four slot family's
+ * `activityFavourites`: the page a corner of the working screen enters straight, with that corner's label, and the
+ * page's corners running a list, read as a device's own pages are, `fourSlotScreenItems`. Taken only where a corner of
+ * the page enters the working screen again, "Commands" on Logitech's compiles,
+ * `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another": a subscreen of ours goes back
+ * from the key under the screen instead, `fourSlotWayBack`, so it is not read as favourites. Read on Logitech's compile
+ * of a Harmony 650 holding favourites, `h650_favourites_config`; the Harmony 600 and 700 compiles hold none.
+ */
+export function fourSlotActivityFavourites(c: Container): Map<number, { label: string; items: DeviceScreenItem[] }> {
+
+  const out = new Map<number, { label: string; items: DeviceScreenItem[] }>();
+
+  for (const [activity, mode] of fourSlotWorkingScreens(c)) {
+
+    const opener = fourSlotOpenedScreens(c, mode).find((one) => one.mode !== mode
+      && fourSlotOpenedScreens(c, one.mode).some((back) => back.mode === mode));
+    if (opener === undefined) continue;
+
+    out.set(activity, { label: opener.label, items: fourSlotScreenItems(c, opener.mode) });
+
+  }
+
+  return out;
+
+}
+
+/**
  * Whether a corner draws `name`: its label read back is the name as written, or the name as a device mode page lays it
  * out, `fourSlotLabelText`. Read as written alone, a command a page breaks or cuts would be one its device's screen
  * shows and an activity's screen could never show.

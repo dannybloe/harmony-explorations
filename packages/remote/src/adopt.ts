@@ -36,7 +36,8 @@ export { AdoptionError } from './adoption.ts';
 export type { AdoptionReason } from './adoption.ts';
 
 // Whether the remote on the cable is still the record's unit and holds what the record says, read only: what tells an
-// application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own.
+// application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own
+// unless asked to force one.
 export { holdsWhatItsRecordSays } from './recordheld.ts';
 export type {
   AttachedToCheck,

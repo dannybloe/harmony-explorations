@@ -62,6 +62,7 @@ import {
   buildsActivityIcons,
   buildsActivityKeys,
   buildsActivityScreenLabels,
+  buildsAlwaysOn,
   buildsAlwaysSentInput,
   buildsActivitySteps,
   buildsChannelSteps,
@@ -1072,6 +1073,22 @@ function statedPowerReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a device stated always on**, `RecipeDevice.power.alwaysOn`: every document family's build, the Harmony
+ * Touch's, and the build of a model whose compiled family keeps such a device on, `buildsAlwaysOn`, the Harmony One's
+ * and the Harmony 600, 650 and 700's. Told by the family and not by its kind, as the settings are.
+ */
+function alwaysOnReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && buildsAlwaysOn(family) ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
+    throw error;
+  }
+}
+
+/**
  * **Who reads one member of a device's timing**, `RecipeDevice.timing`: every document family's build where it is one of
  * the five a Harmony Touch's composer writes, `TIMING_READ_BY_DOCUMENTS`, whatever the document's model, as before; and
  * the build of a model whose compiled family writes that member, `timingBuilt`, the Harmony One's, the Harmony 600, 650
@@ -1250,7 +1267,7 @@ function subscreenEntryParts(items: readonly unknown[], model: RecipeModel, call
  */
 function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeModel, called: string): VersionTwoPart[] {
   return [
-    ...items.flatMap((item, at) => ('device' in item && item.label !== undefined
+    ...items.flatMap((item, at) => ('device' in item && !isChannelEntry(item) && item.label !== undefined
       ? [{ what: `${called} ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }]
       : [])),
     ...entryLooks(items, model, called),
@@ -1258,7 +1275,35 @@ function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeMod
       ? [{ what: `${called} ${at + 1}, the sequence ${item.sequence}`, readBy: sequencesReadBy(model) }]
       : [])),
     ...subscreenEntryParts(items, model, called),
+    ...channelEntryParts(items, model, called),
   ];
+}
+
+/** The entries among a screen's or a subscreen's that tune a channel, each a part read by `channelEntriesReadBy`. */
+function channelEntryParts(items: readonly unknown[], model: RecipeModel, called: string): VersionTwoPart[] {
+  return items.flatMap((item, at) => (isChannelEntry(item)
+    ? [{
+      what: `${called} ${at + 1}, tuning the channel ${item.channel} through ${item.device}`,
+      readBy: channelEntriesReadBy(model),
+    }]
+    : []));
+}
+
+/**
+ * **Who reads an entry tuning a channel**, `RecipeChannelEntry`: the build of a model whose compiled family sends a
+ * channel through the device's number sender and builds an activity's screen, `buildsChannelTuning`, the Harmony One's
+ * and the Harmony 600, 650, 665 and 700's. Not a Harmony Touch's, whose screens a document family lays out and which
+ * keep favourites as favourites, nor a model with no such family.
+ */
+function channelEntriesReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && buildsChannelTuning(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
 }
 
 /**
@@ -1342,7 +1387,8 @@ function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly
  */
 function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, called = 'screen item'): VersionTwoPart[] {
   return items.flatMap((item, at): VersionTwoPart[] => {
-    if (!('device' in item)) return [];
+    // A channel's entry states no look of its own: it draws its label, `RecipeChannelEntry`.
+    if (!('device' in item) || isChannelEntry(item)) return [];
     const shown = item.icon !== undefined ? `${called} ${at + 1}'s icon` : item.blank === true ? `${called} ${at + 1} showing nothing` : undefined;
     return [
       ...(shown === undefined ? [] : [{ what: shown, readBy: entryLookReadBy(model, 'shows') }]),
@@ -1600,14 +1646,14 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     },
   },
   {
-    // Always on is read by the Harmony Touch's build; the catalogue's members by a compiled family's that composes them,
-    // `buildsStatedPower`, and by no other.
+    // Always on is read by the Harmony Touch's build and by a compiled family's that keeps a device on, `buildsAlwaysOn`;
+    // the catalogue's members by a compiled family's that composes them, `buildsStatedPower`, and by no other.
     owner: 'device', member: 'power',
     parts: (value, model) => {
       const members = Object.keys(value as object);
       const readBy = statedPowerReadBy(model);
       return [
-        ...(members.includes('alwaysOn') ? [{ what: 'power', readBy: DOCUMENTS }] : []),
+        ...(members.includes('alwaysOn') ? [{ what: 'power', readBy: alwaysOnReadBy(model) }] : []),
         ...members.filter((one) => one !== 'alwaysOn').map((one) => ({ what: `power ${one}`, readBy })),
       ];
     },
@@ -1731,7 +1777,8 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'activity', member: 'screen', form: 'label',
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }] : [])),
+      // A channel's label is part of the channel's entry, `channelEntryParts`.
+      ('device' in item && !isChannelEntry(item) && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }] : [])),
   },
   // What an activity's screen entry shows in place of a text, and a circle behind it: read by the build of
   // a model whose family draws them, `entryLookReadBy`. A circle stated false asks nothing to be drawn, so every build
@@ -1762,6 +1809,12 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'activity', member: 'screen', form: 'subscreen',
     parts: (value, model) => subscreenEntryParts((value ?? []) as readonly RecipeScreenItem[], model, 'screen item'),
+  },
+  // An entry tuning a channel: read by the build of a model whose compiled family sends one through the device's number
+  // sender, `channelEntriesReadBy`.
+  {
+    owner: 'activity', member: 'screen', form: 'channel',
+    parts: (value, model) => channelEntryParts((value ?? []) as readonly RecipeScreenItem[], model, 'screen item'),
   },
   {
     owner: 'activity',
@@ -1995,12 +2048,39 @@ export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' 
  * One item of an activity's working screen: a device's command by the label that device's own screen
  * draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name of one of the activity's own,
  * `RecipeActivity.sequences`. **A sequence is written by its commands and in no other form**: its steps name a
- * device's command and never a key, so a document moved to another model means the same commands. Version 2.
+ * device's command and never a key, so a document moved to another model means the same commands. Or a channel tuned
+ * through a device, `RecipeChannelEntry`. Version 2.
  */
 export type RecipeScreenItem =
   | RecipeScreenCommand
   | { readonly sequence: string }
-  | RecipeSubscreenEntry;
+  | RecipeSubscreenEntry
+  | RecipeChannelEntry;
+
+/**
+ * **An entry of an activity's screen, or of one of its subscreens, that tunes a channel through a device**: the
+ * channel's digits as text, a leading zero kept, tuned the way the device's channel tuning says, as a channel step at an
+ * activity's start does, `RecipeChannelStep`, and drawn under `label`, the channel itself where none is given. Not on a
+ * device's own screen, whose entries are that device's commands.
+ *
+ * **Why it exists**: the Harmony One and the Harmony 600, 650, 665 and 700 take no favourite channels in a document,
+ * `unwrittenFavourites`, and a person puts channels on a page of their own instead, a subscreen; a takeover of a setup
+ * holding favourites makes each one such an entry, `finishTakeover`. Built by a model whose compiled family sends a
+ * channel through the device's number sender, `shared/channels.ts`. Version 2.
+ */
+export interface RecipeChannelEntry extends RecipeChannelStep {
+  readonly label?: string;
+}
+
+/** Whether a screen entry tunes a channel, `RecipeChannelEntry`. */
+export function isChannelEntry(item: unknown): item is RecipeChannelEntry {
+  return typeof item === 'object' && item !== null && 'channel' in item;
+}
+
+/** **The label an entry tuning a channel draws**: its own, and the channel's digits where it states none. */
+export function channelEntryLabel(entry: RecipeChannelEntry): string {
+  return entry.label ?? entry.channel;
+}
 
 /**
  * **An entry that opens a subscreen**, by the subscreen's name among its owner's subscreens, `RecipeSubscreen`: drawn
@@ -3043,6 +3123,10 @@ function screenItem(value: unknown, what: string, version: number, sequences: Re
     formOfVersionTwo(version, 'activity', 'screen', 'subscreen', `${what}, a subscreen by its name,`);
     return subscreenEntry(one, what);
   }
+  if ('channel' in one) {
+    formOfVersionTwo(version, 'activity', 'screen', 'channel', `${what}, a channel,`);
+    return channelEntry(one, what);
+  }
   if ('sequence' in one) {
     fields(one, what, ['sequence']);
     formOfVersionTwo(version, 'activity', 'screen', 'sequence', `${what}, a sequence by its name,`);
@@ -3055,6 +3139,22 @@ function screenItem(value: unknown, what: string, version: number, sequences: Re
   if (one.circle !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'circle', `${what}'s circle`);
   if (one.colour !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'colour', `${what}'s colour`);
   return screenCommand(one, what);
+}
+
+/**
+ * An entry tuning a channel, `RecipeChannelEntry`: a device by its name and the channel as text of digits, as a channel
+ * step's are read, and a label of its own where it states one. Whether the device is the document's is the check's.
+ */
+function channelEntry(one: Json, what: string): RecipeChannelEntry {
+  fields(one, what, ['device', 'channel'], ['label']);
+  if (typeof one.channel !== 'string' || !/^[0-9]+$/.test(one.channel)) {
+    throw new RecipeError(`${what} tunes no channel of digits written as text`);
+  }
+  return {
+    device: text(one.device, `${what}'s device`),
+    channel: one.channel,
+    ...(one.label === undefined ? {} : { label: text(one.label, `${what}'s label`) }),
+  };
 }
 
 /** An entry opening a subscreen of the owner by the subscreen's name, `RecipeSubscreenEntry`, and stating nothing else. */

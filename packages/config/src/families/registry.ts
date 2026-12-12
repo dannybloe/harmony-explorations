@@ -142,6 +142,16 @@ export function buildsStatedPower(family: AnyFamily): boolean {
 }
 
 /**
+ * **Whether a family's build from a recipe keeps a device a document states always on**, version 2's
+ * `RecipeDevice.power.alwaysOn`: every document family's, the Harmony Touch's leaving it on at Off, and a compiled
+ * family's where it states so, `Family.buildsAlwaysOn`, the Harmony One's and the Harmony 600, 650 and 700's. The one
+ * place the question is answered, so the reader's table of who reads what and the builds cannot come apart.
+ */
+export function buildsAlwaysOn(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsAlwaysOn === true;
+}
+
+/**
  * Whether a family's build from a recipe moves a device between its inputs as a person states them, version 2's
  * `RecipeDevice.inputs`: a compiled family's where it states so, `Family.buildsStatedInputs`, as `buildsStatedPower`.
  */

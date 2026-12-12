@@ -72,8 +72,16 @@ its inputs, so the device count binds first on every Logitech compile for this s
   Channels" button among the activity's commands opens it, and a "Commands" button on it, three
   favourites beside it on its first page, goes back. A device that changes channels in no activity has
   its favourites in no screen and not in the file.
-* How each favourite's sending is built on this model is **not known**; it is read on the Harmony One
-  only. The compiled file holds one number sender record per device whose favourites are shown.
+* **How a favourite sends**, read on Logitech's compile holding four on the box: its corner writes the
+  favourite's place on the page into a variable and calls a list every favourite of the page shares;
+  the variable's move to that place loads the channel's number and hands it to the box's number sender
+  record, base slot 16, which sends the box's own digit keys' lists, the same construct as on the Harmony
+  One. The compiled file holds one number sender record per device whose favourites are shown.
+* **A document states no favourites for this model; a takeover makes them a subscreen**: a setup taken
+  over with favourites gets each activity's page as a subscreen of the activity, named as the page's
+  corner was, opened by the first entry of its screen, each favourite an entry tuning its channel through
+  its device. Built from Logitech's compile above, the subscreen's entries send the same codes in the same
+  order, read back from the built file; not yet seen on a unit.
 * **A page of a person's own commands behind an entry**, a subscreen, on a device's page or an
   activity's screen, built as the favourites page is compiled, runs on a 650: opening, paging and going
   back send nothing and a command on it sends its code once,

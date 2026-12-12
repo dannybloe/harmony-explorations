@@ -40,6 +40,7 @@ import {
   type RecipeKey,
   type RecipeKeyAction,
   type RecipePress,
+  type RecipeChannelEntry,
   type RecipeScreenCommand,
   type RecipeSubscreenEntry,
 } from '../recipe/recipe.ts';
@@ -123,13 +124,14 @@ export interface ActivityMapBinding extends DeviceMapBinding {
 
 /**
  * One entry of an activity's or a resolved screen list: a device's command, one of the activity's sequences by its
- * name, or an entry the remote acts on itself.
+ * name, an entry the remote acts on itself, or a channel tuned through a device, which only a document states.
  */
 export type MapScreenEntry =
   | RecipeScreenCommand
   | { readonly sequence: string; readonly label?: string }
   | { readonly label: string; readonly client: string }
-  | RecipeSubscreenEntry;
+  | RecipeSubscreenEntry
+  | RecipeChannelEntry;
 
 /** An activity's default map: its bindings, unbound places left out, and its screen list in order. */
 export interface ActivityMap {

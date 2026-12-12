@@ -633,6 +633,9 @@ function entriesOf(owner: ResolvedOwner, own: string | undefined, sequences: Rea
     // A subscreen is not built for a Harmony Touch, whose engine was not read to take one, so every
     // route refuses a document stating one before this is reached, `VERSION_TWO`.
     if ('subscreen' in item) return refuse(`${what}'s screen opens the subscreen ${item.subscreen}, which a Touch's documents do not hold`);
+    // A Touch keeps a channel among its favourites, not as a screen entry, so every route refuses a document stating
+    // one there before this is reached, `VERSION_TWO`.
+    if ('channel' in item) return refuse(`${what}'s screen tunes the channel ${item.channel}, which a Touch's documents hold as a favourite`);
     if ('sequence' in item) {
       if (!sequences.has(item.sequence)) refuse(`${what}'s screen names the sequence ${item.sequence}, which it does not hold`);
       return { entry: item.label ?? item.sequence, index, press: { sequence: item.sequence } };

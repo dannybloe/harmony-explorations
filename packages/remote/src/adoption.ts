@@ -255,8 +255,10 @@ export interface AdoptionRecord {
    */
   readonly unit: string;
   /**
-   * What the remote held when it was adopted, read twice and identical. No sync replaces it: a backup is the adoption's
-   * alone, taken again by adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing.
+   * What the remote held when it was adopted, read twice and identical. A backup is the adoption's alone, taken again by
+   * adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing; the one sync that
+   * replaces it is one into flash asked to force a remote that differs, `SyncRequest.force`, which reads it as an
+   * adoption does.
    */
   readonly backup: AdoptedContent;
   /**
@@ -476,6 +478,33 @@ export function recordAfterDocuments(record: AdoptionRecord, documents: readonly
 }
 
 /**
+ * **A Harmony Touch's record after a sync asked to force a remote that differs from it**, `SyncRequest.force`: where
+ * any document the sync down found, `TouchSyncOutcome.found`, is under another tag than the record says the remote
+ * holds it, or is one the record does not hold, the backup becomes what the remote held when the sync down began, each
+ * such document by the tag it was found under and with the body the run read, where it read one, and every other
+ * document as the record held it; nothing written beside it, since the remote held the backup then. Where nothing
+ * differs, the record as it was.
+ */
+export function recordWithFoundDocuments(record: AdoptionRecord, found: readonly AdoptedDocument[]): AdoptionRecord {
+
+  const before = documentsOf(heldBy(record));
+  const known = new Map(before.map((d) => [d.key, d]));
+  const differs = found.filter((d) => known.get(d.key)?.etag !== d.etag || !known.has(d.key));
+
+  if (differs.length === 0) return record;
+
+  const fresh = new Map(differs.map((d) => [d.key, d]));
+  const documents = [
+    ...before.map((d) => fresh.get(d.key) ?? d),
+    ...differs.filter((d) => !known.has(d.key)),
+  ];
+  const { written: _, builtAt: __, ...rest } = record;
+
+  return { ...rest, backup: documentsContent(documents) };
+
+}
+
+/**
  * A Harmony Touch's favourites documents as its record holds them, `AdoptionRecord.favourites`: undefined for a record
  * that states none, which no adoption of a Touch leaves, and an empty list where the remote asked for none.
  */
@@ -490,7 +519,8 @@ export function heldBy(record: AdoptionRecord): AdoptedContent {
 
 /**
  * The record after a write that left `bytes` on the remote: the same record with `written` stating them, or without
- * it where they are the backup again. The backup is the record's own, and nothing but an adoption makes one.
+ * it where they are the backup again. The backup is the record's own, and nothing but an adoption's read makes one,
+ * a forced sync's included, `SyncRequest.force`.
  */
 export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
 

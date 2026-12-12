@@ -1169,7 +1169,9 @@ const CALL_OPCODE = 0x7f;
  * A device the composers added as the power off help asks about it, or undefined where it is not asked about.
  *
  * * **In the chain or not**: exactly the devices with a power state variable are, on all nineteen compiles,
- *   so a composed device with none is left out, as Kodi is on eight compiles.
+ *   so a composed device with none is left out, as Kodi is on eight compiles; **and an always on device is left out**,
+ *   `ComposedDeviceNote.alwaysOn`, which nothing switches off: the spare Harmony One's MyHarmony compile with its Denon
+ *   set always on holds the chain without the Denon's four screens, against the service's compile of the same setup.
  * * **Its name** is the setup's, which its device list row draws.
  * * **Its power off lists** are read back off the configuration, through the variable `joinPowerOff` put in the all off
  *   list: its transition from on to off runs what the device composer made, the off action's send list, or for an
@@ -1184,7 +1186,7 @@ const CALL_OPCODE = 0x7f;
  */
 export function composedHelpDevice(c: Container, note: ComposedDeviceNote): ComposedHelpDevice | undefined {
   const power = deviceVariables(c).find((one) => one.device === note.label && one.property === 'Power');
-  if (power === undefined) return undefined;
+  if (power === undefined || note.alwaysOn === true) return undefined;
   if (note.power === undefined) {
     throw new ScreenRecordError(`the catalogue states no power type for ${note.name}, which is what says whether its power off is sent unasked`);
   }

@@ -80,8 +80,8 @@
  *   though the code is in its group and the same entry's other `-3` values compile. A composed device
  *   sends `Select` there.
  * - Refused, because no compile in the lab shows what Logitech does with them: an input list's or a
- *   state's `start`, `finish` or `previous`, and `canSkip`, on a device with inputs to move between; a press held for a time inside an input, but where the
- *   Harmony 300 and 350's composer asks for it, `InputPlanOptions.heldSends`, whose compiles show one; a
+ *   state's `start`, `finish` or `previous`, and `canSkip`, on a device with inputs to move between; a press held for a time inside an input, but where a
+ *   composer asks for it, `InputPlanOptions.heldSends`, the families' whose compiles show one; a
  *   value reached two ways; a state that both selects and steps; a `setType` other than 1 or 2; a
  *   device whose inputs nothing reaches; a delay that is not whole tenths; and the twelve devices whose
  *   input delay is above zero and below their key delay, where the two rules that fit every measured
@@ -189,9 +189,12 @@ export function inputDelayRefusal(timing: Pick<DeviceDriving['timing'], 'inputDe
 export interface InputPlanOptions {
   /**
    * **A send the catalogue keeps going for a time is planned rather than refused**, its `holdMs` on the step: asked by
-   * the Harmony 300 and 350's activity composer alone, whose family's compiles show such an input,
-   * `reference/architectures/harmony-300-350/memory.md` "The activity". No compile of the Harmony One or the Harmony
-   * 600, 650 and 700 holds one, so their composers do not ask, and a hold there is refused as before.
+   * the Harmony 300 and 350's activity composer, `reference/architectures/harmony-300-350/memory.md` "The activity",
+   * and by the shared composer of a catalogue device for the Harmony One and the Harmony 600, 650 and 700, which gives
+   * the held send a record of its own, `ComposeInputs.held`. Each family's compiles show such an input: a Philips
+   * television picked from its own menu by Source, a pause of 0.3 s, DirectionUp held for two seconds, DirectionDown
+   * and OK. Not asked, a hold is refused, as it is for a device a donor configuration holds, whose records are the
+   * donor's and hold no long press version of such a step.
    */
   readonly heldSends?: boolean;
 }
@@ -423,7 +426,19 @@ export interface ComposeInputs {
    * two devices the Denon's CBL/SAT sent its Pure mode and the LG's HDMI 1 its picture mode.
    */
   readonly records?: readonly number[];
+  /**
+   * **The record of each send an input holds for a time**, by `heldSendKey`, its place among the device's commands:
+   * the long press version a catalogue device is composed with, `CatalogueDevicePlan.held`. Given, the inputs are
+   * planned with such sends, `InputPlanOptions.heldSends`, and each is sent from that record; absent, a held send is
+   * refused, as for a donor's device.
+   */
+  readonly held?: ReadonlyMap<string, number>;
   readonly driving: DeviceDriving;
+}
+
+/** The key a send an input holds for a time is found by, `ComposeInputs.held`: the command as the rules name it and the hold. */
+export function heldSendKey(command: string, holdMs: number): string {
+  return `${command} held ${holdMs}`;
 }
 
 /** One composed variable: its index in base slot 13, and the value each name took. */
@@ -520,7 +535,7 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   // Harmony 600, 650 and 700 and the send and its quantity alone on the Harmony One, three lists or one.
   const shape = sendsOf(c);
   const { listsPerSend } = shape;
-  const plan = inputPlan(inputs.driving);
+  const plan = inputPlan(inputs.driving, { heldSends: inputs.held !== undefined });
   const variables = [...plan.states, ...(plan.input === undefined ? [] : [plan.input])];
 
   // The states a power on puts back, `power.onReset`, resolved against the plan before any byte moves.
@@ -558,7 +573,13 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   }
 
   const { group } = inputs.device;
-  const recordOf = (command: string): number => {
+  // A send held for a time is sent from its own record, the long press version, `ComposeInputs.held`.
+  const recordOf = (command: string, holdMs?: number): number => {
+    if (holdMs !== undefined) {
+      const record = inputs.held?.get(heldSendKey(command, holdMs));
+      if (record === undefined) throw new ComposeError(`the inputs hold ${command} for ${holdMs} ms, and no record of the device is that`);
+      return record;
+    }
     const at = commandIndex(inputs.commandNames, command);
     if (at >= inputs.device.lists.length) {
       throw new ComposeError(`the inputs send ${command}, which is not among the device's commands`);
@@ -582,13 +603,16 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   // ---- the list layout, decided before any byte moves ----
   // Send lists first, three lists each, then one list per transition that needs a body of its own.
   const firstList = actionTable.values.length;
+  // Each send list by the command, its wait and its hold, and the record it sends: a send held for a time is a list of
+  // its own, sending the long press version.
   const sendLists = new Map<string, number>();
-  const sendKey = (one: { command: string; amount: number }): string => `${one.command}|${one.amount}`;
+  const sendRecords = new Map<string, { record: number; amount: number }>();
+  const sendKey = (one: { command: string; amount: number; holdMs?: number }): string => `${one.command}|${one.amount}|${one.holdMs ?? ''}`;
   for (const variable of variables) {
     for (const transition of variable.transitions) {
       for (const one of transition.steps) {
         if (one.kind === 'send' && !sendLists.has(sendKey(one))) {
-          recordOf(one.command);
+          sendRecords.set(sendKey(one), { record: recordOf(one.command, one.holdMs), amount: one.amount });
           sendLists.set(sendKey(one), firstList + listsPerSend * sendLists.size);
         }
       }
@@ -631,8 +655,8 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   const writeSend = shape.sendWriter(current, inputs.device);
   const encoded: Writer[] = [];
   for (const [key, list] of sendLists) {
-    const [command, amount] = [key.slice(0, key.lastIndexOf('|')), Number(key.slice(key.lastIndexOf('|') + 1))];
-    for (const body of writeSend(list, group, recordOf(command), amount)) encoded.push(encodedList(body));
+    const { record, amount } = sendRecords.get(key)!;
+    for (const body of writeSend(list, group, record, amount)) encoded.push(encodedList(body));
   }
   for (const body of bodies) {
     if (body.steps.length > QUANTITY_MAX) throw new ComposeError(`a list of ${body.steps.length} steps`);

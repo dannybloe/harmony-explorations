@@ -535,6 +535,13 @@ interface TouchSyncOutcome {
    */
   readonly picturesAsked?: readonly AdoptedPicture[];
   /**
+   * **Every configuration document as the remote held it when the sync down began**, by key, on an ending of
+   * `finished` only: its address and the tag its first request carried, with the body where the remote handed it up in
+   * this run's hand over, the one body the run reads. What a sync asked to force a remote that differs from its record
+   * takes as the record's backup, `SyncRequest.force`.
+   */
+  readonly found?: readonly AdoptedDocument[];
+  /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
    * and no recovery is owed, since no sync is left running.
@@ -614,7 +621,8 @@ starts; and by the tag it reports for each document of the record as it asks for
 rest of the sync unchanged so it commits nothing of the set. Either ends `differs` with the remote holding what it
 held, and the record as it was. **Asked to write it all the same**, [`SyncRequest.whenTheRemoteDiffers`](#syncrequest), neither is
 compared and the set is delivered, a change handed up answered by the set's copy where the set holds that document;
-no backup is taken.
+no backup is taken. **Asked to force it**, [`SyncRequest.force`](#syncrequest), the same, and the documents as the remote held them
+when the sync down began become the record's backup once the sync finished.
 
 **What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome), as for [`AdoptedKeeper`](#adoptedkeeper): after a sync
 that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
@@ -633,8 +641,12 @@ interface AdoptedFileKeeper {
   readonly kind: 'adopted-file';
   /** The record, as `adoptFileBasedRemote` made it or a sync last returned it; read back through `readAdoptionRecord` first. */
   readonly record: AdoptionRecord;
-  /** Keep the configuration that is about to be written, before a committed write opens anything, as `FileKeeper.keep`. */
-  readonly keep: (configuration: Uint8Array) => void;
+  /**
+   * Keep the configuration that is about to be written, before a committed write opens anything, as `FileKeeper.keep`;
+   * and, where a sync asked to force a remote that differs took a fresh backup, `SyncRequest.force`, once more before
+   * the open for writing erases the file, with the record holding that backup, the one to keep from then on.
+   */
+  readonly keep: (configuration: Uint8Array, record?: AdoptionRecord) => void;
   /** Open the remote; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
   readonly open?: () => Promise<Transport>;
 }
@@ -650,7 +662,9 @@ before anything is opened; on the cable the remote has to state the record's ski
 last sync through it wrote, compared before the open for writing erases it, or else hold no whole configuration, as
 a write that stopped part way leaves it. A remote holding anything else ends the sync `differs` before that open,
 unless the request asks to write it all the same, [`SyncRequest.whenTheRemoteDiffers`](#syncrequest), when the file is written with
-no backup taken. A document for another printing than the record's is refused before anything is opened.
+no backup taken, or to force it, [`SyncRequest.force`](#syncrequest), when the file is first read afresh as the record's backup. With
+no backup, [`SyncRequest.noBackup`](#syncrequest), the file is neither read nor compared. A document for another printing than the
+record's is refused before anything is opened.
 
 **What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome), as for [`AdoptedKeeper`](#adoptedkeeper): once the new
 configuration has read back whole, the record states it.
@@ -684,7 +698,9 @@ has to be one of [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models) a
 refused before anything is opened. **It has to hold the configuration the record says it was left holding**, and
 the blocks the write erases as the record has them; where it does not, the sync ends `differs` with nothing
 written, unless the request asks to write it all the same, [`SyncRequest.whenTheRemoteDiffers`](#syncrequest), and the full
-sequence, [`SyncRequest.checks`](#syncrequest), refuses it whatever the request says. No sync takes a backup of its own.
+sequence, [`SyncRequest.checks`](#syncrequest), refuses it whatever that says. Asked to force, [`SyncRequest.force`](#syncrequest), either path
+takes what the remote holds now as the record's backup, read as an adoption reads it, and writes through that. With
+no backup, [`SyncRequest.noBackup`](#syncrequest), nothing is compared at all. No sync takes a backup of its own otherwise.
 
 **What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome): every sync through a record ends with
 the record to keep from then on, which states what the remote was left holding. The application replaces the one
@@ -1421,7 +1437,7 @@ interface SyncRequest {
    * `whenTheRemoteDiffers` says; `full` compares every block of the configuration the record holds and refuses a remote
    * that differs. After the first erase, `fast` reads back each block it wrote and not the whole configuration again,
    * so the `verify` phase reads nothing. Read only through an adoption record into flash: a unit of the libraries'
-   * list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   * list, a Harmony 300 or 350 and a Harmony Touch are written as they always are. Not read with `noBackup`.
    */
   readonly checks?: 'full' | 'fast';
   /**
@@ -1441,9 +1457,53 @@ interface SyncRequest {
    *   are committed as on any sync, then the set is answered over them.
    *
    * Read only through an adoption record: a sync to a unit on the libraries' own lists of writable units is written as
-   * it always is. The unit on the cable is held to the record's identity whatever this says.
+   * it always is. The unit on the cable is held to the record's identity whatever this says. Into flash, `force` and
+   * `noBackup` each take its place where given.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
+  /**
+   * **Force a remote that differs from its record**: where a sync through an adoption record compares the remote with
+   * its record and would stop because they differ, it takes a fresh read of the remote as the compare base and goes on.
+   * Where the remote holds what its record says, it changes nothing, and `whenTheRemoteDiffers` is not read with it.
+   *
+   * * **Into flash**, on the fast path or the full sequence: the remote is read as an adoption reads it, `adoptRemote`,
+   *   the whole region twice with the unit's identity, refused unless the two reads agree and the unit and model are
+   *   the record's; that read is the record's backup in place of the one it held, and the sync goes on through it,
+   *   comparing the remote with it as `checks` says.
+   * * **A Harmony 300 or 350**: its configuration file is read as an adoption reads it, `adoptFileBasedRemote`, twice
+   *   and held to the record's unit and model, becomes the record's backup, and the file is written through it.
+   * * **A Harmony Touch**: its own changes handed up and the tags it reports are not held against the record, a change
+   *   handed up that the set also holds is answered by the set, and once the sync finished the documents as the remote
+   *   held them when the sync down began, by tag and with the bodies it handed up, are the record's backup where they
+   *   differed, `recordWithFoundDocuments`, since no read hands a Touch's documents back.
+   *
+   * A committed sync into flash or onto a Harmony 300 or 350 hands the keeper the record with the fresh backup before
+   * anything is written, `AdoptedKeeper.keep` or `AdoptedFileKeeper.keep`, and every outcome after it carries it,
+   * `SyncOutcome.record`; a dry run reads and compares the same and returns the record it was given. For a remote a
+   * person synced from Logitech's software since the record was written, which would otherwise have to be adopted
+   * again before the sync. Not read with `noBackup`, which compares nothing.
+   */
+  readonly force?: boolean;
+  /**
+   * **No backup**: where a sync through an adoption record reads what the remote holds before it changes it, that read
+   * and the comparison with the record are skipped, and every read back of what is written stays.
+   *
+   * * **Into flash**: neither the record's copy nor the remote's identity is compared, and no block is read to
+   *   compare; every block the new configuration lands in is erased and written, the bytes past the configuration in
+   *   its last block read first and written back as the remote held them, and each block read back as it is written,
+   *   as on the fast path. `checks` and `whenTheRemoteDiffers` are not read.
+   * * **A Harmony 300 or 350**: the configuration file is not read before the open for writing erases it, and so not
+   *   judged against the record; the identity file and `/sys/guid` are read and judged as ever, and the file written
+   *   is read back whole. `whenTheRemoteDiffers` is not read.
+   * * **A Harmony Touch**: its answered sync reads no backup before it acts on the remote, so there is nothing to skip,
+   *   and the sync runs as it does without the option.
+   *
+   * The record returned states what the remote then holds in what was written, over the backup it already had; past
+   * the blocks written into flash it keeps the copy it had, since nothing read what the remote holds there. For a bench
+   * unit, or a person who chooses it: the backup is what a write that stops part way is put back from, and here nothing
+   * is. `force` is not read with it.
+   */
+  readonly noBackup?: boolean;
 }
 ```
 
@@ -1959,7 +2019,7 @@ nowhere.
 * `differs`: a sync through an adoption record found the remote holding something other than its record says, and
   was asked to stop there, [`SyncRequest.whenTheRemoteDiffers`](#syncrequest), so nothing was written. Something else changed the
   remote since, another program or a hand on its own keys; the application decides what follows, a backup first,
-  [`adoptRemote`](remote-adopt.md#adoptremote), or the same sync asked to write it all the same. On a Harmony Touch the remote's own changes it
+  [`adoptRemote`](remote-adopt.md#adoptremote), the same sync asked to force it, [`SyncRequest.force`](#syncrequest), or asked to write it all the same. On a Harmony Touch the remote's own changes it
   handed up are committed as they are on every sync, so it holds what it held.
 * `failed`: something went wrong on the cable, in the remote or in its keeper; `remote` says what that left, as it
   was before anything changed, needing its recovery part way, or, for flash and a file, the new configuration whole
@@ -2079,6 +2139,11 @@ no document builds for an 885 yet.
 
 Not built yet: a sync of every model but the Harmony One, 600, 650, 665, 700, 885, 300 and 350 and the Harmony Touch.
 
+**What the two options of a sync through a record give up.** `force` gives up the record's earlier backup, which is
+replaced by what the remote holds now, so whatever the remote held before that can no longer be put back from the
+record. `noBackup` gives up knowing what the write destroys, so a write that stops part way leaves the remote with
+nothing a copy can put back, and a remote changed since its record is written over without a word.
+
 **Asking beforehand.** [`syncIsBuilt`](#syncisbuilt) with the document's model says whether this sync is there for it, both cases
 above at once: a model this function rejects, and a model whose document it takes and nothing builds. An application
 offers a sync only where that answer is true, rather than finding out from the error or the outcome.
@@ -2168,12 +2233,20 @@ interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
    *   states too little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`,
    *   takes the full compare, and a block that compare finds changed is a remote that differs as well.
    *
-   * Two more reads differ on the fast path, both after the first erase. Each block written is read back and compared
-   * as on the full path, and the whole configuration is not read back again after the last one. And on a model and
-   * build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
-   * erase is read; on any other the neighbours are read as on the full path.
+   * * `none`: nothing is compared, and no backup is read. Every block the new configuration lands in is erased and
+   *   written, whatever the remote holds in it, and of its last block only the bytes past the configuration's end are
+   *   read first, so they are written back as the remote holds them; that read is handed to `onDiffering`. Nothing to
+   *   write is never the answer, since what the remote holds is not asked. `whenTheRemoteDiffers` is not read.
+   *
+   * Two more reads differ on the fast path and with `none`, both after the first erase. Each block written is read back
+   * and compared as on the full path, and the whole configuration is not read back again after the last one. And on a
+   * model and build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`,
+   * no block around an erase is read; on any other the neighbours are read as on the full path.
    */
-  readonly checks?: 'full' | 'fast';
+  readonly checks?:
+    | 'full'
+    | 'fast'
+    | 'none';
   /**
    * **What the fast path does with a remote that does not hold what the record says**, `checks`. Absent, `stop`.
    *
@@ -2189,10 +2262,12 @@ interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
   /**
-   * Where the fast path goes on with a remote that differs, `whenTheRemoteDiffers` of `write`: the record's copy with
-   * the blocks the write lands in as the remote holds them, handed over before anything is erased. What the region
-   * holds once the write is whole is this with the configuration over its front, which is what a caller states in the
-   * record it keeps. A throw here stops the write with nothing written.
+   * Where the write goes on from bytes it read off the remote in place of the record's copy, handed over before
+   * anything is erased: on the fast path with a remote that differs, `whenTheRemoteDiffers` of `write`, the record's
+   * copy with the blocks the write lands in as the remote holds them; with `checks` of `none`, the record's copy with
+   * the bytes past the new configuration in its last block as the remote holds them. What the region holds once the
+   * write is whole is this with the configuration over its front, which is what a caller states in the record it
+   * keeps. A throw here stops the write with nothing written.
    */
   readonly onDiffering?: (region: Uint8Array) => void;
 }

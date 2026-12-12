@@ -52,7 +52,9 @@
  * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
  * step cannot be stated. **A device's favourite channels are stated** where its remote's family reads them off the
  * device's map, a Harmony 300's or 350's, `withFavourites`, a channel spelled digit by digit with its leading zero among
- * them. **A device's delays are stated** where the configuration holds others than a build would give it and its
+ * them. **An activity's page of favourite channels becomes a subscreen of the activity**, on a model that takes no
+ * favourites in a document, the Harmony One and the 600, 650, 665 and 700, each favourite an entry tuning its channel,
+ * `withFavouritesPage`. **A device's delays are stated** where the configuration holds others than a build would give it and its
  * remote's family writes them, `statedTiming`, and left unstated where a build of the whole document would refuse
  * them, `timingHeldToBuild`. Not looked at, and so the build's defaults in the document: the extra
  * steps of a remote whose family does not read them, a device's repeat count, and the favourites of a remote whose
@@ -88,6 +90,8 @@ import { FROM_ANY, FROM_CHANGED, inputPlan, type PlannedVariable } from '../comp
 import {
   type AnyFamily,
   buildsActivityKeys,
+  buildsChannelTuning,
+  buildsSubscreens,
   buildsStatedInputs,
   buildsStatedPower,
   chooseByModel,
@@ -97,6 +101,8 @@ import {
 } from '../families/registry.ts';
 import { settingVerdict } from '../families/settings.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
+import { channelCommands, channelRefusal, channelTuningRefusal } from '../shared/channels.ts';
+import { NUMBER_SENDER_DIGITS } from '../container/tables.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import {
   activityKeyHolders,
@@ -125,6 +131,8 @@ import {
 import {
   ChangeRefused,
   addActivity,
+  addSubscreen,
+  moveEntry,
   addDevice,
   addSequence,
   create,
@@ -236,6 +244,18 @@ export interface TakeoverChoices {
  * * `favourites-left-out`: the favourite channels the device's own map holds, `TakeoverDevice.favourites`, which the
  *   document does not state: a favourite key before the last one holding a channel holds none, so stated in order they
  *   would go on other keys, or the model's toolkit refuses them, `setFavourites`;
+ * * `favourites-made-a-subscreen`: not left out but changed: the activity's page of favourite channels,
+ *   `TakeoverActivity.favourites`, opened on the remote by a key of its own, is a subscreen of the activity's in the
+ *   document, `subscreen` by its name, opened by the first entry of its screen, each favourite an entry tuning its channel,
+ *   `withFavouritesPage`, since the document's model takes no favourites;
+ * * `favourite-left-out`: a favourite on that page, by its place counted from 0 and the label drawn, that the subscreen
+ *   does not hold: its channel was not read, its codes go to no one device found, the device has no command for a digit
+ *   or the finish its channel tuning sends, or the build would refuse the channel through that device, `channelRefusal`.
+ *   A favourite of a device that was left out is not said again;
+ * * `favourite-sent-otherwise`: a favourite the subscreen holds, by its place and label, whose entry sends other codes
+ *   than the remote sent for it, since the device chosen tunes a channel otherwise, a finish of its own among them;
+ * * `favourites-page-left-out`: the activity's page of favourite channels, of which the document holds nothing: the
+ *   document's model builds no subscreen tuning a channel, or its toolkit refuses the activity's screen or the subscreen;
  * * `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
  *   drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
  *   sends is not read, goes to a device not found or is no command of the device chosen;
@@ -300,6 +320,10 @@ export type TakeoverLeft =
   | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'device-keys-not-compared'; readonly device: number }
   | { readonly left: 'favourites-left-out'; readonly device: number }
+  | { readonly left: 'favourites-made-a-subscreen'; readonly activity: number; readonly subscreen: string }
+  | { readonly left: 'favourite-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'favourite-sent-otherwise'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'favourites-page-left-out'; readonly activity: number }
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
@@ -722,6 +746,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   document = withMapsWorkedOut(document);
   for (const one of taken) {
     document = withChosenScreen(document, one.activity, one.id, chosenOf, left);
+    document = withFavouritesPage(document, one.activity, one.id, chosenOf, left);
     document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
     document = withSteps(document, one.activity, one.id, chosenOf, left);
   }
@@ -2691,6 +2716,177 @@ function withDeviceScreen(
 
 }
 
+/** The name a page of favourites is given where the remote draws no word on what opens it, the Harmony One's. */
+const FAVOURITES_NAME = 'Favorites';
+
+/**
+ * **An activity's favourite channels, made a subscreen of the activity**, `TakeoverActivity.favourites`: the Harmony One
+ * and the Harmony 600, 650, 665 and 700 take no favourites in a document, `unwrittenFavourites`, and a person puts channels
+ * on a page of their own instead, which looks and works as Logitech's page does, `reference/how-a-harmony-works.md`, "A
+ * favourite channel is a screen button". So each favourite becomes an entry of a subscreen tuning its channel through its
+ * device, `RecipeChannelEntry`, under the label it drew, and nothing the person had is lost.
+ *
+ * * **Named in the remote's own words**: the word drawn on what opened the page, "Favorites" on a Harmony One and
+ *   "Favorite Channels" on a Harmony 650, `FAVOURITES_NAME` where none was read.
+ * * **Opened by the first entry of the activity's screen**, where a Harmony 650 compile has it; a Harmony One opened it
+ *   from the key left below the screen, which a subscreen does not take. The activity's screen is stated whole for it,
+ *   as a build gives it where it states none, since a subscreen is opened from a screen the document states.
+ * * **Each favourite held to the device chosen**: its channel is the one the remote tuned, and the commands the device
+ *   tunes it with, `channelCommands`, are held against the codes the remote sent, in order. A favourite whose commands
+ *   the device does not have, or whose channel the build refuses, is left out; one sending other codes is kept and said.
+ *
+ * Only on a model whose build makes the subscreen and tunes a channel through the device's number sender, the One's and
+ * the 600, 650, 665 and 700's; on any other the page is left out and said. What is left or changed is reported,
+ * `favourites-made-a-subscreen`, `favourite-left-out`, `favourite-sent-otherwise` and `favourites-page-left-out`.
+ */
+function withFavouritesPage(
+  document: Recipe,
+  activity: TakeoverActivity,
+  id: ActivityId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  const page = activity.favourites;
+
+  if (page === undefined || page.entries.length === 0) return document;
+
+  const pageLeftOut = (): Recipe => {
+    left.push({ left: 'favourites-page-left-out', activity: activity.index });
+    return document;
+  };
+
+  if (!buildsFavouritesPage(document.model)) return pageLeftOut();
+
+  const items: ScreenItem[] = [];
+
+  for (const [at, entry] of page.entries.entries()) {
+
+    const said = {
+      activity: activity.index,
+      entry: at,
+      label: entry.label,
+    };
+    const device = entry.device === undefined ? undefined : chosenOf.get(entry.device);
+
+    // A favourite of a device that was left out is said once already, with the device.
+    if (entry.device !== undefined && device === undefined) continue;
+
+    if (entry.channel === undefined || device === undefined) {
+      left.push({ left: 'favourite-left-out', ...said });
+      continue;
+    }
+
+    // The build sends a channel through the device's commands for every digit and its tuning's finish, so the device has
+    // to have each, `composeChannel`, and the channel has to be one the build sends through that tuning.
+    const tuning = device.driving.channelTuning;
+    const finish = tuning?.finish?.[0];
+    const needed = [
+      ...Array.from({ length: NUMBER_SENDER_DIGITS }, (_, digit) => String(digit)),
+      ...(finish?.kind === 'send' ? [finish.command] : []),
+    ];
+    const refused = channelRefusal(entry.channel, tuning) ?? channelTuningRefusal(tuning);
+    if (refused !== undefined || needed.some((name) => !device.numbersOf.has(name))) {
+      left.push({ left: 'favourite-left-out', ...said });
+      continue;
+    }
+
+    // What the entry will send, command by command, held against what the remote sent, code by code.
+    const commands = channelCommands(entry.channel, tuning);
+    const sendsTheSame = commands.length === entry.steps.length && commands.every((name, k) => {
+      const step = entry.steps[k]!;
+      return 'number' in step && step.number !== undefined && device.numbersOf.get(name)!.has(step.number);
+    });
+    if (!sendsTheSame) left.push({ left: 'favourite-sent-otherwise', ...said });
+
+    items.push({
+      device: device.id,
+      channel: entry.channel,
+      ...(entry.label === '' ? {} : { label: entry.label }),
+    });
+
+  }
+
+  if (items.length === 0) return pageLeftOut();
+
+  const owner = { activity: id };
+  const name = page.label.trim() === '' ? FAVOURITES_NAME : page.label.trim();
+
+  try {
+
+    // A subscreen is opened from a screen the document states, so the screen a build gives is stated first.
+    let out = document;
+    const stated = out.activities.find((one) => one.id === id)?.screen;
+    if (stated === undefined) {
+      const built = itemsOfAnswers(screen(out, owner).items);
+      if (built === undefined) return pageLeftOut();
+      out = setScreen(out, owner, built).document;
+    }
+
+    out = addSubscreen(out, owner, { name, screen: items }).document;
+
+    // The entry opening it goes first, where a Harmony 650 compile puts its favourites.
+    const opener = (out.activities.find((one) => one.id === id)?.screen ?? []).length - 1;
+    if (opener > 0) out = moveEntry(out, owner, { item: opener }, { item: 0 }).document;
+
+    left.push({ left: 'favourites-made-a-subscreen', activity: activity.index, subscreen: name });
+
+    return out;
+
+  } catch (error) {
+    if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+    return pageLeftOut();
+  }
+
+}
+
+/**
+ * Whether a document of `model` takes favourite channels as a subscreen: its family's build makes a subscreen and tunes a
+ * channel through the device's number sender, the compiled families of the Harmony One and of the 600, 650, 665 and 700.
+ */
+function buildsFavouritesPage(model: RecipeModel): boolean {
+  try {
+    const { family } = chooseByModel(model);
+    return family.kind === 'compiled' && buildsSubscreens(family) && buildsChannelTuning(family);
+  } catch (error) {
+    if (error instanceof NoFamilyError) return false;
+    throw error;
+  }
+}
+
+/**
+ * **A screen as the toolkit answers it, as the items `setScreen` takes**, each entry as it stands; undefined where an entry
+ * cannot be given back so, one the remote acts on itself or a sequence with no id.
+ */
+function itemsOfAnswers(answers: readonly ScreenEntryAnswer[]): ScreenItem[] | undefined {
+
+  const out: ScreenItem[] = [];
+
+  for (const one of answers) {
+    if ('client' in one) return undefined;
+    if ('subscreen' in one) {
+      out.push({ subscreen: one.subscreen });
+    } else if ('channel' in one) {
+      out.push({ device: one.device, channel: one.channel, ...(one.label === undefined ? {} : { label: one.label }) });
+    } else if ('sequence' in one) {
+      if (one.id === undefined) return undefined;
+      out.push({ sequence: one.id });
+    } else {
+      out.push({
+        device: one.device,
+        command: one.command,
+        ...(one.label === undefined ? {} : { label: one.label }),
+        ...(one.icon === undefined ? {} : { icon: one.icon }),
+        ...(one.blank === undefined ? {} : { blank: one.blank }),
+        ...(one.circle === undefined ? {} : { circle: one.circle }),
+      });
+    }
+  }
+
+  return out;
+
+}
+
 /**
  * **The screen of an activity a person chose otherwise, stated in the document.** The remote's entries, in order, are
  * made the document's: a command where an entry sends one code, `withChosenKeys`' reading of a code, with the label the
@@ -2880,6 +3076,12 @@ function sameScreen(built: readonly ScreenEntryAnswer[], items: readonly ScreenI
 
   return built.every((one, at) => {
     const item = items[at]!;
+    if ('channel' in one || 'channel' in item) {
+      return 'channel' in one && 'channel' in item
+        && one.device === item.device
+        && one.channel === item.channel
+        && one.label === item.label;
+    }
     if ('device' in one && 'device' in item) {
       return one.device === item.device
         && one.command === item.command

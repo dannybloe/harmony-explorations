@@ -3574,6 +3574,26 @@ the toolkit's step has no channel. Devices by name, since the recipe names a dev
 
 Uses [`RecipeCommandStep`](#recipecommandstep), [`RecipeChannelStep`](#recipechannelstep).
 
+### `RecipeChannelEntry`
+
+```ts
+interface RecipeChannelEntry extends RecipeChannelStep {
+  readonly label?: string;
+}
+```
+
+**An entry of an activity's screen, or of one of its subscreens, that tunes a channel through a device**: the
+channel's digits as text, a leading zero kept, tuned the way the device's channel tuning says, as a channel step at an
+activity's start does, [`RecipeChannelStep`](#recipechannelstep), and drawn under `label`, the channel itself where none is given. Not on a
+device's own screen, whose entries are that device's commands.
+
+**Why it exists**: the Harmony One and the Harmony 600, 650, 665 and 700 take no favourite channels in a document,
+`unwrittenFavourites`, and a person puts channels on a page of their own instead, a subscreen; a takeover of a setup
+holding favourites makes each one such an entry, [`finishTakeover`](#finishtakeover). Built by a model whose compiled family sends a
+channel through the device's number sender, [`shared/channels.ts`](../../../packages/config/src/shared/channels.ts). Version 2.
+
+Uses [`RecipeChannelStep`](#recipechannelstep).
+
 ### `RecipeChannelStep`
 
 ```ts
@@ -3998,15 +4018,17 @@ symbol with no word and no circle, every other entry its text.
 type RecipeScreenItem =
   | RecipeScreenCommand
   | { readonly sequence: string }
-  | RecipeSubscreenEntry;
+  | RecipeSubscreenEntry
+  | RecipeChannelEntry;
 ```
 
 One item of an activity's working screen: a device's command by the label that device's own screen
 draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name of one of the activity's own,
 [`RecipeActivity.sequences`](#recipeactivity). **A sequence is written by its commands and in no other form**: its steps name a
-device's command and never a key, so a document moved to another model means the same commands. Version 2.
+device's command and never a key, so a document moved to another model means the same commands. Or a channel tuned
+through a device, [`RecipeChannelEntry`](#recipechannelentry). Version 2.
 
-Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSubscreenEntry`](#recipesubscreenentry).
+Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSubscreenEntry`](#recipesubscreenentry), [`RecipeChannelEntry`](#recipechannelentry).
 
 ### `RecipeSending`
 
@@ -5050,6 +5072,15 @@ interface TakeoverActivity {
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
   /**
+   * **The favourite channels it shows**, where its remote's family reads them, `Family.activityFavourites`: the page its
+   * working screen opens them on, by the word drawn on what opens it, "Favorites" on a Harmony One and "Favorite
+   * Channels" on a Harmony 650, and the page's entries in its order, `TakeoverFavourite`. A favourite belongs to a device
+   * and shows in every activity that changes channels with it, so each such activity has its page. Absent where the
+   * activity shows none, and where its family reads none: the Harmony 300's and 350's favourites are keys of a device's
+   * own map, `TakeoverDevice.favourites`.
+   */
+  readonly favourites?: { readonly label: string; readonly entries: readonly TakeoverFavourite[] };
+  /**
    * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
    * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
    * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
@@ -5101,7 +5132,7 @@ interface TakeoverActivity {
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`TakeoverActivityStep`](#takeoveractivitystep).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`TakeoverFavourite`](#takeoverfavourite), [`TakeoverActivityStep`](#takeoveractivitystep).
 
 ### `TakeoverActivityChoice`
 
@@ -5343,6 +5374,25 @@ interface TakeoverDocuments {
 [`HeldDocuments`](remote-write.md#helddocuments), which is this shape: the model by the libraries' name, its skin where known, and the documents by
 their key, as parsed JSON. What [`beginTakeover`](#begintakeover) takes in place of a parsed configuration.
 
+### `TakeoverFavourite`
+
+```ts
+interface TakeoverFavourite {
+  readonly label: string;
+  readonly channel?: string;
+  readonly device?: number;
+  readonly steps: readonly TakeoverStep[];
+}
+```
+
+**One favourite channel on an activity's page of them**, [`TakeoverActivity.favourites`](#takeoveractivity): the label its entry draws, the
+channel it tunes as text, a leading zero kept, read off what the entry runs, `channelOfList`, and the device the
+channel goes to, by its [`TakeoverDevice.index`](#takeoverdevice), the one every code it sends goes to; and what a press sends, in order,
+the digits and the finish, [`TakeoverStep`](#takeoverstep). `channel` absent where the entry tunes no channel so read, `device` absent
+where its codes go to no one device found.
+
+Uses [`TakeoverStep`](#takeoverstep).
+
 ### `TakeoverInput`
 
 ```ts
@@ -5423,6 +5473,10 @@ type TakeoverLeft =
   | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'device-keys-not-compared'; readonly device: number }
   | { readonly left: 'favourites-left-out'; readonly device: number }
+  | { readonly left: 'favourites-made-a-subscreen'; readonly activity: number; readonly subscreen: string }
+  | { readonly left: 'favourite-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'favourite-sent-otherwise'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'favourites-page-left-out'; readonly activity: number }
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
@@ -5488,6 +5542,18 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `favourites-left-out`: the favourite channels the device's own map holds, [`TakeoverDevice.favourites`](#takeoverdevice), which the
   document does not state: a favourite key before the last one holding a channel holds none, so stated in order they
   would go on other keys, or the model's toolkit refuses them, `setFavourites`;
+* `favourites-made-a-subscreen`: not left out but changed: the activity's page of favourite channels,
+  [`TakeoverActivity.favourites`](#takeoveractivity), opened on the remote by a key of its own, is a subscreen of the activity's in the
+  document, `subscreen` by its name, opened by the first entry of its screen, each favourite an entry tuning its channel,
+  `withFavouritesPage`, since the document's model takes no favourites;
+* `favourite-left-out`: a favourite on that page, by its place counted from 0 and the label drawn, that the subscreen
+  does not hold: its channel was not read, its codes go to no one device found, the device has no command for a digit
+  or the finish its channel tuning sends, or the build would refuse the channel through that device, `channelRefusal`.
+  A favourite of a device that was left out is not said again;
+* `favourite-sent-otherwise`: a favourite the subscreen holds, by its place and label, whose entry sends other codes
+  than the remote sent for it, since the device chosen tunes a channel otherwise, a finish of its own among them;
+* `favourites-page-left-out`: the activity's page of favourite channels, of which the document holds nothing: the
+  document's model builds no subscreen tuning a channel, or its toolkit refuses the activity's screen or the subscreen;
 * `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
   drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
   sends is not read, goes to a device not found or is no command of the device chosen;

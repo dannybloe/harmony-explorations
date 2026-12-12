@@ -213,11 +213,11 @@ test('every problem coded not-built is an error, and no sentence names a number'
   }
 
   // The population is not empty, and counted per model so that a check which listed nothing as not built would fail
-  // here and not pass on no evidence. The Harmony One's build takes every value of the tuning, and lacks the power
-  // stated and the mark on the favourites; the Harmony 350's lacks those two and the lead in; the Harmony Touch's
+  // here and not pass on no evidence. The Harmony One's build takes every value of the tuning and the device always on,
+  // and lacks the mark on the favourites; the Harmony 350's lacks those two and the lead in; the Harmony Touch's
   // takes the power and the mark, and lacks the four values that are not a hold.
   assert.deepEqual(notBuilt, {
-    'Harmony One': 2,
+    'Harmony One': 1,
     'Harmony 350': 3,
     'Harmony Touch': 4,
   });

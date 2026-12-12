@@ -61,7 +61,8 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
   the middle row, with "Back" on the bottom left key, and on a screen of several pages its page and the count
   at the top, "1/5 pages".
   A slideshow of the owner's pictures is shown while the remote sits in its charging station, by Logitech's
-  manual.
+  manual, which also starts it from Options, "Start Slideshow"; no compile read holds that row, and none
+  holds a person's pictures.
 * **The Year picker offers the year the configuration was built and the year either side**, on all nineteen
   compiles of Logitech's read. The European compiles' Hour picker counts 24 hours, "00" to "23" on four pages,
   a minute picked sets the clock and goes back to Options, and they have no Time of Day picker.
@@ -186,9 +187,10 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
   welcome tour's black background and for the frames round a picker's button.
 * **The screens' background is black**: one whole screen picture, every pixel black, which Logitech's
   compiles store three or four times over. Of the seven blank screens the timers enter, six show three
-  photographs of blurred lights instead, two screens each, and the seventh the charging screen's picture;
-  what the six are for is not known. The sizes and counts are
-  [the platform's compiler page](../../architectures/harmony-one/compiler.md#pictures).
+  photographs of blurred lights instead, two screens each, and the seventh the charging screen's picture:
+  they are the slideshow, the charging screen for five seconds and then each photograph for one, round
+  and round while the remote charges, and a second ring of the same photographs nothing enters. The
+  sizes, counts and timers are [the platform's compiler page](../../architectures/harmony-one/compiler.md#pictures).
 * **The gauges leave pixels undrawn**: each gauge picture is 20 by 11, drawn at x 153 and y 4, and every one
   but level 0 of the battery gauge, a grey question mark, leaves its top row and left column undrawn, so what
   shows there is what was behind it; level 3 also leaves its bottom row and most of the right end of its body

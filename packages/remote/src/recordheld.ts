@@ -1,9 +1,10 @@
 /**
  * **Whether a remote still holds what its adoption record says**: a call of
  * its own, which reads only, so an application can tell before a sync whether a new backup is worth making. The
- * backup is the adoption's, `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, and the sync takes none of its own;
- * what an application does with this answer, a backup first or the sync asked to write it all the same,
- * `SyncRequest.whenTheRemoteDiffers`, is its own choice.
+ * backup is the adoption's, `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, and the sync takes none of its own
+ * unless asked to force a remote that differs into flash, `SyncRequest.force`; what an application does with this
+ * answer, a backup first, the sync asked to force or to write it all the same, `SyncRequest.whenTheRemoteDiffers`, is
+ * its own choice.
  *
  * **It answers from what that model's sync already reads**, so it and the sync cannot disagree about what was read:
  *

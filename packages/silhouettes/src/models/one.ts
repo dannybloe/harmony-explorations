@@ -104,9 +104,9 @@ const ROCKERS: readonly Rocker[] = [
  * arrow keys, whose names the maps give and whose codes the devices' own maps decide.
  * `printed` for the rest, where the name is Logitech's own word for a key the maps never reached.
  *
- * `scan` is present on 41 keys and `scanFrom` names the source behind each: those 36, the two page
- * strips beside the screen, from the touch hit map, and Off, Activities and Help, seen in runs on the spare
- * remote. Enter has none: 13 is predicted, not shown. The 32 are this file's data,
+ * `scan` is present on 42 keys and `scanFrom` names the source behind each: those 36, the two page
+ * strips beside the screen, from the touch hit map, and Off, Activities, Help and Enter, seen in runs on the spare
+ * remote. The 32 are this file's data,
  * and `packages/config/test/infrared/irframe.test.ts` checks each one against the frame it sends in the
  * calibration configuration.
  */
@@ -154,7 +154,7 @@ const KEYS: readonly Key[] = [
   { name: 'Number9', src: 'catalogue', kind: 'keypad', shape: traced('M 205.932 869.633 C 205.932 874.839 201.707 879.064 196.499 879.064 L 179.419 879.064 C 174.203 879.064 169.976 874.839 169.976 869.633 L 169.976 854.137 C 169.976 848.931 174.203 844.704 179.419 844.704 L 196.499 844.704 C 201.707 844.704 205.932 848.931 205.932 854.137 L 205.932 869.633 Z'), angle: 0, labels: [{ text: '9', place: 'on' }, { text: 'wxyz', place: 'below', size: 'small' }], scan: 15, scanFrom: 133 },
   { name: 'Number0', src: 'catalogue', kind: 'keypad', shape: traced('M 146.2 924.609 C 146.2 929.825 141.972 934.043 136.766 934.043 L 119.677 934.043 C 114.47 934.043 110.243 929.825 110.243 924.609 L 110.243 909.114 C 110.243 903.898 114.47 899.68 119.677 899.68 L 136.766 899.68 C 141.972 899.68 146.2 903.898 146.2 909.114 L 146.2 924.609 Z'), angle: 0, labels: [{ text: '0', place: 'on' }], scan: 14, scanFrom: 133 },
   { name: 'NumberPlus', src: 'catalogue', kind: 'keypad', shape: traced('M 82.308 915.473 C 82.308 919.143 79.33 922.13 75.651 922.13 L 63.584 922.13 C 59.915 922.13 56.927 919.143 56.927 915.473 L 56.927 904.542 C 56.927 900.853 59.915 897.875 63.584 897.875 L 75.651 897.875 C 79.33 897.875 82.308 900.853 82.308 904.542 L 82.308 915.473 Z'), angle: 0, icon: 'plus', markSize: 11, labels: [{ text: 'clear', place: 'below', size: 'small' }], scan: 12, scanFrom: 133 },
-  { name: 'Enter', src: 'printed', kind: 'keypad', shape: traced('M 194.175 915.473 C 194.175 919.152 191.196 922.13 187.508 922.13 L 175.452 922.13 C 171.783 922.13 168.795 919.152 168.795 915.473 L 168.795 904.542 C 168.795 900.853 171.783 897.885 175.452 897.885 L 187.508 897.885 C 191.196 897.885 194.175 900.853 194.175 904.542 L 194.175 915.473 Z'), angle: 0, labels: [{ text: 'E', place: 'on' }, { text: 'enter', place: 'below', size: 'small' }] },
+  { name: 'Enter', src: 'printed', kind: 'keypad', shape: traced('M 194.175 915.473 C 194.175 919.152 191.196 922.13 187.508 922.13 L 175.452 922.13 C 171.783 922.13 168.795 919.152 168.795 915.473 L 168.795 904.542 C 168.795 900.853 171.783 897.885 175.452 897.885 L 187.508 897.885 C 191.196 897.885 194.175 900.853 194.175 904.542 L 194.175 915.473 Z'), angle: 0, labels: [{ text: 'E', place: 'on' }, { text: 'enter', place: 'below', size: 'small' }], scan: 13, scanFrom: 't-one-runs-u' },
 ];
 
 export const ONE: Model = {

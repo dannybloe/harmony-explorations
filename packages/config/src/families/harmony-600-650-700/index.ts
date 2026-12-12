@@ -11,7 +11,7 @@ import { inTheDocumentsLanguage } from '../../shared/language.ts';
 import { fourSlotLanguages } from './words.ts';
 import { listedRefusals } from '../../shared/screenrefusals.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
-import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
+import { fourSlotActivityFavourites, fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
 import { composeFourSlotActivityRow, composeFourSlotActivityScreen } from './activityscreen.ts';
 import { composeFourSlotDeviceScreen } from './devicescreen.ts';
@@ -59,6 +59,7 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   screenItems: fourSlotScreenItems,
   drawsName: fourSlotDrawsName,
   activityScreenItems: fourSlotActivityScreenItems,
+  activityFavourites: fourSlotActivityFavourites,
   activityKeyRules: FOUR_SLOT_ACTIVITY_KEYS,
   activityKeyEditor: FOUR_SLOT_ACTIVITY_KEY_EDITOR,
   stateTables: FOUR_SLOT_STATE_TABLES,
@@ -104,6 +105,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device a document states always on: its power starts at on and nothing switches it off, as Logitech's
+  // compiles hold one, `withAlwaysOn`.
+  buildsAlwaysOn: true,
   // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,

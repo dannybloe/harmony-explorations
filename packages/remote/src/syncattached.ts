@@ -9,31 +9,44 @@ import {
 } from '@freeharmony-sdk/config/node';
 import {
   HarmonyRemote,
+  RailError,
   openFileBasedRemote,
   openHarmony,
   readTouchPowerSource,
   skinId,
   unitIdentityFromText,
+  type Transport,
 } from '@freeharmony-sdk/usb';
 import {
   assertFileWriteSwitchedOn,
 } from '@freeharmony-sdk/usb/rails';
 import {
   FILE_FAMILY_UNITS,
+  FileWriteStopped,
+  RecordNotHeld,
   writeFileFamilyConfiguration,
+  type FileWriteStep,
 } from '@freeharmony-sdk/usb/write';
 import {
+  adoptFileBasedRemote,
+  adoptRemote,
   bytesOfContent,
   documentsOf,
   heldBy,
   recordAfterDocuments,
   recordAfterWrite,
+  recordWithFoundDocuments,
   type AdoptedDocument,
   type AdoptionRecord,
 } from './adoption.ts';
+import { profileFor } from './read.ts';
 import {
+  ConfigWriteRefusal,
+  ConfigWriteStopped,
+  differsFromItsRecord,
   writeConfiguration,
   type BatteryRead,
+  type ConfigWriteStep,
   type LiveSettingsRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
@@ -182,7 +195,9 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
   // configuration is whole on the remote, the record returned states it, over what it held. The keeper is an adopted
   // one here, and a refusal of its record has returned above, so the record was judged.
   if (adoption === undefined) return r.refused('the adoption record was not judged, so nothing was opened');
-  const record = adoption;
+  // The record the write goes through: the one judged, or, once a sync asked to force found the remote differing from
+  // it, the record of what the remote held then, `freshBackup`.
+  let record = adoption;
   // A region, since the judgement refused a record holding anything else for this path.
   const held = bytesOfContent(heldBy(record));
   // The record holds the whole region a write may reach, so a configuration longer than it is one no write takes; it
@@ -191,29 +206,137 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
     return r.refused(`the new configuration is ${built.bytes.length} bytes, and the region a ${record.model} is written `
       + `into holds ${held.length}, so no write takes it`);
   }
+
+  // With no backup nothing is compared, so no remote is found to differ and there is nothing to force.
+  const noBackup = request.noBackup === true;
+  const force = request.force === true && !noBackup;
   // What the remote holds once the write is whole: the new configuration over what it held, the record's copy, or, where
-  // the remote differed and the request asked to write it all the same, that copy with the blocks the write lands in as
-  // the remote held them, `onDiffering`. The record keeps its backup either way: a sync takes none of its own.
-  let after = Uint8Array.from(held);
-  after.set(built.bytes, 0);
+  // the write read the blocks it lands in off the remote in place of the copy, that copy with those blocks as the remote
+  // held them, `onDiffering`. The record keeps its backup unless a sync asked to force took a fresh one.
+  let after = new Uint8Array(0);
   const onDiffering = (region: Uint8Array): void => {
     after = Uint8Array.from(region);
     after.set(built.bytes, 0);
   };
-  return intoFlash(r, request, async (onStep) => writeConfiguration({
-    ...common,
-    region: { name: ADOPTED_REGION, bytes: held },
-    adopted: {
-      model: record.model,
-      identity: unitIdentityFromText(record.unit),
-      firmware: record.firmware,
-      ...(record.builtAt === undefined ? {} : { unfinished: true }),
-    },
-    checks: request.checks ?? 'fast',
-    whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop',
-    onDiffering,
-    onStep,
-  }), () => r.record(recordAfterWrite(record, after)), () => r.record(begun!));
+
+  /** One write through `through`, its copy of what the remote holds the compare base and what the write lands on. */
+  const writeThrough = (through: AdoptionRecord, onStep: (step: ConfigWriteStep) => void) => {
+
+    const copy = bytesOfContent(heldBy(through));
+
+    after = Uint8Array.from(copy);
+    after.set(built.bytes, 0);
+
+    return writeConfiguration({
+      ...common,
+      region: { name: ADOPTED_REGION, bytes: copy },
+      adopted: {
+        model: through.model,
+        identity: unitIdentityFromText(through.unit),
+        firmware: through.firmware,
+        ...(through.builtAt === undefined ? {} : { unfinished: true }),
+      },
+      checks: noBackup ? 'none' : request.checks ?? 'fast',
+      // Asked to force, the write stops at a remote that differs, so a fresh backup can be read and the write tried
+      // again through it; `write` would go on with no backup, which is not what was asked.
+      whenTheRemoteDiffers: force ? 'stop' : request.whenTheRemoteDiffers ?? 'stop',
+      onDiffering,
+      onStep,
+    });
+
+  };
+
+  return intoFlash(r, request, async (onStep) => {
+
+    try {
+      return await writeThrough(record, onStep);
+    } catch (error) {
+      // Only a remote that differs from its record is forced: another unit, another build or a rail refuses as ever.
+      if (!force || !differsFromItsRecord(error)) throw error;
+      r.say(`asked to force a remote that differs from its record: ${said(error)}`);
+    }
+
+    // Nothing was erased, so a stop asked meanwhile is still honoured before the backup is read.
+    if (r.asked()) throw new ConfigWriteStopped('stopped before the fresh backup was read, with nothing written');
+
+    record = await freshBackup(open, record, onStep, r.say);
+
+    // A commit keeps the record with the fresh backup before anything is written, as it kept the one before, since
+    // that backup is the only copy of what the remote held; a dry run keeps nothing and returns the record it was given.
+    if (request.commit && keeper.kind === 'adopted') {
+      keeper.keep(built.bytes, { ...record, builtAt });
+      r.record(record);
+    }
+
+    return writeThrough(record, onStep);
+
+  }, () => r.record(recordAfterWrite(record, after)), () => r.record({ ...record, builtAt }));
+}
+
+/**
+ * **A fresh backup of a remote a sync was asked to force**, `SyncRequest.force`: what the remote holds now read as an
+ * adoption reads it, `adoptRemote`, the whole region twice with the unit's identity before and after, refused unless
+ * the two agree, and then held to the record it replaces, the same unit and the same model. Its progress is reported as
+ * the compare's, since it stands where the compare stood and a person sees the same phase.
+ */
+async function freshBackup(
+  open: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>,
+  record: AdoptionRecord,
+  onStep: (step: ConfigWriteStep) => void,
+  say: (line: string) => void,
+): Promise<AdoptionRecord> {
+
+  say('what the remote holds now is read twice, as an adoption reads it, to be the record\'s backup in place of the one '
+    + 'it held');
+
+  const { remote, productId } = await open();
+
+  // The two reads each report from nothing to their whole, so one count runs over both.
+  let pass = 0;
+  let last = 0;
+
+  try {
+
+    const fresh = await adoptRemote(remote, profileFor(productId), {
+      onProgress: (progress) => {
+
+        if (progress.done < last) pass += 1;
+        last = progress.done;
+
+        onStep({
+          step: 'comparing',
+          done: pass * progress.total + progress.done,
+          total: 2 * progress.total,
+        });
+
+      },
+      onRetry: (retry) => {
+        say(`read of 0x${retry.at.toString(16)} asked for again (attempt ${retry.attempt}): ${said(retry.error)}`);
+      },
+    });
+
+    // The write identified the unit before it found the remote differing, so these hold by then; asked again because
+    // a backup of another unit, or of another model, under this record would be the one thing worse than none.
+    if (fresh.unit !== record.unit || fresh.model !== record.model) {
+      throw new ConfigWriteRefusal(`the remote read for a fresh backup is a ${fresh.model} that is not the record's unit, `
+        + 'so its read is not taken, and nothing was written');
+    }
+
+    say(`the two reads are identical, on firmware ${fresh.firmware}: from here the record's backup is what the remote `
+      + 'holds now');
+
+    return fresh;
+
+  } finally {
+
+    try {
+      await remote.close();
+    } catch (error) {
+      say(`(the remote did not close cleanly after the backup read: ${said(error)})`);
+    }
+
+  }
+
 }
 
 /**
@@ -311,20 +434,100 @@ export async function syncAttachedFile(request: SyncRequest, remote: AttachedRem
   }
 
   // Through the record: what it says the remote holds is what the write compares the remote's file with, and once the
-  // new configuration has read back whole, the record returned states it.
-  const record = adoption;
-  return intoFile(r, async (onStep) => fileWritten(await writeFileFamilyConfiguration({
-    ...common,
-    adopted: {
-      model: record.model,
-      skin: record.skin,
-      identity: unitIdentityFromText(record.unit),
-      firmware: record.firmware,
-    },
-    backup: bytesOfContent(heldBy(record)),
-    whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop',
-    onStep,
-  })), () => r.record(recordAfterWrite(record, built.bytes)));
+  // new configuration has read back whole, the record returned states it. Asked to force, a remote that differs is
+  // read afresh and that read is the record from then on; with no backup its file is not read at all.
+  let record = adoption;
+  const noBackup = request.noBackup === true;
+  const force = request.force === true && !noBackup;
+
+  /** One write through `through`, its copy of the file what the remote's file is compared with. */
+  const writeThrough = async (through: AdoptionRecord, onStep: (at: FileWriteStep) => void) => {
+    return fileWritten(await writeFileFamilyConfiguration({
+      ...common,
+      adopted: {
+        model: through.model,
+        skin: through.skin,
+        identity: unitIdentityFromText(through.unit),
+        firmware: through.firmware,
+      },
+      backup: bytesOfContent(heldBy(through)),
+      // Asked to force, the write stops at a remote that differs, so a fresh read can be taken and the write tried
+      // again through it.
+      whenTheRemoteDiffers: force ? 'stop' : request.whenTheRemoteDiffers ?? 'stop',
+      ...(noBackup ? { noBackup } : {}),
+      onStep,
+    }));
+  };
+
+  return intoFile(r, async (onStep) => {
+
+    try {
+      return await writeThrough(record, onStep);
+    } catch (error) {
+      // Only a remote holding another whole configuration than the record's is forced; every other refusal stands.
+      if (!force || !(error instanceof RecordNotHeld)) throw error;
+      r.say(`asked to force a remote that differs from its record: ${said(error)}`);
+    }
+
+    // Nothing was opened for writing, so a stop asked meanwhile is still honoured before the file is read again.
+    if (r.asked()) throw new FileWriteStopped('stopped before the fresh backup was read, with nothing written');
+
+    record = await freshFileBackup(open, record, r.say);
+
+    // A commit hands the keeper the record with the fresh backup before the open for writing erases the file, since
+    // that backup is then the only copy of it; a dry run keeps nothing and returns the record it was given.
+    if (request.commit && keeper.kind === 'adopted-file') {
+      keeper.keep(built.bytes, record);
+      r.record(record);
+    }
+
+    return writeThrough(record, onStep);
+
+  }, () => r.record(recordAfterWrite(record, built.bytes)));
+
+}
+
+/**
+ * **A fresh backup of a Harmony 300 or 350 a sync was asked to force**, `SyncRequest.force`: its configuration file read
+ * as an adoption reads it, `adoptFileBasedRemote`, the identity file, `/sys/guid` and the file twice, refused unless the
+ * two agree, and then held to the record it replaces, the same unit and the same model.
+ */
+async function freshFileBackup(
+  open: () => Promise<Transport>,
+  record: AdoptionRecord,
+  say: (line: string) => void,
+): Promise<AdoptionRecord> {
+
+  say('its configuration file is read twice, as an adoption reads it, to be the record\'s backup in place of the one '
+    + 'it held');
+
+  const transport = await open();
+
+  try {
+
+    const fresh = await adoptFileBasedRemote(transport);
+
+    // The write judged the unit before it found the file differing; asked again because a backup of another unit
+    // under this record would be the one thing worse than none.
+    if (fresh.unit !== record.unit || fresh.model !== record.model) {
+      throw new RailError(`the remote read for a fresh backup is a ${fresh.model} that is not the record's unit, so its `
+        + 'read is not taken, and nothing was written');
+    }
+
+    say(`the two reads are identical, on firmware ${fresh.firmware}: from here the record's backup is what the remote `
+      + 'holds now');
+
+    return fresh;
+
+  } finally {
+
+    try {
+      await transport.close();
+    } catch (error) {
+      say(`(the remote did not close cleanly after the backup read: ${said(error)})`);
+    }
+
+  }
 
 }
 
@@ -453,9 +656,11 @@ export async function syncAttachedTouch(request: SyncRequest, remote: AttachedRe
       return answerTouchSync({ ...common, label: listed.label, permittedUnit: listed.permittedUnit });
     }
     // What the record says the remote holds is compared unless the request asked to write a remote that differs all
-    // the same, `SyncRequest.whenTheRemoteDiffers`, when what it hands up is answered by the set as well; the unit is
-    // the record's either way.
-    const compared = request.whenTheRemoteDiffers === 'write'
+    // the same, `SyncRequest.whenTheRemoteDiffers`, or to force it, `SyncRequest.force`, when what it hands up is
+    // answered by the set as well; with force what the remote held is taken as the record's backup once the run
+    // finished, `recordWithFoundDocuments`. The unit is the record's either way. No backup is read here before the
+    // remote is acted on, so `SyncRequest.noBackup` has nothing to skip.
+    const compared = request.whenTheRemoteDiffers === 'write' || request.force === true
       ? { overwriteHandedUp: true }
       : { holding: new Map(adopted.documents.map((d) => [d.key, d.etag])) };
     return answerAdoptedTouchSync({
@@ -494,13 +699,17 @@ export async function syncAttachedTouch(request: SyncRequest, remote: AttachedRe
     ...(adopted === undefined ? {} : {
       finished: (outcome: TouchSyncOutcome) => {
         if (outcome.held === undefined) return;
-        const before = new Map(adopted.documents.map((d) => [d.key, d]));
+        // Asked to force, the record from here on holds what the remote held when the sync down began as its backup,
+        // where that differed from what it said.
+        const base = request.force === true ? recordWithFoundDocuments(adopted.record, outcome.found ?? []) : adopted.record;
+        if (base !== adopted.record) r.say('the remote differed from its record, and as asked to force it, what it held is the record\'s backup from here on');
+        const before = new Map(documentsOf(heldBy(base)).map((d) => [d.key, d]));
         const documents = outcome.held.map((d) => {
           const was = before.get(d.key);
           const kept = d.resource === undefined && was?.resource !== undefined && was.etag === d.etag;
           return kept ? { ...d, resource: was.resource } : d;
         });
-        r.record(recordAfterDocuments(adopted.record, documents));
+        r.record(recordAfterDocuments(base, documents));
       },
     }),
   });

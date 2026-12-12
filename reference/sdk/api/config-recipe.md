@@ -1606,7 +1606,12 @@ type ScreenItem =
     readonly command: string;
   }
   | { readonly label?: string; readonly sequence: SequenceId }
-  | { readonly subscreen: string };
+  | { readonly subscreen: string }
+  /**
+   * On an activity's screen or one of its subscreens, a channel tuned through a device, its digits as text, drawn under
+   * `label` or the channel itself, `RecipeChannelEntry`.
+   */
+  | { readonly label?: string; readonly device: DeviceId; readonly channel: string };
 ```
 
 One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label
@@ -1975,7 +1980,9 @@ type ScreenEntryAnswer =
   /** An entry the remote acts on itself and that sends nothing, such as one opening the number pad, by the family's name for it. */
   | { readonly label: string; readonly client: string; readonly isDefault: boolean }
   /** An entry opening one of the owner's subscreens, by the subscreen's name, which is the label it draws. */
-  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean };
+  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean }
+  /** A channel tuned through a device, with the label it draws where it states one, `RecipeChannelEntry`. */
+  | { readonly device: DeviceId; readonly channel: string; readonly label?: string; readonly isDefault: boolean };
 ```
 
 An entry of an owner's screen, in order, as the remote will have it.

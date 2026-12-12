@@ -2018,7 +2018,12 @@ node packages/remote/bin/adopt-remote.ts --unit <bench unit label> [--force]
                        region read twice, and the record kept in the lab's `adopted/`. Refuses any
                        remote that is not the bench unit named, so the door is tried on bench units
                        only. All reads. `write-config.ts --document <file> --adopted <unit>` then
-                       syncs through that record and keeps the record each sync returns. A Harmony
+                       syncs through that record and keeps the record each sync returns; with
+                       `--force` a remote that differs from the record, as one synced from Logitech's
+                       software does, is read again as an adoption reads it, that read becomes the
+                       record's backup and the sync goes on, `SyncRequest.force`; with `--no-backup`
+                       nothing is compared and no backup read, and every block of the configuration
+                       is written and read back, `SyncRequest.noBackup`. A Harmony
                        300 or 350 is adopted through the file protocol's read only door, its identity
                        file, `/sys/guid` and its configuration file read twice, and synced through by
                        `file-family-sync.ts --adopted`. Opens the device.

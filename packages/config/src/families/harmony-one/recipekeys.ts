@@ -37,8 +37,10 @@ export const ONE_KEYPAD_SCANS: ReadonlySet<number> = new Set(DEVICE_MODE_SCANS.f
  * configuration compiled to a known setup, and the devices' own maps decided for the four arrow keys. The scans are
  * `ONE_KEYPAD_SCANS` exactly, which `onerecipekeys.test.ts` holds.
  *
- * **Scan 13 is `Enter`, the key printed "E" with "enter" below it**, which the drawing names but carries no scan for,
- * since no button map read names it. Two routes give it, each from other fields than the other:
+ * **Scan 13 is `Enter`, the key printed "E" with "enter" below it**, which no button map read names. A press of E on
+ * the spare Harmony One in TV kijken showed it: the Denon's ModeMusic, bound to scan 13 alone, was sent (lab record
+ * `20261212T183047Z-ir-test-harmony-one-channel-numbers-the-remote-assistant-page-colours-and-the-enter-key.json`,
+ * step 4). Two routes also gave it beforehand, each from other fields than the other:
  *
  * * **What Logitech binds to it.** In device mode Logitech's compiler binds scan 13 to a device's `NumberEnter`, on
  *   four of the 33 device modes of seven One compiles, and to its `Enter` on three of the six that hold an `Enter`
@@ -48,7 +50,7 @@ export const ONE_KEYPAD_SCANS: ReadonlySet<number> = new Set(DEVICE_MODE_SCANS.f
  *   them a scan; the welcome tour asks for the Activities, Help and Off keys as scans 34, 38 and 37; that
  *   leaves scan 13 and one drawn key with no scan, Enter.
  *
- * Neither is a press of the key on a unit, which nothing has measured.
+ * Neither of those two is a press of the key; the run above is.
  */
 const ONE_KEYPAD_KEYS: readonly { readonly scan: number; readonly key: string }[] = [
   { scan: 1, key: 'Number4' }, { scan: 2, key: 'Exit' }, { scan: 3, key: 'VolumeUp' }, { scan: 4, key: 'VolumeDown' },

@@ -331,14 +331,16 @@ function holdsAConfiguration(asRead: Uint8Array): boolean {
  * record the copy compared is the one the record says the remote was left holding, its backup or what the last sync
  * wrote, so a match there is `what its record says` and never `the backup`. **`another configuration`** is a whole
  * configuration that is neither, met through an adoption record whose write was asked to go on all the same,
- * `AdoptedFileFamilyWrite.whenTheRemoteDiffers`; no other write passes it.
+ * `AdoptedFileFamilyWrite.whenTheRemoteDiffers`; no other write passes it. **`not read`** is a write through an
+ * adoption record asked for no backup, `AdoptedFileFamilyWrite.noBackup`, which neither reads nor judges the file.
  */
 export type CurrentContent =
   | 'the backup'
   | 'what its record says'
   | 'this configuration'
   | 'no configuration'
-  | 'another configuration';
+  | 'another configuration'
+  | 'not read';
 
 /**
  * Throws unless erasing what the remote holds now loses nothing the lab cannot put back.
@@ -406,6 +408,8 @@ export class RecordNotHeld extends RailError {}
  */
 interface AdoptedJudgement {
   readonly whenTheRemoteDiffers: 'stop' | 'write';
+  /** `AdoptedFileFamilyWrite.noBackup`: the file is not read, so nothing is judged. */
+  readonly noBackup: boolean;
 }
 
 /**
@@ -416,10 +420,14 @@ interface AdoptedJudgement {
  */
 function judgedAgainst(
   adopted: AdoptedJudgement | undefined,
-  current: Uint8Array,
+  current: Uint8Array | undefined,
   backup: Uint8Array,
   container: Uint8Array,
 ): CurrentContent {
+
+  // With no backup the file was not read, so there is nothing to judge; only that door leaves it unread.
+  if (adopted?.noBackup === true) return 'not read';
+  if (current === undefined) throw new RailError('the configuration file was not read, so what it holds cannot be judged');
 
   try {
     const judged = judgeCurrentContent(current, backup, container);
@@ -440,28 +448,39 @@ export interface FileWriteFacts {
   readonly sysinfo: ReadonlyMap<string, string>;
   /** `/sys/guid`, the unit's identity block. Never printed whole: it identifies a piece of hardware. */
   readonly guid: Uint8Array;
-  /** `/cfg/usercfg` as the remote serves it, four bytes short of a container. */
-  readonly current: Uint8Array;
+  /**
+   * `/cfg/usercfg` as the remote serves it, four bytes short of a container; absent where it was not read, a write
+   * through an adoption record asked for no backup, `AdoptedFileFamilyWrite.noBackup`.
+   */
+  readonly current?: Uint8Array;
 }
 
 /**
  * Read the three files the write is judged on: the identity file, `/sys/guid` and the configuration.
  * All three are on `INERT_PATHS` and go through `readFile`, ping, open for reading, read and close.
  * `options` are the configuration's read's, its progress among them, `FileReadOptions`; the two small
- * files report none.
+ * files report none. `content` false leaves the configuration unread, for a write with no backup.
  */
 export async function readFileWriteFacts(
   transport: Transport,
   options: FileReadOptions = {},
+  content = true,
 ): Promise<FileWriteFacts> {
 
   const sysinfo = parseSysInfo(Buffer.from(await readFile(transport, '/sys/sysinfo')).toString('ascii'));
   const guid = await readFile(transport, '/sys/guid');
+
+  if (!content) return { sysinfo, guid };
+
   const current = await readFile(transport, '/cfg/usercfg', options);
 
   return { sysinfo, guid, current };
 
 }
+
+/** How much of `/cfg/usercfg` the facts hold, for the account. */
+const servedAs = (facts: FileWriteFacts): string => (facts.current === undefined ? 'not read, as asked'
+  : `${facts.current.length} bytes`);
 
 /** The progress of a read of the configuration file, told to a write's observer as `step`. */
 function readingAs(
@@ -640,18 +659,20 @@ async function writeFileConfigAs(
   // only closes an open file, read in the firmware, and the family is already fixed by the product id the
   // transport opened; without the flags the failure stands, so the shipped state still sends nothing.
   let facts: Awaited<ReturnType<typeof readFileWriteFacts>>;
+  // With no backup the configuration file is not read, here as before the dry run's judgement.
+  const content = adopted?.noBackup !== true;
   try {
-    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
+    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'), content);
   } catch (error: unknown) {
     if (!(WRITES_ENABLED && FILE_WRITE_DOOR)) throw error;
     log(`the reads failed (${error instanceof Error ? error.message : String(error)}); a file left open `
       + 'by an interrupted run does that, so a file system reset closes it and the reads go again');
     await send(transport, resetFilesystemReport(0));
     await awaitReply(transport, FILE_CONTROL, TIMEOUT_MS.reset, 'file system reset before the reads');
-    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
+    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'), content);
   }
   log(`read: architecture ${facts.sysinfo.get('arch') ?? '?'}, skin ${facts.sysinfo.get('skin') ?? '?'}, `
-    + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, /cfg/usercfg ${facts.current.length} bytes`);
+    + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, /cfg/usercfg ${servedAs(facts)}`);
   const container = assertFileWriteAllowed({
     path: request.path,
     sysinfo: facts.sysinfo,
@@ -667,7 +688,9 @@ async function writeFileConfigAs(
   log(before === 'another configuration'
     ? 'the remote holds another configuration than its record says, and the write was asked to go on all the same, '
       + 'so it is erased with no copy kept'
-    : `the remote holds ${before}, so nothing the lab cannot restore is erased`);
+    : before === 'not read'
+      ? 'no backup was asked for, so what the remote holds was neither read nor judged, and is erased with no copy kept'
+      : `the remote holds ${before}, so nothing the lab cannot restore is erased`);
 
   const sequence = new SequenceCounter();
 
@@ -928,6 +951,13 @@ export interface AdoptedFileFamilyWrite extends Omit<FileFamilyWrite, 'unit' | '
    * build and our record.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
+  /**
+   * **No backup**: the configuration file is not read before the open for writing erases it, neither for the dry
+   * run's judgement nor for the commit's, so what the remote holds is not compared with the record and nothing of it is
+   * kept; `whenTheRemoteDiffers` is not read. The identity file and `/sys/guid` are read and judged as ever, and the
+   * file written is read back and compared as ever.
+   */
+  readonly noBackup?: boolean;
 }
 
 /** The label an adopted unit goes by in the account, which no unit of `FILE_FAMILY_UNITS` has. */
@@ -1020,7 +1050,7 @@ export async function writeFileFamilyConfiguration(
   const adopted = 'adopted' in request ? request.adopted : undefined;
   // How the door judges what the remote holds, for a user's own remote only.
   const judgement: AdoptedJudgement | undefined = 'adopted' in request
-    ? { whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop' }
+    ? { whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop', noBackup: request.noBackup === true }
     : undefined;
 
   // The unit, from the library's list and from nothing the caller says but its label, before anything else; or the
@@ -1069,10 +1099,15 @@ export async function writeFileFamilyConfiguration(
 
   const transport = await request.open();
   try {
-    const facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
+    const facts = await readFileWriteFacts(
+      transport,
+      readingAs(request.onStep, 'reading'),
+      judgement?.noBackup !== true,
+    );
     const skin = Number.parseInt(facts.sysinfo.get('skin') ?? '', 16);
     say(`the remote states architecture ${facts.sysinfo.get('arch') ?? '?'}, skin ${facts.sysinfo.get('skin') ?? '?'}, `
-      + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, and serves /cfg/usercfg as ${facts.current.length} bytes`);
+      + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, and ${facts.current === undefined
+        ? 'its /cfg/usercfg is not read, as asked' : `serves /cfg/usercfg as ${facts.current.length} bytes`}`);
     if (skin !== unit.skin) {
       throw new RailError(`the remote states skin 0x${Number.isNaN(skin) ? '?' : skin.toString(16)}, and a ${unit.model} `
         + `states 0x${unit.skin.toString(16)}: this is not the unit ${unit.label} names`);
@@ -1095,7 +1130,8 @@ export async function writeFileFamilyConfiguration(
       tell(request.onStep, { step: 'identified', unit: adopted === undefined ? unit.label : `the adopted ${unit.model}` });
       assertRecordReadOn(facts.sysinfo, container);
       before = judgedAgainst(judgement, facts.current, backup, container);
-      say(`the remote holds ${before}`);
+      say(before === 'not read' ? 'no backup was asked for, so what the remote holds is not judged'
+        : `the remote holds ${before}`);
       tell(request.onStep, { step: 'compared', holds: before });
     } catch (error: unknown) {
       if (error instanceof RecordNotHeld) throw new RecordNotHeld(`refused: ${error.message}`);

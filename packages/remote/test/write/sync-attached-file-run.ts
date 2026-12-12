@@ -91,6 +91,9 @@ export interface FileScenario {
    * the default, unless given.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
+  /** `SyncRequest.force` and `SyncRequest.noBackup`, for an adopted keeper; neither unless given. */
+  readonly force?: boolean;
+  readonly noBackup?: boolean;
   /** Ask for a stop: before the sync starts, or at the event that enters a phase. */
   readonly stopAt?: 'start' | 'build' | 'backup' | 'write';
   /** The observer throws on every event. */
@@ -116,6 +119,8 @@ export interface FileRun {
   /** How many times the keeper's open was called, and its keep. */
   readonly opened: number;
   readonly kept: number;
+  /** The last record the first sync handed its keeper beside the configuration, where it handed one. */
+  readonly keptRecord?: AdoptionRecord;
   /** Whether the remote's file was erased by an open for writing, and whether it was rebooted. */
   readonly erased: boolean;
   readonly rebooted: boolean;
@@ -198,12 +203,14 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
   const lines: string[] = [];
   let opened = 0;
   let kept = 0;
+  let keptRecord: AdoptionRecord | undefined;
   const open = async (): Promise<ReturnType<typeof guardFileProtocol>> => {
     opened += 1;
     return guardFileProtocol(remote);
   };
-  const keep = (): void => {
+  const keep = (_configuration: Uint8Array, record?: AdoptionRecord): void => {
     kept += 1;
+    if (record !== undefined) keptRecord = record;
   };
 
   const keeperFor = (record: AdoptionRecord | undefined): RemoteKeeper => {
@@ -241,6 +248,8 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
       sources: { builtAt },
       commit: scenario.commit ?? false,
       ...(scenario.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: scenario.whenTheRemoteDiffers }),
+      ...(scenario.force === undefined ? {} : { force: scenario.force }),
+      ...(scenario.noBackup === undefined ? {} : { noBackup: scenario.noBackup }),
       onEvent: (event) => {
         events.push(event);
         if (event.kind === 'phase' && event.phase === scenario.stopAt) stop.abort();
@@ -257,6 +266,7 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
   };
 
   const first = await once(given, BUILT_AT);
+  const firstKept = keptRecord;
   const next = scenario.then === undefined ? undefined
     : scenario.then === 'stale' ? await once(given, LATER_AT)
       : await once(first.outcome.record ?? given, scenario.then === 'same' ? BUILT_AT : LATER_AT);
@@ -276,6 +286,7 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
     lines,
     opened,
     kept,
+    ...(firstKept === undefined ? {} : { keptRecord: firstKept }),
     erased: remote.erased,
     rebooted: remote.rebooted,
     sent: remote.sent.map((r) => [...r.subarray(0, 2)].map((b) => b.toString(16).padStart(2, '0')).join(' ')),

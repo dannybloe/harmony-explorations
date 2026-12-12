@@ -11,6 +11,8 @@
  *   ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does
  *   ... --document <file> --adopted <unit> [--fast] [--commit]   the same through the unit's adoption record
  *   ... --document <file> --adopted <unit> --fast --when-differs write [--commit]   a remote that differs, written
+ *   ... --document <file> --adopted <unit> [--fast] --force [--commit]   a remote that differs, backed up afresh and written
+ *   ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared, every block written
  *
  * **`--document` is the sync an application calls, on the bench**: the document is a recipe as the toolkit keeps
  * one; it is checked, built and written by `syncDocument` on `@freeharmony-sdk/remote/write`, which hands the configuration
@@ -27,6 +29,13 @@
  * for a remote that differs from its record, `SyncRequest.whenTheRemoteDiffers`: written all the same, with no backup
  * taken; `stop`, the default, ends the sync there. It goes with `--fast`, since the full sequence refuses whatever it
  * is told.
+ *
+ * **`--force`** is `SyncRequest.force`: a remote that differs from its record, after a sync from Logitech's software
+ * for instance, is read again as an adoption reads it, that read becomes the record's backup, and the sync goes on
+ * through it, with or without `--fast`; the record stored before goes beside the new one as `.before`. **`--no-backup`**
+ * is `SyncRequest.noBackup`: nothing is compared before the erase and no backup is read, every block of the new
+ * configuration is written and read back. Each goes with `--adopted`, and neither with `--when-differs`, nor the two
+ * together; `--no-backup` takes no `--fast` either, since it compares nothing.
  *
  * **Every write stamps the configuration at the moment of writing**: the build
  * timestamp and the clock records, since a restart puts the remote's clock back to that stamp
@@ -119,9 +128,11 @@ const cli = commandLine({
     '       ... --document <file> --adopted <unit> [--commit]   the same through the unit\'s adoption record',
     '       ... --document <file> --adopted <unit> --fast [--commit]   the same with the checks an application makes',
     '       ... --document <file> --adopted <unit> --fast --when-differs <stop|write> [--commit]   what a remote that differs from its record gets',
+    '       ... --document <file> --adopted <unit> [--fast] --force [--commit]   a remote that differs read again as its new backup, then synced',
+    '       ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared and no backup read: every block written and read back',
   ].join('\n'),
   values: ['config', 'document', 'dump', 'adopted', 'when-differs'],
-  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast'],
+  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast', 'force', 'no-backup'],
 });
 
 /**
@@ -440,6 +451,8 @@ async function main(): Promise<void> {
   if (cli.value('adopted') !== undefined) fail('--adopted syncs a document, so it goes with --document');
   if (cli.flag('fast')) fail('--fast is a sync through an adoption record, so it goes with --document and --adopted');
   if (cli.value('when-differs') !== undefined) fail('--when-differs is a sync through an adoption record, so it goes with --document and --adopted');
+  if (cli.flag('force')) fail('--force is a sync through an adoption record, so it goes with --document and --adopted');
+  if (cli.flag('no-backup')) fail('--no-backup is a sync through an adoption record, so it goes with --document and --adopted');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
   appendFileSync(journalPath, `# ${cli.argv.slice(1).join(' ')}\n`);
@@ -583,6 +596,21 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     fail('--when-differs is what the fast path does with a remote that differs from its record, so it goes with --fast');
   }
 
+  // **The two options a sync through the record takes**, `SyncRequest.force` and `SyncRequest.noBackup`. Each says what
+  // a remote that differs gets, so neither goes with `--when-differs`, and `--no-backup` compares nothing, so it takes
+  // neither `--force` nor `--fast`, which would have nothing to act on.
+  const force = cli.flag('force');
+  const noBackup = cli.flag('no-backup');
+  if ((force || noBackup) && adoptedUnit === undefined) {
+    fail(`--${force ? 'force' : 'no-backup'} is a sync through an adoption record, so it goes with --adopted`);
+  }
+  if ((force || noBackup) && whenDiffers !== undefined) {
+    fail(`--${force ? 'force' : 'no-backup'} and --when-differs each say what a remote that differs from its record gets; give one`);
+  }
+  if (noBackup && (force || cli.flag('fast'))) {
+    fail(`--no-backup compares nothing, so --${force ? 'force' : 'fast'} would have nothing to act on; give one`);
+  }
+
   const recordPath = adoptedUnit === undefined ? undefined : join(LAB ?? '<no lab>', 'adopted', `${adoptedUnit}.json`);
 
   if (recordPath !== undefined && !existsSync(recordPath)) {
@@ -636,6 +664,12 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     return true;
   };
 
+  /** Whether `record` holds the backup the stored record holds. */
+  const sameBackup = (record: AdoptionRecord): boolean => {
+    const stored = JSON.parse(readFileSync(recordPath as string, 'utf8')) as { readonly backup?: unknown };
+    return JSON.stringify(stored.backup) === JSON.stringify(record.backup);
+  };
+
   const keeper: RemoteKeeper = recordPath !== undefined
     ? {
       kind: 'adopted',
@@ -645,7 +679,9 @@ async function syncTheDocument(documentPath: string): Promise<void> {
       // the moment of this build, which is what finishes the write if this run does not live to see its outcome.
       keep: (bytes, record) => {
         keep(bytes);
-        storeRecord(record);
+        // A forced sync hands over the record with a fresh backup: the one it replaces goes beside it, since its backup
+        // is kept nowhere else.
+        storeRecord(record, !sameBackup(record));
       },
     }
     : {
@@ -669,6 +705,8 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     commit: cli.flag('commit'),
     checks: cli.flag('fast') ? 'fast' : 'full',
     ...(whenDiffers === undefined ? {} : { whenTheRemoteDiffers: whenDiffers }),
+    ...(force ? { force } : {}),
+    ...(noBackup ? { noBackup } : {}),
     // What a screen would show, printed beside the account and marked, and kept out of the journal, which is
     // the account's alone.
     onEvent: (event) => {

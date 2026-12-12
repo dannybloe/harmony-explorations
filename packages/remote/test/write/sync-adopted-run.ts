@@ -80,6 +80,12 @@ export interface AdoptedScenario {
    * `SyncRequest.whenTheRemoteDiffers`: stop, the default, unless given.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
+  /**
+   * A remote that differs from its record read again as the record's backup and then synced, `SyncRequest.force`; and
+   * nothing compared and no backup read, `SyncRequest.noBackup`. Neither unless given.
+   */
+  readonly force?: boolean;
+  readonly noBackup?: boolean;
   /** One character of the stored record's backup changed, as storage that damaged it would. */
   readonly damaged?: boolean;
   /** The document synced is a Harmony Touch's, for a keeper that holds an adoption record. */
@@ -153,6 +159,14 @@ export interface AdoptedRun {
   readonly kept: number;
   /** The record the first sync handed its keeper before it opened anything, where it handed one. */
   readonly keptRecord?: AdoptionRecord;
+  /**
+   * Whether the last record the first sync handed its keeper, and the record it returned, each hold as their backup
+   * the region the remote held when it was synced, as a sync asked to force a remote that differs takes it.
+   */
+  readonly keptTheRemotesRegion: boolean;
+  readonly returnedTheRemotesRegion: boolean;
+  /** How many bytes the first sync read off the flash before its write phase, from the open to the first erase. */
+  readonly beforeWriteBytes: number;
   /** Whether the remote ends holding the first sync's build, and whether its flash is as it was when synced. */
   readonly holdsTheBuild: boolean;
   readonly unchanged: boolean;
@@ -161,6 +175,8 @@ export interface AdoptedRun {
   /** How many erase blocks the configuration the remote held when synced takes, and how many of them the write erases. */
   readonly heldBlocks: number;
   readonly erasedBlocks: number;
+  /** How many erase blocks the empty setup's build at `BUILT_AT` takes, the first sync's unless another document is given. */
+  readonly builtBlocks: number;
   /** Whether the remote ends holding the last sync's build, from its base. */
   readonly holdsTheLastBuild: boolean;
   /** Whether the second sync, where there is one, left the remote as the first left it. */
@@ -364,6 +380,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   let opened = 0;
   let kept = 0;
   let keptRecord: AdoptionRecord | undefined;
+  let lastKept: AdoptionRecord | undefined;
 
   const once = async (
     document: Recipe,
@@ -382,6 +399,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
           keep: (_configuration, about) => {
             kept += 1;
             keptRecord ??= about;
+            lastKept = about;
           },
           open: async () => {
             opened += 1;
@@ -393,6 +411,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       commit: scenario.commit ?? false,
       checks: scenario.checks ?? 'full',
       ...(scenario.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: scenario.whenTheRemoteDiffers }),
+      ...(scenario.force === undefined ? {} : { force: scenario.force }),
+      ...(scenario.noBackup === undefined ? {} : { noBackup: scenario.noBackup }),
       onEvent: (event) => {
         events.push(event);
         if (event.kind === 'phase' && event.phase === 'write') writePhase.start ??= remote.reads.length;
@@ -406,6 +426,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   };
 
   const first = await once(firstDocument, given, BUILT_AT);
+  const firstKept = lastKept;
   failing = false;
   const afterFirst = Uint8Array.from(flash);
   const secondAt = scenario.then === 'same' ? BUILT_AT : LATER_AT;
@@ -431,6 +452,11 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     .filter((record) => record !== undefined);
   const backupGiven = JSON.stringify(given.backup);
   const now = flash.subarray(base, base + bytesOfContent(adopted.backup).length);
+  // The region the remote held when it was synced, which a forced sync takes as the record's backup.
+  const synced = before.subarray(base, base + bytesOfContent(adopted.backup).length);
+  const holdsSynced = (record: AdoptionRecord | undefined): boolean => record !== undefined
+    && bytesOfContent(record.backup).length === synced.length
+    && bytesOfContent(record.backup).every((b, i) => b === synced[i]);
   return {
     ...first,
     ...(next === undefined ? {} : { second: next }),
@@ -442,11 +468,17 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     opened,
     kept,
     ...(handed === undefined ? {} : { keptRecord: handed }),
+    keptTheRemotesRegion: holdsSynced(firstKept),
+    returnedTheRemotesRegion: holdsSynced(first.outcome.record),
+    beforeWriteBytes: remote.reads
+      .slice(0, writePhase.start ?? remote.reads.length)
+      .reduce((n, read) => n + read.count, 0),
     holdsTheBuild: flash.subarray(base, base + built.length).every((b, i) => b === built[i]),
     unchanged: flash.every((b, i) => b === before[i]),
     recordMatchesTheRemote: returned !== undefined && bytesOfContent(heldBy(returned)).every((b, i) => b === now[i]),
     heldBlocks,
     erasedBlocks: erased.size,
+    builtBlocks: Math.ceil(built.length / blockSize),
     holdsTheLastBuild: flash.subarray(base, base + lastBuild.length).every((b, i) => b === lastBuild[i]),
     secondLeftAsItWas: flash.every((b, i) => b === afterFirst[i]),
     statedSkin: statedSkinOf(flash.subarray(base)),

@@ -40,9 +40,9 @@ import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { DeviceChannelTuning } from '../catalogue/driving.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
-import { STATE_BAND } from '../container/actions.ts';
+import { SILENT_WRITE, STATE_BAND, STATE_WRITE_BASE } from '../container/actions.ts';
 import { parse, type Container, type Instruction } from '../container/gspm.ts';
-import { ACTION_LIST_INDEX_OPCODE } from '../container/sections.ts';
+import { ACTION_LIST_INDEX_OPCODE, stateRecords } from '../container/sections.ts';
 import {
   NUMBER_SENDER_BAND,
   NUMBER_SENDER_DIGITS,
@@ -54,7 +54,14 @@ import {
 } from '../container/tables.ts';
 import type { ListBody, NumberSenderShape } from '../families/family.ts';
 import { ACCUMULATOR_LOAD_OPCODE } from '../infrared/ir.ts';
-import type { BuildRefusal, Recipe, RecipeChannelStep, RecipeDevice } from '../recipe/recipe.ts';
+import {
+  isChannelEntry,
+  screenAndSubscreenEntries,
+  type BuildRefusal,
+  type Recipe,
+  type RecipeChannelStep,
+  type RecipeDevice,
+} from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
 import { appendActionLists } from './core.ts';
 
@@ -219,8 +226,9 @@ export function channelCommands(channel: string, tuning: DeviceChannelTuning | u
 }
 
 /**
- * **What a build refuses about the channels an activity tunes**, one refusal per step, in the words the build refuses
- * with before anything is composed and `check` lists: a step through a device the document does not hold; a channel the
+ * **What a build refuses about the channels an activity tunes**, one refusal per step or entry, in the words the build
+ * refuses with before anything is composed and `check` lists: a step at its start or its end, and an entry of its
+ * screen or of one of its subscreens, `RecipeChannelEntry`, through a device the document does not hold; a channel the
  * remote cannot send, `channelRefusal`; and a device whose channel tuning cannot be built, `channelTuningRefusal`. Only
  * the person can settle each, by another channel, another device or another tuning.
  */
@@ -228,30 +236,46 @@ export function channelStepRefusals(recipe: Recipe, catalogue: CatalogueSource |
 
   const refused: BuildRefusal[] = [];
 
+  // One channel through one device, `where` saying where the document states it and `owner` whose it is.
+  const judge = (step: RecipeChannelStep, where: string, owner: BuildRefusal['owner']): void => {
+
+    const device = recipe.devices.find((one) => one.name === step.device);
+    const tuning = device === undefined ? undefined : channelTuningOf(device, catalogue);
+    const why = device === undefined
+      ? { code: 'invalid' as const, message: 'no device of the document is called so' }
+      : channelRefusal(step.channel, tuning) ?? channelTuningRefusal(tuning);
+
+    if (why === undefined) return;
+
+    refused.push({
+      owner,
+      code: why.code,
+      message: `${where} tunes the channel ${step.channel} through ${step.device}: ${why.message}`,
+    });
+
+  };
+
   for (const activity of recipe.activities) {
+
     for (const when of ['start', 'end'] as const) {
       (activity[when] ?? []).forEach((step, at) => {
-
-        if (!('channel' in step)) return;
-
-        const where = `activity ${activity.name}'s step ${at + 1} at its ${when} tunes the channel ${step.channel} `
-          + `through ${step.device}`;
-        const device = recipe.devices.find((one) => one.name === step.device);
-        const tuning = device === undefined ? undefined : channelTuningOf(device, catalogue);
-        const why = device === undefined
-          ? { code: 'invalid' as const, message: 'no device of the document is called so' }
-          : channelRefusal(step.channel, tuning) ?? channelTuningRefusal(tuning);
-
-        if (why === undefined) return;
-
-        refused.push({
-          owner: { activity: activity.name },
-          code: why.code,
-          message: `${where}: ${why.message}`,
-        });
-
+        if ('channel' in step) judge(step, `activity ${activity.name}'s step ${at + 1} at its ${when}`, { activity: activity.name });
       });
     }
+
+    for (const { item, subscreen, at } of screenAndSubscreenEntries(activity)) {
+
+      if (!isChannelEntry(item)) continue;
+
+      const where = subscreen === undefined
+        ? `activity ${activity.name}'s screen entry ${at + 1}`
+        : `activity ${activity.name}'s subscreen ${subscreen}'s entry ${at + 1}`;
+      const owner = subscreen === undefined ? { activity: activity.name } : { activity: activity.name, subscreen };
+
+      judge(item, where, owner);
+
+    }
+
   }
 
   return refused;
@@ -362,6 +386,143 @@ export function withNumberSender(c: Container, spec: NumberSenderSpec): { contai
     container: layOutContainer(layout).container,
     record: named.length,
   };
+
+}
+
+/**
+ * **A channel read back off a list a configuration runs**, `channelOfList`: the channel as text, a leading zero kept, and
+ * the lists the remote runs to tune it, in the order it runs them, each the list a digit, the finish or the record's other
+ * instructions call, so a reader turns them into the codes sent.
+ */
+export interface ChannelRead {
+  readonly channel: string;
+  readonly lists: readonly number[];
+}
+
+/** How deep `channelOfList` follows a list into the lists and transitions it runs, as the readers of a start do. */
+const CHANNEL_READ_DEPTH = 8;
+
+/**
+ * **The channel a list tunes**, read the way `composeChannel` writes one and Logitech's compiles of the Harmony One and
+ * the Harmony 650 hold their favourite channels: the list and the lists it calls, a write to a state variable followed
+ * into the transitions to the value written, since a favourite's entry writes its index and the index's transition runs
+ * the channel. The first channel met is the one tuned:
+ *
+ * * **as a number**, `7A n` and `1F F3rr`: `n` with the record's base added, and the lists the record queues for it, its
+ *   first instruction, its prefix where the record's flags fire it, a digit from the first, middle or last table by where
+ *   the digit sits with the record's minimum of digits in front, and its last instruction, `reference/config-format/state.md`,
+ *   "Base slot 16: the number sender". A record whose prefix would take a digit, flag bit 0, is set in no configuration
+ *   read and is not read. Which table a channel of one digit takes is not settled by any compile read, whose three tables
+ *   are the same, and is taken to be the first;
+ * * **spelled out**, a list opening with calls of digit lists, a channel with a leading zero: those digits, each list one
+ *   `digitOf` names a digit, the table entries of the device's number sender or the device's own number keys.
+ *
+ * Undefined where the list tunes no channel so read, or an instruction the record queues calls no list. **Which models**:
+ * read on Logitech's compiles of a Harmony One and a Harmony 650 holding favourites and on our builds of the channel steps.
+ */
+export function channelOfList(
+  c: Container,
+  list: number,
+  digitOf: (list: number) => number | undefined,
+): ChannelRead | undefined {
+
+  const lists = c.actionLists() ?? [];
+  const records = stateRecords(c);
+  const senders = numberSenders(c)?.records ?? [];
+  const seen = new Set<number>();
+  const written = new Set<string>();
+  // Set by the silent flag and spent by the next state write, which then fires no transition.
+  let silent = false;
+
+  const ofNumber = (value: number, record: number): ChannelRead | undefined => {
+
+    const sender = senders[record];
+    if (sender === undefined || (sender.flags & 1) !== 0) return undefined;
+
+    const total = value + sender.base;
+    const digits = [...String(total).padStart(sender.digits, '0')].map(Number);
+    // The prefix's threshold: a hundred with bit 2, ten with bit 1, and with neither ten thousand, `state.md`.
+    const threshold = (sender.flags & 4) !== 0 ? 100 : (sender.flags & 2) !== 0 ? 10 : 10000;
+    const queued: Instruction[] = [
+      sender.prologue,
+      ...(total >= threshold ? [sender.prefix] : []),
+      ...digits.map((digit, at) => {
+        const table = at === 0 ? 0 : at === digits.length - 1 ? 2 : 1;
+        return sender.tables[table]!.instructions[digit]!;
+      }),
+      sender.epilogue,
+    ].filter((one) => one.opcode !== 0 || one.operand !== 0);
+
+    if (queued.some((one) => one.opcode !== ACTION_LIST_INDEX_OPCODE)) return undefined;
+
+    return { channel: String(total), lists: queued.map((one) => one.operand) };
+
+  };
+
+  const ofList = (at: number, depth: number): ChannelRead | undefined => {
+
+    if (depth > CHANNEL_READ_DEPTH || seen.has(at)) return undefined;
+    seen.add(at);
+
+    const body = lists[at] ?? [];
+
+    // Spelled out: the digit lists the list opens with, one call each.
+    const spelled: number[] = [];
+    for (const one of body) {
+      const digit = one.opcode === ACTION_LIST_INDEX_OPCODE ? digitOf(one.operand) : undefined;
+      if (digit === undefined) break;
+      spelled.push(one.operand);
+    }
+    if (spelled.length > 0) {
+      return {
+        channel: spelled.map((one) => String(digitOf(one))).join(''),
+        lists: spelled,
+      };
+    }
+
+    for (const [k, one] of body.entries()) {
+
+      const next = body[k + 1];
+      if (one.opcode === ACCUMULATOR_LOAD_OPCODE
+        && next?.opcode === STATE_BAND
+        && next.operand >>> 8 === NUMBER_SENDER_BAND) {
+        return ofNumber(one.operand, next.operand & 0xff);
+      }
+
+      let found: ChannelRead | undefined;
+      if (one.opcode === SILENT_WRITE.opcode && one.operand === SILENT_WRITE.operand) {
+        silent = true;
+      } else if (one.opcode >= STATE_WRITE_BASE) {
+        if (silent) silent = false;
+        else found = ofWrite(one.opcode - STATE_WRITE_BASE, one.operand, depth + 1);
+      } else if (one.opcode === ACTION_LIST_INDEX_OPCODE) {
+        found = ofList(one.operand, depth + 1);
+      }
+      if (found !== undefined) return found;
+
+    }
+
+    return undefined;
+
+  };
+
+  const ofWrite = (variable: number, value: number, depth: number): ChannelRead | undefined => {
+
+    const key = `${variable}=${value}`;
+    if (written.has(key)) return undefined;
+    written.add(key);
+
+    for (const transition of records?.[variable]?.values ?? []) {
+      if (transition.to !== value || transition.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
+      const found = ofList(transition.operand, depth);
+      if (found !== undefined) return found;
+    }
+
+    return undefined;
+
+  };
+
+  return ofList(list, 0);
 
 }
 

@@ -64,6 +64,35 @@ export function oneActivityScreenItems(c: Container): Map<number, DeviceScreenIt
 }
 
 /**
+ * **The favourite channels each activity shows, by the activity's value**, the One family's `activityFavourites`: the
+ * page the left key below the working screen enters, with the word drawn over that key, and the page's pads, read as a
+ * device's own pages are, `oneScreenItems`. Taken only where the page's own left key comes back to the working screen,
+ * "Commands" on Logitech's compiles, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens
+ * another screen", so a key below the screen entering anything else is not read as favourites. Read on Logitech's two
+ * compiles of a Harmony One holding favourites, `calibration_favchannels` and `calibration_favzero`.
+ */
+export function oneActivityFavourites(c: Container): Map<number, { label: string; items: DeviceScreenItem[] }> {
+
+  const out = new Map<number, { label: string; items: DeviceScreenItem[] }>();
+
+  for (const [activity, mode] of activityScreens(c)?.screens ?? []) {
+
+    const opener = oneWaysBack(c, mode).find((one) => one !== undefined);
+    if (opener === undefined || opener.mode === mode) continue;
+
+    // The page comes back to the working screen from its own left key, as Logitech's favourites page does.
+    const comesBack = oneWaysBack(c, opener.mode).some((one) => one?.mode === mode);
+    if (!comesBack) continue;
+
+    out.set(activity, { label: opener.label, items: oneScreenItems(c, opener.mode) });
+
+  }
+
+  return out;
+
+}
+
+/**
  * The items of every page of a mode, pad by pad in the order the pads fill `DEVICE_PAGE_SLOTS`, each the entry its
  * page binds on the pad's code, `scansOf` giving the codes of one page in that order, undefined for a pad it has not.
  * Each with what its picture shows behind or instead of its word, `padLook`.

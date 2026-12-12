@@ -826,6 +826,13 @@ export interface TouchSyncOutcome {
    */
   readonly picturesAsked?: readonly AdoptedPicture[];
   /**
+   * **Every configuration document as the remote held it when the sync down began**, by key, on an ending of
+   * `finished` only: its address and the tag its first request carried, with the body where the remote handed it up in
+   * this run's hand over, the one body the run reads. What a sync asked to force a remote that differs from its record
+   * takes as the record's backup, `SyncRequest.force`.
+   */
+  readonly found?: readonly AdoptedDocument[];
+  /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
    * and no recovery is owed, since no sync is left running.
@@ -960,6 +967,8 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const favouritesAsked: string[] = [];
   /** The pictures the sync down asked for, by address and tag, each once, `picturesAskedIn`. */
   const picturesAsked: AdoptedPicture[] = [];
+  /** Each configuration document as the sync down first asked for it, `TouchSyncOutcome.found`. */
+  const found = new Map<string, AdoptedDocument>();
   /** Why the remote is not what `holding` expects, once a comparison found it; and whether a 200 was written. */
   let notHeld: string | undefined;
   let delivered = false;
@@ -1081,7 +1090,12 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
 
   const end = (outcome: Omit<TouchSyncOutcome, 'acted' | 'stage' | 'lists' | 'answered' | 'handedUp'>): TouchSyncOutcome => {
     const finished = outcome.ending === 'finished'
-      ? { held: [...held.values()], favouritesAsked: [...favouritesAsked], picturesAsked: [...picturesAsked] }
+      ? {
+        held: [...held.values()],
+        favouritesAsked: [...favouritesAsked],
+        picturesAsked: [...picturesAsked],
+        found: [...found.values()],
+      }
       : {};
     const whole = { ...outcome, acted, stage, lists, answered, handedUp, ...finished };
     if (outcome.ending === 'refused') {
@@ -1152,6 +1166,26 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
       if (delivered) throw new Refusal(`${why}, and an answer of 200 had already been written in this sync`);
       notHeld = why;
       return;
+    }
+  }
+
+  /**
+   * Each configuration document a list of the sync down asks for the first time, as the remote holds it then: the tag
+   * its request carries, and the body where the hand over handed it up under that same tag, which `held` holds by now.
+   */
+  function foundIn(requests: readonly RemoteRequest[]): void {
+    for (const r of requests) {
+      const key = keyOf(r.uri);
+      if (!r.uri.startsWith('harmony://') || r.verb.toLowerCase() !== 'get' || found.has(key)) continue;
+      const etag = typeof r.etag === 'string' && r.etag.length > 0 ? r.etag : undefined;
+      const handed = held.get(key);
+      const body = handed !== undefined && handed.etag === etag ? handed.resource : undefined;
+      found.set(key, {
+        key,
+        uri: r.uri,
+        ...(etag === undefined ? {} : { etag }),
+        ...(body === undefined ? {} : { resource: body }),
+      });
     }
   }
 
@@ -1280,6 +1314,7 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     }, (requests) => {
       for (const uri of favouritesAskedIn(requests)) if (!favouritesAsked.includes(uri)) favouritesAsked.push(uri);
       for (const p of picturesAskedIn(requests)) if (!picturesAsked.some((q) => q.uri === p.uri)) picturesAsked.push(p);
+      foundIn(requests);
       compareWithTheRecord(requests);
     });
     if (notHeld !== undefined) {

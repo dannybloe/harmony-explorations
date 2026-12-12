@@ -41,7 +41,7 @@ import { catalogueScreenNames, learnedCodesOf } from '../compose/composecatalogu
 import type { HardKey } from '../compose/devicemode.ts';
 import { LETTER_CODES_BEYOND_ASCII, lettersOf, undrawnCharactersRefusal } from '../drawing/lettering.ts';
 import {
-  activityEntryLabel, isSubscreenEntry, removedCommands, screenAndSubscreenEntries, takingPart, type BuildRefusal, type Recipe,
+  activityEntryLabel, channelEntryLabel, isChannelEntry, isSubscreenEntry, removedCommands, screenAndSubscreenEntries, takingPart, type BuildRefusal, type Recipe,
   type RecipeDevice,
 } from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
@@ -83,10 +83,12 @@ export function drawnTexts(recipe: Recipe, sources: DrawnTextSources): string[] 
   for (const activity of built.activities) {
     texts.push(activity.name);
 
-    // A command entry draws its own label, or its device's for the command; a sequence draws its name, and an entry
-    // opening a subscreen the subscreen's name; on the activity's screen and on its subscreens alike.
+    // A command entry draws its own label, or its device's for the command; a sequence draws its name, an entry
+    // opening a subscreen the subscreen's name, and a channel's its label or the channel; on the activity's screen and
+    // on its subscreens alike.
     for (const { item } of screenAndSubscreenEntries(activity)) {
-      texts.push('device' in item ? activityEntryLabel(built, item) : 'subscreen' in item ? item.subscreen : item.sequence);
+      if (isChannelEntry(item)) texts.push(channelEntryLabel(item));
+      else texts.push('device' in item ? activityEntryLabel(built, item) : 'subscreen' in item ? item.subscreen : item.sequence);
     }
   }
 

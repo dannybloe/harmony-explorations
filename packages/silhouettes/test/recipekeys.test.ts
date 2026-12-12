@@ -103,21 +103,21 @@ function familyKeys(
 /** The Harmony One family's words. */
 const oneFamilyKeys = () => familyKeys('Harmony One', 54);
 
-test('the Harmony One family\'s 37 words for its keys are the drawing\'s: 36 at the drawing\'s own scan, Enter on a key the drawing carries no scan for, and none other', () => {
+test('the Harmony One family\'s 37 words for its keys are the drawing\'s, each at the drawing\'s own scan, and none other', () => {
   const { words, scanOf } = oneFamilyKeys();
   assert.equal(words.length, 37);
   const found = compare(ONE, words, scanOf);
-  assert.equal(found.sameScan.length, 36);
-  assert.deepEqual(found.drawnWithoutScan, ['Enter']);
+  assert.equal(found.sameScan.length, 37);
+  assert.deepEqual(found.drawnWithoutScan, []);
   assert.deepEqual(found.notDrawn, []);
   assert.deepEqual(found.differs, []);
   // Every keypad key the drawing gives a scan is one the family offers, bar the three seen in runs on the spare
-  // remote, Off, Activities and Help, which the family offers no word for: the drawing has 39 such keys.
+  // remote, Off, Activities and Help, which the family offers no word for: the drawing has 40 such keys.
   assert.deepEqual(found.notOffered, ['Off', 'Activities', 'Help']);
-  assert.equal(ONE.keys.filter((key) => key.kind === 'keypad' && key.scan !== undefined).length, 39);
-  // The scan the family gives Enter is the one keypad scan of 1 to 40 the drawing gives no key and the family binds.
+  assert.equal(ONE.keys.filter((key) => key.kind === 'keypad' && key.scan !== undefined).length, 40);
+  // The scan the family gives Enter is the drawing's own for the key printed E, seen on the spare in a run.
   assert.equal(scanOf('Enter'), 13);
-  assert.equal(keyOfScan(ONE, 13), undefined);
+  assert.equal(keyOfScan(ONE, 13)?.name, 'Enter');
 });
 
 test('the Harmony 600, 650 and 700 family\'s 41 words for its keys are each drawing\'s: 40 at the drawing\'s own scan, Enter on a key the drawing carries no scan for, and none other', () => {
@@ -202,7 +202,7 @@ test('control: the comparison finds two words swapped between scans, and a word 
     (word === 'VolumeUp' ? scanOf('VolumeDown') : word === 'VolumeDown' ? scanOf('VolumeUp') : scanOf(word));
   const found = compare(ONE, words, swapped);
   assert.deepEqual(found.differs, ['VolumeUp at scan 4, where the drawing has VolumeDown', 'VolumeDown at scan 3, where the drawing has VolumeUp']);
-  assert.equal(found.sameScan.length, 34);
+  assert.equal(found.sameScan.length, 35);
   // The mute key written as the catalogue's command name, Mute, rather than the key's word, VolumeMute.
   const misspelt = words.map((word) => (word === 'VolumeMute' ? 'Mute' : word));
   const again = compare(ONE, misspelt, (word) => scanOf(word === 'Mute' ? 'VolumeMute' : word));

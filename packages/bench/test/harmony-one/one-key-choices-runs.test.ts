@@ -220,7 +220,7 @@ const documentAsSynced = (): { document: Recipe; blank: number } => {
   // Opened, since the toolkit asks a sequence for its id and the record's Radio, stated above, has none.
   let document = recipe.open(documentByWord());
   const colourKeys = new Set<string>(SCREEN_COLOUR_KEYS);
-  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'device' in item && colourKeys.has(item.command.toLowerCase());
+  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'command' in item && colourKeys.has(item.command.toLowerCase());
   const owners: recipe.Owner[] = [
     ...recipe.devices(document).map((one) => ({ device: one.id })),
     ...recipe.activities(document).map((one) => ({ activity: one.id })),

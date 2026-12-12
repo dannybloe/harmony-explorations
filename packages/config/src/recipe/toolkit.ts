@@ -113,7 +113,7 @@ import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../
 import { colourChannels } from '../support/colour.ts';
 import { copyOf } from '../support/copy.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, modelsDisagree, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, sendingRangeRefusal, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isChannelEntry, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, modelsDisagree, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, sendingRangeRefusal, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -491,7 +491,12 @@ export type ScreenItem =
     readonly command: string;
   }
   | { readonly label?: string; readonly sequence: SequenceId }
-  | { readonly subscreen: string };
+  | { readonly subscreen: string }
+  /**
+   * On an activity's screen or one of its subscreens, a channel tuned through a device, its digits as text, drawn under
+   * `label` or the channel itself, `RecipeChannelEntry`.
+   */
+  | { readonly label?: string; readonly device: DeviceId; readonly channel: string };
 
 /**
  * A favourite channel: the number as text, since a leading zero is a channel of its own, and the name a person gave it,
@@ -818,7 +823,9 @@ export type ScreenEntryAnswer =
   /**
    * An entry opening one of the owner's subscreens, by the subscreen's name, which is the label it draws.
    */
-  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean };
+  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean }
+  /** A channel tuned through a device, with the label it draws where it states one, `RecipeChannelEntry`. */
+  | { readonly device: DeviceId; readonly channel: string; readonly label?: string; readonly isDefault: boolean };
 
 /**
  * An owner's screen: its entries in order, each marked default or the person's, and whether the list as a whole
@@ -1363,6 +1370,14 @@ class Answerer {
     const where = `${'device' in owner ? `device ${owner.device}` : `activity ${owner.activity}`}'s screen`;
     if ('client' in entry) return { label: entry.label, client: entry.client, isDefault };
     if ('subscreen' in entry) return { subscreen: entry.subscreen, label: entry.subscreen, isDefault };
+    if ('channel' in entry) {
+      return {
+        device: this.idOf(entry.device, where),
+        channel: entry.channel,
+        ...(entry.label === undefined ? {} : { label: entry.label }),
+        isDefault,
+      };
+    }
     if ('sequence' in entry) {
       const activity = 'activity' in owner ? activityOf(this.document, owner.activity) : undefined;
       const id = activity?.sequences?.find((one) => one.name === entry.sequence)?.id;
@@ -1776,7 +1791,8 @@ function commandUses(document: Recipe): CommandUse[] {
   // On the owner's screen and on its subscreens alike.
   const screenOf = (owner: Owner, of: { readonly screen?: readonly RecipeScreenItem[]; readonly subscreens?: readonly RecipeSubscreen[] }, what: string): void => {
     for (const { item, subscreen, at } of screenAndSubscreenEntries(of)) {
-      if (!('device' in item)) continue;
+      // A channel's entry sends the device's digits, which no command of the document names.
+      if (!('device' in item) || isChannelEntry(item)) continue;
       out.push({
         place: { kind: 'screen-item', owner, item: at, ...stated('subscreen', subscreen) },
         device: item.device,
@@ -3990,6 +4006,17 @@ function screenEntriesGiven(
       return { subscreen: name };
     }
     const label = item.label === undefined ? undefined : named(item.label, 'a screen entry\'s label', here);
+    if ('channel' in item) {
+      if (isDevice) throw new ChangeRefused('invalid', here, `${target.name}'s screen tunes no channel: a device's own screen shows its commands`);
+      if (typeof item.channel !== 'string' || !/^[0-9]+$/.test(item.channel)) {
+        throw new ChangeRefused('invalid', here, 'a channel is decimal digits written as text');
+      }
+      return {
+        device: deviceOf(document, item.device).name,
+        channel: item.channel,
+        ...stated('label', label),
+      };
+    }
     if ('sequence' in item) {
       if (isDevice) throw new ChangeRefused('invalid', here, `${target.name}'s screen runs no sequence: a sequence is an activity's, and a device has none`);
       if (label !== undefined) return notBuilt('recipe.setScreen for a label of a sequence\'s own');
@@ -5357,7 +5384,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   // change refuses it with, `screenEntryLookRefusal`.
   // Every command entry, on an owner's screen and on its subscreens alike.
   const commandEntries = (owner: Owner, of: RecipeDevice | RecipeActivity, whose: string) => screenAndSubscreenEntries<RecipeScreenItem>(of)
-    .flatMap((one) => ('device' in one.item ? [{
+    .flatMap((one) => ('device' in one.item && !isChannelEntry(one.item) ? [{
       item: one.item,
       place: { kind: 'screen-item', owner, item: one.at, ...stated('subscreen', one.subscreen) } as Place,
       whose: one.subscreen === undefined ? whose : `${whose} subscreen ${one.subscreen}'s`,

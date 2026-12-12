@@ -128,6 +128,8 @@ import { ScreenRecordError, assertRebuilt } from '../../compose/screenrecords.ts
 import { StateTablesError, buildStateTables, builtStatePieces, describeStateTables, withStateTables } from '../../assembly/statetables.ts';
 import { WiringError, builtPieces, compareWiring, withWiring } from '../../assembly/wiringparts.ts';
 import { FirmwareSectionsError } from '../../assembly/firmwaresections.ts';
+import { withAlwaysOnDevices } from '../../assembly/assemble.ts';
+import { deviceVariables } from '../../inventory/statevariables.ts';
 // From the module that imports nothing, since `OneBuildError` below extends it as this module loads.
 import { ComposeError } from '../../support/refusal.ts';
 import { buildOneFirmwareScreens, describeOneFirmwareScreens, withOneFirmwareScreens } from './firmwarescreens.ts';
@@ -412,9 +414,21 @@ export function withOneComposedBuilders(
   const rebuilt = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
   // The Remote Assistant's check after each activity of ours starts, where chosen, onto the activities as built: no
   // builder rebuilds it, so it comes after them.
-  const built = choices.activityAssistant
+  const assisted = choices.activityAssistant
     ? { ...rebuilt, container: building('activity screens', () => withOneActivityAssistant(rebuilt.container)) }
     : rebuilt;
+  // The composed devices kept always on, as Logitech's compile of a Harmony One holds one: after every builder that
+  // reads a device's power transitions, since an activity's help asks whether the device is on and sends its power on
+  // off them, the transitions go and the lists only they reached with them, `withAlwaysOnDevices`.
+  const alwaysOn = composed
+    .filter((one) => one.alwaysOn === true)
+    .flatMap((one) => deviceVariables(assisted.container)
+      .filter((variable) => variable.device === one.label && variable.property === 'Power')
+      .map((variable) => variable.index));
+  const built = alwaysOn.length === 0 ? assisted : {
+    ...assisted,
+    container: withAlwaysOnDevices(assisted.container, alwaysOn),
+  };
   if (choices.logitechPictures || ours) return built;
   const container = building('pictures', () => withOnePictures(built.container, choices).container);
   return { container, built: [...built.built, 'pictures'] };

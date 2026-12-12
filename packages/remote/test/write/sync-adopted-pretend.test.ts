@@ -22,7 +22,13 @@
  *   record before it differing; a pretend remote of another model refused as `adoptTouch` refuses one, and one on a
  *   power source but usb ending with no record;
  * * **the refusals a record adds**: another unit behind the record, a keeper of another way, and a record of another
- *   model, each refused with the remote as it was, against the record's own unit, way and model, which go through.
+ *   model, each refused with the remote as it was, against the record's own unit, way and model, which go through;
+ * * **the two options of a sync through a record**, `SyncRequest.force` and `SyncRequest.noBackup`, as an attached
+ *   sync takes them, `sync-adopted-force.test.ts`: a pretend Harmony One, 300 or 350 that differs from its record ends
+ *   `differs` without force, and with it is adopted afresh, the keeper handed that record, and written; with no backup
+ *   it is written with nothing compared; a pretend Harmony Touch that differs is written with force, the documents it
+ *   held then the record's backup, and with no backup, which has nothing to skip there, still ends `differs`; and the
+ *   record each returns says what the remote holds.
  *
  * **What is not claimed.** Anything about a remote: the pretend remote holds what it is given in memory. Nor that the
  * pretend remote reaches a rail: it sends nothing, so it needs no switch, and none is set in this process.
@@ -117,10 +123,20 @@ async function throughRecord(
   pretend: PretendRemote,
   record: AdoptionRecord,
   document: Recipe,
-  options: { readonly builtAt?: string; readonly commit?: boolean } = {},
+  options: {
+    readonly builtAt?: string;
+    readonly commit?: boolean;
+    readonly force?: boolean;
+    readonly noBackup?: boolean;
+  } = {},
 ): Promise<{ outcome: SyncOutcome; asked: Asked; lines: string[] }> {
 
-  const { builtAt = BUILT_AT, commit = true } = options;
+  const {
+    builtAt = BUILT_AT,
+    commit = true,
+    force,
+    noBackup,
+  } = options;
   const asked: Asked = { kept: [], opened: 0, folders: 0 };
   const lines: string[] = [];
 
@@ -133,6 +149,8 @@ async function throughRecord(
     },
     sources: { builtAt },
     commit,
+    ...(force === undefined ? {} : { force }),
+    ...(noBackup === undefined ? {} : { noBackup }),
     onEvent: () => undefined,
     journal: (line) => lines.push(line),
   });
@@ -341,5 +359,103 @@ test('another unit behind a record, a keeper of another way and a record of anot
   const model = await throughRecord((await adoptedFlash(ONE)).pretend, h650Record, document);
   assert.equal(model.outcome.result, 'refused', model.outcome.message);
   assert.equal(model.asked.kept.length, 0);
+
+});
+
+test('a pretend Harmony One that differs from its record is forced through a fresh backup, or written with no backup, and each record returned says what it holds', async () => {
+
+  // The record from before a sync that wrote another moment: the remote no longer holds what it says.
+  const { pretend, record } = await adoptedFlash(ONE);
+  const document = recipe.create(ONE);
+  const moved = await throughRecord(pretend, record, document);
+  assert.equal(moved.outcome.result, 'written', moved.outcome.message);
+
+  // The control: without force a sync through the stale record stops there.
+  const stopped = await throughRecord(pretend, record, document, { builtAt: LATER_AT });
+  assert.equal(stopped.outcome.result, 'differs', stopped.outcome.message);
+
+  // Forced: what the remote holds now becomes the record's backup, handed the keeper before the write.
+  const { reader, profile } = pretendReader(pretend);
+  const now = await adoptRemote(reader, profile);
+  const forced = await throughRecord(pretend, record, document, { builtAt: LATER_AT, force: true });
+  assert.equal(forced.outcome.result, 'written', forced.outcome.message);
+  assert.equal(forced.asked.kept.length, 2);
+  assert.deepEqual(forced.asked.kept[1]!.record?.backup, now.backup);
+  assert.deepEqual(forced.outcome.record!.backup, now.backup);
+  assert.notDeepEqual(forced.outcome.record!.backup, record.backup);
+  assert.equal((await holdsWhatItsRecordSays(pretend, forced.outcome.record!)).answer, 'holds');
+
+  // With no backup, through the stale record again: written with nothing compared, the backup the record had kept.
+  const bare = await throughRecord(pretend, record, document, { builtAt: BUILT_AT, noBackup: true });
+  assert.equal(bare.outcome.result, 'written', bare.outcome.message);
+  assert.equal(bare.asked.kept.length, 1);
+  assert.deepEqual(bare.outcome.record!.backup, record.backup);
+  assert.equal((await holdsWhatItsRecordSays(pretend, bare.outcome.record!)).answer, 'holds');
+
+});
+
+for (const model of [{ name: 'Harmony 300' }, { name: 'Harmony 350' }] as const) {
+  test(`a pretend ${model.name} that differs from its record is forced through a fresh backup, or written with no backup`, async () => {
+
+    const pretend = pretendRemote({
+      model,
+      holds: recipe.create(model),
+      identity: identityFor(3),
+    });
+    const record = await adoptFileBasedRemote(pretendFileReader(pretend));
+    const document = recipe.create(model);
+    const moved = await throughRecord(pretend, record, document);
+    assert.equal(moved.outcome.result, 'written', moved.outcome.message);
+
+    // The control: through the record from before, the remote holds another file, and the sync stops there.
+    const stopped = await throughRecord(pretend, record, document, { builtAt: LATER_AT });
+    assert.equal(stopped.outcome.result, 'differs', stopped.outcome.message);
+
+    // Forced: its file read afresh is the record's backup, handed the keeper before the write, then written.
+    const now = await adoptFileBasedRemote(pretendFileReader(pretend));
+    const forced = await throughRecord(pretend, record, document, { builtAt: LATER_AT, force: true });
+    assert.equal(forced.outcome.result, 'written', forced.outcome.message);
+    assert.equal(forced.asked.kept.length, 2);
+    assert.deepEqual(forced.outcome.record!.backup, now.backup);
+    assert.notDeepEqual(forced.outcome.record!.backup, record.backup);
+    assert.equal((await holdsWhatItsRecordSays(pretend, forced.outcome.record!)).answer, 'holds');
+
+    // With no backup, through the stale record again: written with nothing read or compared, its backup kept.
+    const bare = await throughRecord(pretend, record, document, { builtAt: BUILT_AT, noBackup: true });
+    assert.equal(bare.outcome.result, 'written', bare.outcome.message);
+    assert.deepEqual(bare.outcome.record!.backup, record.backup);
+    assert.equal((await holdsWhatItsRecordSays(pretend, bare.outcome.record!)).answer, 'holds');
+
+  });
+}
+
+test('a pretend Harmony Touch that differs from its record is forced, the documents it held the record\'s backup, and no backup has nothing to skip', async () => {
+
+  const pretend = pretendRemote({
+    model: { name: 'Harmony Touch' },
+    holds: touchSetup(),
+    heldSources: {
+      builtAt: BUILT_AT,
+      // The made up account's type is wider than the build's, as every test that hands it on says.
+      account: ACCOUNT as never,
+    },
+    identity: identityFor(4),
+  });
+  const record = (await adoptTouch(pretend)).record!;
+  const setup = touchSetup();
+  const renamed = recipe.setDevice(setup, setup.devices[0]!.id!, { name: 'Renamed' }).document;
+  const moved = await throughRecord(pretend, record, renamed);
+  assert.equal(moved.outcome.result, 'written', moved.outcome.message);
+
+  // With no backup the answered sync has no read to skip, so the stale record still ends differs, as without it.
+  const bare = await throughRecord(pretend, record, renamed, { builtAt: LATER_AT, noBackup: true });
+  assert.equal(bare.outcome.result, 'differs', bare.outcome.message);
+
+  // Forced through the stale record: delivered, and the record's backup is the documents the remote held then.
+  const forced = await throughRecord(pretend, record, setup, { builtAt: LATER_AT, force: true });
+  assert.equal(forced.outcome.result, 'written', forced.outcome.message);
+  assert.notDeepEqual(forced.outcome.record!.backup, record.backup);
+  assert.equal(forced.outcome.record!.backup.sha256, moved.outcome.record!.written!.sha256);
+  assert.equal((await holdsWhatItsRecordSays(pretend, forced.outcome.record!)).answer, 'holds');
 
 });

@@ -51,12 +51,12 @@ const TYPES = [
   'KeyCode', 'KeyLabel', 'LeftOutActivity', 'LeftOutReason', 'LongPressDirection', 'LongPressVersion', 'Metadata', 'MetadataCommand', 'MetadataDevice', 'ModelAsked', 'ModelCapabilities', 'ModelChoice', 'ModelIndexOptions', 'ModelIndexStatus', 'ModelNamed',
   'ModelProperties', 'NetworkArchiveOptions', 'NetworkArchiveSource', 'OurRecord', 'OurRecordOfAnotherVersion', 'PngHeader',
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',
-  'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeCopiedFrom', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower', 'RecipeDeviceScreenItem',
+  'RecipeActivityStep', 'RecipeChannelEntry', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeCopiedFrom', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower', 'RecipeDeviceScreenItem',
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSendingValue', 'RecipeSequence', 'RecipeSetting', 'RecipeSubscreen', 'RecipeSubscreenEntry', 'RecipeTarget',
   'RenderedPage', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'SendingRange', 'StatedCode', 'StatedProtocol',
   'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverActivityStep', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice', 'TakeoverDocuments',
-  'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount', 'Untranslated',
+  'TakeoverFavourite', 'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount', 'Untranslated',
 ];
 
 /** The Harmony Touch's view, `harmonyTouch` on the main entry: the names that exist at run time. */

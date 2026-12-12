@@ -893,7 +893,17 @@ table, how a set is lettered and blended for the 600 family, is
 77445 bytes, three times on four of the sixteen English compiles of skin 54 and four times on the other twelve,
 each copy byte identical, and drawn by 66 to 314 instructions a compile. Six of the seven blank screens a
 timer enters draw three photographs of the same size instead, two screens each, and the seventh draws the
-charging screen's picture. Logitech stores other images several times too: the full gauge at three of the
+charging screen's picture. **They are the slideshow**, the same on all seventeen English compiles of skin 54:
+the `ready` list, run about five seconds after the remote is put on its charger, `e1.0x26` starting `ready5`
+where variable 13 is set, and at an activity's start while it charges, enters Blank 4, the charging screen,
+whose five second `enter5` enters Blank 6; Blank 6, 5 and 7 each draw one photograph and start a one second
+timer entering the next, Blank 7's entering Blank 4 again, and Blank 7 alone adds to `readyVar`, whose
+change to 1 starts the lights out timer, so the screen light goes out after one round. Each of the four
+pushes base slot 9 entry 2, `1F FE02`, and names entry 5, `1F E805`. Blank 1, 2 and 3 are a second ring of
+the same three photographs a second each, Blank 3 adding to `readyVar`, pushing entry 3 instead, and nothing
+outside the ring enters it on any compile read: likely what Logitech's "Start Slideshow" row in Options
+enters, which no compile read holds. The photographs are Logitech's own on every compile; how its compiler
+stored a person's pictures is not seen. Logitech stores other images several times too: the full gauge at three of the
 clock header's addresses and a settings button once per place it is drawn. **A picture nothing
 names is not a piece of its own** to `takeApart`: its bytes are carried on the end of the piece before it, so
 taking one out is a cut by the extent its header states.
@@ -983,8 +993,8 @@ described there.
 
 * What decides the ladder's `07 FFFB`, and what `07 FFFA`, `07 FFF7`, the `3F C1xx`, `3F F0xx`, `3F F3vv` and
   `1F FExx` steps do on this remote.
-* What orders the thirteen timers; what the five one second timers' screens other than the ready list's are
-  for.
+* What orders the thirteen timers; and what enters the slideshow's second ring, Blank 1 to 3, which the five
+  one second timers' screens other than the ready list's belong to with the charging ring, [pictures](#pictures).
 * What makes a class of redraw timer, which no byte of the screens states, and how the working screens are
   grouped, one to four classes by one count.
 * What raises the leftover entry's events 1 and 5.

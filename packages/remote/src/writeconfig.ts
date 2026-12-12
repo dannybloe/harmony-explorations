@@ -601,14 +601,20 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    *   states too little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`,
    *   takes the full compare, and a block that compare finds changed is a remote that differs as well.
    *
-   * Two more reads differ on the fast path, both after the first erase. Each block written is read back and compared
-   * as on the full path, and the whole configuration is not read back again after the last one. And on a model and
-   * build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
-   * erase is read; on any other the neighbours are read as on the full path.
+   * * `none`: nothing is compared, and no backup is read. Every block the new configuration lands in is erased and
+   *   written, whatever the remote holds in it, and of its last block only the bytes past the configuration's end are
+   *   read first, so they are written back as the remote holds them; that read is handed to `onDiffering`. Nothing to
+   *   write is never the answer, since what the remote holds is not asked. `whenTheRemoteDiffers` is not read.
+   *
+   * Two more reads differ on the fast path and with `none`, both after the first erase. Each block written is read back
+   * and compared as on the full path, and the whole configuration is not read back again after the last one. And on a
+   * model and build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`,
+   * no block around an erase is read; on any other the neighbours are read as on the full path.
    *
    * @privateRemarks
    * `full` is what the bench's script runs unless told otherwise. A write takes no backup of its own: the backup is the
-   * adoption's, a call of its own, and whether a remote that differs is written is the application's choice.
+   * adoption's, a call of its own, and whether a remote that differs is written is the application's choice. `none` is
+   * the choice to write with no backup at all, for a bench unit or a person who wants no backup taken.
    *
    * What the fast path does not see, said plainly: a change inside the configuration that leaves its length, its
    * pointers, its stamp, its stored checksum and our record as they were. No writer known does that: Logitech's
@@ -616,7 +622,10 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    * configuration region. A byte changed with the checksum left as it was is a configuration the remote
    * already refuses at its start, and the write leaves that refusal as it found it where it does not erase the byte.
    */
-  readonly checks?: 'full' | 'fast';
+  readonly checks?:
+    | 'full'
+    | 'fast'
+    | 'none';
   /**
    * **What the fast path does with a remote that does not hold what the record says**, `checks`. Absent, `stop`.
    *
@@ -631,15 +640,18 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    * The full sequence is not changed by it: a remote that differs there is refused, as it always was.
    *
    * @privateRemarks
-   * The sync never takes a backup of its own, and a remote that differs is
-   * written only when the application asks.
+   * The write never takes a backup of its own, and a remote that differs is written only when the application asks.
+   * A sync asked to force one, `SyncRequest.force`, stops here with `stop` and takes the backup by the adoption's own
+   * read before it writes again.
    */
   readonly whenTheRemoteDiffers?: 'stop' | 'write';
   /**
-   * Where the fast path goes on with a remote that differs, `whenTheRemoteDiffers` of `write`: the record's copy with
-   * the blocks the write lands in as the remote holds them, handed over before anything is erased. What the region
-   * holds once the write is whole is this with the configuration over its front, which is what a caller states in the
-   * record it keeps. A throw here stops the write with nothing written.
+   * Where the write goes on from bytes it read off the remote in place of the record's copy, handed over before
+   * anything is erased: on the fast path with a remote that differs, `whenTheRemoteDiffers` of `write`, the record's
+   * copy with the blocks the write lands in as the remote holds them; with `checks` of `none`, the record's copy with
+   * the bytes past the new configuration in its last block as the remote holds them. What the region holds once the
+   * write is whole is this with the configuration over its front, which is what a caller states in the record it
+   * keeps. A throw here stops the write with nothing written.
    */
   readonly onDiffering?: (region: Uint8Array) => void;
 }
@@ -719,6 +731,16 @@ class BackupNotCurrent extends ConfigWriteRefusal {}
  * choice to write anyway can tell it apart.
  */
 export class RemoteDiffers extends ConfigWriteRefusal {}
+
+/**
+ * **Whether a refusal says the remote does not hold what its record says**, on either path: the fast path's
+ * `RemoteDiffers` or the full sequence's refusal of a backup not current, both before anything was erased. A sync
+ * asked to force a remote that differs, `SyncRequest.force`, takes a fresh backup on these two and on no other
+ * refusal, so another unit, another build or a rail is never answered with a read and a second try.
+ */
+export function differsFromItsRecord(error: unknown): boolean {
+  return error instanceof RemoteDiffers || error instanceof BackupNotCurrent;
+}
 
 /** The label an adopted unit goes by in the account, which no unit of `CONFIG_WRITE_UNITS` has. */
 const ADOPTED_LABEL = 'adopted';
@@ -801,7 +823,8 @@ interface Target extends ConfigWriteUnit {
  * what a phase before that needs is passed to it as it is.
  *
  * **Two fields change as the run goes, and only these**: `dump`, which the fast path through an adoption record
- * replaces with the blocks the remote holds where it was asked to write a remote that differs, `liveExtent`; and
+ * replaces with the blocks the remote holds where it was asked to write a remote that differs, `liveExtent`, and a
+ * write with no backup with the bytes past the new configuration as the remote holds them, `pastTheEnd`; and
  * `resetSent`, which the restart sets and the close reads.
  */
 interface WriteRun {
@@ -829,6 +852,11 @@ interface WriteRun {
    * other write, a bench unit's among them, plans with the full compare, as it always has.
    */
   readonly fast: boolean;
+  /**
+   * **No backup, through an adoption record only**, `AdoptedConfigWrite.checks` of `none`: nothing compared before
+   * the erase, every block of the new configuration written. It reads back as the fast path does.
+   */
+  readonly noBackup: boolean;
   readonly remote: HarmonyRemote;
   readonly productId: number;
   /** What the remote said it is, read off it once the unit check passed. */
@@ -948,7 +976,9 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       restartOnly: request.only === 'restart',
       invalidate: request.invalidate,
       restart: request.restart,
-      fast: 'adopted' in request && request.checks === 'fast',
+      // With no backup the reads after the first erase are the fast path's: each block read back as it is written.
+      fast: 'adopted' in request && (request.checks === 'fast' || request.checks === 'none'),
+      noBackup: 'adopted' in request && request.checks === 'none',
       remote,
       productId,
       identified,
@@ -1621,13 +1651,19 @@ function resultOf(
  * holds `dump`, as `compare` says. `full` is every block the full sequence compares; `remains`, on the fast path once
  * the remote's identity matched the record's, only the bytes of each block to erase that lie past the configuration's
  * end, `coveredEnd`; `none`, once the blocks the write lands in were just read off the remote, which is what they
- * hold by construction. Resolves with the result instead where the run ends here, with nothing to write; throws
+ * hold by construction; `unread`, with no backup, `WriteRun.noBackup`, where nothing is compared and every block the
+ * new configuration lands in is written, since what the remote holds in them is not known. Resolves with the result
+ * instead where the run ends here, with nothing to write; throws
  * `BackupNotCurrent` where the remote does not hold `dump`, which the fast path answers as
  * `AdoptedConfigWrite.whenTheRemoteDiffers` says.
  */
 async function planOn(
   run: WriteRun,
-  compare: 'full' | 'remains' | 'none',
+  compare:
+    | 'full'
+    | 'remains'
+    | 'none'
+    | 'unread',
   coveredEnd: number,
 ): Promise<ConfigWriteResult | WritePlan> {
 
@@ -1661,7 +1697,13 @@ async function planOn(
   // Which blocks differ, which is the arithmetic that decides what gets erased. In `rehearsal.ts`
   // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
   // other holding the old byte, and every per block read back would still pass.
-  const blocks = blocksDiffering(dump, target, base, blockSize);
+  //
+  // **With no backup, every block the new configuration lands in**: the record's copy is not what the remote holds,
+  // since nothing compared them, so a block that looks the same in the copy may hold anything on the remote, and the
+  // only way to know it holds the new configuration is to write it.
+  const blocks = compare === 'unread'
+    ? Array.from({ length: Math.ceil(wanted.length / blockSize) }, (_, k) => base + k * blockSize)
+    : blocksDiffering(dump, target, base, blockSize);
 
   // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
   // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
@@ -1724,9 +1766,15 @@ async function planOn(
       + `${blocks.length} block(s) differ from ${dumpName}. Write it first, or name the dump and `
       + 'config that match what is on the device.');
   }
-  const changedBytes = [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
-  say(`${changedBytes} byte(s) differ from ${dumpName}, in `
-    + `${blocks.length} block(s): ${blocks.map((b) => `0x${b.toString(16)}`).join(', ')}`);
+  // With no backup nothing says which bytes differ, so the count is the configuration's own: every byte of it is
+  // written.
+  const changedBytes = compare === 'unread' ? wanted.length
+    : [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
+  const listed = blocks.map((b) => `0x${b.toString(16)}`).join(', ');
+  say(compare === 'unread'
+    ? `with no backup, every block of the configuration is written, ${wanted.length} bytes in `
+      + `${blocks.length} block(s): ${listed}`
+    : `${changedBytes} byte(s) differ from ${dumpName}, in ${blocks.length} block(s): ${listed}`);
 
   for (const block of blocks) {
     if (block % blockSize !== 0) throw new ConfigWriteRefusal(`0x${block.toString(16)} is not aligned`);
@@ -1825,6 +1873,12 @@ async function planOn(
     }
   }
 
+  if (compare === 'unread') {
+    say('nothing was compared before the erase and no backup was read, as asked: what the erase destroys inside the '
+      + 'configuration is not kept anywhere');
+    return { blocks, plans, changedBytes };
+  }
+
   say(compare === 'none'
     ? 'the blocks the write lands in were read off the remote just now, so what the erase would destroy is known'
     : compare === 'remains'
@@ -1890,6 +1944,47 @@ async function liveExtent(run: WriteRun, why: string): Promise<Uint8Array> {
 }
 
 /**
+ * **The bytes past the new configuration in the last block it lands in, read as the remote holds them**, with no
+ * backup, `AdoptedConfigWrite.checks` of `none`: the one read before the erase, so that what lies there, the remains
+ * of an earlier configuration or what the remote appends there on its own, is written back as it was and nothing
+ * outside the configuration changes. Returns the record's copy with those bytes in place, handed to `onDiffering`
+ * before anything is erased. A configuration that ends on a block's edge reads nothing.
+ */
+async function pastTheEnd(run: WriteRun): Promise<Uint8Array> {
+
+  const {
+    request,
+    say,
+    dump,
+    wanted,
+    base,
+    blockSize,
+  } = run;
+
+  // From a whole word, the rail every read is held to; the one byte of the configuration that may come with it is
+  // written over by the configuration anyway.
+  const from = wanted.length - (wanted.length % 2);
+  const to = Math.min(dump.length, Math.ceil(wanted.length / blockSize) * blockSize);
+  const live = Uint8Array.from(dump);
+
+  if (from < to) {
+    say(`no backup was asked for: of the blocks the write lands in, only 0x${(base + from).toString(16)} to `
+      + `0x${(base + to).toString(16)}, past the new configuration, is read, so it is written back as the remote `
+      + 'holds it');
+    live.set(await readRange(run, base + from, to - from), from);
+  } else {
+    say('no backup was asked for, and the new configuration ends on a block\'s edge, so nothing is read before the '
+      + 'erase');
+  }
+
+  // Handed over before anything is erased, so the caller can state what the remote holds once the write is whole.
+  if ('adopted' in request) request.onDiffering?.(live);
+
+  return live;
+
+}
+
+/**
  * Where the fast path found the remote differing from its record: the write stops with `RemoteDiffers`, nothing
  * erased, unless the request asked to write it all the same, when it goes on from what the remote holds,
  * `liveExtent`.
@@ -1920,7 +2015,15 @@ async function planTheWrite(run: WriteRun): Promise<ConfigWriteResult | WritePla
     adopted,
     base,
     fast,
+    noBackup,
   } = run;
+
+  // **No backup, through an adoption record only**, `AdoptedConfigWrite.checks` of `none`: nothing is compared, so
+  // the plan is every block the new configuration lands in, written over what the remote holds there.
+  if (noBackup) {
+    run.dump = await pastTheEnd(run);
+    return planOn(run, 'unread', 0);
+  }
 
   // **The fast path, through an adoption record only**, `AdoptedConfigWrite.checks`: whether the remote holds what the
   // record says is read off the few bytes that say which configuration it holds, before any block is planned. Every

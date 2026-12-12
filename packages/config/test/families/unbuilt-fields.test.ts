@@ -108,7 +108,8 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], string,
   // apart below, `TIMING`.
   ['hold delay', { device: { timing: { holdInterDeviceDelay: 300 } } }, 'the device Television\'s holdInterDeviceDelay', false],
   ['second repeat count', { device: { timing: { minRepeats: 2 } } }, 'the device Television\'s minRepeats', false],
-  ['power', { device: { power: { alwaysOn: true } } }, 'the device Television\'s power', true],
+  // A device always on has no row here: the Harmony One's build keeps it on, so it does not stop the One's build, and
+  // who reads it is told by the model's family, held apart below, `ALWAYS_ON`.
   // A device's power type and steps, its inputs and its states have no row here: the Harmony One's build composes them
   // over the catalogue's, so none stops the One's build, and who reads them is told by the model's family, held apart
   // below, `STATED_DRIVING`.
@@ -269,6 +270,13 @@ const TAKEN_AWAY: Parameters<typeof document>[1] = { device: { commands: { Netfl
 const TAKEN_AWAY_PART = 'the device Television\'s command Netflix, taken away';
 
 /**
+ * A device always on, held apart from `KINDS` as the settings are, since who reads it is told by the model's family,
+ * `buildsAlwaysOn`, beside the Touch's, which reads it as a document family's.
+ */
+const ALWAYS_ON: Parameters<typeof document>[1] = { device: { power: { alwaysOn: true } } };
+const ALWAYS_ON_PART = 'the device Television\'s power';
+
+/**
  * An activity's power order, held apart from `KINDS` as the settings are, since who reads it is told by the model's
  * family, `buildsPowerOrder`, beside the Touch's, which reads it as a document family's.
  */
@@ -406,6 +414,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['input sent every time', ALWAYS_SEND] as const,
     ['command taken away', TAKEN_AWAY] as const,
     ['power order', POWER_ORDER] as const,
+    ['always on', ALWAYS_ON] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -584,6 +593,25 @@ test('an activity\'s power order is read by the Touch\'s build and by the build 
   stopsAsNotBuilt(() => buildFromRecipe(document(H350, POWER_ORDER), { builtAt: BUILT_AT }), `buildFromRecipe for ${POWER_ORDER_PART}`, H350.name);
   const listed = recipe.check(recipe.open(document(H350, POWER_ORDER)))
     .filter((one) => one.message === `the document states ${POWER_ORDER_PART}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
+});
+
+test('a device always on is read by the Touch\'s build and by the build of a model whose family keeps it on, the Harmony One\'s and 650\'s, and stops the 350\'s', () => {
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, ALWAYS_ON));
+    const part = versionTwoFields(read).filter((one) => one.where === ALWAYS_ON_PART);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, ALWAYS_ON), { builtAt: BUILT_AT }), `a device always on on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, ALWAYS_ON))).filter((one) => one.code === 'not-built');
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The Harmony 350's family keeps no device on, so its build stops and its check lists the part.
+  const read = readRecipe(document(H350, ALWAYS_ON));
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[ALWAYS_ON_PART, ['document']]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, ALWAYS_ON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ALWAYS_ON_PART}`, H350.name);
+  const listed = recipe.check(recipe.open(document(H350, ALWAYS_ON)))
+    .filter((one) => one.message === `the document states ${ALWAYS_ON_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
@@ -922,13 +950,13 @@ test('the toolkit\'s check lists each field the build of the document\'s model d
 /**
  * **Every route to a build, each given one stated field**: each refuses first, before it looks at anything else it is
  * given, so the other arguments here are stand ins that would fail every other check. Two fields: a hold delay between
- * devices, which no build reads, so every route refuses it; and a device always on, which the Touch's build
- * reads, so the compiled routes refuse it and the Touch's go past. The control for each is the same call on the document
+ * devices, which no build reads, so every route refuses it; and an activity opening on its favourites, which the
+ * Touch's build reads, so the compiled routes refuse it and the Touch's go past. The control for each is the same call on the document
  * without the field, which fails on those stand ins, and so not as not built: what refused was the guard.
  */
 test('every route to a build refuses a field its kind of family does not read before anything else: each family\'s fromRecipe, the composers and the Harmony Touch\'s builder', () => {
   const unreadByAll = { device: { timing: { holdInterDeviceDelay: 300 } } } as const;
-  const readByTouch = { device: { power: { alwaysOn: true } } } as const;
+  const readByTouch = { activity: { opensOn: 'Favorites' } } as const;
   type On = typeof unreadByAll | typeof readByTouch | Record<string, never>;
   const nothing = {} as never;
   const compiled = (name: string, skin?: number): (on: On) => unknown => {
@@ -956,7 +984,7 @@ test('every route to a build refuses a field its kind of family does not read be
   ];
   for (const [route, contract, kind, call] of routes) {
     stopsAsNotBuilt(() => call(unreadByAll), `${contract} for the device Television's holdInterDeviceDelay`, route);
-    if (kind === 'compiled') stopsAsNotBuilt(() => call(readByTouch), `${contract} for the device Television's power`, route);
+    if (kind === 'compiled') stopsAsNotBuilt(() => call(readByTouch), `${contract} for the activity Watch TV's opening screen`, route);
     else passesTheGuard(() => call(readByTouch), `${route}, a field the Touch reads`);
     // The control: without the field the same call goes past the guard and fails on its stand ins, or builds.
     passesTheGuard(() => call({}), `${route} without the field`);

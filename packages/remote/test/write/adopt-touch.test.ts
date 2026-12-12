@@ -47,6 +47,7 @@ import { syncDocument } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
 import { ACCOUNT, ADDRESSES } from './sync-attached-touch-run.ts';
 import {
+  ANOTHER_TAG,
   FAVOURITES,
   FAVOURITES_ACCOUNT,
   FIRST_TAGS,
@@ -140,6 +141,10 @@ const chains = runChainsCommitted([
   // 19 and 20: the remote changed since the record as in 6 and 7, and the sync asked to write it all the same.
   [{ action: 'adopt' }, { action: 'sync', retagged: 'ActivityList', writeWhenItDiffers: true }],
   [{ action: 'adopt' }, { action: 'sync', handsUp: 'Settings', writeWhenItDiffers: true }],
+  // 21 and 22: the same two changes, the sync asked to force them; 23: the first asked for no backup.
+  [{ action: 'adopt' }, { action: 'sync', retagged: 'ActivityList', force: true }],
+  [{ action: 'adopt' }, { action: 'sync', handsUp: 'Settings', force: true }],
+  [{ action: 'adopt' }, { action: 'sync', retagged: 'ActivityList', noBackup: true }],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -673,4 +678,33 @@ test('after a set showing no favourites, favourite channels stated carry the lin
   const lineUp = favouritesByKind(adopt!.record!)['line up']!;
   assert.deepEqual(stated!.favouritesAnswered.find((a) => a.uri === addresses['line up'])!.resource, lineUp.resource);
   assert.deepEqual(filedUnder(stated!), { user: { 'lineup-1': 2 }, device: { 'lineup-1': ['7', '123'] } });
+});
+
+test('a remote changed since the record is forced: the set delivered, and what the remote held then the record\'s backup', () => {
+  const [adopt, retagged] = chains[21]!;
+  const [adoptToo, handedUp] = chains[22]!;
+  for (const [adopted, run] of [[adopt!, retagged!], [adoptToo!, handedUp!]] as const) {
+    assert.deepEqual([run.sync?.result, run.sync?.remote], ['written', 'new-configuration'], run.sync?.message);
+    assert.notDeepEqual(run.record?.backup, adopted.record?.backup);
+    assert.ok(run.lines.some((line) => /what it held is the record's backup from here on/.test(line)));
+  }
+  // Another computer's tag is the backup's for that document, with no body, since no read hands one back; the others
+  // keep the adoption's tag and body.
+  const backup = new Map(documentsOf(retagged!.record!.backup).map((d) => [d.key, d]));
+  assert.equal(backup.get('ActivityList')?.etag, ANOTHER_TAG);
+  assert.equal(backup.get('ActivityList')?.resource, undefined);
+  for (const before of documentsOf(adopt!.record!.backup).filter((d) => d.key !== 'ActivityList')) {
+    assert.deepEqual(backup.get(before.key), before);
+  }
+  // What the remote handed up is the backup's, under the tag it was committed with and with its body.
+  const handed = documentsOf(handedUp!.record!.backup).find((d) => d.key === 'Settings')!;
+  const adoptedSettings = documentsOf(adoptToo!.record!.backup).find((d) => d.key === 'Settings')!;
+  assert.notEqual(handed.etag, adoptedSettings.etag);
+  assert.notEqual(handed.resource, undefined);
+});
+
+test('a remote changed since the record and synced with no backup still stops: the answered sync reads no backup to skip', () => {
+  const [adopt, bare] = chains[23]!;
+  assert.deepEqual([bare!.sync?.result, bare!.sync?.remote], ['differs', 'as-before']);
+  assert.deepEqual(bare!.record, adopt!.record);
 });

@@ -93,7 +93,7 @@ const ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.
 interface Before extends Renames {
   /** Devices taken out of the document, by name. */
   readonly remove?: readonly string[];
-  /** Whether the activities' screens are left to the build. */
+  /** Whether the activities' screens, and the subscreens they open, are left to the build. */
   readonly screensToBuild?: boolean;
   /** A change made last, for a control: the document as it would be without what a test holds. */
   readonly without?: (document: Recipe) => Recipe;
@@ -127,7 +127,8 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
 
   let document: Recipe = finished.document;
   if (before.screensToBuild === true) {
-    document = recipe.open({ ...document, activities: document.activities.map(({ screen: _, ...rest }) => rest) });
+    // A subscreen goes with the screen that opens it, the favourites a takeover makes one of among them.
+    document = recipe.open({ ...document, activities: document.activities.map(({ screen: _, subscreens: _s, ...rest }) => rest) });
   }
 
   // What the check lists before a device is taken out, which the build would refuse.

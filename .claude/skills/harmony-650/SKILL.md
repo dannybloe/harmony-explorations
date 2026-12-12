@@ -79,6 +79,11 @@ and no `--dump` is named: the record is the compare base and the restore point.
 * **`--fast` runs the checks an application's sync makes**, `SyncRequest.checks`: the remote's identity read in place of
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
+* **`--force`, after a sync from Logitech's software**, `SyncRequest.force`: where the remote differs from the record,
+  what it holds now is read twice as an adoption reads it and becomes the record's backup, the record before it kept
+  beside as `.before`, and the sync goes on through it. **`--no-backup`**, `SyncRequest.noBackup`: nothing compared and
+  no backup read, every block of the configuration written and read back, for a bench unit whose earlier content is not
+  wanted. Each goes with `--adopted`; neither with `--when-differs`, and `--no-backup` with neither `--force` nor `--fast`.
 
 What the unit holds now: the lab's `adopted/h650.json` is the copy of what was last written through it, and a
 read of the remote is what says what it holds.

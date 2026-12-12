@@ -95,7 +95,8 @@ import { caseProgram } from '../../shared/menus.ts';
 import { valueMaps } from '../../container/valuemap.ts';
 import { type BlendedSet, checkBlendedLetters, type LettersBlended, withBlendedLetters } from '../../drawing/blending.ts';
 // The renumbering the chain's step 12 runs, which names no remote and stayed shared.
-import { dropLists, namedLists } from '../../assembly/assemble.ts';
+import { dropLists, namedLists, withAlwaysOnDevices } from '../../assembly/assemble.ts';
+import { deviceVariables } from '../../inventory/statevariables.ts';
 import { FOUR_SLOT } from './index.ts';
 import { buildScreenTexts, checkScreenTexts, describeScreenTexts, withScreenTexts } from './screentexts.ts';
 import { buildFirmwareScreens, checkFirmwareScreens, describeFirmwareScreens, withFirmwareScreens } from './firmwarescreens.ts';
@@ -377,6 +378,19 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     c = assistant.container;
     const { activities, variable } = assistant.built;
     note('remote assistant', `${activities.length} activity screens and Off's, variable ${variable}`);
+  }
+
+  // 12f. The devices the document keeps always on, as Logitech's compile of a Harmony 700 holds one: last of the steps
+  //      that read a device's power transitions, since Help asks whether the device is on and sends its power on off
+  //      them, the transitions go and the lists only they reached with them, `withAlwaysOnDevices`.
+  const alwaysOn = setup.devices
+    .filter((one) => one.power?.alwaysOn === true)
+    .flatMap((one) => deviceVariables(c)
+      .filter((variable) => variable.device === nameOfLabel(one.name) && variable.property === 'Power')
+      .map((variable) => variable.index));
+  if (alwaysOn.length > 0) {
+    c = withAlwaysOnDevices(c, alwaysOn);
+    note('always on', `${alwaysOn.length} devices`);
   }
 
   // 13. Placement and the frame.

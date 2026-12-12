@@ -513,7 +513,7 @@ test('on both references a screen is stated whole for an activity and a device, 
     const change = kept(document, () => recipe.setScreen(document, { activity }, items));
     const answer = recipe.screen(change.document, { activity });
     assert.equal(answer.isDefault, false, model);
-    assert.deepEqual(answer.items.map((one) => ('client' in one ? one.client : 'sequence' in one ? one.sequence : 'subscreen' in one ? one.subscreen : `${one.device}.${one.command}.${one.label ?? '-'}`)),
+    assert.deepEqual(answer.items.map((one) => ('client' in one ? one.client : 'sequence' in one ? one.sequence : 'subscreen' in one ? one.subscreen : 'channel' in one ? one.channel : `${one.device}.${one.command}.${one.label ?? '-'}`)),
       [sequence!.name, 'd1.Mute.Stil', 'd2.PowerToggle.-'], model);
     // A device's own screen, stated empty, is a person's empty list and not the family's.
     const emptied = recipe.setScreen(document, { device: 'd2' }, []).document;

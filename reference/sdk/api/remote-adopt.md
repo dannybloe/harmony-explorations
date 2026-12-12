@@ -284,8 +284,10 @@ interface AdoptionRecord {
    */
   readonly unit: string;
   /**
-   * What the remote held when it was adopted, read twice and identical. No sync replaces it: a backup is the adoption's
-   * alone, taken again by adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing.
+   * What the remote held when it was adopted, read twice and identical. A backup is the adoption's alone, taken again by
+   * adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing; the one sync that
+   * replaces it is one into flash asked to force a remote that differs, `SyncRequest.force`, which reads it as an
+   * adoption does.
    */
   readonly backup: AdoptedContent;
   /**
@@ -421,7 +423,7 @@ Uses [`AdoptionRecord`](#adoptionrecord).
 
 ## Why a remote is not adopted, as data
 
-Whether the remote on the cable is still the record's unit and holds what the record says, read only: what tells an application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own.
+Whether the remote on the cable is still the record's unit and holds what the record says, read only: what tells an application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own unless asked to force one.
 
 ### `AdoptionError`
 

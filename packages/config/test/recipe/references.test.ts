@@ -197,7 +197,7 @@ function identifiersAsRun(bytes: Uint8Array): { bytes: Uint8Array; moved: number
 function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
   let document = recipe.open(json);
   const colourKeys = new Set<string>(SCREEN_COLOUR_KEYS);
-  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'device' in item && colourKeys.has(item.command.toLowerCase());
+  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'command' in item && colourKeys.has(item.command.toLowerCase());
   const owners: recipe.Owner[] = [
     ...recipe.devices(document).map((one) => ({ device: one.id })),
     ...recipe.activities(document).map((one) => ({ activity: one.id })),

@@ -71,6 +71,10 @@
  * own a move writes, so an input reached by several codes, by a code another input shares or by none comes with what
  * the remote does for it.
  *
+ * **An activity's favourite channels** are read through its remote's family, `Family.activityFavourites`: the page its
+ * working screen opens them on, each entry's channel read off what it runs, `channelOfList`, and the codes it sends,
+ * `TakeoverActivity.favourites`. Read on Logitech's compiles of a Harmony One and a Harmony 650 holding favourites.
+ *
  * **A device's key**, on a remote with a key per device and no screen, a Harmony 300's or 350's, is read off its group
  * by its remote's family, `TakeoverDevice.key`, since a document for those remotes states it for every device.
  *
@@ -111,6 +115,8 @@ import {
 } from '../infrared/ir.ts';
 import { pulsesOfWords } from '../infrared/irda.ts';
 import type { Pulse } from '../infrared/irframe.ts';
+import { channelOfList } from '../shared/channels.ts';
+import { numberSenders } from '../container/tables.ts';
 import { isCutOf } from '../shared/cutnames.ts';
 import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
@@ -349,6 +355,15 @@ export interface TakeoverActivity {
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
   /**
+   * **The favourite channels it shows**, where its remote's family reads them, `Family.activityFavourites`: the page its
+   * working screen opens them on, by the word drawn on what opens it, "Favorites" on a Harmony One and "Favorite
+   * Channels" on a Harmony 650, and the page's entries in its order, `TakeoverFavourite`. A favourite belongs to a device
+   * and shows in every activity that changes channels with it, so each such activity has its page. Absent where the
+   * activity shows none, and where its family reads none: the Harmony 300's and 350's favourites are keys of a device's
+   * own map, `TakeoverDevice.favourites`.
+   */
+  readonly favourites?: { readonly label: string; readonly entries: readonly TakeoverFavourite[] };
+  /**
    * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
    * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
    * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
@@ -395,6 +410,20 @@ export interface TakeoverActivity {
       | { readonly part: 'wait'; readonly device: number }
     )[];
   };
+}
+
+/**
+ * **One favourite channel on an activity's page of them**, `TakeoverActivity.favourites`: the label its entry draws, the
+ * channel it tunes as text, a leading zero kept, read off what the entry runs, `channelOfList`, and the device the
+ * channel goes to, by its `TakeoverDevice.index`, the one every code it sends goes to; and what a press sends, in order,
+ * the digits and the finish, `TakeoverStep`. `channel` absent where the entry tunes no channel so read, `device` absent
+ * where its codes go to no one device found.
+ */
+export interface TakeoverFavourite {
+  readonly label: string;
+  readonly channel?: string;
+  readonly device?: number;
+  readonly steps: readonly TakeoverStep[];
 }
 
 /**
@@ -741,6 +770,53 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
 
   const screens = screenItems(c);
 
+  // The digit each list a channel may be spelled through sends, 0 to 9: a number sender's table entries by their place,
+  // and a device's own number keys by the digit printed on them, since a channel with a leading zero calls the lists
+  // those keys run, `channelOfList`.
+  const digitOfList = new Map<number, number>();
+  for (const sender of numberSenders(c)?.records ?? []) {
+    for (const table of sender.tables) {
+      table.instructions.forEach((one, digit) => {
+        if (one.opcode === ACTION_LIST_INDEX_OPCODE && !digitOfList.has(one.operand)) digitOfList.set(one.operand, digit);
+      });
+    }
+  }
+  for (const { mode } of deviceModeMaps(c)) {
+    for (const entry of modeRecords(c)?.[mode]?.entries ?? []) {
+      if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || (entry.tag & EVENT_MASK) !== EVENT_PRESS) continue;
+      const digit = /^Number([0-9])$/.exec(wordOfScan.get(entry.tag & SCAN_CODE_MASK) ?? '')?.[1];
+      if (digit !== undefined && !digitOfList.has(entry.operand)) digitOfList.set(entry.operand, Number(digit));
+    }
+  }
+
+  // Each activity's favourite channels, where its family reads the page they are on: each entry's channel read off what
+  // it runs, and the codes the channel sends, the device being the one they all go to.
+  const favouritePages = favouritePagesOf(c);
+  const favouritesOfActivity = (activity: number): TakeoverActivity['favourites'] => {
+
+    const page = favouritePages.get(activity);
+    if (page === undefined) return undefined;
+
+    const entries = page.items.map((item): TakeoverFavourite => {
+
+      const read = channelOfList(c, item.list, (list) => digitOfList.get(list));
+      const steps = read === undefined ? stepsOf(item.list) : read.lists.flatMap((list) => stepsOf(list));
+      const devices = new Set(steps.flatMap((step) => ('device' in step && step.device !== undefined ? [step.device] : [])));
+      const sendsToOne = devices.size === 1 && steps.every((step) => 'device' in step && step.device !== undefined);
+
+      return {
+        label: item.label,
+        ...(read === undefined ? {} : { channel: read.channel }),
+        ...(sendsToOne ? { device: [...devices][0]! } : {}),
+        steps,
+      };
+
+    });
+
+    return { label: page.label, entries };
+
+  };
+
   // An activity's extra steps, where its family says its compiles keep them: what the list a handler of the activity's
   // map calls runs of its own, the start's tag 1 and the end's tag 2. A handler that calls no list runs no step. The
   // start's steps are a list of their own the start calls and the end's are the leave list's, on the Harmony One and the
@@ -934,6 +1010,7 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
       : typeof entries === 'string'
         ? entries
         : entries.map((item) => screenEntryOf(item, drawnAsItsDevice(item), stepsOf(item.list)));
+    const favourites = favouritesOfActivity(one.activity);
 
     return {
       index,
@@ -945,6 +1022,7 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
       sends: [...sent].map(([device, numbers]) => ({ device, numbers: [...numbers] })),
       keys,
       screen,
+      ...(favourites === undefined ? {} : { favourites }),
       start: stepsOfHandler(one.set, HANDLER_TAG_ENTER),
       end: stepsOfHandler(one.set, HANDLER_TAG_LEAVE),
       ...(onKeys === undefined ? {} : { activityKeys: onKeys.filter((key) => key.set === one.set).map((key) => key.key) }),
@@ -1166,6 +1244,26 @@ function screenEntryOf(item: DeviceScreenItem, deviceLabel: boolean, steps: read
     ...(item.circle === undefined ? {} : { circle: item.circle }),
     ...(item.icon === undefined ? {} : { icon: item.icon }),
   };
+}
+
+/**
+ * **Every activity's page of favourite channels** as the remote's family reads it, `Family.activityFavourites`, by the
+ * activity's value; none where no family serves the configuration, its family reads none, or it refuses this
+ * configuration, so a takeover then states no favourites and says nothing of them.
+ */
+function favouritePagesOf(c: Container): ReadonlyMap<number, { readonly label: string; readonly items: readonly DeviceScreenItem[] }> {
+
+  const family = familyOf(c);
+
+  if (family?.activityFavourites === undefined) return new Map();
+
+  try {
+    return family.activityFavourites(c);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return new Map();
+  }
+
 }
 
 /**

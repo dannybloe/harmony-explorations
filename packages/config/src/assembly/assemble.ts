@@ -17,11 +17,15 @@
  * and a drop short of any holder but the leading list is refused;
  * the leading list names only the start list, below every drop.
  *
+ * **An always on device's power is applied here too**, `withAlwaysOnDevices`, since what it takes out leaves lists nothing
+ * reaches, which this module drops; both families whose builds keep a device on call it after their builders.
+ *
  * **The assembly itself is its family's**,
  * `families/harmony-600-650-700/assemble.ts`: `assembleSetup`, its checks and `attributeBytes` are the Harmony 600,
  * 650 and 700's chain, and this module was its first half.
  */
 import { AssemblyError } from '../shared/setup.ts';
+import { withAlwaysOn } from '../shared/power.ts';
 import { u16, u8 } from '../support/bytes.ts';
 import { ACTION_LIST_TABLE_SLOT, BINDING_SLOT, INSTRUCTION_LENGTH, parse, rawSlotOf, type Container } from '../container/gspm.ts';
 import {
@@ -195,6 +199,29 @@ export function namedLists(c: Container, sites: readonly ListCallSite[] = listCa
     }
   }
   return named;
+}
+
+/**
+ * **The always on devices of a configuration built, as Logitech's compiles hold them**: each power variable of
+ * `variables` loses its transitions, `withAlwaysOn`, and every list that only those transitions reached is dropped, as
+ * the list a Harmony 700's always on Denon was switched on by and the list of its power on delay, and the Harmony One's
+ * list of the Denon's power on and its wait, are gone from the compiles that set it always on. A list something else
+ * still reaches stays: the power on an activity's Help sends again, and the power off a device page's key sends.
+ *
+ * Called by the Harmony One's and the Harmony 600, 650 and 700's builds after every builder that reads a device's power
+ * transitions, the Help above all. Refused where `withAlwaysOn` refuses; nothing at all is done for no variable.
+ */
+export function withAlwaysOnDevices(c: Container, variables: readonly number[]): Container {
+
+  if (variables.length === 0) return c;
+
+  const before = namedLists(c);
+  const applied = parse(withAlwaysOn(c, variables));
+  const after = namedLists(applied);
+  const orphans = [...before].filter((one) => !after.has(one));
+
+  return parse(dropLists(applied, orphans).bytes);
+
 }
 
 /** What `dropLists` did. */

@@ -508,7 +508,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // reads each member is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One most are read by its
   // compiled build.
   'device.timing': { on: { top: { model: H350 }, device: { timing: { inputDelay: 300, minRepeats: 2 } } }, parts: 2 },
-  'device.power': { on: { device: { power: { alwaysOn: true } } }, parts: 1 },
+  // On the Harmony 350, whose family keeps no device always on: who reads it is told by the model's family,
+  // `buildsAlwaysOn`, and on the Harmony One it is read by its compiled build.
+  'device.power': { on: { top: { model: H350 }, device: { power: { alwaysOn: true } } }, parts: 1 },
   // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
   // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
   'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, parts: 1 },
@@ -630,6 +632,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     },
     parts: 3,
   },
+  // An entry tuning a channel, on the Harmony 350, whose family draws no screen: who reads one is told by the model's
+  // family, a compiled family sending a channel through the device's number sender, `takeoverfavourites.test.ts`.
+  'activity.screen.channel': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', channel: '07', label: 'BBC' }] } }, parts: 1 },
   'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, parts: 1 },
   // Read by every build: a switched off activity is left out, and a mark changes nothing built.
   'activity.enabled': { on: { activity: { enabled: false } }, parts: 1, everyBuild: true },
@@ -694,7 +699,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // family composes a person's inputs over the catalogue's and the states they set, its delay between commands and
   // repeat count by the Harmony One's, whose family writes both, the command taken away by the Harmony One's, whose
   // family leaves it out, the activity's power order by the Harmony One's, whose family switches the devices on in it,
-  // and the device's channel tuning by the Harmony One's, whose family sends a channel through the device's number sender.
+  // the device's channel tuning by the Harmony One's, whose family sends a channel through the device's number sender,
+  // and the device always on by the Harmony One's, whose family keeps it on.
   const passedOver = [
     'highestIds',
     'definition',
@@ -707,6 +713,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     'timing',
     'powerOrder',
     'channelTuning',
+    'power',
   ];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
@@ -715,7 +722,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // The sequences and the screens, of the device and of the activity, the held key's pace, and the inputs and states.
   assert.deepEqual(unbuiltFields(all).filter((one) => ['sequences', 'screen', 'inputs', 'states'].includes(one.field)), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('heldPaceMs')), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 19);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 20);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('taken away')), []);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.

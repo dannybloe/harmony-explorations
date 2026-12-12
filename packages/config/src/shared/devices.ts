@@ -90,6 +90,16 @@ export interface ComposeDevice {
    * and 700 keeps its delay variables. `powerOn` and `powerOff` are refused beside it.
    */
   readonly noPower?: true;
+  /**
+   * **The device is always on**, `RecipeDevice.power.alwaysOn`: its power variable starts at 1, on, where every other
+   * device's starts at 0, as Logitech's compiles of a Harmony One and a Harmony 700 start an always on device's. The
+   * transitions are composed as any device's, so whatever is built from them, an activity's Help asking whether the
+   * device is on and sending its power on again, is built as for any device; `withAlwaysOn` in `shared/power.ts` takes
+   * them out once nothing more reads them, as those compiles hold the variable. Nothing switches the device off from the
+   * start either, since a variable that starts at 1 joins no list of devices switched off, `switchedPowerVariables`.
+   * Ignored beside `noPower`, which has no variable to start.
+   */
+  readonly alwaysOn?: true;
 }
 
 export interface ComposedDevice {
@@ -328,7 +338,8 @@ export function composeDeviceFor(
 
   // The power variable: a seven byte header and two transitions, each running the power command's
   // list, except that on arch 14 switching on runs the list that follows it with the power on delay,
-  // as every compiled device there does. `first` is 0 because nothing is running when a config is generated, and the
+  // as every compiled device there does. `first` is 0 because nothing is running when a config is generated, but for an
+  // always on device, which starts on, and the
   // maximum is 1 because a power switch has two states, which is also what the node's trailing
   // count states.
   const recordLength = STATE_RECORD_HEADER + STATE_VALUE_LENGTH * 2;
@@ -338,8 +349,10 @@ export function composeDeviceFor(
   const onSend = onAction ?? (onCalls[0] as number);
   const offSend = offAction ?? (offCalls[0] as number);
   const switchOn = laid.switchOn ?? onSend;
+  // An always on device's starts at 1, on, `ComposeDevice.alwaysOn`.
+  const first = device.alwaysOn === true ? 1 : 0;
   const record = new Writer(recordLength)
-    .u16(0).u16(1).u16(2).u8(0)
+    .u16(first).u16(1).u16(2).u8(0)
     .u8(0).u16(0).u16(1).u16(switchOn).u8(ACTION_LIST_INDEX_OPCODE)
     .u8(0).u16(1).u16(0).u16(offSend).u8(ACTION_LIST_INDEX_OPCODE);
 

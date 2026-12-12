@@ -10,7 +10,7 @@ words read off a photograph.
 ## Every key on the drawing
 
 <!-- generated:keys -->
-44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 41 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 3 seen on the spare remote pressing the key in a run on a configuration of ours, its code the only one that, in that build, reaches what the remote did; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
+44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 42 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 4 seen on the spare remote pressing the key in a run on a configuration of ours, its code the only one that, in that build, reaches what the remote did; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
 
 | key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ words read off a photograph.
 | `Info` | keypad | catalogue | 10 (0x0A) | Logitech's button maps |  | Info |
 | `DirectionLeft` | keypad | catalogue | 11 (0x0B) | Logitech's button maps |  |  |
 | `NumberPlus` | keypad | catalogue | 12 (0x0C) | Logitech's button maps |  | clear |
+| `Enter` | keypad | printed | 13 (0x0D) | seen in a run on a test build |  | E, enter |
 | `Number0` | keypad | catalogue | 14 (0x0E) | Logitech's button maps |  | 0 |
 | `Number9` | keypad | catalogue | 15 (0x0F) | Logitech's button maps |  | 9, wxyz |
 | `Number8` | keypad | catalogue | 16 (0x10) | Logitech's button maps |  | 8, tuv |
@@ -53,7 +54,6 @@ words read off a photograph.
 | `Help` | keypad | printed | 38 (0x26) | seen in a run on a test build |  | Help |
 | `Number7` | keypad | catalogue | 39 (0x27) | Logitech's button maps |  | 7, pqrs |
 | `Menu` | keypad | catalogue | 40 (0x28) | Logitech's button maps |  | Menu |
-| `Enter` | keypad | printed | not measured |  |  | E, enter |
 | `ScreenPrev` | touch | printed | 46 (0x2E) | the touch hit map |  |  |
 | `ScreenNext` | touch | printed | 47 (0x2F) | the touch hit map |  |  |
 | `SoftLeft` | touch | printed | not measured |  | 1 |  |
@@ -115,14 +115,15 @@ the device maps decided the Harmony 600's.
 **The two page strips beside the screen are 46 and 47**, from the touch hit map, the only route to a code
 for a touch on the panel.
 
-**Off, Activities and Help are seen on the spare Harmony One**, in runs on configurations of ours, and each code is
+**Off, Activities, Help and Enter are seen on the spare Harmony One**, in runs on configurations of ours, and each code is
 the only one that, in the build the run used, reaches what the remote did. Off is 37: pressed in Film kijken
 it sent every power off, and only a press of 37 selects the entry that runs All Off. Activities is 34: the key
 brought up the activity menu before each activity was started from a running one, and 34 is the only keypad
 scan that reaches the menu. Help is 38: pressed in TV kijken and in Film kijken it sent each activity's help
 attempt, and only a press of 38 enters a help screen.
 
-Enter carries no scan: 13 is predicted, not shown.
+Enter is 13: pressed in TV kijken, whose build binds scan 13 alone to the Denon's ModeMusic and no other key of
+that activity sends it, it sent the Denon's ModeMusic.
 
 ## How many keys
 
