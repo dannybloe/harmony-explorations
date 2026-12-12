@@ -4194,9 +4194,8 @@
    "release": "0.1",
    "remotes": {
     "harmony-one": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "The offer leads to a delay the remote keeps, and a Harmony One keeps nothing a person changes on it across a battery pull (S69)."
     },
     "harmony-300": {
      "can": false
