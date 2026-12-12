@@ -1369,14 +1369,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-one.md \"Three runs on the spare\" (removals); archive/findings.md section 236",
-      "what": "The Plasma's power on delay was stated as 9.0 seconds instead of 5.0, and the gap from its PowerOn to its input grew from 6122 ms to 10097 ms; earlier a hand edit of the receiver's power on delay from 6 to 10 seconds stretched the gap before its input by the same amount.",
-      "differs": "Both changed the wait after power on, not the wait after an input code."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T080355Z-ir-test-harmony-one-three-delays-on-their-own.json: Tijden, the Denon alone, stated with an input delay of 3.0 s where the catalogue's is 1.0 s: 3.2 s of silence between its InputBlu-ray and its ModeMovie, the next of its own commands."
     },
     "harmony-300": {
      "can": true,
@@ -1462,8 +1456,11 @@
      "shown": false,
      "state": "built",
      "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for a change of a device's delay between its own commands (\"delay between commands\", \"inter key\", \"interKeyDelay\", \"gap between two of its codes\") in the One documents and records. The only delay changes on the spare were power on delays; a build stating a delay between devices for the Denon was refused. The Sony's three Function codes were heard about 1.2 seconds apart, at its database values, never changed. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "answer": "another form",
+      "record": "../lab/reads/20261212T080355Z-ir-test-harmony-one-three-delays-on-their-own.json",
+      "what": "The Plasma stated with a delay between commands of 0.9 s, where the catalogue's is 0.1 s; a sequence of its Aspect and then its 3D, sent from Plasma kijken's screen.",
+      "differs": "The gap between the two codes was 0.25 s, the same as between two codes of different devices in the same run, so the stated delay did not show in the sequence.",
+      "searched": "the bench session of the Harmony One for the lines built and not shown"
      }
     },
     "harmony-300": {
@@ -1900,12 +1897,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for a silence set before a command (\"silence\", \"lead in\", \"leadInMs\", \"quiet before\") in every One document in the lab and the records; only a Harmony 650 document states one. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T080355Z-ir-test-harmony-one-three-delays-on-their-own.json: the KPN's 1 then the Plasma's Info, stated with 1.5 s of silence before its code: 1.69 s between them; the KPN's 1 then the Plasma's Pause, with none: 0.23 s."
     },
     "harmony-300": {
      "can": true,

@@ -1,0 +1,74 @@
+{
+ "name": "Harmony One, three delays on their own",
+ "summary": "An input delay, a delay between commands and a silence before a command, each with no other wait beside it.",
+ "description": "On the spare Harmony One, synced first through its adoption record with --fast from work/one-bench-built/one-bench.json, read off its build. Tijden switches on the Denon alone, on Blu-ray, and its start sends the Denon's ModeMovie: the gap between InputBlu-ray and ModeMovie is the Denon's input delay as stated, 3.0 s, where the catalogue's is 1.0 s (S22). Beeld on Plasma kijken's screen sends the Plasma's Aspect and then its 3D: the gap between them is the Plasma's delay between commands as stated, 0.9 s, where the catalogue's is 0.1 s (S23). Stilte sends the KPN's 1 and then the Plasma's Info, which is stated with 1.5 s of silence before its code; Zonder sends the KPN's 1 and then the Plasma's Pause, with none: the gap from the 1 to the Plasma's code is about 1.5 s longer after Stilte than after Zonder (S30). Gaps are read from the run file.",
+ "steps": [
+  {
+   "instruction": "Off the cable, point at the Flirc"
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Tijden, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "command": "InputBlu-ray"
+    },
+    {
+     "device": "Denon",
+     "command": "ModeMovie"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  },
+  {
+   "instruction": "Activities, Plasma kijken, wait until the remote is done"
+  },
+  {
+   "instruction": "Next page, Beeld",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ]
+  },
+  {
+   "instruction": "Stilte",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "1"
+    },
+    {
+     "device": "Plasma",
+     "command": "Info"
+    }
+   ]
+  },
+  {
+   "instruction": "Zonder",
+   "expect": [
+    {
+     "device": "KPN",
+     "command": "1"
+    },
+    {
+     "device": "Plasma",
+     "command": "Pause"
+    }
+   ]
+  },
+  {
+   "instruction": "Off"
+  }
+ ]
+}
