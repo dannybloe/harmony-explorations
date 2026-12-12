@@ -6618,22 +6618,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "not built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "not built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "not built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "not built"
     },
     "harmony-touch": {
      "can": true,
@@ -6644,7 +6644,7 @@
    "old": [
     "R52"
    ],
-   "notes": "300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). 600, 650, 665, 700: setting it over USB is deliberately not built (project rule on config writes), so a decision whether to build it."
+   "notes": "Decided: the clock is set on every remote whose hardware allows it, a person's own adopted remote included. 300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). One: built for the spare by name, to be opened to any adopted One. 600, 650, 665, 700: not built; the rails admit a memory write on the Harmony One alone."
   },
   {
    "id": "read-the-remote-s-own-settings-off-it",
