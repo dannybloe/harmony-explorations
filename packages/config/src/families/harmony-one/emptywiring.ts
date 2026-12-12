@@ -175,8 +175,14 @@ const SCHEDULED = 0x01;
  * list goes at the action table's end, the record after the last record and the pointer at the table's end; where a
  * Logitech compile puts its device pages' timer among the others is its own order, and the placer and the
  * wiring's description read the table in whatever order it holds, the redraw timers named in table order.
+ *
+ * **For a page in a colour of its own**, `programs` names the copies of the clock and the charging gauge drawn on that
+ * colour, `pagecolours.ts`, so its timer redraws the strip on the page's colour rather than on the background.
  */
-export function appendOneRedrawTimer(c: Container): { container: Container; timer: number; list: number } {
+export function appendOneRedrawTimer(
+  c: Container,
+  programs?: { readonly clock: number; readonly charging: number },
+): { container: Container; timer: number; list: number } {
   if (c.architecture === undefined) throw new WiringError('the configuration states no architecture');
   const table = timers(c);
   const last = table?.records.at(-1);
@@ -185,8 +191,8 @@ export function appendOneRedrawTimer(c: Container): { container: Container; time
   const timer = table.records.length;
   if (timer > 0xff) throw new WiringError(`a timer is started by its index in a byte, and this would be timer ${timer}`);
   const { entries } = oneClockHeaderEntries(c);
-  const clock = entries[CLOCK_HEADER_PROGRAMS.indexOf('clock')] as number;
-  const charging = entries[CLOCK_HEADER_PROGRAMS.indexOf('charging')] as number;
+  const clock = programs?.clock ?? entries[CLOCK_HEADER_PROGRAMS.indexOf('clock')] as number;
+  const charging = programs?.charging ?? entries[CLOCK_HEADER_PROGRAMS.indexOf('charging')] as number;
   const listed = appendActionLists(c, [[[clock, QUEUE_PROGRAM], [charging, QUEUE_PROGRAM], [START_TIMER | timer, STATE_BAND]]]);
   let out = parse(listed.bytes);
   // The record after the last one, read again since the list moved what lay above the action table.

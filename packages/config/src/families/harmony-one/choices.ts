@@ -102,6 +102,13 @@ export interface OneChoices extends CommonChoices {
    * colour is higher is taken, `inkOn`, so a person states no ink.
    */
   readonly darkInk: { readonly ink: string; readonly shadow: string };
+  /**
+   * The light ink a text on a page in a colour of its own may take, `#rrggbb`, and the shadow its letters are drawn
+   * with: the title and the words above the keys below the screen keep their own ink where it reads on the page's
+   * colour, and otherwise take this or `darkInk`, whichever reads better there, `pagecolours.ts`. White, the ink the
+   * screens' body text is drawn in, with the shadow the white sets of ours carry.
+   */
+  readonly lightInk: { readonly ink: string; readonly shadow: string };
   /** The grid square, in pixels, an icon a screen entry shows is drawn in: on the pad's box, and on a circle. */
   readonly entryIconGrid: { readonly onBox: number; readonly onCircle: number };
   /** The grid square, in pixels, an activity's icon is drawn in on its menu row and on its start up screen. */
@@ -210,6 +217,7 @@ export const ONE_CHOICES: OneChoices = {
   },
   colourCircle: { alone: 32, withIcon: 38, withLabel: 38, outline: { colour: '#ffffff', width: 1.5 } },
   darkInk: { ink: '#000000', shadow: '#5a5a5a' },
+  lightInk: { ink: '#ffffff', shadow: '#313431' },
   entryIconGrid: { onBox: 32, onCircle: 26 },
   activityIconGrid: { row: 32, startup: 40 },
   activityIcons: {

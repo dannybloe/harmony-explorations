@@ -193,17 +193,17 @@ describe('the clock set', () => {
     const other = withFlag({ architecture: 14, firmware: 0x02 });
     const safe = withFlag({ softwareType: 4 });
     const unread = withFlag({ firmware: 0x33 });
-    // The Harmony 700's 2.5, whose clock address is not read.
+    // A Harmony 700 build of no image, whose clock address nobody read.
     const older = withFlag({
       unit: 'h700',
       architecture: 14,
-      firmware: 0x25,
+      firmware: 0x27,
     });
 
     assert.match(other.outcome, /^refused: the remote reports architecture 14, and the spare Harmony One reports 12/);
     assert.match(safe.outcome, /^refused: the remote is in safe mode/);
     assert.match(unread.outcome, /^refused: the remote runs firmware 3\.3/);
-    assert.match(older.outcome, /^refused: the remote runs firmware 2\.5, and where it keeps its clock is read in 0\.2, 0\.4, 0\.5, 2\.8 only/);
+    assert.match(older.outcome, /^refused: the remote runs firmware 2\.7, and where it keeps its clock is read in 0\.2, 2\.5, 0\.4, 0\.5, 2\.8 only/);
 
     for (const run of [other, safe, unread, older]) assert.deepEqual(run.calls, ['open', 'getVersion', 'close']);
 
@@ -271,11 +271,11 @@ describe('the clock set through an adoption record', () => {
   it('refuses before anything is opened a model not on the list, a build nobody read and an identity of filler', () => {
 
     const model = withFlag({ adopted: { model: 'Harmony 885', firmware: '4.4' } });
-    const build = withFlag({ adopted: { model: 'Harmony 700', firmware: '2.5' } });
+    const build = withFlag({ adopted: { model: 'Harmony 700', firmware: '2.7' } });
     const filler = withFlag({ adopted: { model: 'Harmony One', firmware: '3.4', unit: 0 } });
 
     assert.match(model.outcome, /^refused: a Harmony 885 is not a model whose clock this sets/);
-    assert.match(build.outcome, /^refused: the record says the Harmony 700 runs firmware 2\.5/);
+    assert.match(build.outcome, /^refused: the record says the Harmony 700 runs firmware 2\.7/);
     assert.match(filler.outcome, /^refused: the record's unit identity carries no per unit value/);
 
     for (const run of [model, build, filler]) assert.deepEqual(run.calls, []);

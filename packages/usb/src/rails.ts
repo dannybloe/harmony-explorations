@@ -213,12 +213,11 @@ export const ARCHITECTURES_WITH_AN_INVALIDATE_TARGET: readonly number[] = [8, 9,
  * narrower.
  *
  * `WRITE_MISC` selector `0x07` writes a byte into the data memory of a running remote. Its executor
- * has been read on arch 12 (Harmony One, 3.4, at `0x266E0`) and on arch 14 (the Harmony 600 and 650's
- * 0.2 at `0x0C378`, the 650's 0.4, the 665's 0.5 and the 700's 2.8 at `0x0C414`): three instructions
- * that store the request's fourth byte at the address its second and third make, with no bound of
- * their own, which is why the bound below is this rail's. The 700's 2.5 is not read, and the one
- * caller, the clock, refuses it. Elsewhere, arch 9 among them, a RAM write is a command whose effect
- * nobody here can state. The list is its own so that an architecture joining
+ * has been read on arch 12 (Harmony One, 3.4, at `0x266E0`) and on arch 14 (the Harmony 600 and
+ * 650's 0.2 and the 700's 2.5 at `0x0C378`, the 650's 0.4, the 665's 0.5 and the 700's 2.8 at
+ * `0x0C414`): three instructions that store the request's fourth byte at the address its second and
+ * third make, with no bound of their own, which is why the bound below is this rail's. Elsewhere,
+ * arch 9 among them, a RAM write is a command whose effect nobody here can state. The list is its own so that an architecture joining
  * `ARCHITECTURES_WITH_A_WRITE_TARGET` for a flash write does not take the RAM path with it.
  *
  * **The bound above it is the other reason.** `SFR_PAGE_START` is `0xF40`, which is the PIC18F67J50

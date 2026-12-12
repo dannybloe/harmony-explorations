@@ -87,14 +87,16 @@ export type ClockUnitLabel = keyof typeof CLOCK_UNITS;
  * * The Harmony 650's 0.4 and the Harmony 665's 0.5: `0x900`, the store at `0x17BBA` and the tick at `0x14832`, the
  *   same instructions in both.
  * * The Harmony 700's 2.8: `0x900`, the store at `0x17DE2` and the tick at `0x14A7C`; read live over the cable.
+ * * The Harmony 700's 2.5: `0xE10`, the store at `0x16752` and the tick at `0x1433C`, each the 0.2 builds' bytes
+ *   unchanged; read in the 2.5 package, not live.
  *
- * A build that is not here is refused: an address read in one build says nothing of another's. The 700's 2.5 is not
- * read for it.
+ * A build that is not here is refused: an address read in one build says nothing of another's.
  */
 const CLOCK_ADDRESSES: Readonly<Record<number, Readonly<Record<string, number>>>> = {
   12: { '3.4': ONE_LIVE_ADDRESSES['3.4']!.stateVariables },
   14: {
     '0.2': 0xe10,
+    '2.5': 0xe10,
     '0.4': 0x900,
     '0.5': 0x900,
     '2.8': 0x900,
