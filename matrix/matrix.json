@@ -4097,8 +4097,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T134936Z-ir-test-harmony-one-in-dutch-and-in-colour-a-command-taken-away-and-a-switch-on-order.json: the background stated #2d1b4e showed dark purple on the start screen and the menus, as seen on the remote."
     },
     "harmony-300": {
      "can": false
@@ -6654,8 +6654,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T135941Z-one_spare-set-clock: the spare Harmony One's clock set through its adoption record to 03:33:00 and read back the same; off the cable its strip showed the time going on from there, 3:38 a few minutes later, as seen on the remote."
     },
     "harmony-300": {
      "can": false
