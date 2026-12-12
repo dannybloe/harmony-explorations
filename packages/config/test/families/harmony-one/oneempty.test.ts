@@ -83,7 +83,7 @@ const PLACES = 257;
 test('the empty One parses, passes every container check, takes apart into itself and fits the Harmony One\'s writable region', () => {
   const { bytes, container: c } = build(BUILT_AT);
   // 46 of them USB Connected's notice, two inline texts.
-  assert.equal(bytes.length, 486506);
+  assert.equal(bytes.length, 486500);
   assert.ok(c.allChecksPass);
   assert.equal(c.architecture, 12);
   assert.equal((c.versionWord as number) & 0xff, 54);
@@ -153,7 +153,7 @@ test('every byte of the empty One is made by a generator, frame, letters, table 
   const a = oneAttributedBytes(built.container, built.blended);
   assert.deepEqual(Object.fromEntries(a.carried), {});
   assert.deepEqual(a.generated, {
-    'firmware screens': 3293, 'fixed screens': 14127, 'tour and Remote Assistant': 0, 'status screens': 3901, 'clock header': 3558,
+    'firmware screens': 3287, 'fixed screens': 14127, 'tour and Remote Assistant': 0, 'status screens': 3901, 'clock header': 3558,
     'help screens': 516, 'activity menu': 256, 'device pages': 0, 'device lists': 369, 'activity screens': 0, 'case programs': 450,
     'hit pages': 833, wiring: 4530, 'state tables': 787, 'raw slot 18': 2, 'number senders': 1, pictures: 141849,
     frame: 130, letters: 307641, 'table headers': 4263,
@@ -223,7 +223,7 @@ test('a build year whose Year picker offers a leap year builds, with the leap ye
   const built = build(LEAP_BUILT_AT);
   const c = built.container;
   assert.ok(c.allChecksPass);
-  assert.equal(built.bytes.length, 489553);
+  assert.equal(built.bytes.length, 489547);
   // The two after the other fixed screens, so every mode before them keeps its number.
   assert.deepEqual(emptyOneScreens(2027).slice(65), [`fixed:${LEAP_MONTH}`, 'fixed:Day 29', 'help:attempt', 'help:after']);
   assert.deepEqual(emptyOneScreens(2027).slice(0, 65), emptyOneScreens(2026).slice(0, 65));

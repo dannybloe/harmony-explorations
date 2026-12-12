@@ -108,7 +108,7 @@ const listsHolding = (c: Container, want: readonly { opcode: number; operand: nu
   .flatMap((list, index) => (list.length === want.length && list.every((one, k) => one.opcode === want[k]?.opcode && one.operand === want[k]?.operand) ? [index] : []));
 
 /** The census control's total, measured: every unit of the composed file the empty One holds, with nothing credited. */
-const UNCREDITED = 172813;
+const UNCREDITED = 172807;
 /** Each role of `FIRST_DEVICE_KEYS` on each device page of the fifteen, measured. */
 const COMPARED = 3691;
 /** The sets of those numbers over the fifteen compiles, measured: two compiles share one. */
@@ -124,7 +124,7 @@ const NEEDS_DONOR = { skip: skipUnless('harvest_one_two_devices').skip || skipWi
 // ---------------------------------------------------------------------------------------------------------
 // The composition.
 
-test('the One test setup composed onto the empty One is not lettered and draws no Logitech picture over, its letters the stated table\'s, and passes every check at 959411 bytes',
+test('the One test setup composed onto the empty One is not lettered and draws no Logitech picture over, its letters the stated table\'s, and passes every check at 959405 bytes',
      slow(NEEDS), () => {
   const out = composed();
   const c = out.container;
@@ -161,7 +161,7 @@ test('the One test setup composed onto the empty One is not lettered and draws n
   // A colour key keeps its word on its circle, so the look's font table holds five sets more, the pad font in the
   // dark ink and four copies blended against the four circles, and the sixteen words are drawn, the same as onto
   // Logitech's compile.
-  assert.equal(c.blob.length, 959411);
+  assert.equal(c.blob.length, 959405);
 });
 
 test('a donor is ours where its font table is the stated one, the empty One unblended, and not a Logitech compile or the empty One blended',
@@ -177,7 +177,7 @@ test('the unblended empty One, the donor, is every byte made by a generator and 
      () => {
   const a = oneAttributedBytes(empty().container, []);
   assert.deepEqual(Object.fromEntries(a.carried), {});
-  assert.equal(empty().bytes.length, 362294);
+  assert.equal(empty().bytes.length, 362288);
 });
 
 // ---------------------------------------------------------------------------------------------------------

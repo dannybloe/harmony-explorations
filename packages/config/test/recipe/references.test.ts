@@ -158,7 +158,7 @@ const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h6
 const BEFORE_ONE_HELP: ReadonlySet<string> = new Set(['one-empty', 'one-test']);
 
 /**
- * The references a Harmony One ran before its USB Connected drew the notice not to unplug it while a setup is written:
+ * The references a Harmony One ran before its USB Connected drew the notice to unplug it only when the app says so:
  * built with the choice off, `OneChoices.usbNotice`, which draws the screen's one line as the remote ran it.
  */
 const BEFORE_USB_NOTICE: ReadonlySet<string> = new Set(['one-empty', 'one-test']);

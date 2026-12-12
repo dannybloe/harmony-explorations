@@ -430,13 +430,13 @@ test('a document built as it comes carries every activity\'s help and is its ref
   // notice, which came later, so the help is the whole of what moves the two apart. With the notice off as well it is
   // the build the spare Harmony One's test setup ran, `references.test.ts`.
   const leftOut = builtConfiguration(ONE_TEST(), { builtAt: REFERENCE.builtAt, activityHelp: false });
-  assert.equal(builtDigest(leftOut), '10b181f5481a0b29e370485fa66740a22a4efb10e0233964f44b437a4434176a');
+  assert.equal(builtDigest(leftOut), '986ac5201baf53a3946a66ed64d675ede9d85047fe17ba03a2003e8dfcf23223');
 
   assert.equal(oneActivityHelpChains(parse(plain.bytes)).length, 5);
   assert.equal(oneActivityHelpChains(parse(leftOut.bytes)).length, 0);
 
   // What the help costs the test setup, the figure the reference quotes: without it, then with it.
   const sizes = [leftOut, plain].map((one) => one.bytes.length);
-  assert.deepEqual(sizes, [960451, 983023]);
+  assert.deepEqual(sizes, [960445, 983017]);
 
 });

@@ -635,8 +635,8 @@ name. `activityHelp` false leaves it out. Where it differs from Logitech's, by c
   unasked takes it from the wiring, the list it is on every English compile holding a device, as a chain of no device
   is numbered for its first devices.
 
-**What it costs**: for five activities asking 21 questions on 94 screens, a configuration grows from 960451
-to 983023 bytes.
+**What it costs**: for five activities asking 21 questions on 94 screens, a configuration grows from 960445
+to 983017 bytes.
 
 ## The screen program table and the value maps
 

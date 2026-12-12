@@ -94,8 +94,8 @@ export interface OneWords {
   readonly usbConnected: string;
   /**
    * The two lines USB Connected draws under its own on a configuration of ours, `OneChoices.usbNotice`, telling a
-   * person not to unplug the remote while a setup is written: the firmware draws nothing during a write, so this
-   * screen is what the remote shows then.
+   * person to unplug the remote only when the app says so: the firmware draws nothing during a write and the remote
+   * cannot tell when a write ends, so this screen sends the person to the program writing it.
    */
   readonly usbNotice: Lines2;
   readonly updateSuccessful: string;

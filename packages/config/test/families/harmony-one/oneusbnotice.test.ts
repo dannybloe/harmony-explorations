@@ -1,7 +1,7 @@
 /**
  * **The Harmony One shows that it is being written**: USB Connected, the screen the cable brings up and the one the
- * remote keeps through a write, since its firmware draws nothing then, tells a person not to unplug the remote while a
- * setup is written, two lines under its own, `OneChoices.usbNotice`.
+ * remote keeps through a write, since its firmware draws nothing then, tells a person to unplug the remote only when the
+ * app says so, two lines under its own, `OneChoices.usbNotice`.
  *
  * **What is claimed.**
  *

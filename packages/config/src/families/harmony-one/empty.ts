@@ -30,7 +30,7 @@
  * * **The background drawn by one fill**, `OneChoices.backgroundFill`, unless the choice keeps it a
  *   picture; **our letters blended** into the colour under each text, and **every label in a pad centred**
  *   by its letters, which are the composed path's look, `look.ts`, in its order.
- * * **USB Connected tells a person not to unplug the remote while a setup is written**, two lines under its own,
+ * * **USB Connected tells a person to unplug the remote only when the app says so**, two lines under its own,
  *   `OneChoices.usbNotice`, since the firmware draws nothing during a write and this screen is what it shows then.
  * * **The Remote Assistant's variable starts at 0**, as the numbering states it, Logitech's value on every compile that
  *   holds it. The empty One holds no assistant screen and no start ladder, so the only reader is USB

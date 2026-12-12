@@ -160,9 +160,10 @@ export interface OneChoices extends CommonChoices {
    */
   readonly twelveHourClock: boolean;
   /**
-   * Whether USB Connected draws two lines under its own telling a person not to unplug the remote while a setup is
-   * written, `OneWords.usbNotice`. The firmware draws nothing while a host erases and writes and no command a host
-   * sends makes it draw, so the screen the cable brought up is what the remote shows through a write,
+   * Whether USB Connected draws two lines under its own telling a person to unplug the remote only when the app says
+   * so, `OneWords.usbNotice`: the remote cannot tell when a write ends, so the screen sends the person to the program
+   * writing it. The firmware draws nothing while a host erases and writes and no command a host sends makes it draw,
+   * so the screen the cable brought up is what the remote shows through a write,
    * `reference/remotes/harmony-one/behaviour.md`, "On the cable"; it shows on every connection, a read included. On
    * by default, a choice of ours; off, the screen draws its one line, as Logitech's compiles do. A setup composed onto
    * one of Logitech's compiles keeps that compile's screen.

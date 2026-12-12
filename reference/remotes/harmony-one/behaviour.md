@@ -67,6 +67,8 @@ devices is a separate step.
   which runs no transition and no list (`0x2668E` to `0x266A6`). So through a write the screen keeps what the
   configuration drew last, on the cable USB Connected. Whether the screen and its light stay on through a whole write
   is not seen.
+* **The notice under "USB Connected" reads "Unplug only when the app says so."** The remote cannot tell when a write
+  ends, so the screen sends the person to the program writing it.
 * USB mode is left on the cable's removal when the command state is 0.
 * After a session in which an odd count read hung it, the remote can stay in USB mode off the cable until the
   battery comes out; after a session with no hang it leaves USB mode normally.

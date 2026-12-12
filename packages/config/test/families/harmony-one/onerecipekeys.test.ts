@@ -260,7 +260,7 @@ test('without key choices the test setup builds to the fingerprint its reference
 });
 
 /**
- * The fingerprints of the two builds with choices, at `BUILT_AT`, 981983 bytes each. A colour key's word on its circle
+ * The fingerprints of the two builds with choices, at `BUILT_AT`, 981977 bytes each. A colour key's word on its circle
  * and every activity's own help are the build's defaults: measured once, the same two documents with their sixteen
  * colour key entries stated as showing nothing and `activityHelp` false build to the fingerprints of the same choices
  * named by scan (3, 10 and 9), `f582e992...` and `0918cc90...`, so the word for a key builds what its scan built and
@@ -268,8 +268,8 @@ test('without key choices the test setup builds to the fingerprint its reference
  * states, `usbNotice`, and which moved both fingerprints since.
  */
 const BY_WORD_SHA256 = {
-  chosen: 'f75caa1a30af5d0c464648e599eacb00dce3a0a9126343d04cd8ec4230b5303d',
-  nothing: '29d4b4a0e2e83ee74de4138d2feb3efe9b30aca6775973a534bfe1d7b9335813',
+  chosen: 'db6bf73677a722adc38d0c283f265f69248421d3d399e2d43c34003fe7e15a97',
+  nothing: '6e41dcd83155f2b0c7c210a611046846cdd1d3b5c5df8f3e8cb232d8db23f5fe',
 };
 const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [], cutNames: [], untranslated: [] });
 
