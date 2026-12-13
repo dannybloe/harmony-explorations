@@ -418,4 +418,14 @@ test('a sequence on the screen and a step at the start send to a device of the d
   const elders = read.screen.find((one) => one.label === 'Elders');
   assert.deepEqual(elders?.steps, [kodiStop, { pause: 5 }, { device: box, number: '20ffe817', code: 7 }]);
 
+  // The sequence's pause holds the Kodi too, after the activity's three devices, since a pause holds back only the next
+  // code of each device it names, `sequencePauseGroups`: the same shared composer as the Harmony 600's, where a Kodi
+  // outside the activity got its Stop 335 ms after its Menu across a pause of half a second that did not name it.
+  // Its list found as a call and then the LG TV's wait of five tenths; a device's name spells a space as `_` there.
+  const lg = devices(c).find((one) => one.name === 'LG_TV')!.group!;
+  const sequence = c.actionLists()!.findIndex((list) => list[0]?.opcode === 0x7f
+    && list[1]?.opcode === 0x7c
+    && list[1].operand === ((lg << 8) | 5));
+  assert.deepEqual(rendered(c, sequence), ['call *', 'wait LG TV 5', 'wait KPN 5', 'wait Denon 5', 'wait Kodi 5', 'call *']);
+
 });

@@ -69,8 +69,8 @@ import { alwaysSendRefusals } from '../compose/alwayssend.ts';
 import type { DeviceDriving } from '../catalogue/driving.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import {
-  activityPauseGroups, composeSequence, composeSequenceSends, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak,
-  type SequenceStep,
+  activityPauseGroups, composeSequence, composeSequenceSends, type ComposedSequence, PAUSE_TENTHS_MAX, sequencePauseGroups,
+  sequenceQueuePeak, type SequenceStep,
 } from '../compose/sequence.ts';
 
 /**
@@ -648,7 +648,9 @@ export function screenFamilyRefusals(recipe: Recipe, drawing: DrawnTextSources):
  *
  * **Why every device of the activity is paused**: a pause names the devices the activity's start switches on, each
  * with a power variable, and every device a build from a document composes has one, `composeDeviceFor`, so a pause is
- * one instruction per device of the activity. That is a build from a document's: composed onto one of Logitech's
+ * one instruction per device of the activity, and one more for each device outside the activity a command of the
+ * sequence sends to, which the build names after them so the pause holds it too, `sequencePauseGroups`; the queue's
+ * model adds those itself from the steps. That is a build from a document's: composed onto one of Logitech's
  * compiles, a donor's device may have none, which is why this is asked by a family's `fromRecipe` and not by
  * `composeSetupParts`, where the composer's rail still judges.
  *
@@ -706,12 +708,15 @@ export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal
       const peak = sequenceQueuePeak(counted, pauseGroups, sends);
       if (peak === undefined || peak <= ACTION_QUEUE_INSTRUCTIONS) continue;
 
+      // Whether a pause holds devices beyond the activity's, those the sequence sends to outside it, which the message
+      // then names as costing one each too.
+      const outside = sequencePauseGroups(pauseGroups, counted).length > pauseGroups.length;
       refused.push({
         owner,
         code: 'over-limit',
         message: `activity ${activity.name}'s sequence ${name} holds ${peak} instructions in a ${model}'s action queue at `
           + `once, which holds ${ACTION_QUEUE_INSTRUCTIONS}, so the remote would drop the rest: each pause takes one for `
-          + `every device of the activity`,
+          + `every device of the activity${outside ? ' and for every other device the sequence sends to' : ''}`,
       });
 
     }
@@ -799,7 +804,9 @@ function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: S
  * called list puts its calls in the queue at once, and the queue's own model does not follow the hand over to the
  * record. A start or an end holding a channel the build refuses, `channelStepRefusals`, is not judged, since that
  * refusal comes first. **Which devices a pause names, and which the start switches off**, as a build from a document composes
- * them: every device of the activity, and every other device of the document but one kept on between activities, each
+ * them: a pause names every device of the activity and every other device a step sends to, a sequence it runs and a
+ * channel it tunes counting for the step, `sequencePauseGroups`, which the queue's model adds from the steps and the
+ * lists they call; the start switches off every other device of the document but one kept on between activities, each
  * having a power variable, as `sequenceRefusals` says of a pause. `family` states its sends and its start, and a family
  * whose start places no extra step is refused nothing here, since the guard of version 2 stops its build first.
  *
@@ -898,12 +905,16 @@ export function activityStepRefusals(
       );
       if (peak === undefined || peak <= ACTION_QUEUE_INSTRUCTIONS) continue;
 
+      // Whether a pause of the steps holds devices beyond the activity's, those the steps send to outside it, a list a
+      // step calls counting for that step, as the queue's model counts them; the message then names them too.
+      const reached = counted.flatMap((step) => ('call' in step ? called[step.call] ?? [] : [step]));
+      const outside = sequencePauseGroups(pauseGroups, reached).length > pauseGroups.length;
       refused.push({
         owner: { activity: activity.name },
         code: 'over-limit',
         message: `activity ${activity.name}'s steps at its ${when} hold ${peak} instructions in a ${model}'s action queue `
           + `at once, which holds ${ACTION_QUEUE_INSTRUCTIONS}, so the remote would drop the rest: each pause takes one `
-          + 'for every device of the activity',
+          + `for every device of the activity${outside ? ' and for every other device the steps send to' : ''}`,
       });
 
     }
@@ -1655,6 +1666,30 @@ function composeSetupActivity(
   const pauseGroups = listed.filter((one) => powered(one.group)).map((one) => one.group);
 
   /**
+   * **The devices a pause of `steps` holds**: the activity's, `pauseGroups`, and after them every other device a command
+   * of the steps sends to, `sequencePauseGroups`, a sequence a step runs and a channel a step tunes counting for that
+   * step with the devices they send to. A pause names a device to hold that device's next code back, and a device left
+   * out is not held: on a Harmony 600 a Kodi outside the activity got its Stop 335 ms after its Menu across a pause of
+   * half a second. The queue's model before the build counts the same devices, `sequenceQueuePeak`.
+   */
+  const heldBy = (steps: readonly OwnStep[]): number[] => {
+
+    const groupOf = (device: string): number => groupOfDevice(c, labelOf(device), device, composedDevices);
+    // Each step as the sends it reaches, the code standing in as 0, since only the device counts here.
+    const sendTo = (device: string): SequenceStep => ({ send: { group: groupOf(device), code: 0 } });
+    const reached = steps.flatMap((step): SequenceStep[] => {
+      if ('pause' in step) return [];
+      if ('sequence' in step) {
+        return (sequenceNamed(activity, step.sequence) ?? []).flatMap((one) => ('pause' in one ? [] : [sendTo(one.device)]));
+      }
+      return [sendTo(step.device)];
+    });
+
+    return sequencePauseGroups(pauseGroups, reached);
+
+  };
+
+  /**
    * A sequence of the activity's composed onto `c`, the list a binding runs returned: one key copy, without the click,
    * since the activity screen's pad clicks itself on the Harmony One and the two copies are the same body on the 600
    * family; one list per binding, as Logitech's compiles bind one. **A step resolves to the list its
@@ -1725,7 +1760,7 @@ function composeSetupActivity(
     try {
       sequence = composeSequence(c, {
         steps: resolved,
-        pauseGroups,
+        pauseGroups: heldBy(steps),
         interKeyDelays,
         copies: ['key'],
       });
@@ -1877,7 +1912,11 @@ function composeSetupActivity(
     const what = `activity ${activity.name}'s steps at its end`;
     const calls = callsOf('end', what);
     const { resolved, interKeyDelays } = resolveSteps(ownSteps('end'), what, what, calls);
-    const sends = composeSequenceSends(c, { steps: resolved, pauseGroups, interKeyDelays });
+    const sends = composeSequenceSends(c, {
+      steps: resolved,
+      pauseGroups: heldBy(ownSteps('end')),
+      interKeyDelays,
+    });
     c = parse(sends.bytes);
     stepsOf.end = sends.body.map((one) => [one.operand, one.opcode] as const);
   }

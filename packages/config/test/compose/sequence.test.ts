@@ -355,7 +355,11 @@ test('the wrong readings of a pause each fail to reproduce MySequence', skipUnle
   assert.ok(same(right(steps((s) => s * 10), groups), compiled), 'the reading under test');
   assert.ok(!same(right(steps((s) => s), groups), compiled), 'a wait in whole seconds');
   assert.ok(!same(right(steps((s) => s * 10), [...groups].sort((a, b) => a - b)), compiled), 'devices ascending');
-  assert.ok(!same(right(steps((s) => s * 10), [groups[0] as number]), compiled), 'one quantity per pause');
+  // One quantity per pause, the first device's: made by cutting each run of waits to its first, since the composer
+  // itself names every device a command sends to as well, `sequencePauseGroups`, and this sequence sends to all three.
+  const firstOfEach = right(steps((s) => s * 10), groups)
+    .filter((one, at, all) => one.opcode !== QUANTITY || all[at - 1]?.opcode !== QUANTITY);
+  assert.ok(!same(firstOfEach, compiled), 'one quantity per pause');
   assert.ok(!same(right(steps((s) => s * 10), [2]), compiled), 'the set top box alone, which most steps send to');
   // Merging the 3 and 20 second pauses into one 23 second wait.
   const merged: SequenceStep[] = [];

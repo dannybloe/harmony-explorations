@@ -30,7 +30,11 @@
  *   device's delay between devices, which nothing here composes. On the Harmony 600, 650
  *   and 700 it makes the copy Logitech makes, `ComposeSequence.records`;
  * * the pause names **the activity's devices**, not the device the neighbouring step sends to: the
- *   Netflix sequence sends to the set top box alone and its one pause names all three devices;
+ *   Netflix sequence sends to the set top box alone and its one pause names all three devices. **Ours names
+ *   one more kind**: every device a command of the sequence sends to that the activity does not hold, after
+ *   the activity's, `sequencePauseGroups`. Logitech's editor offers only the activity's devices, so no compile
+ *   shows one; a pause that leaves such a device out does not hold it, and on a Harmony 600 a Kodi's Stop went
+ *   out 335 ms after its Menu across a pause of half a second;
  * * a pause is never merged with the next one, and a pause at the end is kept;
  * * one list **per binding**: a screen item's list opens with the beeper every Harmony One screen item
  *   opens with, plus that page's second copy; a key's list does not.
@@ -138,7 +142,10 @@ export interface ComposeSequence {
   /**
    * The infrared groups a pause names, in the order it names them: the activity's devices, which
    * `activityPauseGroups` reads off the activity's start. Taken from the caller because the rule is
-   * measured on one activity, in four compiles, see that function.
+   * measured on one activity, in four compiles, see that function. **A group a command of the steps sends to is
+   * added after them where it is not among them**, `sequencePauseGroups`, so a caller cannot leave a device the
+   * sequence sends to unheld; a device reached only through a `call` step is the caller's to name here, since the
+   * composer does not read whose codes a called list sends.
    */
   readonly pauseGroups: readonly number[];
   /**
@@ -391,14 +398,51 @@ export function appendCopyRecord(
 }
 
 /**
+ * **The devices a pause of `steps` holds, as infrared groups**: `held`, in its order, the activity's devices as the
+ * caller states them; then every group a command of `steps` sends to that `held` does not name, in the order its first
+ * command comes.
+ *
+ * **Why the second part, which no compile of Logitech's holds.** A `0x7C` holds back only the next code to the device
+ * it names, since the remote's send queue is ordered per device, `reference/config-format/actions.md`, "What the delay
+ * delays". Logitech's editor offers a sequence only the activity's own devices, so a pause naming those holds every
+ * device the sequence sends to. A document may send to any device of the setup, and a pause that leaves such a device
+ * out holds nothing for it: on a Harmony 600 a sequence of a Kodi's Menu, a pause of half a second and its Stop, the
+ * Kodi outside the activity, sent the Stop 335 ms after the Menu. Adding the device keeps the pause a pause for every
+ * command of the sequence.
+ *
+ * **Why after the activity's and not in step order**: a sequence that sends to the activity's devices alone keeps the
+ * pause Logitech's compiles hold, device for device, and the takeover's reader reads a run of one wait over several
+ * devices as one pause whatever devices it names. The same on every family that composes a sequence, the Harmony One's
+ * and the Harmony 600, 650, 665 and 700's, since the per device queue is read on both.
+ *
+ * A `call` step's codes are not seen here, since no list exists yet when the steps are counted; the caller that knows
+ * them puts their devices in `held`, as the build from a document does for an activity's extra steps.
+ */
+export function sequencePauseGroups(held: readonly number[], steps: readonly SequenceStep[]): number[] {
+
+  const groups = [...held];
+
+  for (const step of steps) {
+    if ('send' in step && !groups.includes(step.send.group)) groups.push(step.send.group);
+  }
+
+  return groups;
+
+}
+
+/**
  * The body of a sequence list, given each command's send list: no container, so the rule can be
- * scored on its own and the composer below cannot drift from it.
+ * scored on its own and the composer below cannot drift from it. A pause names `pauseGroups` and every other device a
+ * command of `steps` sends to, `sequencePauseGroups`.
  */
 export function sequenceBody(
   steps: readonly SequenceStep[],
   sendList: (group: number, code: number) => number,
   pauseGroups: readonly number[],
 ): Instruction[] {
+  // The devices each pause names, worked out once for the whole list: a pause holds the device of a command that comes
+  // before it as well as after it, as Logitech's pause holds every device of the activity wherever it stands.
+  const held = sequencePauseGroups(pauseGroups, steps);
   const body: Instruction[] = [];
   for (const step of steps) {
     if ('send' in step) {
@@ -413,12 +457,12 @@ export function sequenceBody(
     if (!Number.isInteger(tenths) || tenths < 1 || tenths > PAUSE_TENTHS_MAX) {
       throw new ComposeError(`a pause is 1 to ${PAUSE_TENTHS_MAX} tenths of a second, not ${tenths}`);
     }
-    if (pauseGroups.length === 0) throw new ComposeError('a pause names the activity\'s devices and none were given');
+    if (held.length === 0) throw new ComposeError('a pause names the activity\'s devices and none were given');
     // One per device, in the caller's order, never merged with a neighbour: the Harmony One compile
     // wrote its 3 and 20 second pauses as two runs back to back. Interleaving the devices is also what
     // keeps the firmware's fold rule from collapsing the two into the larger: the fold
     // compares a new quantity only with the queue's last entry, which here names another device.
-    for (const group of pauseGroups) body.push({ opcode: DEVICE_QUANTITY, operand: (group << 8) | tenths });
+    for (const group of held) body.push({ opcode: DEVICE_QUANTITY, operand: (group << 8) | tenths });
   }
   return body;
 }
@@ -430,7 +474,9 @@ export function sequenceBody(
  * which is what `assertQueueFits` runs over the composed configuration. So the toolkit's check and the build from a
  * document judge a sequence by the derivation the composer's rail judges it by, and a document the check passes is one
  * the rail passes. A `send`'s group and code are only told apart here, one command from another, and a pause's
- * length moves nothing: each is one instruction per device in `pauseGroups`, whatever it waits.
+ * length moves nothing: each is one instruction per device it holds, whatever it waits, the devices being `pauseGroups`
+ * and every other a command of the list sends to, `sequencePauseGroups`, a called list's commands counting for the
+ * steps that call it. So a group stands for a device here, and two devices given one group would be counted as one.
  *
  * **What it answers for**: the sequence's own list, the key copy, as a build from a document binds both a key and a
  * screen entry to, run from the top, which is how the remote runs it; the Harmony One's screen copy, which opens with
@@ -481,6 +527,10 @@ export function sequenceQueuePeak(
     lists.push(sequenceBody(counted(one), sendListOf, pauseGroups));
     return lists.length - 1;
   });
+  // A pause of the steps holds the devices the lists they call send to as well, as the build from a document names
+  // them for an activity's extra steps: each called list's commands, in the place of the step that calls it.
+  const reached = steps.flatMap((step) => ('call' in step ? called[step.call] ?? [] : [step]));
+  const held = sequencePauseGroups(pauseGroups, reached);
   const body = sequenceBody(
     counted(steps).map((step): SequenceStep => {
       if (!('call' in step)) return step;
@@ -491,7 +541,7 @@ export function sequenceQueuePeak(
       return { call: at };
     }),
     sendListOf,
-    pauseGroups,
+    held,
   );
   const run = around === undefined
     ? body

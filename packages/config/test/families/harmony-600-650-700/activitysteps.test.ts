@@ -36,6 +36,11 @@
  *    family's shape sending the one block copy of the record the Kodi's own key sends, and both read back as the
  *    Kodi's code where the step stands. A screen entry already sends a command of any device of the document, and a
  *    sequence is a list of codes to the remote, so the check lists nothing for it.
+ * 7. **A pause holds that device too**, after the activity's devices, `sequencePauseGroups`: a pause names a device to
+ *    hold its next code back, and on a Harmony 600 a Kodi outside the activity got its Stop 335 ms after its Menu across
+ *    a pause of half a second that named the activity's devices alone. Read off a sequence's list and a start's steps,
+ *    the start's reaching the Kodi through a sequence it runs; the queue's model counts the Kodi's wait as the build
+ *    writes it, 37 for eight pauses on both sides, and refuses nine, 41.
  *
  * **Scope.** Built for the Harmony 650, skin 72, whose reference this is; the Harmony 600 and 700 share the family, its
  * start and its sends, and no compile of theirs holding a step has been read, so the same placement is assumed there.
@@ -355,5 +360,81 @@ test('a sequence on the screen and a step at the start send to a device of the d
     { pause: 5 },
     { device: box, number: '20ffe817' },
   ]);
+
+});
+
+test('a pause holds a device outside the activity that the steps send to, after the activity\'s devices, in a sequence and at the start, and the queue\'s model counts it as the build writes it', slow(), () => {
+
+  // Why: a `0x7C` holds back only the next code to the device it names, so a pause naming the activity's devices alone
+  // holds nothing for a device outside it. On a Harmony 600 a sequence of a Kodi's Menu, half a second and its Stop, on
+  // an activity the Kodi is not in, sent the Stop 335 ms after the Menu. The Harmony 650's test setup cut to TV kijken,
+  // the LG TV, the box and the Denon, is built by the same family: its screen given a sequence of the Kodi's Stop,
+  // eight pauses of a tenth and the Kodi's Stop again, and its start one of the Kodi's Stop alone run before a pause of
+  // three tenths, so the start's pause reaches the Kodi only through the sequence it calls.
+  const withKodi = (pauses: number): Json => {
+
+    const whole = referenceDocument('h650-test') as Recipe;
+    const stop = { device: 'Kodi', command: 'Stop' };
+
+    return structuredClone(referenceCutTo({
+      ...whole,
+      activities: whole.activities.map((one) => (one.name !== 'TV kijken' ? one : {
+        ...one,
+        sequences: [
+          { name: 'Elders', steps: [stop, ...Array.from({ length: pauses }, () => ({ pause: 1 })), stop] },
+          { name: 'Stop', steps: [stop] },
+        ],
+        screen: [...(one.screen ?? []), { sequence: 'Elders' }],
+        start: [{ sequence: 'Stop' }, { pause: 3 }],
+      })),
+    }, ['TV kijken'])) as Json;
+
+  };
+  const c = configuration(withKodi(8));
+
+  // Every pause names the activity's three devices in the order its start switches them on, as Logitech's compiles
+  // do, and then the Kodi: the sequence's eight, and the start's after the call of the sequence that sends to it. A
+  // device's name in the configuration spells a space as `_`.
+  const lg = devices(c).find((one) => one.name === 'LG_TV')!.group!;
+  // The sequence's list, a call and then a wait of a tenth on the LG TV: a device's delay list waits on its own.
+  const elders = c.actionLists()!.findIndex((list) => list[0]?.opcode === 0x7f
+    && list[1]?.opcode === 0x7c
+    && list[1].operand === ((lg << 8) | 1));
+  const tenth = ['wait LG TV 1', 'wait KPN 1', 'wait Denon 1', 'wait Kodi 1'];
+  assert.deepEqual(rendered(c, elders, false), ['call *', ...Array.from({ length: 8 }, () => tenth).flat(), 'call *']);
+  const steps = called(c, handlers(c).start, 7);
+  assert.deepEqual(rendered(c, steps, false), ['call *', 'wait LG TV 3', 'wait KPN 3', 'wait Denon 3', 'wait Kodi 3']);
+
+  // Read back by the takeover's reader, a run of one wait over four devices being one pause: the start's sequence and
+  // its pause, and the screen's sequence of the Stop, eight pauses and the Stop.
+  const kodi = devices(c).find((one) => one.name === 'Kodi')!.group!;
+  const read = beginTakeover(c).activities.find((one) => one.name === 'TV kijken')!;
+  const plain = (all: readonly Json[]): Json[] => all.map((one) => {
+    if ('pause' in one) return one;
+    return 'runs' in one ? { runs: plain(one.runs) } : { device: one.device, number: one.number };
+  });
+  const kodiStop = { device: kodi, number: '77e1a0e9' };
+  assert.deepEqual(plain(read.start as Json[]), [{ runs: [kodiStop] }, { pause: 3 }]);
+  assert.ok(typeof read.screen !== 'string', 'the activity\'s screen is read');
+  assert.deepEqual(plain(read.screen.find((one) => one.label === 'Elders')!.steps as Json[]), [
+    kodiStop,
+    ...Array.from({ length: 8 }, () => ({ pause: 1 })),
+    kodiStop,
+  ]);
+
+  // The queue's model before the build counts the Kodi's wait in each pause, as the build writes it: eight pauses are 37
+  // of the 40, read off the built list too, and nine are 41, refused by the check and the build in one sentence before
+  // anything is composed. Counted over the activity's three devices alone, nine would be 32 and let through.
+  assert.equal(queueRun(c, elders)?.peak, 37);
+  const nine = withKodi(9);
+  const message = 'activity TV kijken\'s sequence Elders holds 41 instructions in a Harmony 650\'s action queue at once, '
+    + 'which holds 40, so the remote would drop the rest: each pause takes one for every device of the activity and for '
+    + 'every other device the sequence sends to';
+  const listed = recipe.check(recipe.open(nine as Recipe)).filter((one) => one.code === 'over-limit');
+  assert.deepEqual(listed.map((one) => one.message), [message]);
+  assert.throws(
+    () => buildFromRecipe(nine, { builtAt: BUILT_AT, record: false }),
+    (error: unknown) => error instanceof ComposeError && error.message === message,
+  );
 
 });

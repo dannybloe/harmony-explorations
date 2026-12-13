@@ -148,6 +148,13 @@ key pressed during the 20 second pause, Volume Up to the receiver, is sent only 
 | a pause of 20 seconds | one `0x7C` of 200 per device, not runs of 100 |
 | two pauses in a row, and a pause at the end | kept as written, not merged |
 
+**The SDK's pause also names every device outside the activity that the sequence sends to**, after the activity's
+devices, since a `0x7C` holds back only its own device's next code, [below](#0x7c-is-a-per-device-delay-in-tenths-of-a-second).
+Logitech's editor offers a sequence only the activity's devices, so no compile shows such a device. A pause that left
+one out held nothing for it: on a Harmony 600 on 0.2, a sequence of a Kodi's Menu, a pause of half a second and its
+Stop, on an activity without the Kodi, sent the Stop 335 ms after the Menu. The same holds for an activity's extra steps,
+a sequence a step runs counting for that step. Each such device costs a pause one more instruction in the action queue.
+
 **The record a sequence's command sends.** On arch 14, read on the Harmony 650 alone, it is the key's
 **one block copy**: its first block less the opening silence, two words of 50 ms on all 407 two block records
 of the Harmony 650 compiles read, at the same carrier, with no held block and no tail. It is the group's
