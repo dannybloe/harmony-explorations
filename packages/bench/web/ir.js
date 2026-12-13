@@ -441,6 +441,10 @@ function showSteps() {
   // The learn panel sits inside the open step's row, so it is never scrolled out of view in a long test; it
   // goes home first, since clearing the list would otherwise take it out of the page with the old rows.
   parkLearnPanel();
+  // Emptying the list collapses it, which scrolls it and the page back to the top; both are put back after the
+  // redraw, so ticking a step far down a long test leaves the person where they were.
+  const listScroll = $('run-steps').scrollTop;
+  const pageScroll = window.scrollY;
   const list = clear($('run-steps'));
   $('run-summary').textContent = '';
   if (mode !== 'test') return;
@@ -519,6 +523,10 @@ function showSteps() {
     }
     list.append(item);
   }
+  list.scrollTop = listScroll;
+  window.scrollTo(window.scrollX, pageScroll);
+  // The step that opened is brought into view only if it is not, and no further than needed.
+  list.querySelector('li.current')?.scrollIntoView({ block: 'nearest' });
   if (own && !open()) {
     const verdicts = run.steps.flatMap((step) => step.verdicts);
     const passed = verdicts.filter((one) => one.ok).length;
