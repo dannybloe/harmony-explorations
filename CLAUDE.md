@@ -40,9 +40,14 @@ given a new configuration; its firmware is never changed.
 
 ## The public repository
 
-- Nothing of Logitech's is committed: no firmware, configuration, package, client code, device database file or
-  Ghidra project, and no output that carries a remote's serial. The commit hook refuses the usual cases; a renamed
-  file can pass it, so look at what is staged. `make hooks` installs it, once per clone.
+- No firmware, firmware package, client code, device database file or Ghidra project of Logitech's is committed,
+  and nothing that carries a remote's serial or an account's details. A configuration Logitech compiled may be
+  committed once its serials and account details are made anonymous; its pictures and texts stay inside it and are
+  never taken out or offered on their own. The commit hook refuses the usual cases; a renamed file can pass it, so
+  look at what is staged. `make hooks` installs it, once per clone.
+- The SDK and the tests need no lab. Firmware comes from a path given to the run or from archive.org, the infrared
+  catalogue from a path given or from GitHub, as the SDK fetches it; everything else a test reads is in the
+  repository.
 - This repository is MIT. Code of GPL projects such as concordance is never copied or ported; running them is fine.
   Facts read in Logitech's software may be used; their code is never quoted.
 - No dates and no person's name in any document. No em or en dashes.
@@ -60,7 +65,7 @@ given a new configuration; its firmware is never changed.
 - `matrix/`: the work list and its page.
 - `packages/`: the libraries. The `architecture` skill says where code goes; `writing-a-config` lists the ways a
   configuration can be accepted by a remote and still harm it, and is read before changing configuration bytes.
-- `../lab`: private material that is never published, with a short file of its own.
+- `../lab`: private material that is never published, with a short file of its own; nothing in the repository needs it.
 - `docs/plans/020-simplify.md`: where the change to this way of working stands.
 - `archive/`: what was written down before, for looking things up. It is never an instruction and never up
   to date; nothing is added to it.
