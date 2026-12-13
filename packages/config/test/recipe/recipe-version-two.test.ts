@@ -485,8 +485,6 @@ test('the steps, screens and keys of version 2 name what the document holds: the
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
 /** A model whose family's build reads neither the remote's settings nor an activity's own sequences. */
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
-/** A model with a screen no page says could show an activity's icon, whose build stops on one. */
-const H600 = { name: 'Harmony 600 EMEA', skin: 73 } as const;
 /** A model whose family builds nothing from a document yet, so its build reads no device's input sent every time. */
 const H885 = { name: 'Harmony 885', skin: 17 } as const;
 const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly parts: number; readonly inert?: true; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
@@ -576,10 +574,11 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
   // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.
   'activity.activityKey': { on: { activity: { activityKey: 1 } }, parts: 1 },
-  // On the Harmony 600, whose family draws no icon and of whose screen no page says whether it could show one: who reads
-  // an activity's own icon is told by the model's family, `buildsActivityIcons`, the Harmony One's and the Touch's, and by
-  // the model having no place for one, the Harmony 650's, 300's and 350's, `unbuilt-fields.test.ts`.
-  'activity.icon': { on: { top: { model: H600 }, activity: { icon: 'television-play' } }, parts: 1 },
+  // On the Harmony 885, whose family draws no icon and of whose screen no page says whether it could show one: who reads
+  // an activity's own icon is told by the model's family, `buildsActivityIcons`, the Harmony One's, the Harmony 600
+  // family's and the Touch's, and by the model having no place for one, the Harmony 300's and 350's,
+  // `unbuilt-fields.test.ts`.
+  'activity.icon': { on: { top: { model: H885 }, activity: { icon: 'television-play' } }, parts: 1 },
   'activity.favourites': { on: { activity: { favourites: true } }, parts: 1 },
   // On the Harmony 350, whose family switches an activity's devices in the document's order of devices: who reads a
   // power order is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One it is read by its build.

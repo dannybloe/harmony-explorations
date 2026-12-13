@@ -140,7 +140,7 @@ export function architectureHasTouch(architecture) {
 export const BENCH_MODELS = [
     { key: 'harmony-one', name: 'Harmony One', skins: [54, 59], lacks: ['activityKeys', 'deviceKeys'] },
     { key: 'harmony-600', name: 'Harmony 600', skins: [71, 73], lacks: ['deviceKeys'] },
-    { key: 'harmony-650', name: 'Harmony 650', skins: [72, 74], lacks: ['activityIcon', 'deviceKeys'] },
+    { key: 'harmony-650', name: 'Harmony 650', skins: [72, 74], lacks: ['deviceKeys'] },
     { key: 'harmony-665', name: 'Harmony 665', skins: [75], lacks: ['deviceKeys'] },
     { key: 'harmony-700', name: 'Harmony 700', skins: [66, 69], lacks: ['deviceKeys'] },
     { key: 'harmony-525', name: 'Harmony 525', skins: [22], lacks: ['activityKeys', 'deviceKeys'] },

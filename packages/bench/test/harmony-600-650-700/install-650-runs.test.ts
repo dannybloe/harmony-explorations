@@ -88,9 +88,9 @@ function beside(name: string, file: string): Uint8Array {
 }
 
 test('the Harmony 650\'s embedded configuration is the 0.4 package\'s region 3 byte for byte',
-  lab.skipUnless(INSTALL, 'h650_safemode_gspm'), () => {
+  lab.skipUnless(INSTALL, 'h650_safemode_gspm', 'h650_embedded_before_04'), () => {
 
-    const own = beside(INSTALL, 'embedded-before-04.bin');
+    const own = lab.require_('h650_embedded_before_04');
     const packaged = lab.require_('h650_safemode_gspm');
 
     assert.equal(packaged.length, 7115);
@@ -100,7 +100,7 @@ test('the Harmony 650\'s embedded configuration is the 0.4 package\'s region 3 b
   });
 
 test('the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte',
-  lab.needing(lab.skipUnless(INSTALL), FILES), () => {
+  lab.needing(lab.skipUnless(INSTALL, 'h650_install_staging'), FILES), () => {
 
     const lines = linesOf(INSTALL);
     const the04 = unpackFirmware(new Uint8Array(readFileSync(lab.firmwareFilePath(FILE_04)!))).image;
@@ -115,7 +115,7 @@ test('the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the pr
     assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: installed');
 
     // What the 650 held staged as it came: no image that verifies, so the erase lost no copy.
-    const kept = beside(INSTALL, 'staging-region-as-found.bin');
+    const kept = lab.require_('h650_install_staging');
     assert.equal(kept.length, 0x20000);
     assert.equal(checkFirmwareImage(kept).verifies, false);
 

@@ -52,7 +52,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
@@ -93,14 +92,14 @@ test('the first leg took the Harmony 700 from 2.8 to the lab\'s 2.5', lab.needin
 });
 
 test('the second leg installed the 2.8 file and read it back out of the processor byte for byte',
-  lab.needing(lab.skipUnless(TO_28), FILES), () => {
+  lab.needing(lab.skipUnless(TO_28, 'h700_install_step2_staging'), FILES), () => {
 
     const lines = linesOf(TO_28);
     const the25 = image('harmony-700-2.5-e6e95e5b');
     const the28 = image('harmony-700-2.8-ae341df2');
 
     // The way back kept before the erase is the image the first leg installed, read off the remote's staging region.
-    const kept = new Uint8Array(readFileSync(join(dirname(lab.imagePath(TO_28)!), 'step2-staging-region-as-found.bin')));
+    const kept = lab.require_('h700_install_step2_staging');
     assert.equal(kept.length, 0x20000);
     assert.ok(the25.every((byte, i) => byte === kept[i]));
 

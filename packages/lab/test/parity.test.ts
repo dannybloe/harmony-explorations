@@ -38,7 +38,7 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // that lost most of the lines would pass. This is a **pure text** check on lab.py, so it runs with
   // no lab at all; the count moves with every registration, and `make test-nolab` catches one left
   // behind.
-  assert.equal(Object.keys(pythonImages()).length, 1587, 'every fixture tests/lab.py names');
+  assert.equal(Object.keys(pythonImages()).length, 1593, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

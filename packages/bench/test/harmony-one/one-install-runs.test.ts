@@ -83,7 +83,7 @@ function the34(): Uint8Array {
 }
 
 test('the spare Harmony One\'s 3.4 went over its stored copy and was installed, read back out of the processor byte for byte',
-  lab.needing(lab.skipUnless(INSTALL), FILES), () => {
+  lab.needing(lab.skipUnless(INSTALL, 'one_spare_install_staging'), FILES), () => {
 
     const lines = linesOf(INSTALL);
     const image = the34();
@@ -100,7 +100,7 @@ test('the spare Harmony One\'s 3.4 went over its stored copy and was installed, 
     assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: installed');
 
     // The stored copy as found, read before the erase: Logitech's 3.4, so the erase lost nothing.
-    const kept = beside(INSTALL, 'staging-region-as-found.bin');
+    const kept = lab.require_('one_spare_install_staging');
     assert.equal(kept.length, 0x20000);
     assert.equal(checkFirmwareImage(kept).verifies, true);
     assert.ok(image.every((byte, i) => byte === kept[i]));

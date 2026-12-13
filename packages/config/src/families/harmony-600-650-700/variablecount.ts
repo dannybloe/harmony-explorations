@@ -100,7 +100,15 @@ export function fourSlotVariableCount(
 
   const base = (stateTable(donor)?.count ?? 0) + assistantVariables(donor, recipe);
   const numbers = deviceNumbers(recipe);
-  const requests = recipe.devices.map((one, k) => catalogueDeviceRequestOf(one, numbers[k] as number));
+  let requests: ReturnType<typeof catalogueDeviceRequestOf>[];
+  try {
+    requests = recipe.devices.map((one, k) => catalogueDeviceRequestOf(one, numbers[k] as number));
+  } catch {
+    // A device whose commands cannot be sent as stated is refused by the step that owns that judgement, in its own
+    // words, so the check lists it once; the count has nothing to say of a device the build cannot make.
+    return undefined;
+  }
+
   const later = fourSlotDelayFixingVariables(recipe.devices.length);
 
   // The bound: each device as the composer plans it, and every device asked about in Help, its power and its input.

@@ -2188,14 +2188,20 @@ IMAGES = {
     'h700_reset_journal': 'bench/documents/h700-install-run/reset-journal.txt',
     # Then the 2.8 dumped off it and a repair from safe mode through its record.
     'h700_dump_28': 'work/h700-install-run/dump-28.bin',
+    # A staging region as an install found it, firmware and so kept in the lab rather than under bench/.
+    'h700_install_step2_staging': 'work/h700-install-run/step2-staging-region-as-found.bin',
     'h700_repair_journal': 'bench/documents/h700-install-run/repair-journal.txt',
     # The bench Harmony 665 on 0.5: dump, install, repair and reset.
     'h665_dump_05': 'work/h665-install-run/dump-05.bin',
+    # A staging region as an install found it, firmware and so kept in the lab rather than under bench/.
+    'h665_install_staging': 'work/h665-install-run/staging-region-as-found.bin',
     'h665_install_journal': 'bench/documents/h665-install-run/install-journal.txt',
     'h665_repair_journal': 'bench/documents/h665-install-run/repair-journal.txt',
     'h665_reset_journal': 'bench/documents/h665-install-run/reset-journal.txt',
     # The bench Harmony 600 on 0.2, from safe mode: install, repair and reset.
     'h600_install_journal': 'bench/documents/h600-install-run/install-journal.txt',
+    # A staging region as an install found it, firmware and so kept in the lab rather than under bench/.
+    'h600_install_staging': 'work/h600-install-run/staging-region-as-found.bin',
     'h600_repair_journal': 'bench/documents/h600-install-run/repair-journal.txt',
     'h600_reset_journal': 'bench/documents/h600-install-run/reset-journal.txt',
     # The bench Harmony 650 taken from 0.2 to 0.4 in safe mode, and its configuration written after.
@@ -2203,6 +2209,9 @@ IMAGES = {
     'h650_install_configuration_journal': 'bench/documents/h650-install-run/configuration-journal.log',
     # Then the 0.4 dumped off it and the repair from its staged copy.
     'h650_dump_04': 'work/h650-install-run/dump-04.bin',
+    # A staging region as an install found it, firmware and so kept in the lab rather than under bench/.
+    'h650_install_staging': 'work/h650-install-run/staging-region-as-found.bin',
+    'h650_embedded_before_04': 'work/h650-install-run/embedded-before-04.bin',
     'h650_repair_journal': 'bench/documents/h650-install-run/repair-journal.txt',
     'h650_reset_journal': 'bench/documents/h650-install-run/reset-journal.txt',
     # A learn on the Harmony 650 on 0.4 and its saved delays read before it.
@@ -2211,6 +2220,8 @@ IMAGES = {
     'h650_settings_04_read': 'bench/documents/h650-learn-04/settings-read.txt',
     # The spare Harmony One's install over the copy it keeps, and the repair from safe mode through its record.
     'one_spare_install_journal': 'bench/documents/one-install-run/install-journal.txt',
+    # A staging region as an install found it, firmware and so kept in the lab rather than under bench/.
+    'one_spare_install_staging': 'work/one-install-run/staging-region-as-found.bin',
     'one_spare_repair_journal': 'bench/documents/one-install-run/repair-journal.txt',
     # Then a reset of the spare, its 3.4 and the empty document.
     'one_spare_reset_journal': 'bench/documents/one-install-run/reset-journal.txt',

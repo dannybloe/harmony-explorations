@@ -90,7 +90,7 @@ test('the 0.5 dumped off the Harmony 665 is the supported file\'s image byte for
 });
 
 test('the Harmony 665 installed its 0.5 from the application, read back byte for byte, and kept no staged copy before it',
-  lab.needing(lab.skipUnless('h665_install_journal'), FILES), () => {
+  lab.needing(lab.skipUnless('h665_install_journal', 'h665_install_staging'), FILES), () => {
 
     const lines = linesOf('h665_install_journal');
     const the05 = image(FILE_665);
@@ -102,14 +102,14 @@ test('the Harmony 665 installed its 0.5 from the application, read back byte for
     assert.equal(outcomeOf(lines), 'outcome: installed');
 
     // The region as found, read before the erase: nothing that verifies, as on a 665 as it comes.
-    const kept = beside('h665_install_journal', 'staging-region-as-found.bin');
+    const kept = lab.require_('h665_install_staging');
     assert.equal(kept.length, 0x20000);
     assert.equal(checkFirmwareImage(kept).verifies, false);
 
   });
 
 test('the Harmony 600 installed its 0.2 from safe mode, read back byte for byte, over a staged 0.2 that was the file\'s',
-  lab.needing(lab.skipUnless('h600_install_journal'), FILES), () => {
+  lab.needing(lab.skipUnless('h600_install_journal', 'h600_install_staging'), FILES), () => {
 
     const lines = linesOf('h600_install_journal');
     const the02 = image(FILE_600);
@@ -121,7 +121,7 @@ test('the Harmony 600 installed its 0.2 from safe mode, read back byte for byte,
     assert.ok(lines.includes(`after: the firmware read back is 0.2, ${the02.length} bytes, the image installed byte for byte`));
     assert.equal(outcomeOf(lines), 'outcome: installed');
 
-    const kept = beside('h600_install_journal', 'staging-region-as-found.bin');
+    const kept = lab.require_('h600_install_staging');
     assert.equal(kept.length, 0x20000);
     assert.equal(checkFirmwareImage(kept).verifies, true);
     assert.ok(the02.every((byte, i) => byte === kept[i]));

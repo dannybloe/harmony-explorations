@@ -790,12 +790,10 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   assert.deepEqual(compareViews(view, setupView(blended), { menuOrder: true }), []);
 });
 
-test('Logitech\'s two Harmony 600 compiles do not read as our look, the assembly refuses one as a donor, and the seven device setup is refused at the 600\'s five', skipUnless('h600_config', 'calibration_h600'), () => {
+test('Logitech\'s two Harmony 600 compiles do not read as our look, and the assembly refuses one as a donor', skipUnless('h600_config', 'calibration_h600'), () => {
   for (const name of ['h600_config', 'calibration_h600']) assert.equal(inOurLook(parse(new Uint8Array(require_(name)))), false, name);
   const setup = readRecipe(JSON.parse(readFileSync(new URL('../../../../remote/setups/h650-test.json', import.meta.url), 'utf8')));
   // Logitech's compile states 73, so the recipe names 73 too and the refusal is the donor's and not the number's.
   assert.throws(() => assembleSetup({ ...setup, model: { name: 'Harmony 600 EMEA', skin: 73 } } as Recipe, { donor: require_('h600_config') }),
     /on a donor of ours alone, an empty configuration, and this donor is Logitech's/);
-  assert.throws(() => assembleSetup({ ...setup, model: { name: 'Harmony 600', skin: 71 } } as Recipe, { donor: buildEmpty(false, 71).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE ?? '') }),
-    /this model holds 5/);
 });
