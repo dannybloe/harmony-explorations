@@ -67,7 +67,9 @@ on the remote counts devices at all, is not known.
   the remote: the same text as the 600's manual, pages 8 and 21 of Logitech's manual for the 700.
 * The **power on delay** in the configuration is in force straight after a write: raised from 60 tenths to
   90 and put back on a 700, and **both heard** on the air.
-* A delay saved on the remote wins over the configuration's at start on the Harmony 600;
+* A delay saved on the remote wins over the configuration's at every start, on a 700 on 2.8 as on the Harmony 600:
+  a power on delay lowered by 2.0 s with Help held on a configuration the SDK builds is heard 2.0 s shorter, and
+  still after the batteries are taken out and put back, [the compiler page](../../architectures/harmony-600-650-700/compiler.md#the-menu-built);
   [the architecture's memory page](../../architectures/harmony-600-650-700/memory.md) has the settings store. A
   delay saved on a 700 on 2.8 through a delay fixing menu sits in its settings store, and the settings write clears
   it, [usb.md](usb.md#what-a-700-answers). On Logitech's 700 configurations every delay variable, 10 of 10, is saved
@@ -78,7 +80,7 @@ on the remote counts devices at all, is not known.
 
 * How long the screen stays lit, "Glow Timing", per Logitech's manual; Logitech's service gives a default of 20.
   With it at 40 a 700 on 2.8 goes dark, screen and keypad together, about 40 seconds after Exit off the cable and off
-  its charger, timed by eye, [display.md](display.md).
+  its charger, timed by eye, and with it at 15 after 15 seconds, [display.md](display.md).
 * Tilt sensor: the remote "senses when you pick it up", per Logitech's manual; Logitech's service gives it on by
   default. A 700 on 2.8 with it off stays dark when picked up, and with it on lights when picked up, every time,
   [hardware.md](hardware.md#a-sensor-for-being-picked-up).

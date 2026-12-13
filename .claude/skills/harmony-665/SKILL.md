@@ -114,8 +114,7 @@ holds a pressed key is not established, since a remote on the cable runs no keyp
 saved delay per device key, as an application reads it, `readSavedSettings`;
 `write-settings.ts --unit h665 --table 'power on' --key <key>` clears a slot and `clear-saved-delays.ts --unit h665`, or
 `--adopted h665` through the adoption record, every slot, each read only without `--commit`; `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`.
-The rail names the 665's build 0.5, and the clear has not been sent to this unit; it ran on the 600 and the 700, the
-`harmony-600` and `harmony-700` skills.
+The rail names the 665's build 0.5, and the clear has been sent to this unit, each slot reading back empty.
 
 A bench test is a file in `packages/bench/irtests/` run on the infrared monitor, as the `harmony-650` skill's section 3
 gives it, named `665-`. **Take the order of an expectation from the remote, not from another model's prediction**: on

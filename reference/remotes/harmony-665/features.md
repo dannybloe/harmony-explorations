@@ -33,7 +33,22 @@ microsecond.
 A learned code with a held part, held down, sends its frames and then its last frame over and over at the original
 remote's rhythm, [what a learned key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held).
 
+## Help, favourites and settings
+
+On a 665 on 0.5, with a configuration the SDK builds:
+
+* **Help** in an activity resends the activity's power and input codes and asks about its devices, a second No sending
+  the device's power code; with nothing running it sends each switched device's power off. All Off after three
+  counted answers offers "Fix it now". **Help held** opens the delay fixing menu: the Plasma's power on delay lowered
+  from 5.0 s to 3.0 s brings its next code from 6.2 s after its power on to 4.2 s, still after the batteries are
+  taken out, and "Set to default" brings 6.2 s back and leaves the delay saved at the document's value,
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#help-held-the-delay-fixing-menu).
+* **Favourite channels** taken over from a Harmony 650 compile show as a page of their own whose entries send each
+  channel's digits.
+* **Settings**: the screen stated to stay lit 15 seconds goes dark after 15; with the tilt sensor off the remote
+  stays dark when picked up; with the Remote Assistant on, its screens follow All Off and a start until it is turned
+  off.
+
 ## Not known
 
 * The device limit the remote enforces, if any.
-* Favourites, help and the remote's own settings on this model.

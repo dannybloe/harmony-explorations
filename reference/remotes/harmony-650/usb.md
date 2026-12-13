@@ -46,8 +46,8 @@ A 650 answers each of these:
 
 The settings read and write, `0x13 0xB2` and `0x14 0xB3`, follow a code path that is byte identical to
 the 600's 0.2, and on the 0.4 package the same path with its data moved, the executor at `0x0CDC0` calling
-the store's write at `0x102B6`, and the store's tables eight slots each. Neither is tried on a 650, and
-the reply shape is known from the 600. The staging write and the firmware reinstall work on a 650 from safe
+the store's write at `0x102B6`, and the store's tables eight slots each. On a 650 on 0.4 both are answered as a
+600 answers them, and the write clears a saved delay. The staging write and the firmware reinstall work on a 650 from safe
 mode, [firmware.md](firmware.md). The SDK admits a data memory write, `WRITE_MISC` selector `0x07`, below `0xF40` on this
 architecture, for setting the clock, not yet sent to a remote, [the architecture's write standing](../../architectures/harmony-600-650-700/usb.md#write-standing).
 

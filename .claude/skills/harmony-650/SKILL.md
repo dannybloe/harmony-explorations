@@ -93,8 +93,8 @@ saved delay per device key, through `readSavedSettings`, the read an application
 `write-settings.ts --unit h650 --table 'power on' --key <key>` clears a slot, read only without `--commit`; every slot
 at once is `clear-saved-delays.ts --unit h650`, or `--adopted h650` through the adoption record as an application
 clears them. `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The rail, `assertSettingsWriteAllowed`, names the
-650's build 0.4 since its settings path was read; the clear itself has been sent to the 600 on 0.2 and the 700 on 2.8,
-the `harmony-600` and `harmony-700` skills.
+650's build 0.4 since its settings path was read; the clear has been sent to this unit on 0.4, as to the 600, 665 and
+700.
 
 **When a write stops part way, rerun it with exactly the same arguments.** The rerun recognises the half
 written blocks and writes the file the stopped run saved. Do not unplug the remote or take its

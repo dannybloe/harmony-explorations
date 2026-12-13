@@ -52,7 +52,7 @@ band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-
 ## A sensor for being picked up
 
 **A 650 wakes when it is picked up.** With MyHarmony's tilt sensor setting on, tilting the remote while
-its screen is dark lights the screen, as a key press does. Logitech's service lists `TiltSensor`
+its screen is dark lights the screen, as a key press does; with it off, a 650 on 0.4 picked up and tilted stays dark. Logitech's service lists `TiltSensor`
 for the 650, as MyHarmony does for the 600 and 700, though **the 650's manual says
 nothing about it**. What part senses it is not known.
 

@@ -722,8 +722,16 @@ devices off. With a pause of 5.0 seconds as the sequence's first step, both inpu
 command, 3141 ms of silence between the two commands. What times an input's code is not read. Each step's command goes
 out once, the pauses kept and the end's command first, and so do a pause and a command as a start's steps of their own,
 the command the start's last, and a command as an end's. On a Harmony 600 on 0.2 a start's step and an end's step each
-send their commands too, the end's before the power offs; a step's pause there comes out longer than the 2.0 s it
-states, 4.5 s, with another device's code inside it.
+send their commands too, the end's before the power offs.
+
+**Each device keeps its own order, while how the devices interleave differs.** In the same starts of one bench
+document, on a Harmony 600 on 0.2, a 650 on 0.4, a 665 on 0.5 and a 700 on 2.8, every device's codes went out in the
+order stated for it, while the devices interleaved differently: TV kijken's steps for the KPN box, its 7 and the
+channel 12, fell between the LG TV's menu codes on the 600, in both runs of that start, and after the LG TV's OK on the
+other three; in Plasma kijken started from Film kijken, the Plasma's second AV fell inside the step's sequence on the
+600, its 2.0 s pause coming out at 4.4 s, and before it on the other three, the pause at 2.3 s. What decides the
+interleaving is not read, so a bench test checks such a step's order per device, `order: "per device"` in
+`packages/bench/src/irsession.ts`.
 
 **Beyond what Logitech's software offers**: their screen gives the end commands
 only, and no step running a sequence. A pause after the end's command is a wait per device inside the leave list's
@@ -1316,12 +1324,17 @@ slot erase are not read.
 
 **"Set to default" does not clear a saved delay**: it saves the configuration's two defaults under the device's
 key, as Done saves a value, so the slot stays taken and the saved default goes on winning at every start, over the
-delays a later configuration states as well. Nothing a person presses on the remote frees a slot.
+delays a later configuration states as well. Seen on a Harmony 600 on 0.2, a 650 on 0.4, a 665 on 0.5 and a 700 on
+2.8: after Set to default for the Plasma, device 2, the store held its power on delay at 50 tenths and its delay
+between devices at 20, the document's own values, and the KPN box, device 4, whose delay screen "Fix it now" had
+opened and Back had left, its delay between devices at 5, its document's value; whether that slot was saved in the
+same sitting is not known, since the store was not filed before it. Nothing a person presses on the remote frees a
+slot.
 What empties one, per build:
 
 | route | 0.2, the Harmony 600 and 650 | 0.4, 0.5 and 2.8, the Harmony 650, 665 and 700 |
 |---|---|---|
-| a host over USB, four settings written `0xFF`, the slot's key and value, as the firmware's own erase writes them | read, and a host may send it behind its own rail, into the first five slots of each table, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) | read on 0.4, 0.5 and 2.8 as well, the same path as 0.2's with its data moved, and a host may send it into all eight slots of each table; it clears a saved delay on a Harmony 700 on 2.8, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) |
+| a host over USB, four settings written `0xFF`, the slot's key and value, as the firmware's own erase writes them | read, and a host may send it behind its own rail, into the first five slots of each table; it clears a saved delay on a Harmony 600, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) | read on 0.4, 0.5 and 2.8 as well, the same path as 0.2's with its data moved, and a host may send it into all eight slots of each table; it clears a saved delay on a Harmony 650 on 0.4, a 665 on 0.5 and a 700 on 2.8, each slot reading back empty on the store's bytes and through the remote's own lookup, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) |
 | a configuration whose restore reads the key no longer, swept at its first start | read, `07 FFF2` | not read |
 | a configuration with no restore, the empty one | never: nothing erases a slot but the sweep | not read |
 
@@ -1383,8 +1396,10 @@ saved on the remote as 6.0 s where the document gives 10.0 s, which the remote k
 second are the 4.0 s the gap and the saved value both moved by. **On a Harmony 600 on 0.2** a power on delay lowered
 from 5.0 s to 3.0 s with Help held brings a device's input from 6.64 s after its power on to 5.44 s, the same after the
 batteries are taken out and put back, and 6.65 s again after "Set to default", which saves the two defaults; no key of
-the menu sends anything. On a Harmony 700 on 2.8 a power on delay saved through the menu sits in its settings store.
-On a 665 the menu is not known to have run.
+the menu sends anything. In another bench document the same two steps on the Plasma's power on delay bring its next
+code from 6.2 s after its power on to 4.2 s on a Harmony 650 on 0.4, a 665 on 0.5 and a 700 on 2.8, the same after the
+batteries are taken out and put back, and 6.2 s again after "Set to default"; on a 600 on 0.2, the Denon's Info going
+out between, from 8.45 s to 6.05 s and back to 8.38 s.
 
 **Opened from All Off too**: a configuration the SDK builds opens a device's delay screen of this menu from All Off's "Fix
 it now", where Logitech's compiles open a guided fixing of their own that saves the same delay, [All Off's offer,

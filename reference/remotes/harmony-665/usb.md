@@ -38,8 +38,8 @@ A 665 on 0.5 answers each of these:
   [firmware.md](firmware.md#what-a-configuration-write-needs-from-05).
 * **The staging write, the update status byte and the restart** that install firmware from its application, and the
   reinstall from safe mode, [firmware.md](firmware.md).
-* **The settings read**, `0x13 0xB2`. The settings write is read in 0.5, [firmware.md](firmware.md#how-05-relates-to-the-other-builds),
-  and is not tried on a 665.
+* **The settings read and write**, `0x13 0xB2` and `0x14 0xB3`, read in 0.5, [firmware.md](firmware.md#how-05-relates-to-the-other-builds);
+  the write clears a saved delay on a 665, each slot reading back empty.
 * **The battery voltage**, `READ_MISC` selector `0x0C` detail 1, in millivolts,
   [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#commands).
 * **A learn session**, below.
@@ -60,4 +60,3 @@ template to skins 66, 69 and 71 to 75. The two entry points, on this model, star
 ## Not known
 
 * The product string in safe mode.
-* The settings write on a 665.

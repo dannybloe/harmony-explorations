@@ -77,7 +77,7 @@ and the `writing-a-config` skill; this is the procedure on top of those, the sam
    Every saved slot at once is `clear-saved-delays.ts --unit h600`, or `--adopted h600` through the adoption record,
    the route an application takes, `clearSavedDelays`; the same flags.
 
-   This has been sent to the 600 on its build 0.2 and to the 700 on 2.8; the same script takes the 650, 665 and 700 and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
+   This has been sent to the 600 on its build 0.2, the 650 on 0.4, the 665 on 0.5 and the 700 on 2.8, and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
    is `reference/architectures/harmony-600-650-700/memory.md`.
 
 **Through an adoption record, the route an application takes.** No region read is registered

@@ -33,7 +33,7 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 | how Logitech's pictures are drawn | all grey, within one step on every pixel, using the full depth of shades: evidence of what their artists drew for, not of the panel |
 | what the firmware sends | every pixel unchanged, two bytes in stored order, through one row writer, `0x130B6`, with no arithmetic between; the panel set up selects sixteen bits per pixel, `3A 05`, at every start, so what a colour looks like is decided in the display module. The same code as the Harmony 650's 0.2 |
 | the panel's first identity byte, data memory `0x384` | 0, as on the Harmony 650, so the set up takes the variant for anything but 1; whether 0 is an identity or a byte left unwritten the firmware does not say |
-| how long it stays lit | "Glow Timing", set in Logitech's software, by the manual. On Logitech's 600 compiles the screen light timer carries the glow time, as on the Harmony 650, where it is the configuration's timer 1. On a 600 on 0.2 the screen of an SDK built configuration went dark after 20 seconds |
+| how long it stays lit | "Glow Timing", set in Logitech's software, by the manual. On Logitech's 600 compiles the screen light timer carries the glow time, as on the Harmony 650, where it is the configuration's timer 1. On a 600 on 0.2 the screen of an SDK built configuration went dark after 20 seconds with 20 stated, and after 14 seconds, in a quick fade, with 15; with 40 stated it went dark after about 20 seconds, which neither the build, holding the 40 where Logitech's compiles put the screen time, nor the 0.2 firmware, where no cap was found, explains |
 
 ## What the screen shows
 

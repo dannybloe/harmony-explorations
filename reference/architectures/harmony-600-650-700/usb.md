@@ -108,7 +108,6 @@ and a write with no restart sent leave it on the bus.
 * `bcdDevice` as the bus reports it on the 650.
 * Learning a code on a remote on the Harmony 700's 2.5, the one build the rail names that no learn has run on,
   [below](#learning-a-code).
-* The settings write on a 650 or a 665: read in their builds' firmware and not sent to either.
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent.
 * `WRITE_MISC` selector `0x0A` sent on its own. A Harmony 650's screen changes to the sync screen while Logitech's
@@ -151,14 +150,14 @@ hold the saved delays is the firmware build's**, [the settings store](memory.md#
 reads the two tables in the shape of the build the remote's version block states, six slots a table on the
 0.2 builds and eight on 0.4, 0.5 and 2.8, and the SDK refuses a build whose tables are not read, the Harmony 700's
 2.5 among them. **A settings
-write answers `0xF0 0x11 0xB3 0x01 0x01 0x01 0x00` on success**, as a Harmony 600 answers it; a failure answers 4
+write answers `0xF0 0x11 0xB3 0x01 0x01 0x01 0x00` on success**, as a Harmony 600, 650, 665 and 700 answer it; a failure answers 4
 in the fourth byte and the append's code in the seventh, 5 for a
 setting of `0xFF` or more, 6 for no active block, 7 for a read back mismatch, and 4 for a full store only
 after the firmware has copied it, then erased and formatted both blocks, and still found no room. A write
 carrying the value the setting holds writes nothing and answers success, and so does a write onto the
 block's last record, which the firmware follows with a copy and an erase. **A write clears a saved delay**: on a
-Harmony 600 on 0.2 two saved delays are cleared this way, and on a Harmony 700 on 2.8 one, a power on delay saved
-through its delay fixing menu, by four records of `0xFF` appended for its slot, after which the remote's own lookup
+Harmony 600 on 0.2, a 650 on 0.4, a 665 on 0.5 and a 700 on 2.8 a saved delay is cleared this way, each a delay saved
+through the delay fixing menu, by four records of `0xFF` appended for its slot, after which the remote's own lookup
 answers `0xFF` for the four settings and the store reads back as predicted on every byte.
 The SDK sends it only through `HarmonyRemote.writeSettings`, behind `HARMONY_ENABLE_WRITES=1` and
 `HARMONY_SETTINGS_WRITE=1`, and **only into the delay slots the rail names for the remote's build**: the first five
