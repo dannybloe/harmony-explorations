@@ -1,0 +1,245 @@
+{
+  "name": "Harmony 600, every key and page of the KPN box in device mode",
+  "description": "On the bench Harmony 600, after the second sitting's tests, nothing written in between: it holds the lab's work/h6-bench-built/h600-bench.json, synced through its adoption record; every key below is read off the preview build beside it, h600-bench.preview.bin, and its sheet of screens. S2: one device walked through every page and every button in device mode. The device is the KPN box, the one device with two pages of its own and a command on most keys. The device list's first page has the KPN bottom right. Its screen's first page holds Power Toggle top left, Teletext top right, Advance bottom left and DVR bottom right, each sending the KPN's command of that name; the right arrow turns to its second page, Replay top left. Of the keys: Menu, Exit and Guide send the KPN's own; Info was taken away from the KPN in the first sitting and sends nothing; the two unprinted arrows in the middle of Menu, Info, Exit and Guide, scans 26 and 27, are bound to nothing in the KPN's map; the four colour keys send the KPN's colours; Volume Up and Volume Down were set to nothing; Channel Up sends the KPN's taught Channel Up, the capture of its Mute, code 34 of h650_devicelist_region, and Channel Down its own; the direction pad and OK send the KPN's DirectionUp, DirectionDown, DirectionLeft, DirectionRight and Select; Mute sends the KPN's Mute, the same code the capture holds and so named as code 34, and the unprinted key right of it, PrevChannel, the KPN's ChannelPrev; Rewind, Fast Forward, Record, Play, Pause and Stop send the KPN's own; the keys printed Replay and Skip, below Rewind and Fast Forward, are bound to nothing in the KPN's map; the digits send the KPN's digits; clear and E, left and right of 0, are bound to nothing. Only the keys All Off, the activity keys, More Activities, Help and those beside the screen are the remote's own and are not walked here. Type a problem where a key sends what is not listed.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "More Activities, Apparaten on the screen, KPN on the screen; nothing should be heard"
+    },
+    {
+      "instruction": "Power Toggle on the screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        }
+      ]
+    },
+    {
+      "instruction": "Teletext on the screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Teletext"
+        }
+      ]
+    },
+    {
+      "instruction": "Advance on the screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Advance"
+        }
+      ]
+    },
+    {
+      "instruction": "DVR on the screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "DVR"
+        }
+      ]
+    },
+    {
+      "instruction": "Right arrow, Replay on the screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Replay"
+        }
+      ]
+    },
+    {
+      "instruction": "Menu, Info, Exit, Guide",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Menu"
+        },
+        {
+          "device": "KPN",
+          "command": "Exit"
+        },
+        {
+          "device": "KPN",
+          "command": "Guide"
+        }
+      ]
+    },
+    {
+      "instruction": "The up arrow in the middle of Menu, Info, Exit and Guide, the down arrow there; nothing should be heard"
+    },
+    {
+      "instruction": "Red, Green, Yellow, Blue",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Red"
+        },
+        {
+          "device": "KPN",
+          "command": "Green"
+        },
+        {
+          "device": "KPN",
+          "command": "Yellow"
+        },
+        {
+          "device": "KPN",
+          "command": "Blue"
+        }
+      ]
+    },
+    {
+      "instruction": "Volume Up, Volume Down; nothing should be heard"
+    },
+    {
+      "instruction": "Channel Up, Channel Down",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 34,
+          "config": "h650_devicelist_region"
+        },
+        {
+          "device": "KPN",
+          "command": "ChannelDown"
+        }
+      ]
+    },
+    {
+      "instruction": "Up, Down, Left, Right, OK",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "DirectionUp"
+        },
+        {
+          "device": "KPN",
+          "command": "DirectionDown"
+        },
+        {
+          "device": "KPN",
+          "command": "DirectionLeft"
+        },
+        {
+          "device": "KPN",
+          "command": "DirectionRight"
+        },
+        {
+          "device": "KPN",
+          "command": "Select"
+        }
+      ]
+    },
+    {
+      "instruction": "Mute, the key right of it",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 34,
+          "config": "h650_devicelist_region"
+        },
+        {
+          "device": "KPN",
+          "command": "ChannelPrev"
+        }
+      ]
+    },
+    {
+      "instruction": "Rewind, Fast Forward",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Rewind"
+        },
+        {
+          "device": "KPN",
+          "command": "FastForward"
+        }
+      ]
+    },
+    {
+      "instruction": "Replay key, Skip key; nothing should be heard"
+    },
+    {
+      "instruction": "Record, Play, Pause, Stop",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "Record"
+        },
+        {
+          "device": "KPN",
+          "command": "Play"
+        },
+        {
+          "device": "KPN",
+          "command": "Pause"
+        },
+        {
+          "device": "KPN",
+          "command": "Stop"
+        }
+      ]
+    },
+    {
+      "instruction": "1, 2, 3, 4, 5, 6, 7, 8, 9, 0",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "1"
+        },
+        {
+          "device": "KPN",
+          "command": "2"
+        },
+        {
+          "device": "KPN",
+          "command": "3"
+        },
+        {
+          "device": "KPN",
+          "command": "4"
+        },
+        {
+          "device": "KPN",
+          "command": "5"
+        },
+        {
+          "device": "KPN",
+          "command": "6"
+        },
+        {
+          "device": "KPN",
+          "command": "7"
+        },
+        {
+          "device": "KPN",
+          "command": "8"
+        },
+        {
+          "device": "KPN",
+          "command": "9"
+        },
+        {
+          "device": "KPN",
+          "command": "0"
+        }
+      ]
+    },
+    {
+      "instruction": "clear, E; nothing should be heard"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

@@ -140,6 +140,14 @@ export const BENCH_CONFIGS: readonly string[] = [
   // of three codes the 650 learned off original remotes: its codes are captures word for word under a device no other
   // file on this list holds, so they are named from this file by device and code number.
   'bench/documents/learned-650/h650-learned-device.preview.bin',
+  // The bench Harmony 600's, 665's and 700's own setups as Logitech's software compiled them, each taken over into a
+  // document with every code the remote stored kept, which each unit is given through its adoption record for its
+  // bench test of the takeover: by path, the preview build beside the document, which holds the same codes as the file
+  // a sync builds there and exists before the sync does. The 665's devices are none of the bench's, and the 600's and
+  // 700's stored codes carry no command names, so their codes are named from these files by device and code number.
+  'work/h6-bench-built/h600-takeover.preview.bin',
+  'work/h6-bench-built/h665-takeover.preview.bin',
+  'work/h6-bench-built/h700-takeover.preview.bin',
 ];
 
 /**

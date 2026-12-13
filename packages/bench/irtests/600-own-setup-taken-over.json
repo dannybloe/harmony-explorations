@@ -1,0 +1,154 @@
+{
+  "name": "Harmony 600, its own setup taken over",
+  "summary": "The remote's own Logitech setup taken over, written and pressed through.",
+  "description": "On the bench Harmony 600, firmware 0.2. A24: the remote's own setup made with Logitech's software, taken over, written and checked to do what it did. Before the test, on the cable, the takeover document is synced through the unit's adoption record: node packages/remote/bin/write-config.ts --document ../lab/work/h6-bench-built/h600-takeover.json --adopted h600 --fast, a dry run, then the same with HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 and --commit. The document is Logitech's compile lab h600_config, the setup it held when it reached the bench, as Logitech's service compiled it (TV, KPN, GChromecast and PS; PS3, TV kijken and Chromecast), taken over as an application takes one over, every device kept on the codes the remote stored, made by the lab's work/h6-bench-built/make-takeover.ts; GChromecast stores no code, so the takeover leaves it out and Chromecast keeps the TV alone; nothing it sent is lost. Watch TV starts TV kijken and Watch a Movie Chromecast, the keys the compile put them on; PS3 is on no key, first on the activity menu's first page. TV kijken's device list has KPN top left, TV top right and PS bottom left. Every step was walked press by press on Logitech's compile and on a build of the document with the takeover's own reading of a file, packages/bench/test/takeover/takeovermodel.ts: Every step sends what Logitech's compile sends for the same presses, code for code and in the same order. The expectations are the codes a run can be held to, named as the monitor names them from the preview build beside the document, lab work/h6-bench-built/h600-takeover.preview.bin, which BENCH_CONFIGS lists; a code it names by number is the stored code with that number. Power codes a run cannot judge are left out, as the walk leaves them out. After the test the unit is given its bench document of the second sitting, h600-bench.json, and the sitting goes on.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 48,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "code": 81,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "KPN",
+          "code": 13,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Volume Up, Channel Up, Info",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "KPN",
+          "code": 47,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "KPN",
+          "code": 24,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Devices on the screen, TV on the screen, Volume Up, Menu",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "TV",
+          "command": "Menu"
+        }
+      ]
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "InputHdmi1"
+        }
+      ]
+    },
+    {
+      "instruction": "Play, Volume Up, All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "TV",
+          "code": 23,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "TV",
+          "code": 82,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "More Activities, PS3 on the screen, wait until the remote is done",
+      "expect": [
+        {
+          "device": "PS",
+          "code": 51,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "code": 81,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi3"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Play, Direction Up, OK, Volume Up, All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "PS",
+          "code": 27,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "PS",
+          "code": 12,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "PS",
+          "code": 50,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "TV",
+          "code": 82,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        },
+        {
+          "device": "PS",
+          "code": 52,
+          "config": "work/h6-bench-built/h600-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    }
+  ]
+}

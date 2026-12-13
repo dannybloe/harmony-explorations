@@ -1,0 +1,213 @@
+{
+  "name": "Harmony 665, its own setup taken over",
+  "summary": "The remote's own Logitech setup taken over, written and pressed through.",
+  "description": "On the bench Harmony 665, firmware 0.5. A24: the remote's own setup made with Logitech's software, taken over, written and checked to do what it did. Before the test, on the cable, the takeover document is synced through the unit's adoption record: node packages/remote/bin/write-config.ts --document ../lab/work/h6-bench-built/h665-takeover.json --adopted h665 --fast, a dry run, then the same with HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 and --commit. The document is Logitech's compile lab h665_asfound_config, the setup it held when it reached the bench, as Logitech's service compiled it, ten devices and four activities with Dutch names, taken over as an application takes one over, every device kept on the codes the remote stored, made by the lab's work/h6-bench-built/make-takeover.ts; four devices store no code, two of them unnamed and the two Nintendo consoles, so the takeover leaves them out; nothing they sent is lost. Device names stand as the compile cut them, so the device list shows Tv Sa.., Sony P.., AV-ont.. and Muziek.. on its first page. Watch TV starts TV kijken, Watch a Movie Switch and Listen to Music Netflix / YouTube, the keys the compile put them on; Xbox One X is on no key, first on the activity menu's first page. The idle device list's first page has Tv Sa.. top left, Sony P.. top right, AV-ont.. bottom left and Muziek.. bottom right. TV kijken and Netflix / YouTube put the Samsung on its input twice, as the compile does. Every step was walked press by press on Logitech's compile and on a build of the document with the takeover's own reading of a file, packages/bench/test/takeover/takeovermodel.ts: Every step sends what Logitech's compile sends for the same presses, code for code and in the same order. The expectations are the codes a run can be held to, named as the monitor names them from the preview build beside the document, lab work/h6-bench-built/h665-takeover.preview.bin, which BENCH_CONFIGS lists; a code it names by number is the stored code with that number. Power codes a run cannot judge are left out, as the walk leaves them out. After the test the unit is given its bench document of the second sitting, h665-bench.json, and the sitting goes on.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "code": 86,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "DVR_Arris",
+          "code": 52,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 12,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 12,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Volume Up, Channel Up, Guide",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "DVR_Arris",
+          "code": 12,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "DVR_Arris",
+          "code": 50,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "code": 33,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 33,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Volume Up, Mute, All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Tv_Samsung",
+          "command": "Mute"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 87,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Listen to Music, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "code": 86,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 29,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 29,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 47,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Play, Direction Up, OK, All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "command": "Pause01"
+        },
+        {
+          "device": "Tv_Samsung",
+          "command": "DirectionUp"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 27,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 87,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "More Activities, Xbox One X on the screen, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "code": 86,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "speelcomputer_Microsoft",
+          "code": 66,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 53,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "Tv_Samsung",
+          "code": 53,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Play, Volume Up, Menu",
+      "expect": [
+        {
+          "device": "speelcomputer_Microsoft",
+          "command": "Play"
+        },
+        {
+          "device": "Tv_Samsung",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "speelcomputer_Microsoft",
+          "command": "Menu"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "More Activities, Devices on the screen, AV-ont.. on the screen, Volume Up, Info",
+      "expect": [
+        {
+          "device": "AV-ontvanger_Yamaha",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "AV-ontvanger_Yamaha",
+          "command": "Info"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Tv_Samsung",
+          "code": 87,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        },
+        {
+          "device": "speelcomputer_Microsoft",
+          "code": 67,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
+        }
+      ],
+      "order": "per device"
+    }
+  ]
+}

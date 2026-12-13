@@ -1,0 +1,172 @@
+{
+  "name": "Harmony 600, 650, 665 and 700, the second sitting looked at",
+  "summary": "Icons, Dutch words, the background and page colours, an activity opening on its devices, the device list in full, and the screens beside the computer's drawing.",
+  "description": "On the bench Harmony 600, 650, 665 and 700 in turn, after the second sitting's heard test, nothing written in between. Before the first test of the sitting each remote is synced through its adoption record with --fast from its own document in the lab's work/h6-bench-built/ (h600-bench.json, h650-bench.json, h665-bench.json, h700-bench.json), which make.py there writes; every screen and key below is read off the preview build beside it, <model>-bench.preview.bin, and its sheet of screens, render-2/<model>-bench.preview-sheet.png. The documents are in Dutch and the Remote Assistant is off, so no start asks anything. The activity menu, \"Activiteiten 1/3\" with \"Apparaten\" at the bottom, shows each activity with its icon left of its name (S43): TV kijken a television, Film kijken a film clapper, Muziek a note (not on the Harmony 600), Kodi kijken the Kodi mark, Plasma kijken a flat screen, Tijden a clock. Its pages hold TV kijken and Film kijken, then Muziek and Kodi kijken, then Plasma kijken and Tijden; on the Harmony 600 TV kijken and Film kijken, Kodi kijken and Plasma kijken, then Tijden. The remote's own words are Dutch (S66): \"TV kijken wordt gestart\" with \"Houd de afstandsbediening op uw systeem gericht\" while TV kijken starts, \"Apparaten\" and \"Vorige\" at the bottom of the screens, \"Activiteit\" on an activity's device list. The start screen shows the activity's name and a picture of a remote, not the activity's icon, which no build draws there yet (S79 stays open for the icon). The screens behind the labels are the background chosen, a neutral mid grey, #616161, where the start and off screens stay near black (S65); on the Harmony 600 a grey of the panel's own, whose shade for a colour is not measured. TV kijken's screen holds Teletekst, DVR and Extra; Extra opens a page in orange holding Mode Movie, \"< TV kijken\" at the bottom (S61). TV kijken's device list starts with its own devices in the order the document gives them, Denon top left, KPN top right, LG TV bottom left, then Plasma bottom right (S45). The Denon's page holds Mute, Inputs and Sound; Inputs opens a page in blue, and Sound, which states no colour, a dark grey, 393839 in the drawing (S61). On the Harmony 600 the orange and the blue are shades of grey of the panel's own, each unlike the device page's, whose mapping is not measured. Tijden opens on its device list rather than its screen (S42): \"Apparaten 1/3\", Denon top left, LG TV top right, Plasma bottom left, KPN bottom right, \"Activiteit\" at the bottom, which opens Tijden's screen, Mode Music top left. The device list holds all twelve devices on the Harmony 600 and all eleven on the others, each on its own corner and each name whole (S89): LG TV, Plasma, Denon, KPN; Kodi, Old TV, Old 2, Old 3; Old 4 to Old 7 on the 600; LG TV, Plasma, Denon, KPN; Kodi, Switch, Sony HT, Old TV; Old 2, Old 3, Old 4 on the 650, 665 and 700. Help held opens \"Vertragingen\", \"Wijzigen hoe lang de afstandsbediening op een apparaat wacht?\", Nee, Ja and Afsluiten (S66). The computer's drawing of every screen is the lab's work/h6-bench-built/render-2/<model>-bench.preview-sheet.png; each screen this test opened matches it, label for label and place for place (A25). On the Harmony 600 the sheet draws colours the panel shows as greys, so its A25 holds for the words and places only until the drawing shows the 600's greys. Type a problem where one differs.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "More Activities, look at its three pages with the right arrow"
+    },
+    {
+      "instruction": "Listen to Music, look at the start screen, then TV kijken's screen",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 84,
+          "config": "h600_setup6_on"
+        },
+        {
+          "device": "Denon",
+          "command": "Info"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "InputNext"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "DirectionUp"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "DirectionDown"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "OK"
+        },
+        {
+          "device": "KPN",
+          "command": "7"
+        },
+        {
+          "device": "KPN",
+          "command": "1"
+        },
+        {
+          "device": "KPN",
+          "command": "2"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Extra on the screen, look at its colour"
+    },
+    {
+      "instruction": "< TV kijken on the screen, Apparaten on the screen, look at the first page"
+    },
+    {
+      "instruction": "Denon on the screen, Inputs on the screen, look at its colour"
+    },
+    {
+      "instruction": "< Denon on the screen, Sound on the screen, look at its colour"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "3"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "More Activities, right arrow until Tijden shows, Tijden on the screen, wait until the remote is done; look at the first screen after the start",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 84,
+          "config": "h600_setup6_on"
+        },
+        {
+          "device": "Denon",
+          "command": "Info"
+        },
+        {
+          "device": "Denon",
+          "command": "Mute"
+        },
+        {
+          "device": "Denon",
+          "command": "ModeMovie"
+        },
+        {
+          "device": "Denon",
+          "command": "ModeMusic"
+        }
+      ]
+    },
+    {
+      "instruction": "Activiteit on the screen, look"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "ModeMusic"
+        },
+        {
+          "device": "Denon",
+          "command": "ModeMovie"
+        },
+        {
+          "device": "Denon",
+          "code": 81,
+          "config": "h600_setup6_on"
+        }
+      ]
+    },
+    {
+      "instruction": "More Activities, Apparaten on the screen, look at its three pages with the right arrow"
+    },
+    {
+      "instruction": "Help, held until the screen changes, look, then Afsluiten on the screen"
+    },
+    {
+      "instruction": "Compare the screens of this test with the sheet on the computer"
+    }
+  ]
+}
