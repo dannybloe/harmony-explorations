@@ -195,25 +195,14 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
-      "what": "Firmware 0.5. A Channel Up the 665 learned off the KPN box's own remote was put into the KPN box from the database and written; in device mode its three presses came out within 158, 19 and 18 microseconds of the original remote's first frame, and the box went up a channel. On the Harmony 600, a device made only of three codes the 600 learned, Old TV, sent each learned code from its keys and its screen.",
-      "differs": "On the 665 the taught code replaced one command of a database device; no device made only of taught commands was ever written to a 665. The device of taught codes alone was seen on the Harmony 600 only."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 17 to 20: Firmware 0.5. Old TV, three codes taught off original remotes: its screen's Power Toggle sent the capture of the KPN's Mute, its Volume Up the Denon's Mute, its Mute the LG TV's Mute, its frames named against the built file since that run was recorded without the infrared catalogue."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-700.md, \"A learned code sent by the 700\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
-      "what": "Firmware 2.8. The KPN box's Channel Up, taught to the 700 off the box's own remote, was put into the KPN device and written; in device mode three presses were heard with the original remote's shape and the box went up a channel.",
-      "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was ever written to the 700."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 17 to 20: Firmware 2.8. Old TV, three codes taught off original remotes: in its device mode the capture of the KPN's Mute went out as its Power Toggle, its Volume Up sent the Denon's Mute and its Mute the LG TV's Mute.",
+     "doubt": "The Power Toggle was sent by the remote's power key, pressed by mistake, not by the screen entry the step named, so no screen entry of Old TV was pressed on the 700."
     },
     "harmony-touch": {
      "can": true,
@@ -230,7 +219,7 @@
    "old": [
     "R11"
    ],
-   "notes": "Built for every model (learnedDevice); run on the 600 and 650 only, evidence file."
+   "notes": "Built for every model (learnedDevice); run on the Harmony 600, 650, 665 and 700."
   },
   {
    "id": "a-taught-command-works-on-a-button",
@@ -311,22 +300,18 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
-      "what": "Firmware 0.5. The 665's taught Channel Up was heard from the Channel Up key in the KPN box's device mode and obeyed by the box. On the Harmony 600, Old TV's screen entry Power Toggle sent the KPN box's Mute as the 600 had learned it.",
-      "differs": "On the 665 the taught command was only ever pressed on a physical key; a taught command on a screen entry was seen on the Harmony 600 only, not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 18: Firmware 0.5. Old TV's screen entry Power Toggle, a taught code, sent the capture of the KPN's Mute, its frames named against the built file since that run was recorded without the infrared catalogue."
     },
     "harmony-700": {
      "can": true,
      "shown": false,
      "state": "built",
      "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"learned\", \"taught\", \"capture\" together with a screen entry, and the learned Channel Up documents, which put it on a button only in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+      "answer": "another form",
+      "record": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 18",
+      "what": "Firmware 2.8. Old TV's taught Power Toggle was heard as the capture of the KPN's Mute.",
+      "differs": "It was sent by the remote's power key, pressed by mistake, not by its screen entry."
      }
     },
     "harmony-touch": {
@@ -470,23 +455,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 4: Firmware 0.2. The KPN's Info taken away; in its device mode Info sent nothing. Whether it is gone from the KPN's pages was not looked at."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T133843Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 4: Firmware 0.4. The KPN's Info taken away; in its device mode Info sent nothing. Whether it is gone from the KPN's pages was not looked at."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 4: Firmware 0.5. The KPN's Info taken away; in its device mode Info sent nothing. Whether it is gone from the KPN's pages was not looked at."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 4: Firmware 2.8. The KPN's Info taken away; in its device mode Info sent nothing. Whether it is gone from the KPN's pages was not looked at."
     },
     "harmony-touch": {
      "can": true,
@@ -640,39 +625,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "\"none\" as a power type, never switched, no power, needs no switching: every 600 document sets each device to separate on and off commands or one power button, none to no switching. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.2. The Kodi set to need no switching; Film kijken, Plasma kijken and Kodi kijken were started and ended and no power code of the Kodi was heard, where its Stop and Menu as start steps were."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Every document written to the 650 (lab work folders ending in 650, chapter7-bench, remote-assistant) checked for a device whose power is set to none: every device is one button or separate on and off. Searched the 650 test notes, todo-compile-650, the 650 bench tests, the 650 run files and the findings for \"power none\", \"no power\", \"needs no\", \"never switched\", \"not switched\"."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.4. The Kodi set to need no switching; Film kijken, Plasma kijken and Kodi kijken were started and ended and no power code of the Kodi was heard, where its Stop and Menu as start steps were."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Every device in every document written to the 665 (the test setup, the combined document, the activity keys, the learned Channel Up, the held Channel Up, the tuned commands, the empty one) has one power button or separate on and off; none is set to need no switching. Searched the 665 test note whole, its five bench tests and the three shared learn tests with their run files, the sync journals and documents in the lab folders for the 665, the run tests naming the 665, the findings archive and the finished tracks, for \"no power\", \"power none\", \"needs no switching\", \"left alone\", \"never switched\". The Harmony 600 and 650 searches found nothing either; only the Harmony One has this ticked."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.5. The Kodi set to need no switching; Film kijken, Plasma kijken and Kodi kijken were started and ended and no power code of the Kodi was heard, where its Stop and Menu as start steps were."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"no switching\", \"power none\", \"never switched\", and every device's power setting in the documents written to the 700, which all switch in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 2.8. The Kodi set to need no switching; Film kijken, Plasma kijken and Kodi kijken were started and ended and no power code of the Kodi was heard, where its Stop and Menu as start steps were."
     },
     "harmony-touch": {
      "can": true,
@@ -713,23 +682,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.2. The KPN set always on; the starts and ends of TV kijken and Plasma kijken sent it no PowerToggle. Only a No to Help sent one, as built (../lab/reads/20261213T130025Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json)."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.4. The KPN set always on; the starts and ends of TV kijken and Plasma kijken sent it no PowerToggle. Only a No to Help sent one, as built (../lab/reads/20261213T134235Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json)."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.5. The KPN set always on; the starts and ends of TV kijken and Plasma kijken sent it no PowerToggle. Only a No to Help sent one, as built (../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json)."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 2.8. The KPN set always on; the starts and ends of TV kijken and Plasma kijken sent it no PowerToggle. Only a No to Help sent one, as built (../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json)."
     },
     "harmony-touch": {
      "can": true,
@@ -822,43 +791,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 7); archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1)",
-      "what": "Firmware 0.2. Film kijken's start was given a pause of 3.0 seconds and the Plasma's Aspect as extra steps, and Aspect was heard once, in five frames, last in the start, 3623 ms after the code before it.",
-      "differs": "These were extra commands of the activity's start, not power up commands set on the device itself; no 600 document gave a device power up steps of its own."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.2. The Denon's power up stated as its PowerOn and then its Info; TV kijken, Film kijken and Tijden each sent its Info after its PowerOn."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json",
-      "what": "Firmware 0.2. Film kijken's start was given a pause of 3.0 seconds and the Plasma's Aspect as extra steps of the activity, and Aspect was heard once, 3625 ms after the Plasma's input.",
-      "differs": "These were extra commands of an activity's start, not extra commands set on the device itself to power it up; no document gave a device power up steps of its own."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.4. The Denon's power up stated as its PowerOn and then its Info; TV kijken, Film kijken and Tijden each sent its Info after its PowerOn."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "No document written to the 665 gives a device power up steps of its own (the Plasma's only extra is that its input falls back to TV at power on, which sends nothing), and no activity has steps at its start or end. Searched the same places as above for \"power on steps\", \"extra\", \"steps\", \"onReset\", \"after power on\". The Harmony 600 and 650 heard extra commands at an activity's start, which is a different thing."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.5. The Denon's power up stated as its PowerOn and then its Info; TV kijken, Film kijken and Tijden each sent its Info after its PowerOn."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"power steps\", \"extra commands\", \"after power on\", and the power settings of every device in the documents written to the 700 in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 2.8. The Denon's power up stated as its PowerOn and then its Info; TV kijken, Film kijken and Tijden each sent its Info after its PowerOn."
     },
     "harmony-touch": {
      "can": true,
@@ -999,25 +948,13 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json",
-      "what": "Firmware 0.2. The KPN box in TV kijken and Kodi in Film kijken and Kodi kijken are in the activity with no input set, and their starts sent each of them only its power, never an input code.",
-      "differs": "Those two devices have a single input with no command, so there was nothing to switch; no activity left a device that does have input commands (the LG TV, the Plasma, the Denon) on its input."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.2. Kodi kijken leaves the LG TV on its input; its start sent the LG TV's PowerOn and channel and no InputNext or menu code."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json; also ../lab/reads/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json",
-      "what": "Firmware 0.2. The KPN box in TV kijken and Plasma kijken, and Kodi in Film kijken, Muziek and Kodi kijken, are in the activity with no input set, and their starts sent each of them only its power, never an input code.",
-      "differs": "Those two devices have a single input with no command, so there was nothing to switch; no activity left a device that does have input commands (the LG TV, the Plasma, the Denon, the Switch, the Sony) on its input."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.4. Kodi kijken leaves the LG TV on its input; its start sent the LG TV's PowerOn and channel and no InputNext or menu code."
     },
     "harmony-665": {
      "can": true,
@@ -1025,12 +962,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"left alone\", \"leave\", \"keeps its input\", and the activities in every 700 document, where every device with inputs is given one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 2.8. Kodi kijken leaves the LG TV on its input; its start sent the LG TV's PowerOn and channel and no InputNext or menu code."
     },
     "harmony-touch": {
      "can": true,
@@ -1040,7 +973,7 @@
    "old": [
     "R23"
    ],
-   "notes": "One and 600: status met, but the cited passage shows no input left alone (evidence file, thin yardsticks). 300, 350: met, passage not opened further."
+   "notes": "One: status met, but the cited passage shows no input left alone (evidence file, thin yardsticks). 300, 350: met, passage not opened further."
   },
   {
    "id": "a-device-s-own-list-of-inputs-as-configured-works",
@@ -1069,47 +1002,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json",
-      "what": "Firmware 0.2. Activities started from documents carrying each device's input list, and the devices went to the input picked from it: the LG TV to HDMI 1 and HDMI 3, the Plasma to HDMI 2 and HDMI 1, the Denon to CBL/SAT and Media Player, all heard.",
-      "differs": "The lists were the database's as they came; no 600 document renamed an input, left one out or gave one another command."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.2. The Denon's own list of three inputs, one renamed Kodi: TV kijken sent its InputCbl/Sat, Film kijken its InputMediaPlayer for the input named Kodi, Tijden its InputBlu-ray."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json",
-      "what": "Firmware 0.2. Activities started from documents that carry each device's input list, and the devices went to the input picked from it: the LG TV to HDMI 1 and HDMI 3, the Plasma to HDMI 2 and HDMI 1, the Denon to CBL/SAT and Media Player, the Switch to its input 2, all heard.",
-      "differs": "The input lists were the database's as they came; no document renamed an input, left one out or gave one another command (the lists are identical in every document written to the 650)."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.4. The Denon's own list of three inputs, one renamed Kodi: TV kijken sent its InputCbl/Sat, Film kijken its InputMediaPlayer for the input named Kodi, Tijden its InputBlu-ray."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json; ../lab/reads/20261126T125549Z-ir-test-harmony-665-activities-on-the-activity-keys-a-person-chose.json",
-      "what": "Firmware 0.5. Activities started from documents carrying each device's input list, and the devices went to the input picked from it: the LG TV to HDMI 1, the Plasma to HDMI 2 and HDMI 1, the Denon to CBL/SAT and Media Player, the Sony stepped three times to Audio 2, all heard.",
-      "differs": "The input lists were the database's as they came; no document written to the 665 renamed an input, left one out or gave one another command."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.5. The Denon's own list of three inputs, one renamed Kodi: TV kijken sent its InputCbl/Sat, Film kijken its InputMediaPlayer for the input named Kodi, Tijden its InputBlu-ray."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json; archive/test-notes/harmony-700.md, \"The configurations run on it\"",
-      "what": "Firmware 2.8. Activities ended devices on inputs taken from each device's list in the setup: the LG TV on HDMI 1, the Plasma on HDMI 2 and HDMI 1, the Denon on CBL/SAT and Media Player, the Sony on Audio 2 by three steps, all heard as the file predicted.",
-      "differs": "The lists were the database's as they came; no document written to the 700 renamed an input, left one out or gave one another command."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 2.8. The Denon's own list of three inputs, one renamed Kodi: TV kijken sent its InputCbl/Sat, Film kijken its InputMediaPlayer for the input named Kodi, Tijden its InputBlu-ray."
     },
     "harmony-touch": {
      "can": true,
@@ -1149,12 +1058,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "a device that steps through its inputs, Function, step, Sony: the bench's one such device, the Sony home theatre, was left out of every 600 setup (five devices, or six with the Switch, whose inputs each have a command). Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17 and 21: Firmware 0.2. The Plasma steps through three inputs with AV; Film kijken sent AV once, from HDMI 1 to HDMI 2, and Plasma kijken after it sent AV twice, round to HDMI 1."
     },
     "harmony-650": {
      "can": true,
@@ -1207,23 +1112,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.2. The LG TV's input reached through its menu: TV kijken sent its InputNext, DirectionUp held for 19 frames, one DirectionDown and OK, the shape the build sends for HDMI 1."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.4. The LG TV's input reached through its menu: TV kijken sent its InputNext, DirectionUp held for 19 frames, one DirectionDown and OK, the shape the build sends for HDMI 1."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.5. The LG TV's input reached through its menu: TV kijken sent its InputNext, DirectionUp held for 19 frames, one DirectionDown and OK, the shape the build sends for HDMI 1."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 2.8. The LG TV's input reached through its menu: TV kijken sent its InputNext, DirectionUp held for 19 frames, one DirectionDown and OK, the shape the build sends for HDMI 1."
     },
     "harmony-touch": {
      "can": true,
@@ -1320,25 +1225,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; for the siblings archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7, and archive/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
-      "what": "Firmware 0.5. Each device's wait after its power on was heard at the value the database gives it: in the test setup run the LG TV's input came 10.57 s after its power on (stated 10.0 s), the Plasma's 6.16 s (stated 5.0 s), the Denon's 2.66 s (stated 2.0 s), and the Sony's first input step 1.79 s after its power (stated 1.5 s); in the tuned run the Plasma's input again 6.2 s after its power on.",
-      "differs": "No switch on delay was ever changed on a 665, so a gap moving with a changed value was not seen; that was seen on the Harmony 600 (the Plasma lowered from 5.0 to 3.0 s through Help, its input moving from 6.64 to 5.44 s after its power on) and the Harmony 650 (the Plasma stated at 9.0 s), not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6 and ../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json step 6: Firmware 0.5. The LG TV's switch on delay stated at 14 s where its definition gives 10; the gap from its PowerOn to its InputNext was 14.37 s and 14.38 s."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/findings.md section 301; ../lab/reads/20261001T073229Z, 080353Z and 081524Z-ir-test-harmony-700-the-denon-s-power-on-delay.json",
-      "what": "Firmware 2.8. The Denon's switch on delay was raised from 6 to 9 seconds and put back, and the gap from its power on to its input was heard to grow by 2.995 seconds and shrink by 2.996, while the television's untouched gap moved at most 13 milliseconds.",
-      "differs": "Done by a hand edit of bytes on Logitech's own configuration, not by a value set in a document of ours; in our builds the switch on delays were only heard at the one value the setup states, never changed."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6 and ../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json step 6: Firmware 2.8. The LG TV's switch on delay stated at 14 s where its definition gives 10; the gap from its PowerOn to its InputNext was 14.37 s and 14.37 s."
     },
     "harmony-touch": {
      "can": true,
@@ -1355,7 +1248,7 @@
    "old": [
     "R16"
    ],
-   "notes": "700: heard after a byte edit, not after a write from a configured value (evidence file). Touch: stated delays heard in band, none changed (R16)."
+   "notes": "Touch: stated delays heard in band, none changed (R16)."
   },
   {
    "id": "input-delays-work",
@@ -1384,45 +1277,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T132406Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json; ../lab/reads/20261207T135554Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json; packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts (point 5)",
-      "what": "Firmware 0.2. The Denon's delay after an input change was set to 4.0 seconds (its default 1.0); with Volume Up pressed once a second on through Listen to Music, the Denon's first Volume Up came 6.84 and 6.77 seconds after its input in two runs. In the same session three neighbouring delays moved by what the document changed: power on by 4.05 seconds for 4.0, between devices by 1.50 for 1.5, between commands by 1.41 for 1.4.",
-      "differs": "The input delay was heard at one value only, and the second document has no start that ends with the Denon's input, so there is no run at another value to compare; whether the remote waits that delay is not shown."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 0.2. The Denon's input delay stated at 3.0 s where its definition gives 1.0; in Tijden its ModeMovie came 3.93 s after its InputBlu-ray."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json; also ../lab/reads/20261201T095342Z-ir-test-harmony-650-a-device-s-wait-felt-by-its-next-code.json, ../lab/reads/20261201T100255Z-ir-test-harmony-650-a-device-s-wait-a-key-pressed-every-second.json and ../lab/reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json",
-      "what": "Firmware 0.2. The Denon's delay after an input change was set to 4.0 seconds (its default 1.0) and is in the built file, but in three runs no wait after its input was heard: the start sounded the same as with 1.0, and a Volume Up after the input came later than 4 seconds only because the key was pressed late. Two neighbouring delays were heard acting: a power on delay raised by 4.0 seconds moved the Plasma's input 3954 ms later, and a delay between devices raised by 1.5 seconds lengthened the silence before the Denon by 1482 ms.",
-      "differs": "The input delay itself was never heard acting; what was heard were the power on delay and the delay between devices."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 0.4. The Denon's input delay stated at 3.0 s where its definition gives 1.0; in Tijden its ModeMovie came 3.54 s after its InputBlu-ray."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Listen to Music\"); ../lab/reads/20261126T125549Z-ir-test-harmony-665-activities-on-the-activity-keys-a-person-chose.json (step \"Watch TV\"); frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; reference/architectures/harmony-600-650-700/compiler.md says each step of a stepping input waits the input delay",
-      "what": "Firmware 0.5. The Sony home theatre changes input by stepping with one button, and its wait after an input is 1.0 s in the database; in both runs its three steps to Audio 2 came 1.32 and 1.31 s apart, start to start, with about 1.21 s of silence before each step.",
-      "differs": "This is the wait between the steps of one input change at the database value; no input delay was changed on a 665, and no run had a code to the same device right after its input, so the wait after an input before the device's next command was never measured. The Harmony 600 and 650 have no full showing either."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 0.5. The Denon's input delay stated at 3.0 s where its definition gives 1.0; in Tijden its ModeMovie came 3.54 s after its InputBlu-ray."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"input delay\", \"after its input\", \"inputDelay\", and the gaps after input codes in the run files; no run changed or timed one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 2.8. The Denon's input delay stated at 3.0 s where its definition gives 1.0; in Tijden its ModeMovie came 3.53 s after its InputBlu-ray."
     },
     "harmony-touch": {
      "can": true,
@@ -1439,7 +1310,7 @@
    "old": [
     "R16"
    ],
-   "notes": "300, 350: not built (probe), whether their format has a place is not settled. 600: heard at one value only. 650: not heard, explained by the build (sequence and last code of the start)."
+   "notes": "300, 350: not built (probe), whether their format has a place is not settled. Harmony 600, 650, 665 and 700: a stated 3.0 s heard where the definition gives 1.0."
   },
   {
    "id": "delays-between-commands-work",
@@ -1480,34 +1351,18 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json; also ../lab/reads/20261201T100255Z-ir-test-harmony-650-a-device-s-wait-a-key-pressed-every-second.json",
-      "what": "Firmware 0.2. The LG TV's delay between commands was set to 1.5 seconds (its default 0.1); the two Mutes of a sequence came 324 ms apart, start to start, as at the default, because a sequence uses the device's own command copy which keeps 0.1, and the run that pressed Channel Up every second during the start heard nothing at all. Neighbouring delays (power on, between devices) were heard acting in the removals run 20261130T141218Z.",
-      "differs": "No run heard two of the LG TV's own codes held apart by the 1.5 seconds; only other kinds of delay were heard acting."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 28: Firmware 0.4. The Sony HT's delay between commands stated at 2.0 s where its definition gives 0.5; Muziek sent its Function three times, 2.32 and 2.31 s apart."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 4 and session B test 6 (../lab/reads/20261207T135554Z and 20261207T142503Z run files)",
-      "what": "On the Harmony 600, firmware 0.2, the LG TV's delay between commands stated at 1.5 s gave its first Mute 3.79 s after its input, and back at its default the same press gave it 2.38 s after, 1.41 s sooner where the two values differ by 1.4 s.",
-      "differs": "Seen on the Harmony 600 only, not on a 665: no document written to the 665 changed a delay between commands, and no 665 run measured two of one device's own codes held apart."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 28: Firmware 0.5. The Sony HT's delay between commands stated at 2.0 s where its definition gives 0.5; Muziek sent its Function three times, 2.32 and 2.31 s apart."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"between commands\", \"interKeyDelay\", \"gap\", and the documents written to the 700, none of which changes it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 28: Firmware 2.8. The Sony HT's delay between commands stated at 2.0 s where its definition gives 0.5; Muziek sent its Function three times, 2.31 and 2.31 s apart."
     },
     "harmony-touch": {
      "can": true,
@@ -1561,23 +1416,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Watch TV\"); frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings archive/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
-      "what": "Firmware 0.5. Between devices at a start the remote paused about as the database states (0.5 s for each device used): at Watch TV the KPN box's power came 0.75 s after the LG TV's, start to start, and the Denon's 0.68 s after the KPN box's.",
-      "differs": "Only the database value was heard on a 665; no delay between devices was changed there. A changed one (the Denon at 2.0 s) was heard on the Harmony 650, and the Harmony 600 has this ticked, not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17 and 25: Firmware 0.5. The Plasma's delay between devices stated at 2.0 s where its definition gives 0.5; in Film kijken its PowerOn came 2.43 s after the code before it, and at Plasma kijken's All Off its PowerOff 2.52 s after the KPN's 3."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"between devices\", \"interDeviceDelay\", \"delay between\", and the documents written to the 700, none of which changes it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17 and 25: Firmware 2.8. The Plasma's delay between devices stated at 2.0 s where its definition gives 0.5; in Film kijken its PowerOn came 2.43 s after the code before it, and at Plasma kijken's All Off its PowerOff 2.51 s after the KPN's 3."
     },
     "harmony-touch": {
      "can": true,
@@ -1642,25 +1487,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json; frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json)",
-      "what": "Firmware 0.5. The Plasma's, the Denon's and the Sony's codes were heard as three frames each, as their database codes state, and the LG TV's and the KPN box's as one frame and its short repeat marks.",
-      "differs": "No device count was set on a 665, and the three frames are the codes' own count. A count of 5 set on the Plasma and heard as five frames on every Plasma code was seen on the Harmony 650 (and the Harmony 600), not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 10: Firmware 0.5. The Plasma's commands stated at five frames a press where its definition sends three; Menu in its device mode was heard as five frames, its frames named against the built file since that run was recorded without the infrared catalogue."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json step 7; archive/test-notes/harmony-700.md, \"Three commands tuned and the Plasma's input sent again\"",
-      "what": "Firmware 2.8. The KPN box's Info, set to be sent three times, gave four frames on one press, 106.8, 214.7 and 323.5 milliseconds after the first, where untuned it gives two.",
-      "differs": "That count is for one command; no count for all of a device's commands was set and listened for. The setup's own counts (the Denon's and the Sony's commands as a frame and two repeats) show in the run files but were never changed or judged."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 10: Firmware 2.8. The Plasma's commands stated at five frames a press where its definition sends three; Menu in its device mode was heard as five frames."
     },
     "harmony-touch": {
      "can": true,
@@ -1905,12 +1738,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "silence, lead in, pause before a code: the command tuning in every 600 document is only a count, a hold and a held pace, never a silence. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests, and the two tuned runs."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 0.2. The Denon's Info given 1.5 s of silence before it; in Tijden it came 2.60 s after the Denon's PowerOn, inside the 1.4 to 2.8 s the build predicts with the silence."
     },
     "harmony-650": {
      "can": true,
@@ -1918,23 +1747,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\" (../lab/reads/20261205T180816Z run file)",
-      "what": "On the Harmony 650, firmware 0.2, the Plasma's HDMI 1 given a silence of 2 s before it came 8.51 s after the Plasma's power on at Plasma kijken's start, where every untuned start of that activity took 6.47 to 6.64 s.",
-      "differs": "Seen on the Harmony 650 only; no document written to a 665 gave a command a silence before it."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 0.5. The Denon's Info given 1.5 s of silence before it; in Tijden it came 2.21 s after the Denon's PowerOn, inside the 1.4 to 2.8 s the build predicts with the silence."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"silence\", \"lead in\", \"pause before\", and the tuned 700 document, which sets a count, a hold and a held pace but no silence in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 30: Firmware 2.8. The Denon's Info given 1.5 s of silence before it; in Tijden it came 2.21 s after the Denon's PowerOn, inside the 1.4 to 2.8 s the build predicts with the silence."
     },
     "harmony-touch": {
      "can": false
@@ -1988,9 +1807,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json; ../lab/reads/20261205T131128Z-ir-test-harmony-600-three-commands-tuned-and-the-plasma-s-input-sent-again.json; ../lab/reads/20261205T131645Z-ir-test-harmony-600-the-kpn-box-s-info-and-the-denon-s-held-volume-up-tuned-in-device-mode.json",
-      "what": "Firmware 0.2. The Plasma's count of 5 was heard as five frames on its input sent by Film kijken's start, on its Aspect sent as a step of the start, on its Mute and 3D sent as steps of the end and on its Menu key; the KPN box's Info at a count of 3 gave four frames and Kodi's Play held for a second gave ten frames, but both only from a key.",
-      "differs": "The count heard from a start was the device's own count for all its commands, not one command's tuning; a hold was heard only from a key, and no sequence or screen entry sent a tuned command."
+      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
+      "what": "Firmware 0.2. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
+      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
      }
     },
     "harmony-650": {
@@ -1999,9 +1818,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T180816Z-ir-test-harmony-650-a-lead-in-a-count-from-a-key-a-sequence-and-a-screen-entry-and-the-plasma-s-mute-held.json; also ../lab/reads/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json",
-      "what": "Firmware 0.2. A count of 5 on the KPN's 1 was heard as six frames from its key and from the sequence Radio, the KPN's Teletext at 5 as six frames from a screen entry, and the Plasma's HDMI 1 at 5 as five frames during Plasma kijken's start; a one second hold on the Plasma's Mute was heard as eight frames, and on Kodi's Play as ten frames, but only from their keys.",
-      "differs": "The count was heard from all three places; a hold was heard only from a key, never from a sequence, a start or a screen entry."
+      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
+      "what": "Firmware 0.4. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
+      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
      }
     },
     "harmony-665": {
@@ -2010,9 +1829,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; for the siblings archive/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\"",
-      "what": "Firmware 0.5. The tuned commands were heard as set (Info four frames, Volume Up held at 600 then 200 ms, Play held a second in ten frames), each pressed on a physical key in device mode; the Plasma's power, set to be held a second, was heard as seven frames when an activity start and All Off sent it.",
-      "differs": "No tuned command was sent by a sequence, a start or a screen entry on a 665; the Plasma's held power is the device's power setting, not a tuned command. On the Harmony 650 a count was heard from a key, a sequence and a screen entry and a start, a hold from a key only; not on a 665."
+      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
+      "what": "Firmware 0.5. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
+      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
      }
     },
     "harmony-700": {
@@ -2021,9 +1840,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json steps 4, 7 and 9",
-      "what": "Firmware 2.8. Three tuned commands were heard with their tuning: the KPN box's Info as four frames, the Denon's Volume Up held with its first repeat after 596.9 milliseconds and then every 198.9, and Kodi's Play as ten frames lasting the second it was set to.",
-      "differs": "All three were sent from physical buttons (two in device mode, Play in an activity), never from a sequence, an activity's start or a screen entry."
+      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
+      "what": "Firmware 2.8. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
+      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
      }
     },
     "harmony-touch": {
@@ -2033,7 +1852,7 @@
    "old": [
     "R89"
    ],
-   "notes": "650: count heard from all three, hold not. Others: not heard."
+   "notes": "Harmony 600, 650, 665 and 700: a count heard from all three, a hold not."
   },
   {
    "id": "channel-numbers-are-tuned-as-configured",
@@ -2062,23 +1881,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.2. The LG TV tunes with three digits fixed and OK; Kodi kijken's channel 7 was sent as 0, 0, 7 and OK."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.4. The LG TV tunes with three digits fixed and OK; Kodi kijken's channel 7 was sent as 0, 0, 7 and OK."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.5. The LG TV tunes with three digits fixed and OK; Kodi kijken's channel 7 was sent as 0, 0, 7 and OK."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 2.8. The LG TV tunes with three digits fixed and OK; Kodi kijken's channel 7 was sent as 0, 0, 7 and OK."
     },
     "harmony-touch": {
      "can": true,
@@ -2188,23 +2007,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 2 (../lab/reads/20261207T131737Z run file); ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json",
-      "what": "On the Harmony 600, firmware 0.2, Kodi kijken with the Denon in it on its Media Player input and no role was started, and the Denon was switched on and to that input.",
-      "differs": "Not on a 665: the test setup there has Kodi kijken with the HDMI switch passing the signal through, but no 665 run ever started Kodi kijken; the switch was only pressed in its own device mode."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 0.5. The Switch, which only passes the signal through, was switched on with Kodi kijken, its PowerOn and its Input2, and its PowerOff followed the LG TV's at All Off."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"pass through\", \"Switch\", \"Kodi kijken\"; the only activity with such a device, Kodi kijken with the Switch, was never started in a 700 run in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 26: Firmware 2.8. The Switch, which only passes the signal through, was switched on with Kodi kijken, its PowerOn and its Input2, and its PowerOff followed the LG TV's at All Off."
     },
     "harmony-touch": {
      "can": true,
@@ -2304,9 +2113,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A learned code sent by the 600\"",
-      "what": "Firmware 0.2. Codes the 600 learned were put into devices under their usual names, and in device mode each sat on its usual button: Old TV's taught Mute on Mute and its taught Volume Up on Volume Up, each sending the code the 600 learned, and the KPN box's taught Channel Up on Channel Up, heard with the original remote's shape and obeyed by the box.",
-      "differs": "All of this was in device mode; no taught command was pressed in an activity, and Old TV is in no activity."
+      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 8; ../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 6",
+      "what": "Firmware 0.2. The KPN's ChannelUp taught the capture of its Mute; Channel Up in the KPN's device mode sent that capture.",
+      "differs": "Channel Up in TV kijken was heard only as the capture's trailing frame, which the monitor does not tell from other codes of that family, so the taught code in an activity is not shown."
      }
     },
     "harmony-650": {
@@ -2315,25 +2124,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; for the siblings archive/test-notes/harmony-650.md, \"A learned command on its usual keys by its device's role\"",
-      "what": "Firmware 0.5. The taught Channel Up, under its usual name in the KPN box, sat on the Channel Up key of the KPN box's device mode and sent the learned code, three presses and later a hold of 25 frames.",
-      "differs": "On the 665 only in device mode; no taught command was pressed in an activity. A taught command on its usual key in an activity, by its device's role, was seen on the Harmony 650, not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 8 and ../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 6: Firmware 0.5. The KPN's ChannelUp taught the capture of its Mute; Channel Up in TV kijken and in the KPN's device mode each sent that capture, not the KPN's own Channel Up."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json steps 5, 6 and 11",
-      "what": "Firmware 2.8. The KPN box's Channel Up, given the code the 700 had taught itself, was heard with the original remote's shape when Channel Up was pressed in the KPN box's device mode, and the box went up a channel.",
-      "differs": "The taught code replaced the code of the database's Channel Up command rather than arriving as a new taught command that found its usual button, and it was pressed in device mode, not in an activity."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 8 and ../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 6: Firmware 2.8. The KPN's ChannelUp taught the capture of its Mute; Channel Up in TV kijken and in the KPN's device mode each sent that capture, not the KPN's own Channel Up."
     },
     "harmony-touch": {
      "can": true,
@@ -2344,7 +2141,7 @@
    "old": [
     "R22"
    ],
-   "notes": "Built for the 600 family; 600, 665, 700 not run. One not checked; 300, 350 not offered; Touch waits on R19."
+   "notes": "Built for the 600 family; on the 600 in an activity heard only as a trailing frame. One not checked; 300, 350 not offered; Touch waits on R19."
   },
   {
    "id": "extra-commands-at-an-activity-s-start-and-end-are-sent",
@@ -2380,23 +2177,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
-      "what": "On the Harmony 650, firmware 0.2, Film kijken's start sent the Plasma's Aspect once after its input and its end the Plasma's Mute once; the Harmony 600 heard the same kind of steps.",
-      "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 had steps at an activity's start or end."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 0.5. TV kijken's start sent the KPN's 7 and its end the KPN's 3 before the power offs; Film kijken's start sent the Plasma's Aspect and Kodi kijken's the Kodi's Stop and Menu."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"start\", \"end\", \"extra\", \"steps at\", and the activities in every 700 document, none of which carries extra start or end steps in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json: Firmware 2.8. TV kijken's start sent the KPN's 7 and its end the KPN's 3 before the power offs; Film kijken's start sent the Plasma's Aspect and Kodi kijken's the Kodi's Stop and Menu."
     },
     "harmony-touch": {
      "can": true,
@@ -2446,9 +2233,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-650.md, \"An activity's start and end running a sequence\"",
-      "what": "On the Harmony 650, firmware 0.2, a pause of 3.0 s at Film kijken's start put the Plasma's Aspect 3625 ms after the Plasma's input.",
-      "differs": "Seen on the Harmony 650 (and ticked on the 600) only; no document written to a 665 had a pause at an activity's start or end."
+      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6",
+      "what": "Firmware 0.5. TV kijken's start holds a wait of 3 s before the KPN's 7 and its channel.",
+      "differs": "No gap of 3 s is in the run: the codes before the 7 are the LG TV's, sent after its 14 s switch on delay, and the 7 came 0.7 s after its OK, so where the wait ran is not shown."
      }
     },
     "harmony-700": {
@@ -2456,8 +2243,10 @@
      "shown": false,
      "state": "built",
      "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"pause\", \"steps at a start\", and the activities in every 700 document, none of which carries start or end steps in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+      "answer": "another form",
+      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6",
+      "what": "Firmware 2.8. TV kijken's start holds a wait of 3 s before the KPN's 7 and its channel.",
+      "differs": "No gap of 3 s is in the run: the codes before the 7 are the LG TV's, sent after its 14 s switch on delay, and the 7 came 0.7 s after its OK, so where the wait ran is not shown."
      }
     },
     "harmony-touch": {
@@ -2504,23 +2293,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"An activity's start and end running a sequence\" (../lab/reads/20261130T130907Z run file)",
-      "what": "On the Harmony 650, firmware 0.2, TV kijken's start ran the sequence Radio, the KPN box's 1 and 2 with a pause of 2.0 s, and its end the KPN box's 0, each heard once.",
-      "differs": "Seen on the Harmony 650 only; on the 665 the sequence Radio was only run from a screen entry, never from a start or an end."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 21 and 25: Firmware 0.5. Plasma kijken's start ran Radio, the KPN's 1 and 2.35 s later its 2; its end ran Zap, the KPN's 7 and 0.84 s later its 3."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"sequence\", \"macro\", \"at a start\", and the activities in every 700 document; the one sequence, Radio, sits on a screen entry only in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 21 and 25: Firmware 2.8. Plasma kijken's start ran Radio, the KPN's 1 and 2.34 s later its 2; its end ran Zap, the KPN's 7 and 0.84 s later its 3."
     },
     "harmony-touch": {
      "can": true,
@@ -2560,23 +2339,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.2. TV kijken's start tunes the KPN to 12 after its 7; the KPN's 7, 1 and 2 were heard, with no finish."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.4. TV kijken's start tunes the KPN to 12 after its 7; the KPN's 7, 1 and 2 were heard, with no finish."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 0.5. TV kijken's start tunes the KPN to 12 after its 7; the KPN's 7, 1 and 2 were heard, with no finish."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6: Firmware 2.8. TV kijken's start tunes the KPN to 12 after its 7; the KPN's 7, 1 and 2 were heard, with no finish."
     },
     "harmony-touch": {
      "can": true,
@@ -2616,23 +2395,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17: Firmware 0.2. Film kijken's power order stated Denon, Plasma, Kodi where its devices list the Plasma first; the Denon's PowerOn came first and the Plasma's after it, the Kodi none."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17: Firmware 0.4. Film kijken's power order stated Denon, Plasma, Kodi where its devices list the Plasma first; the Denon's PowerOn came first and the Plasma's after it, the Kodi none."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17: Firmware 0.5. Film kijken's power order stated Denon, Plasma, Kodi where its devices list the Plasma first; the Denon's PowerOn came first and the Plasma's after it, the Kodi none."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17: Firmware 2.8. Film kijken's power order stated Denon, Plasma, Kodi where its devices list the Plasma first; the Denon's PowerOn came first and the Plasma's after it, the Kodi none."
     },
     "harmony-touch": {
      "can": true,
@@ -2831,9 +2610,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 4); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
-      "what": "Firmware 0.2. While TV kijken ran, Devices showed the LG TV, the KPN box and the Denon, the activity's own devices, and then the Plasma, and the button at the Denon's place opened the Denon's pages, whose Volume Up was heard; a later note said the device list looked good.",
-      "differs": "The order is fixed by the build (the activity's own devices first); no document chose an order and none was checked against a chosen one."
+      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
+      "what": "Firmware 0.2. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
+      "differs": "No step asked for the list to be read, and nothing it showed was written down."
      }
     },
     "harmony-650": {
@@ -2842,9 +2621,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261011T124108Z-ir-test-harmony-650-one-flat-background-colour-per-screen-state.json; also ../lab/reads/20261008T082745Z-ir-test-harmony-650-a-fifth-device-opens-a-second-device-list-page.json",
-      "what": "Firmware 0.2. Activities' own device lists were seen as the build lays them out: while Plasma kijken ran, Devices showed the Plasma and the KPN box first and then the LG TV and the Denon; a fifth device composed on went alone to page 2 of each activity's list.",
-      "differs": "The order is fixed by the build (the activity's own devices first); no configuration chose an order and none was checked against a chosen one."
+      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
+      "what": "Firmware 0.4. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
+      "differs": "No step asked for the list to be read, and nothing it showed was written down."
      }
     },
     "harmony-665": {
@@ -2853,9 +2632,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Devices, Denon (lower left)\"); ../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (steps \"Devices, KPN (lower right)\" and \"Back, right arrow, Switch (upper right)\")",
-      "what": "Firmware 0.5. The device list was used in the order the build lays it out: the Denon at lower left, the KPN box at lower right of the first page and the HDMI switch at upper right of the second, each opening that device's pages, whose codes were heard.",
-      "differs": "The order is the build's own; no document chose an order and none was checked against a chosen one."
+      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
+      "what": "Firmware 0.5. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
+      "differs": "No step asked for the list to be read, and nothing it showed was written down."
      }
     },
     "harmony-700": {
@@ -2864,9 +2643,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 4; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 4",
-      "what": "Firmware 2.8. While TV kijken ran, Devices showed the LG TV, the KPN box, the Denon and the Plasma on page 1 and Kodi, the Switch and the Sony on page 2; the entry in the Denon's place opened the Denon's pages.",
-      "differs": "That is the order the build gives (the activity's own devices first); no order chosen by a person was set and looked at."
+      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
+      "what": "Firmware 2.8. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
+      "differs": "No step asked for the list to be read, and nothing it showed was written down."
      }
     },
     "harmony-touch": {
@@ -2964,23 +2743,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
-      "what": "On the Harmony 650 and 600, firmware 0.2, TV kijken's Channel Up, given the Denon's Mute, sent the Denon's Mute.",
-      "differs": "Seen on the Harmony 650 and 600 only; on a 665 every activity key followed its devices' roles, none was given another command."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 9 and 10: Firmware 0.5. In TV kijken Info sent the LG TV's Info and Menu its Settings, as the document gives them."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"chosen\", \"another command\", \"button in an activity\", and the key maps of every 700 document, where every activity button follows its devices' roles in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 9 and 10: Firmware 2.8. In TV kijken Info sent the LG TV's Info and Menu its Settings, as the document gives them."
     },
     "harmony-touch": {
      "can": true,
@@ -3026,23 +2795,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
-      "what": "On the Harmony 650 and 600, firmware 0.2, TV kijken's Channel Down, set to nothing, sent nothing.",
-      "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 set an activity key to nothing."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 19: Firmware 0.5. Mute in Film kijken, set to do nothing, sent nothing."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"nothing\", \"do nothing\", \"switched off\" for a button in an activity, and the key maps of every 700 document in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 19: Firmware 2.8. Mute in Film kijken, set to do nothing, sent nothing."
     },
     "harmony-touch": {
      "can": true,
@@ -3089,25 +2848,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Radio (lower right), then wait 10 s\"); for the siblings archive/test-notes/harmony-650.md, \"A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing\"",
-      "what": "Firmware 0.5. The sequence Radio, on a screen entry of Plasma kijken, sent the KPN box's 1 and then its 2 2.23 s later, for a pause of 2.0 s.",
-      "differs": "On the 665 the sequence ran from a screen entry, not a physical button; a physical key in an activity running a sequence was seen on the Harmony 650 (and is ticked on the 600), not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 24: Firmware 0.5. Info in Plasma kijken runs Radio: the KPN's 1 and 2.23 s later its 2."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 9; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 8",
-      "what": "Firmware 2.8. The sequence Radio (the KPN box's 1, a pause and its 2) was heard from an entry on Plasma kijken's screen, the two codes 2.23 seconds apart, in both runs.",
-      "differs": "It ran from a screen entry, never from a physical button."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 24: Firmware 2.8. Info in Plasma kijken runs Radio: the KPN's 1 and 2.23 s later its 2."
     },
     "harmony-touch": {
      "can": true,
@@ -3167,23 +2914,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
-      "what": "On the Harmony 650 and 600, firmware 0.2, the KPN box's own Volume Up, given the Denon's Volume Up, sent the Denon's Volume Up in the KPN box's device mode.",
-      "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 gave a device mode key another device's command."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 8: Firmware 0.5. In the LG TV's device mode Volume Up sent the Denon's VolumeUp, its frames named against the built file since that run was recorded without the infrared catalogue."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"device mode\", \"another device\", \"Volume\" in device mode, and the device key maps of every 700 document, none of which sends another device's command in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 8: Firmware 2.8. In the LG TV's device mode Volume Up sent the Denon's VolumeUp."
     },
     "harmony-touch": {
      "can": true,
@@ -3248,23 +2985,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Volume Up, Channel Up, Play, OK, Menu\"); for the siblings archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
-      "what": "Firmware 0.5. In the HDMI switch's device mode five keys the switch has no command for, Volume Up, Channel Up, Play, OK and Menu, sent nothing. On the Harmony 600 the KPN box's Channel Down, set to nothing in its device mode, sent nothing.",
-      "differs": "On the 665 the silent keys were empty because the device has no such command, not because a key was set to nothing; a key set to nothing was seen on the Harmony 600, not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 5: Firmware 0.5. In the KPN's device mode Volume Up, set to do nothing, sent nothing."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"nothing\", \"do nothing\" in device mode, and the device key maps of every 700 document in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 5: Firmware 2.8. In the KPN's device mode Volume Up, set to do nothing, sent nothing."
     },
     "harmony-touch": {
      "can": true,
@@ -3488,47 +3215,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (step 14); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 9)",
-      "what": "Firmware 0.2. TV kijken's screen showed an entry named Extra, a name given in the document, which opened its subscreen, and Plasma kijken's screen an entry named Radio, the sequence's name, which sent the KPN box's 1 and 2.",
-      "differs": "Those are a subscreen's and a sequence's names; no 600 document gave a command entry a label of the person's own."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 11: Firmware 0.2. TV kijken's Teletext entry labelled Teletekst; the step named the entry by that label, it was found and pressed and sent the KPN's Teletext, and no problem was noted."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-650.md, \"Adopted and written through its record\"; also ../lab/reads/20261009T140835Z-ir-test-harmony-650-the-test-setup-rebuilt-by-our-composers.json",
-      "what": "Firmware 0.2. Entries on activity screens were seen with their names: TeletextSubtitle on Plasma kijken's screen on two lines as the file draws it, and the sequence the person named Radio in Plasma kijken's corner, pressed and heard.",
-      "differs": "Those are a command's own name and a sequence's name; no entry for a command was given a label of the person's own in any document written to the 650."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 11: Firmware 0.4. TV kijken's Teletext entry labelled Teletekst; the step named the entry by that label, it was found and pressed and sent the KPN's Teletext, and no problem was noted."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Devices, KPN, upper left ...\"); archive/test-notes/harmony-665.md, \"The combined bench document\"",
-      "what": "Firmware 0.5. The KPN box's own screen was stated with its Guide entry labelled Gids, and that entry, pressed at the upper left of the first page, sent the KPN box's Guide.",
-      "differs": "The label was on a device's screen, not an activity's, and no record says that \"Gids\" was seen on it; no activity screen entry was given a label of its own on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 11: Firmware 0.5. TV kijken's Teletext entry labelled Teletekst; the step named the entry by that label, it was found and pressed and sent the KPN's Teletext, and no problem was noted."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 8 and 9; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json steps 7 and 8",
-      "what": "Firmware 2.8. Plasma kijken's screen was seen with Teletext, DVR, Aspect and Radio in its corners, and the entry named Radio, a sequence the person named, was pressed and heard.",
-      "differs": "Those are commands' own names and a sequence's name; no entry for a command was given a label of the person's own in any document written to the 700."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 11: Firmware 2.8. TV kijken's Teletext entry labelled Teletekst; the step named the entry by that label, it was found and pressed and sent the KPN's Teletext, and no problem was noted."
     },
     "harmony-touch": {
      "can": true,
@@ -3538,7 +3241,7 @@
    "old": [
     "R34"
    ],
-   "notes": "Built on all screen models, seen on none but the Touch."
+   "notes": "Built on all screen models, seen on the One, the Touch and the Harmony 600, 650, 665 and 700."
   },
   {
    "id": "an-activity-s-screen-with-more-entries-than-fit-pages-correctly",
@@ -3563,45 +3266,27 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (steps 5 to 8); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 4)",
-      "what": "Firmware 0.2. The Denon's Inputs subscreen paged from its first page of four inputs to a second page holding Tuner, which opened and whose entry was heard; the Denon's own database pages were opened in the test setup run.",
-      "differs": "Both are a device's screens; no activity screen on the 600 held more than four entries, so none had a second page."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 22 and 23: Firmware 0.2. Plasma kijken's screen runs to a second page; after the right arrow Beeld and Elders, its third and fourth entries, sent the Plasma's Aspect and 3D and the Kodi's Menu and Stop.",
+     "doubt": "Pause and Teletext Subtitle, the second page's other entries, were not pressed, and Film kijken's second page was turned to but what it showed was not written down."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261006T153704Z-ir-test-harmony-650-the-whole-plasma-on-seven-pages.json; also ../lab/reads/20261128T162008Z-ir-test-harmony-650-subscreens.json",
-      "what": "Firmware 0.2. The Plasma's own screen of 63 commands paged over seven pages with every page's four corners as predicted, and the Denon's Inputs subscreen paged to its second page and back.",
-      "differs": "Both are a device's screens; no activity screen of ours held more than four entries, so no activity screen ever had a second page."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 22 and 23: Firmware 0.4. Plasma kijken's screen runs to a second page; after the right arrow Beeld and Elders, its third and fourth entries, sent the Plasma's Aspect and 3D and the Kodi's Menu and Stop.",
+     "doubt": "Pause and Teletext Subtitle, the second page's other entries, were not pressed, and Film kijken's second page was turned to but what it showed was not written down."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (steps \"Devices, KPN, ...\" and \"Right arrow, ...\"); archive/test-notes/harmony-665.md, \"The combined bench document\"",
-      "what": "Firmware 0.5. The KPN box's own screen of eight entries paged over two pages, and all eight, Guide, Info, Menu, Exit, then Record, Stop, Play and Pause, were heard in that order from the corners the document put them in; the HDMI switch's two pages likewise.",
-      "differs": "Both are a device's screens; no activity screen on the 665 held more than four entries, so none had a second page."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 22 and 23: Firmware 0.5. Plasma kijken's screen runs to a second page; after the right arrow Beeld and Elders, its third and fourth entries, sent the Plasma's Aspect and 3D and the Kodi's Menu and Stop. Beeld was heard twice, the step noting a wrong key may have been pressed first.",
+     "doubt": "Pause and Teletext Subtitle, the second page's other entries, were not pressed, and Film kijken's second page was turned to but what it showed was not written down."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"page\", \"1/2\", \"more entries\"; every activity screen in the 700 documents holds four entries or fewer, one page, and only device pages and the activity menu ran to more pages in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 22 and 23: Firmware 2.8. Plasma kijken's screen runs to a second page; after the right arrow Beeld and Elders, its third and fourth entries, sent the Plasma's Aspect and 3D and the Kodi's Menu and Stop.",
+     "doubt": "Pause and Teletext Subtitle, the second page's other entries, were not pressed, and Film kijken's second page was turned to but what it showed was not written down."
     },
     "harmony-touch": {
      "can": true,
@@ -3611,7 +3296,7 @@
    "old": [
     "R34"
    ],
-   "notes": "No run showed more than one page outside the Touch (R34)."
+   "notes": "An activity screen's second page shown on the One, the Touch and the Harmony 600, 650, 665 and 700."
   },
   {
    "id": "an-icon-or-a-colour-circle-on-a-screen-entry-shows",
@@ -3697,14 +3382,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 4; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 4",
-      "what": "Firmware 2.8. The Denon's device pages (page 1 of 23) and the Sony's (pages 1 to 7) were opened and paged through, and the Denon's Volume Up was heard from there.",
-      "differs": "Volume Up is a physical button; no entry on a device's screen page was pressed."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 12 to 16: Firmware 2.8. The Denon's own screen: Mute sent its Mute, Input Game1 on its Inputs page its InputGame1, Mode Music on its Sound page its ModeMusic."
     },
     "harmony-touch": {
      "can": true,
@@ -3787,23 +3466,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T160413Z-ir-test-harmony-600-elders-after-the-pause-fix-and-the-screen-time.json step 5: Firmware 0.2. Elders on Plasma kijken's screen sends to the Kodi, which Plasma kijken does not use: its Menu and 0.74 s later its Stop, the half second's pause kept."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 23: Firmware 0.4. Elders on Plasma kijken's screen sends to the Kodi, which Plasma kijken does not use: its Menu and 0.73 s later its Stop, the half second's pause kept."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 23: Firmware 0.5. Elders on Plasma kijken's screen sends to the Kodi, which Plasma kijken does not use: its Menu and 0.73 s later its Stop, the half second's pause kept."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 23: Firmware 2.8. Elders on Plasma kijken's screen sends to the Kodi, which Plasma kijken does not use: its Menu and 0.73 s later its Stop, the half second's pause kept."
     },
     "harmony-touch": {
      "can": false,
@@ -3811,7 +3490,7 @@
     }
    },
    "old": [],
-   "notes": "The SDK builds this for the five remotes with subscreens; that their firmware sends such a step is not yet seen on a remote."
+   "notes": "The SDK builds this for the five remotes with subscreens; seen on the One and the Harmony 600, 650, 665 and 700."
   },
   {
    "id": "the-chosen-letters-show-on-the-screen",
@@ -4126,12 +3805,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Help, help questions, \"Is the\", fix: no 600 run pressed Help during an activity; the run of an activity's Help is the 650's alone. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T130025Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 7 to 21: Firmware 0.2. Help in TV kijken, three rounds: each resent the start's codes, the Denon's PowerOn, Info and InputCbl/Sat and the LG TV's PowerOn and menu; the first No sent nothing, the second the KPN's PowerToggle."
     },
     "harmony-650": {
      "can": true,
@@ -4139,23 +3814,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "packages/bench/irtests/done/650-activity-help.json and its run, held by packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts",
-      "what": "On the Harmony 650, firmware 0.2, Help in an activity asked the build's questions in the document's words and each answer sent what the build says it sends.",
-      "differs": "Seen on the Harmony 650 only; Help was never pressed on a 665 in any record."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 7 to 21: Firmware 0.5. Help in TV kijken, three rounds: each resent the start's codes, the Denon's PowerOn, Info and InputCbl/Sat and the LG TV's PowerOn and menu; the first No sent nothing, the second the KPN's PowerToggle."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"Help\", \"Is the\", \"fix\"; the only Help presses on record are the one that opened the delay menu and the one that woke a dark screen, neither during Help's questions in an activity in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 7 to 21: Firmware 2.8. Help in TV kijken, three rounds: each resent the start's codes, the Denon's PowerOn, Info and InputCbl/Sat and the LG TV's PowerOn and menu; the first No sent nothing, the second the KPN's PowerToggle."
     },
     "harmony-touch": {
      "can": true,
@@ -4166,7 +3831,7 @@
    "old": [
     "R44"
    ],
-   "notes": "Dash 300, 350: no Help button and no screen. 600, 665, 700: built, not run. Touch: nothing builds it."
+   "notes": "Dash 300, 350: no Help button and no screen. Touch: nothing builds it."
   },
   {
    "id": "help-with-nothing-running-works",
@@ -4191,12 +3856,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Help with nothing running, \"Did that fix\": the only Help on the 600 was Help held with everything off, which opened the delay menu, not the Help questions. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T130025Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 3 and 4: Firmware 0.2. Help with nothing running sent the LG TV's, the Plasma's and the Denon's PowerOff and no code to the KPN or the Kodi; No then sent the LG TV's PowerOff again."
     },
     "harmony-650": {
      "can": true,
@@ -4204,23 +3865,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261129T124439Z-ir-test-harmony-650-help-with-everything-off.json; archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
-      "what": "On the Harmony 650, firmware 0.2, Help with everything off showed its pages, drawn cleanly.",
-      "differs": "Seen on the Harmony 650 only; Help was never pressed on a 665 in any record."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 3 and 4: Firmware 0.5. Help with nothing running sent the LG TV's, the Plasma's, the Denon's and the Switch's PowerOff and no code to the KPN or the Kodi; No then sent nothing."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"Help\", \"Did that fix\"; Help pressed with nothing running appears only in the screen light test, where it woke a dark screen and only the light was written down in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 3 and 4: Firmware 2.8. Help with nothing running sent the LG TV's, the Plasma's, the Denon's and the Switch's PowerOff and no code to the KPN or the Kodi; No then sent nothing."
     },
     "harmony-touch": {
      "can": true,
@@ -4263,25 +3914,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7 (../lab/reads/20261207T142915Z run file); archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
-      "what": "On the Harmony 600, firmware 0.2, the Plasma's power on delay lowered from 5.0 to 3.0 s with Help held put its input 5.44 s after its power on instead of 6.64 s, the same after the batteries were out; on the Harmony 650 the LG TV's went from 11.0 to 7.0 s and stayed 7.0 after the batteries.",
-      "differs": "Seen on the Harmony 600 and 650 only; on the 665 the reset found no saved delay, and Help was never held there."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 37: Firmware 0.5. The Plasma's power on delay lowered from 5.0 to 3.0 s with Help held: in Film kijken its first code after its PowerOn came 4.20 s after it where it had come 6.21 s (../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17), 4.19 s after the batteries were out, and 6.15 s after Set to default."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-700.md, \"A saved delay cleared over USB\"; ../lab/reads/20261205T1830Z-h700-settings-journal.txt",
-      "what": "Firmware 2.8. Through Help held, the KPN box's switch on delay was raised one step on the remote itself, and a read of the remote's memory over the cable found it kept, 2 seconds for the KPN box.",
-      "differs": "It was read back, not heard at a start, and the batteries were not taken out; it was then cleared before any start."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 37: Firmware 2.8. The Plasma's power on delay lowered from 5.0 to 3.0 s with Help held: in Film kijken its first code after its PowerOn came 4.20 s after it where it had come 6.19 s (../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 17), 4.19 s after the batteries were out, and 6.15 s after Set to default."
     },
     "harmony-touch": {
      "can": true,
@@ -4293,7 +3932,7 @@
     "R44",
     "R60 decision"
    ],
-   "notes": "One: the advanced help and delay fixing are not built. 700: the restore at start not run."
+   "notes": "One: the advanced help and delay fixing are not built."
   },
   {
    "id": "fix-it-now-after-all-off-offers-the-device-s-delay",
@@ -4317,14 +3956,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 7)",
-      "what": "Firmware 0.2. The delay menu, opened by holding Help, led to the Plasma's power on delay; it was lowered from 5.0 to 3.0 seconds and the Plasma's input then came 5.44 seconds after its power on instead of 6.64, the same after the batteries were taken out, and 6.65 again after Set to default.",
-      "differs": "The menu was reached by holding Help, not through the offer after All Off; the offer itself was never brought up on the 600."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T130025Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 22 to 25: Firmware 0.2. After three Helps counted for the KPN, All Off sent nothing and the offer's Fix it now was pressed; the next All Off sent the end's codes. The step that left the offer, Back, Back and Exit, sent the KPN's Exit once."
     },
     "harmony-650": {
      "can": true,
@@ -4332,23 +3965,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261129T125553Z-ir-test-harmony-650-all-off-offers-to-fix-a-delay.json; archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
-      "what": "On the Harmony 650, firmware 0.2, All Off offered to fix a delay and it \"looked right at the bench\"; a dry run after it found the KPN box's delay between devices saved at 1.0 s.",
-      "differs": "Seen on the Harmony 650 only, and only by eye; never brought up on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 22 to 25: Firmware 0.5. After three Helps counted for the KPN, All Off sent nothing and the offer's Fix it now was pressed; leaving it sent nothing, and the next All Off sent the end's codes."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"Fix it now\", \"does not seem\", \"All Off\" with a delay offer; no run on the 700 led to it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 22 to 25: Firmware 2.8. After three Helps counted for the KPN, All Off sent nothing and the offer's Fix it now was pressed; leaving it sent nothing, and the next All Off sent the end's codes."
     },
     "harmony-touch": {
      "can": true,
@@ -4391,23 +4014,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 3 (../lab/reads/20261207T131845Z run file); archive/test-notes/harmony-650.md, \"Subscreens on the Denon's screen and on TV kijken\"",
-      "what": "On the Harmony 600, firmware 0.2, TV kijken's Extra entry opened its page, Mode Movie on it was heard, and opening, paging and every way back sent nothing; the Harmony 650 the same.",
-      "differs": "Seen on the Harmony 600 and 650 only; no document written to a 665 had such a page."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 16: Firmware 0.5. The Denon's Inputs entry opened a page whose Input Game1 sent the Denon's InputGame1; the key under the screen went back sending nothing, and the Denon's Sound then opened its own page, whose Mode Music was heard, its frames named against the built file since that run was recorded without the infrared catalogue."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"subscreen\", \"folder\", \"way back\", and every 700 document, none of which holds such a page in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 16: Firmware 2.8. The Denon's Inputs entry opened a page whose Input Game1 sent the Denon's InputGame1; the key under the screen went back sending nothing, and the Denon's Sound then opened its own page, whose Mode Music was heard."
     },
     "harmony-touch": {
      "can": false,
@@ -4445,8 +4058,10 @@
      "shown": false,
      "state": "built",
      "evidence": {
-      "answer": "nothing found",
-      "searched": "colour, shade, subscreen colour: no 600 document sets a page colour (the 600 draws every screen in one grey), and in the session run that opened the subscreens what each screen showed was seen at the bench and written nowhere. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+      "answer": "another form",
+      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
+      "what": "Firmware 0.2. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
+      "differs": "No step asked for the colour to be looked at, and none was written down. The 600 draws each colour as a grey."
      }
     },
     "harmony-650": {
@@ -4455,9 +4070,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261129T131126Z-ir-test-harmony-650-each-subscreen-in-a-colour-of-its-own.json",
-      "what": "Firmware 0.2. Subscreens with no colour set showed the default shades, each a level darker than the screen above, as predicted.",
-      "differs": "Only the default shade was seen; no subscreen was given a colour of its own."
+      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T133843Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
+      "what": "Firmware 0.4. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
+      "differs": "No step asked for the colour to be looked at, and none was written down."
      }
     },
     "harmony-665": {
@@ -4466,9 +4081,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261129T131126Z-ir-test-harmony-650-each-subscreen-in-a-colour-of-its-own.json",
-      "what": "On the Harmony 650, firmware 0.2, pages of this kind with no colour set showed the default shades, each a level darker than the screen above.",
-      "differs": "Only the default shade, and only on the Harmony 650; a set colour was seen on no model, and no such page was ever on a 665."
+      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
+      "what": "Firmware 0.5. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
+      "differs": "No step asked for the colour to be looked at, and none was written down."
      }
     },
     "harmony-700": {
@@ -4476,8 +4091,10 @@
      "shown": false,
      "state": "built",
      "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"subscreen\", \"colour\" of such a page; no 700 document holds one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+      "answer": "another form",
+      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
+      "what": "Firmware 2.8. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
+      "differs": "No step asked for the colour to be looked at, and none was written down."
      }
     },
     "harmony-touch": {
@@ -4488,7 +4105,7 @@
    "old": [
     "R36"
    ],
-   "notes": "One: not built (probe). 650: default shade seen, a set colour not run."
+   "notes": "One: not built (probe). 650: default shade seen. Harmony 600, 650, 665 and 700: a set colour built and its pages opened, the colour not looked at."
   },
   {
    "id": "favourite-channels-end-up-on-the-remote-in-order-and-tune-their-channe",
@@ -4651,14 +4268,9 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T143039Z-ir-test-harmony-600-the-empty-configuration-built-from-nothing.json (step 7); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 11); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 6); archive/findings.md sections 387, 389 and 391",
-      "what": "Firmware 0.2. With the time set to 20 seconds the screen went dark after 20 seconds, noted at the bench in three runs.",
-      "differs": "Only 20 seconds, the usual value, was ever set on the 600, so a different chosen time was never seen acting."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T160413Z-ir-test-harmony-600-elders-after-the-pause-fix-and-the-screen-time.json step 8: Firmware 0.2. The screen time stated at 15 s; put down, the screen went dark after 14 s, in a quick fade.",
+     "doubt": "Earlier in the sitting, with 40 s stated, the screen went dark after about 20 s (../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 22). The build holds the 40 where Logitech's compiles put the screen time and no cap was found in the 0.2 firmware, so that is not explained."
     },
     "harmony-650": {
      "can": true,
@@ -4667,14 +4279,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\"; for the siblings ../lab/reads/20261009T101603Z-ir-test-harmony-650-the-test-setup-composed-onto-logitech-s-starting-configuration.json",
-      "what": "Firmware 0.5. Every document written to the 665 states 20 seconds; once, with the tuned build on it, the screen stayed lit and did not go dark, and after the install's restart it went dark again, with nothing timed.",
-      "differs": "On the 665 no time was measured and only 20 s was ever set; on the Harmony 650 a screen set to 10 s went dark after about 10 s and at 20 s after 20 s, and the Harmony 700 has this ticked, not on a 665."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 22: Firmware 0.5. The screen time stated at 15 s; put down, the screen went dark after 15 s."
     },
     "harmony-700": {
      "can": true,
@@ -4688,7 +4294,7 @@
    "old": [
     "R48"
    ],
-   "notes": "600: only the default 20 s seen. Dash: no screen."
+   "notes": "600: 15 s stated went dark at 14 s, 40 s stated at about 20 s, not explained. Dash: no screen."
   },
   {
    "id": "screen-brightness-works",
@@ -4766,25 +4372,13 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/findings.md section 346; the unused compile with the sensor off is ../lab/reads/20261009T0950Z-h650-tilt-off-config.bin",
-      "what": "Firmware 0.2. With the tilt sensor on (Logitech's compile), tilting the remote while its screen was dark lit the screen, seen at the bench; every build of ours also has it on.",
-      "differs": "It was never written with the sensor off, so \"off\" was never seen; the one sighting was on Logitech's compile, not one of ours. Logitech's compile with it off is in the lab but no run used it."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T133843Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 23: Firmware 0.4. The motion sensor stated off; the dark remote picked up and tilted stayed dark."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\" (packages/bench/irtests/done/600-tilt-off.json and 600-tilt-on.json)",
-      "what": "On the Harmony 600, firmware 0.2, with the sensor off the dark remote stayed dark when picked up twice, and with it on the screen and keypad lit both times.",
-      "differs": "Seen on the Harmony 600 (and ticked on the 700) only; on the 665 the sensor is on in every document and picking it up was never checked."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 23: Firmware 0.5. The motion sensor stated off; the dark remote picked up and tilted stayed dark."
     },
     "harmony-700": {
      "can": true,
@@ -4836,14 +4430,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\"; archive/test-notes/harmony-650.md, \"The Remote Assistant built by us\"",
-      "what": "On the Harmony 600, firmware 0.2, with the Assistant on, Listen to Music showed the Assistant screen, and after Turn off Assistant it showed no more; the Harmony 650 showed our Assistant too.",
-      "differs": "Seen on the Harmony 600 and 650 (and ticked on the 700) only; every document written to the 665 has the Assistant off, and no record says whether a screen showed after a start."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 4 to 7: Firmware 0.5. The Remote Assistant stated on: after All Off and after Listen to Music the steps' Exit on the screen and Turn off Assistant were pressed, entries only the Assistant's screens hold, and no problem was noted."
     },
     "harmony-700": {
      "can": true,
@@ -6116,22 +5704,46 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261213T1309Z-h600-settings-journal.txt",
+      "what": "Firmware 0.2. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
+      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+     }
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261213T1349Z-h650-settings-journal.txt",
+      "what": "Firmware 0.4. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
+      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+     }
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261213T1420Z-h665-settings-journal.txt, ../lab/reads/20261213T1421Z-h665-settings-journal.txt and ../lab/reads/20261213T1422Z-h665-settings-journal.txt",
+      "what": "Firmware 0.5. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
+      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+     }
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261213T1459Z-h700-settings-journal.txt, ../lab/reads/20261213T1500Z-h700-settings-journal.txt and ../lab/reads/20261213T1501Z-h700-settings-journal.txt",
+      "what": "Firmware 2.8. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
+      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+     }
     },
     "harmony-touch": {
      "can": false
@@ -6436,23 +6048,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T123712Z-h600-set-clock/journal.txt and ../lab/reads/20261213T124507Z-h600-set-clock/journal.txt: Firmware 0.2. The clock set over USB read back 0 s after the time written; read again after the first test it was 3 s ahead of the computer's time."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132905Z-h650-set-clock/journal.txt and ../lab/reads/20261213T133542Z-h650-set-clock/journal.txt: Firmware 0.4. The clock set over USB read back 0 s after the time written; read again after the first test it was 3 s ahead of the computer's time."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135843Z-h665-set-clock/journal.txt and ../lab/reads/20261213T140436Z-h665-set-clock/journal.txt: Firmware 0.5. The clock set over USB read back 0 s after the time written; read again after the first test it was 1 s behind the computer's time."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T144028Z-h700-set-clock/journal.txt and ../lab/reads/20261213T144951Z-h700-set-clock/journal.txt: Firmware 2.8. The clock set over USB read back 0 s after the time written; read again after the first test it was 1 s behind the computer's time."
     },
     "harmony-touch": {
      "can": true,
@@ -6500,23 +6112,27 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T1309Z-h600-settings-journal.txt and ../lab/reads/20261213T1309Z-h600-settings-before.bin: Firmware 0.2. After the Plasma's delays were changed with Help held and set to default on the remote (../lab/reads/20261213T130025Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 36), the store read over USB held its power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5, the remote's own lookup answering the same.",
+     "doubt": "The values read are the document's own, since Set to default saved them; the 3.0 s the menu set before was not read, and the store read before the sitting was not filed."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T1349Z-h650-settings-journal.txt and ../lab/reads/20261213T1349Z-h650-settings-before.bin: Firmware 0.4. After the Plasma's delays were changed with Help held and set to default on the remote (../lab/reads/20261213T134235Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 36), the store read over USB held its power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5, the remote's own lookup answering the same.",
+     "doubt": "The values read are the document's own, since Set to default saved them; the 3.0 s the menu set before was not read, and the store read before the sitting was not filed."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T1420Z-h665-settings-journal.txt and ../lab/reads/20261213T1420Z-h665-settings-before.bin: Firmware 0.5. After the Plasma's delays were changed with Help held and set to default on the remote (../lab/reads/20261213T141115Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 36), the store read over USB held its power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5, the remote's own lookup answering the same.",
+     "doubt": "The values read are the document's own, since Set to default saved them; the 3.0 s the menu set before was not read, and the store read before the sitting was not filed."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T1459Z-h700-settings-journal.txt and ../lab/reads/20261213T1459Z-h700-settings-before.bin: Firmware 2.8. After the Plasma's delays were changed with Help held and set to default on the remote (../lab/reads/20261213T145407Z-ir-test-harmony-600-650-665-and-700-help-the-offer-to-fix-a-delay-and-a-delay-fixed-on-the-remote.json steps 26 to 36), the store read over USB held its power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5, the remote's own lookup answering the same.",
+     "doubt": "The values read are the document's own, since Set to default saved them; the 3.0 s the menu set before was not read, and the store read before the sitting was not filed."
     },
     "harmony-touch": {
      "can": true,
@@ -6630,23 +6246,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T131446Z-ir-test-harmony-600-650-665-and-700-favourite-channels-taken-over-as-a-page-of-their-own.json: Firmware 0.2. Logitech's compile of a Harmony 650 with favourite channels taken over as a document of this model, the Sony HT and the Switch removed and written; Watch TV's Favorite Channels opened a page whose FvKPN1 sent the KPN's 1, FvKPN2 its 2, Fv KPN33 its 3 twice and Fv KPN666 its 6 three times, and the key under the screen went back; 9 of 9 steps."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T132425Z-ir-test-harmony-600-650-665-and-700-favourite-channels-taken-over-as-a-page-of-their-own.json: Firmware 0.4. Logitech's compile of a Harmony 650 with favourite channels taken over as a document of this model and written; Watch TV's Favorite Channels opened a page whose FvKPN1 sent the KPN's 1, FvKPN2 its 2, Fv KPN33 its 3 twice and Fv KPN666 its 6 three times, and the key under the screen went back; 9 of 9 steps."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T135425Z-ir-test-harmony-600-650-665-and-700-favourite-channels-taken-over-as-a-page-of-their-own.json: Firmware 0.5. Logitech's compile of a Harmony 650 with favourite channels taken over as a document of this model and written; Watch TV's Favorite Channels opened a page whose FvKPN1 sent the KPN's 1, FvKPN2 its 2, Fv KPN33 its 3 twice and Fv KPN666 its 6 three times, and the key under the screen went back; 9 of 9 steps."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261213T143535Z-ir-test-harmony-600-650-665-and-700-favourite-channels-taken-over-as-a-page-of-their-own.json: Firmware 2.8. Logitech's compile of a Harmony 650 with favourite channels taken over as a document of this model and written; Watch TV's Favorite Channels opened a page whose FvKPN1 sent the KPN's 1, FvKPN2 its 2, Fv KPN33 its 3 twice and Fv KPN666 its 6 three times, and the key under the screen went back; 9 of 9 steps."
     },
     "harmony-touch": {
      "can": false,
@@ -6654,7 +6270,7 @@
     }
    },
    "old": [],
-   "notes": "A favourite belongs to a device and shows in every activity that changes channels with it; a subscreen belongs to one activity, so the page is made for each such activity."
+   "notes": "A favourite belongs to a device and shows in every activity that changes channels with it; a subscreen belongs to one activity, so the page is made for each such activity. A taken over label that Logitech's compile wraps over two lines shows with a space where its lines are joined, \"Fv KPN33\", on the Harmony 600, 650, 665 and 700."
   },
   {
    "id": "show-each-screen-on-the-computer-as-the-remote-will-draw-it",
