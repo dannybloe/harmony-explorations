@@ -64,6 +64,13 @@ export interface LearnStep {
 export interface TestStep {
   readonly instruction: string;
   readonly expect?: readonly Expectation[];
+  /**
+   * `per device` checks the order of each device's expectations among themselves only, and a pause since that
+   * device's previous expectation. A remote keeps each device's own order, but its send queue mixes the devices by
+   * their delays, so on the Harmony 600 and the Harmony 650 one start went out in two different mixes; the default
+   * checks the order across devices too, which a power order needs.
+   */
+  readonly order?: 'per device';
   /** A code to learn in this step, instead of or beside what it expects to hear. */
   readonly learn?: LearnStep;
 }
@@ -94,6 +101,8 @@ export interface RunPress {
 export interface RunStep {
   readonly instruction: string;
   readonly expect: readonly Expectation[];
+  /** The definition's order, `TestStep.order`. */
+  readonly order?: 'per device';
   readonly startedMs: number;
   endedMs: number | undefined;
   readonly presses: RunPress[];
@@ -159,13 +168,17 @@ function labelOf(want: Expectation): string {
   return `${devicesOf(want).join(' or ')} · ${what}${(want.times ?? 1) > 1 ? ` ×${want.times}` : ''}`;
 }
 
-export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
+export function judge(step: Pick<RunStep, 'expect' | 'presses'> & { readonly order?: 'per device' }): Verdict[] {
   const out: Verdict[] = [];
-  let cursor = 0;
-  let previousMs: number | undefined;
+  // Where the search resumes and when the last match was, for the whole step or, per device, for each device's own.
+  const cursors = new Map<string, number>();
+  const previous = new Map<string, number>();
   for (const want of step.expect) {
     const devices = devicesOf(want);
     const label = labelOf(want);
+    const key = step.order === 'per device' ? devices.join('|') : '';
+    let cursor = cursors.get(key) ?? 0;
+    const previousMs = previous.get(key);
     const names = (press: RunPress) => namesOf(press.frame).some((one) =>
       devices.includes(one.device.toLowerCase()) && (want.command !== undefined
         ? one.command?.toLowerCase() === want.command.toLowerCase()
@@ -191,6 +204,7 @@ export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
       const trailing = step.presses.slice(cursor).find((one) => one.frame.bare && names(one));
       const also = trailing === undefined ? '' : `, only a trailing frame at ${(trailing.atMs / 1000).toFixed(2)} s`;
       out.push({ expected: label, ok: false, detail: `heard ${found} of ${want.times ?? 1}${also}` });
+      cursors.set(key, cursor);
       continue;
     }
     let ok = true;
@@ -201,7 +215,8 @@ export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
       ok = pause >= want.pauseMs[0] && pause <= want.pauseMs[1];
       detail += `, ${Math.round(pause)} ms after the previous, wanted ${want.pauseMs[0]} to ${want.pauseMs[1]}`;
     }
-    previousMs = step.presses[cursor - 1]!.atMs;
+    previous.set(key, step.presses[cursor - 1]!.atMs);
+    cursors.set(key, cursor);
     out.push({ expected: label, ok, detail });
   }
   return out;
@@ -380,7 +395,7 @@ export class IrSessions {
     };
 
     return {
-      instruction: from.instruction, expect: from.expect ?? [], startedMs, endedMs: undefined, presses: [], verdicts: [],
+      instruction: from.instruction, expect: from.expect ?? [], ...(from.order === undefined ? {} : { order: from.order }), startedMs, endedMs: undefined, presses: [], verdicts: [],
       reached: true, problem: undefined, ...learn,
     };
 

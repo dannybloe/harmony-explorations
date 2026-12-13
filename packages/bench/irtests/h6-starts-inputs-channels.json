@@ -1,7 +1,7 @@
 {
   "name": "Harmony 600, 650, 665 and 700, starts, inputs, channels and orders",
   "summary": "The first test after the write: the Remote Assistant, every activity started from Off with its inputs, channels, waits and orders, and All Off after each.",
-  "description": "On the bench Harmony 600, 650, 665 and 700 in turn, each synced first through its adoption record with --fast from its own document in the lab's work/h6-bench-built/ (h600-bench.json, h650-bench.json, h665-bench.json, h700-bench.json), and every prediction read off the build the make.py there writes. Before the first key: the saved delays are read, node packages/usb/bin/read-settings.ts --product 0xc122, and must hold no slot for the LG TV, the Plasma, the Denon or the Sony HT, since a saved power on or inter device delay wins over the document at every start and would spoil S21, S24 and the gaps below; and the clock is set, HARMONY_ENABLE_WRITES=1 node packages/remote/bin/set-clock.ts --unit <h600|h650|h665|h700> --commit, and read back at the end with the same command without --commit, running and near the computer's time (A22). The Remote Assistant is on (S78): All Off straight after the write sends nothing and shows \"Remote Assistant / If any devices are still On press \\\"Help\\\" now.\"; Exit goes to the activity menu. Listen to Music starts TV kijken on all four. While it starts the screen shows \"Starting TV kijken\" (S79). Its devices are listed Denon, KPN, LG TV, so the Denon's PowerOn (unnamed by the monitor, h600_setup6_on code 84) comes first and the LG TV's PowerOn right after (S45). The Denon's Info follows its PowerOn after a silence of 1.5 s, its power up being PowerOn then Info (S13, S30). The KPN is always on and gets no PowerToggle (S11). Then the Denon's InputCbl/Sat (S17), after the start's wait of 3 s the KPN's 7 and the channel 12, the KPN's 1 and 2 with no finish (S37, S38, S40), and last, 14 s after the LG TV's PowerOn where its definition waits 10 (S21), its input through its menu: InputNext, 0. The remote keeps each device's own order and its queue mixes the devices: on the Harmony 600 the LG TV's InputNext and DirectionUp went first, 14 s after its PowerOn, then the KPN's 7, DirectionDown, the KPN's 1, OK and the KPN's 2.3 s, DirectionUp held 2 s, DirectionDown once for HDMI 1, OK (S19). Then the Assistant's screen \"If any devices are not setup correctly, press \\\"Help\\\" now.\" with Turn off Assistant lower left, which shows TV kijken's own screen and keeps the Assistant off until the remote restarts. Channel Up sends the KPN's ChannelUp, taught the capture of the KPN's Mute, which the monitor knows only as h650_devicelist_region code 34 (S36). Info sends the LG TV's Info and Menu its Settings (S47). The screen's top left entry reads Teletekst and sends the KPN's Teletext (S56). Extra opens a page of its own in orange, on the 600 a grey of its own, holding Mode Movie, which sends the Denon's ModeMovie; the key under the screen goes back, sending nothing (S60, S61). The centre key under Devices opens TV kijken's device list, page 1 starting Denon top left and KPN top right (S45); the centre key again goes back. All Off sends the end step, the KPN's 3, then the LG TV's and the Denon's PowerOff (code 81), and no KPN PowerToggle (S11, S37). Watch a Movie starts Film kijken, its power order stated Denon, Plasma, Kodi where its devices list the Plasma first (S41): the Denon's PowerOn, then the Plasma's PowerOn after the 2.0 s of silence its delay between devices puts in front of every power code, where the definition gives 0.5 (S24); the Kodi needs no switching and gets nothing (S10); the Denon's InputMediaPlayer, the input its own list names Kodi (S17); the Plasma's AV once, stepping from HDMI 1, where the remote holds it after the write, to HDMI 2 (S18); and the start's step, the Plasma's Aspect, at six frames where the definition sends three (S31). The Aspect entry, top right, sends the same six frames (S31). Mute does nothing (S48). The right arrow shows page 2/2 with the fifth entry, Input Next of the Switch on the 650, 665 and 700, Guide of the KPN on the 600 (S57). Plasma kijken, from Film kijken: the Denon's PowerOff, the Plasma's AV twice, back round to HDMI 1 (S18), the start's sequence Radio, the KPN's 1 and 2 s later its 2, and a wait of 1 s (S37, S38, S39); on the Harmony 600 the second AV fell inside Radio after the Plasma's 2 s between devices, so its 2 came 4.4 s after its 1. Page 2 holds Pause, Teletext Subtitle, Beeld and Elders. Beeld sends the Plasma's Aspect, six frames, and its 3D (S31). Elders sends the Kodi's Menu and 0.5 s later its Stop, a device Plasma kijken does not use (S91). Info runs Radio, the KPN's 1 and 2 (S49). All Off runs the end's sequence Zap, the KPN's 7 and 0.5 s later its 3 (S39), then the Plasma's PowerOff after its 2.0 s of silence (S24); no KPN or Kodi power code (S10, S11). Kodi kijken leaves the LG TV on whatever input it is on, so no InputNext or menu code (S16); it sends the LG TV's PowerOn, the Kodi's Stop and Menu (S37, S39), and after the LG TV's 14 s its channel 7 with three digits fixed, 0, 0, 7 and OK (S32). On the 650, 665 and 700 the Switch, which only passes the signal through, is switched on with it, its PowerOn (named ARC or PowerOn) and its Input2 (S34); the run file is read for those, since the 600 holds no Switch. All Off sends the LG TV's PowerOff (and the Switch's). Muziek, on the 650, 665 and 700 only: the Sony HT's PowerToggle, then Function three times from Tuner to Audio 2, each 2.0 s after the one before, its delay between commands stated at 2.0 where its definition gives 0.5 (S23). All Off: its PowerToggle. Tijden, the Denon alone: its PowerOn, its Info 1.5 s later (S30), its InputBlu-ray, and 3.0 s after it its ModeMovie, the start's step, its input delay stated at 3.0 where the definition gives 1.0 (S22). All Off: its PowerOff. Model differences: the 600 draws every colour as a grey, has no Muziek, no Switch and no Sony HT; the activity menu pages hold the activities in the document's order, TV kijken, Film kijken, (Muziek,) Kodi kijken, Plasma kijken, Tijden. The monitor judges the codes and their order where the order is certain; the gaps are read from the run file.",
+  "description": "On the bench Harmony 600, 650, 665 and 700 in turn, each synced first through its adoption record with --fast from its own document in the lab's work/h6-bench-built/ (h600-bench.json, h650-bench.json, h665-bench.json, h700-bench.json), and every prediction read off the build the make.py there writes. Before the first key: the saved delays are read, node packages/usb/bin/read-settings.ts --product 0xc122, and must hold no slot for the LG TV, the Plasma, the Denon or the Sony HT, since a saved power on or inter device delay wins over the document at every start and would spoil S21, S24 and the gaps below; and the clock is set, HARMONY_ENABLE_WRITES=1 node packages/remote/bin/set-clock.ts --unit <h600|h650|h665|h700> --commit, and read back at the end with the same command without --commit, running and near the computer's time (A22). The Remote Assistant is on (S78): All Off straight after the write sends nothing and shows \"Remote Assistant / If any devices are still On press \\\"Help\\\" now.\"; Exit goes to the activity menu. Listen to Music starts TV kijken on all four. While it starts the screen shows \"Starting TV kijken\" (S79). Its devices are listed Denon, KPN, LG TV, so the Denon's PowerOn (unnamed by the monitor, h600_setup6_on code 84) comes first and the LG TV's PowerOn right after (S45). The Denon's Info follows its PowerOn after a silence of 1.5 s, its power up being PowerOn then Info (S13, S30). The KPN is always on and gets no PowerToggle (S11). Then the Denon's InputCbl/Sat (S17), after the start's wait of 3 s the KPN's 7 and the channel 12, the KPN's 1 and 2 with no finish (S37, S38, S40), and last, 14 s after the LG TV's PowerOn where its definition waits 10 (S21), its input through its menu: InputNext, 0. The remote keeps each device's own order and its queue mixes the devices differently from run to run: on the Harmony 600 the KPN's codes fell between the LG TV's menu codes, on the Harmony 650 after them, so these steps check the order per device.3 s, DirectionUp held 2 s, DirectionDown once for HDMI 1, OK (S19). Then the Assistant's screen \"If any devices are not setup correctly, press \\\"Help\\\" now.\" with Turn off Assistant lower left, which shows TV kijken's own screen and keeps the Assistant off until the remote restarts. Channel Up sends the KPN's ChannelUp, taught the capture of the KPN's Mute, which the monitor knows only as h650_devicelist_region code 34 (S36). Info sends the LG TV's Info and Menu its Settings (S47). The screen's top left entry reads Teletekst and sends the KPN's Teletext (S56). Extra opens a page of its own in orange, on the 600 a grey of its own, holding Mode Movie, which sends the Denon's ModeMovie; the key under the screen goes back, sending nothing (S60, S61). The centre key under Devices opens TV kijken's device list, page 1 starting Denon top left and KPN top right (S45); the centre key again goes back. All Off sends the end step, the KPN's 3, then the LG TV's and the Denon's PowerOff (code 81), and no KPN PowerToggle (S11, S37). Watch a Movie starts Film kijken, its power order stated Denon, Plasma, Kodi where its devices list the Plasma first (S41): the Denon's PowerOn, then the Plasma's PowerOn after the 2.0 s of silence its delay between devices puts in front of every power code, where the definition gives 0.5 (S24); the Kodi needs no switching and gets nothing (S10); the Denon's InputMediaPlayer, the input its own list names Kodi (S17); the Plasma's AV once, stepping from HDMI 1, where the remote holds it after the write, to HDMI 2 (S18); and the start's step, the Plasma's Aspect, at six frames where the definition sends three (S31). The Aspect entry, top right, sends the same six frames (S31). Mute does nothing (S48). The right arrow shows page 2/2 with the fifth entry, Input Next of the Switch on the 650, 665 and 700, Guide of the KPN on the 600 (S57). Plasma kijken, from Film kijken: the Denon's PowerOff, the Plasma's AV twice, back round to HDMI 1 (S18), the start's sequence Radio, the KPN's 1 and 2 s later its 2, and a wait of 1 s (S37, S38, S39); on the Harmony 600 the second AV fell inside Radio after the Plasma's 2 s between devices, so its 2 came 4.4 s after its 1, on the Harmony 650 2.3 s. Page 2 holds Pause, Teletext Subtitle, Beeld and Elders. Beeld sends the Plasma's Aspect, six frames, and its 3D (S31). Elders sends the Kodi's Menu and 0.5 s later its Stop, a device Plasma kijken does not use (S91). Info runs Radio, the KPN's 1 and 2 (S49). All Off runs the end's sequence Zap, the KPN's 7 and 0.5 s later its 3 (S39), then the Plasma's PowerOff after its 2.0 s of silence (S24); no KPN or Kodi power code (S10, S11). Kodi kijken leaves the LG TV on whatever input it is on, so no InputNext or menu code (S16); it sends the LG TV's PowerOn, the Kodi's Stop and Menu (S37, S39), and after the LG TV's 14 s its channel 7 with three digits fixed, 0, 0, 7 and OK (S32). On the 650, 665 and 700 the Switch, which only passes the signal through, is switched on with it, its PowerOn (named ARC or PowerOn) and its Input2 (S34); the run file is read for those, since the 600 holds no Switch. All Off sends the LG TV's PowerOff (and the Switch's). Muziek, on the 650, 665 and 700 only: the Sony HT's PowerToggle, then Function three times from Tuner to Audio 2, each 2.0 s after the one before, its delay between commands stated at 2.0 where its definition gives 0.5 (S23). All Off: its PowerToggle. Tijden, the Denon alone: its PowerOn, its Info 1.5 s later (S30), its InputBlu-ray, and 3.0 s after it its ModeMovie, the start's step, its input delay stated at 3.0 where the definition gives 1.0 (S22). All Off: its PowerOff. Model differences: the 600 draws every colour as a grey, has no Muziek, no Switch and no Sony HT; the activity menu pages hold the activities in the document's order, TV kijken, Film kijken, (Muziek,) Kodi kijken, Plasma kijken, Tijden. The monitor judges the codes and their order where the order is certain; the gaps are read from the run file.",
   "steps": [
     {
       "instruction": "On the cable: read the saved delays"
@@ -27,20 +27,20 @@
           "config": "h600_setup6_on"
         },
         {
-          "device": [
-            "LG TV",
-            "LG_TV",
-            "TV"
-          ],
-          "command": "PowerOn"
-        },
-        {
           "device": "Denon",
           "command": "Info"
         },
         {
           "device": "Denon",
           "command": "InputCbl/Sat"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
         },
         {
           "device": [
@@ -59,20 +59,12 @@
           "command": "DirectionUp"
         },
         {
-          "device": "KPN",
-          "command": "7"
-        },
-        {
           "device": [
             "LG TV",
             "LG_TV",
             "TV"
           ],
           "command": "DirectionDown"
-        },
-        {
-          "device": "KPN",
-          "command": "1"
         },
         {
           "device": [
@@ -84,9 +76,18 @@
         },
         {
           "device": "KPN",
+          "command": "7"
+        },
+        {
+          "device": "KPN",
+          "command": "1"
+        },
+        {
+          "device": "KPN",
           "command": "2"
         }
-      ]
+      ],
+      "order": "per device"
     },
     {
       "instruction": "Turn off Assistant"
@@ -227,11 +228,12 @@
           "device": "KPN",
           "command": "2",
           "pauseMs": [
-            3800,
+            1800,
             5000
           ]
         }
-      ]
+      ],
+      "order": "per device"
     },
     {
       "instruction": "Right arrow, Beeld",
@@ -288,22 +290,19 @@
           "command": "7"
         },
         {
-          "device": "Plasma",
-          "command": "PowerOff",
-          "pauseMs": [
-            1800,
-            2700
-          ]
-        },
-        {
           "device": "KPN",
           "command": "3",
           "pauseMs": [
-            1200,
-            1900
+            400,
+            4000
           ]
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
         }
-      ]
+      ],
+      "order": "per device"
     },
     {
       "instruction": "More Activities, Kodi kijken, wait until the remote is done",
