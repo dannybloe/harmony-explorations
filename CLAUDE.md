@@ -42,7 +42,8 @@ given a new configuration; its firmware is never changed.
 
 - No firmware, firmware package, client code, device database file or Ghidra project of Logitech's is committed,
   and nothing that carries a remote's serial or an account's details. A configuration Logitech compiled may be
-  committed once its serials and account details are made anonymous; its pictures and texts stay inside it and are
+  committed once its serials, a person's names and account details are made anonymous; device and activity names stay
+  as they are, and its pictures and texts stay inside it and are
   never taken out or offered on their own. The commit hook refuses the usual cases; a renamed file can pass it, so
   look at what is staged. `make hooks` installs it, once per clone.
 - The SDK and the tests need no lab, and the repository knows none: no path into it, no folder of it. What a run
