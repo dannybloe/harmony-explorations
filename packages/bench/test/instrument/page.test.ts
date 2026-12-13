@@ -282,7 +282,10 @@ test('the infrared page shows one mode at a time, and a test is a checklist that
     assert.equal(await page.locator('#signal').isVisible(), false, 'the signal panel is still drawn in Test mode');
     assert.equal(await page.locator('#last').isVisible(), false);
     assert.equal(await page.locator('#run').isVisible(), true);
-    assert.equal(await page.locator('#timeline').isVisible(), true);
+    // No timeline in Test mode: the steps take its room, the checklist being what is read at the bench.
+    assert.equal(await page.locator('#timeline').isVisible(), false, 'the timeline is drawn in Test mode');
+    const [run, lastRow] = await Promise.all([page.locator('#run').boundingBox(), page.locator('#history').boundingBox()]);
+    assert.ok(run !== null && lastRow !== null && run.y + run.height > lastRow.y + lastRow.height / 2, 'the run does not take the timeline\'s room');
 
     // Picked, not started: every step is already there, none ticked.
     const steps = page.locator('#run-steps li');

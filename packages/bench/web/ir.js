@@ -313,7 +313,9 @@ function setMode(next) {
   $('last').hidden = !live;
   $('signal').hidden = !live;
   $('run').hidden = live;
-  $('timeline').hidden = live;
+  // Test mode shows no timeline: the steps take its room, since at the bench the checklist is what is read.
+  $('timeline').hidden = live || next === 'test';
+  document.body.classList.toggle('testing', next === 'test');
   $('record-setup').hidden = next !== 'record';
   $('test-setup').hidden = next !== 'test';
   showRun(run);
