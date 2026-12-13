@@ -4087,6 +4087,56 @@
    "notes": "Only English listed for the One and 600 family (R94)."
   },
   {
+   "id": "the-remote-s-own-words-show-in-more-languages",
+   "ref": "S94",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "The remote's own words show in more languages than English and Dutch",
+   "explain": "A person picks the language of the remote's own words, its menus, help questions and messages. Each language is a list of those words for each kind of remote, taken from Logitech's own compiles in that language where there is one. English and Dutch are the first two; this line is about the other languages Logitech's software offered.",
+   "checkedBy": "Write a setup in each further language; every word the remote draws is in that language and fits the screen",
+   "release": "0.2",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [],
+   "notes": "For 0.1 if it fits, else 0.2. Which languages: those Logitech's software offered for the remote."
+  },
+  {
    "id": "help-for-each-activity-asks-its-questions-and-fixes-with-the-right-cod",
    "ref": "S67",
    "list": "setup",

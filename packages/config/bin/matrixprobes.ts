@@ -1795,6 +1795,8 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'the offer is the remote\'s own, from counts it keeps; a document states nothing of its own for it',
   'the-starting-activity-message-on-or-off-works':
     'every activity gets its start screen by default, built from its name and icon; a document states nothing of its own for it',
+  'the-remote-s-own-words-show-in-more-languages':
+    'each language is a word list of its own, held by its family\'s words tests; the language line\'s probe states one',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':
     'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
