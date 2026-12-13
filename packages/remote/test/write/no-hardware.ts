@@ -51,11 +51,12 @@ export const TOUCH_FLAGS: Readonly<Record<string, string>> = {
 
 /**
  * The environment of a child that commits against a stand in: the parent's, with every `HARMONY_*` key replaced by
- * the flags given, the two write flags when none are.
+ * the flags given, the two write flags when none are. `HARMONY_LAB` is kept: it says where the lab is, not what may be
+ * written, and a child without it cannot find the lab its parent found and so did not skip for.
  */
 export function standInEnvironment(flags: Readonly<Record<string, string>> = WRITE_FLAGS): NodeJS.ProcessEnv {
 
-  const kept = Object.entries(process.env).filter((entry) => !entry[0].startsWith('HARMONY_'));
+  const kept = Object.entries(process.env).filter((entry) => !entry[0].startsWith('HARMONY_') || entry[0] === 'HARMONY_LAB');
 
   return {
     ...Object.fromEntries(kept),
