@@ -244,7 +244,7 @@
       "instruction": "Fix it now"
     },
     {
-      "instruction": "Back, Back, Exit key"
+      "instruction": "Back, Back, Exit on the screen"
     },
     {
       "instruction": "All Off, wait until the remote is done",
@@ -273,7 +273,7 @@
       "instruction": "-, -, Done"
     },
     {
-      "instruction": "Back, Back, Exit key"
+      "instruction": "Back, Back, Exit on the screen"
     },
     {
       "instruction": "Watch a Movie, wait until the remote is done",
@@ -302,7 +302,7 @@
       "instruction": "Batteries out and back in"
     },
     {
-      "instruction": "Watch a Movie, wait until the remote is done; Exit key on each Remote Assistant screen",
+      "instruction": "Watch a Movie, wait until the remote is done; Exit on the screen on each Remote Assistant screen",
       "expect": [
         {
           "device": "Denon",
@@ -316,7 +316,7 @@
       ]
     },
     {
-      "instruction": "All Off, wait until the remote is done; Exit key",
+      "instruction": "All Off, wait until the remote is done; Exit on the screen",
       "expect": [
         {
           "device": "Plasma",
@@ -328,10 +328,10 @@
       "instruction": "Help, held until the screen changes"
     },
     {
-      "instruction": "Yes, Plasma, Set to default, OK, Back, Exit key"
+      "instruction": "Yes, Plasma, Set to default, OK, Back, Exit on the screen"
     },
     {
-      "instruction": "Watch a Movie, wait until the remote is done; Exit key",
+      "instruction": "Watch a Movie, wait until the remote is done; Exit on the screen",
       "expect": [
         {
           "device": "Denon",
@@ -345,7 +345,7 @@
       ]
     },
     {
-      "instruction": "All Off, wait until the remote is done; Exit key",
+      "instruction": "All Off, wait until the remote is done; Exit on the screen",
       "expect": [
         {
           "device": "Plasma",
