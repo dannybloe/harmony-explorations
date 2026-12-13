@@ -77,9 +77,11 @@ body.testing #run .steps { max-height: none; flex: 1; min-height: 0; }
 .steps li > :not(input) { grid-column: 2; }
 .steps input[type='checkbox'] { margin: 0.2rem 0 0; width: 1rem; height: 1rem; accent-color: var(--ok); }
 .steps li.current { outline: 2px solid var(--accent); font-weight: 600; }
-.steps li.current input { cursor: pointer; }
+.steps li.current input[type='checkbox'] { cursor: pointer; }
 /* The learn panel inside the open step: ordinary weight, set off from the step's own lines. */
 .steps li #run-learn { font-weight: normal; margin-top: 0.4rem; }
+/* The open step's own Done: ordinary weight, a little room above, not stretched across the row. */
+.steps li .step-done { font-weight: normal; margin: 0.5rem 0 0.2rem; justify-self: start; }
 .steps li.done .instruction { color: var(--dim); }
 .steps li.pending .instruction { color: var(--dim); }
 .steps .instruction .action { display: block; }

@@ -300,9 +300,13 @@ test('the infrared page shows one mode at a time, and a test is a checklist that
     await page.getByRole('button', { name: 'Start test' }).click();
     await until(async () => (await steps.nth(0).getAttribute('class')) === 'current', 'step 1 is not marked current');
     // Ticking the open step is the same as Done: it is checked and the next one opens.
-    await steps.nth(0).locator('input').check();
+    await steps.nth(0).locator('input[type=checkbox]').check();
     await until(async () => (await steps.nth(1).getAttribute('class')) === 'current', 'ticking did not move on');
-    assert.equal(await steps.nth(0).locator('input').isChecked(), true);
+    assert.equal(await steps.nth(0).locator('input[type=checkbox]').isChecked(), true);
+    // The open step has a Done of its own as well as the one at the top, so a long list need not be scrolled back.
+    assert.equal(await steps.nth(0).locator('.step-done').count(), 0, 'a closed step kept its Done');
+    assert.equal(await steps.nth(1).locator('.step-done').isVisible(), true, 'the open step has no Done');
+    assert.equal(await page.locator('#run-next').isVisible(), true, 'the Done at the top is gone');
 
     await page.getByRole('button', { name: 'Abandon' }).click();
     await until(async () => (await page.locator('#run-summary').textContent() ?? '').startsWith('Abandoned'),
@@ -735,7 +739,7 @@ test('a learn step on the infrared page learns in the learn page\'s words, keeps
     await shows('Press 1 of 2.', 'Wait: do not press yet');
     // The step stays open while its learn runs: Next and its box wait for the learn.
     assert.equal(await page.locator('#run-next').isDisabled(), true);
-    assert.equal(await steps.nth(0).locator('input').isDisabled(), true);
+    assert.equal(await steps.nth(0).locator('input[type=checkbox]').isDisabled(), true);
     assert.equal(await start.isDisabled(), true);
     pretend.next();
     await shows('Press 1 of 2.', 'Press the key now');
@@ -763,7 +767,7 @@ test('a learn step on the infrared page learns in the learn page\'s words, keeps
     assert.equal(kept.steps[0]?.learns[0]?.record, '/lab/reads/x-h650-learn-run.json');
 
     // The step after it learns nothing, and shows no learn.
-    await page.getByRole('button', { name: 'Done, next step' }).click();
+    await page.locator('#run-steps .step-done').click();
     await until(async () => (await steps.nth(1).getAttribute('class')) === 'current', 'Next did not move on');
     assert.equal(await page.locator('#run-learn').isVisible(), false);
 
@@ -814,7 +818,7 @@ test('a learn step in a bench started without the learn switches says learning i
     assert.equal(await page.getByRole('button', { name: 'Start learning' }).count(), 0);
     assert.equal(await page.locator('#run-next').isDisabled(), false);
 
-    await page.getByRole('button', { name: 'Done, next step' }).click();
+    await page.locator('#run-steps .step-done').click();
     await until(async () => (await steps.nth(1).getAttribute('class')) === 'current', 'the test did not run on');
     assert.match(await steps.nth(0).textContent() ?? '', /✗ learn · LG TV Mute from the spare One as 20df10ef: no learn has ended in this step/);
 

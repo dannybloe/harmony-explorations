@@ -508,6 +508,15 @@ function showSteps() {
     }
     // The open step carries the learn panel, its Start and Stop learning and the learn's lines, under its own row.
     if (current && plan.learn !== undefined) item.append($('run-learn'));
+    // A Done under the open step as well as the one at the top, so a person at the bench need not go back up a long
+    // list to tick a step; it does what the top one does, a typed note saved first.
+    if (current) {
+      const done = el('button', $('run-next').textContent, 'step-done');
+      done.type = 'button';
+      done.disabled = learnRunning();
+      done.addEventListener('click', () => void doneStep());
+      item.append(done);
+    }
     list.append(item);
   }
   if (own && !open()) {
@@ -651,7 +660,7 @@ function showLearn() {
   $('run-learn').hidden = step === undefined;
   // Next and the open step's box wait while its learn runs, since the learn belongs to the step.
   $('run-next').disabled = learnRunning();
-  for (const box of $('run-steps').querySelectorAll('li.current input')) box.disabled = learnRunning();
+  for (const box of $('run-steps').querySelectorAll("li.current input[type='checkbox'], li.current .step-done")) box.disabled = learnRunning();
   if (step === undefined) return;
 
   const learn = step.learn;
@@ -731,12 +740,13 @@ async function markStep() {
 $('run-mark').addEventListener('click', () => void markStep());
 $('run-problem').addEventListener('keydown', (event) => { if (event.key === 'Enter') void markStep(); });
 // Next with a note typed and not yet saved saves it first, so a note is never lost by moving on.
-$('run-next').addEventListener('click', async () => {
+async function doneStep() {
   const typed = $('run-problem').value.trim();
   const saved = run?.steps?.[run.current]?.problem ?? '';
   if (open() && run.kind === 'test' && typed !== '' && typed !== saved) await markStep();
   await runAction('/api/ir/run/next');
-});
+}
+$('run-next').addEventListener('click', () => void doneStep());
 $('run-stop').addEventListener('click', () => void runAction('/api/ir/run/stop'));
 
 $('live').addEventListener('click', () => setLive(!live));
