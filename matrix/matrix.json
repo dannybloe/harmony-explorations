@@ -6396,6 +6396,94 @@
    "notes": "Scan codes missing for some keys (R43). 600 family: 52 of 54 keys from bench runs; the two arrows below the screen, 11 and 35, wait on which one turns the page forward."
   },
   {
+   "id": "write-a-document-to-a-compatible-remote-that-was-never-taken-in",
+   "ref": "A28",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Write a document to a remote of its model that was never taken in",
+   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no reading of the remote first. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
+   "checkedBy": "Make a setup for the model with no remote attached; attach a remote of that model never taken in; write; it does what the setup says, and a remote of another model or firmware is refused before anything is written",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false
+    }
+   }
+  },
+  {
+   "id": "a-reset-harmony-touch-is-linked-to-an-account-of-our-own-and-synced",
+   "ref": "A29",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "A Harmony Touch that was reset is linked to an account of our own and takes a setup",
+   "explain": "A Harmony Touch is linked to an account, and every document it holds names that account. A reset removes the link, by the firmware's reading, and Logitech's service is what links it again. This line is about linking it to an account number of the program's own, so a reset Touch can be set up with no Logitech service at all. Going back to Logitech's program stays possible through that program's own reset.",
+   "checkedBy": "Reset the Touch; link it to an account number of our own; write a setup; its activities and favourites work",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-300": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-350": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-600": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-650": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-665": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-700": {
+     "can": false,
+     "why": "This line is about the Harmony Touch's link to an account, which no other model has."
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false
+    }
+   }
+  },
+  {
    "id": "start-a-new-configuration-for-a-remote",
    "ref": "E1",
    "list": "editing",
