@@ -88,6 +88,19 @@ export function indexOf(data: Uint8Array, needle: Uint8Array, from = 0): number 
   return -1;
 }
 
+/**
+ * Bytes as single byte text, one character a byte, so an offset in the text is an offset in the bytes: how a file that
+ * is text and bytes at once, or bytes of no known encoding, is searched and edited as text. `bytesOf` is its inverse.
+ */
+export function latin1Of(bytes: Uint8Array): string {
+  let out = '';
+  // In pieces, because spreading a megabyte into one call overflows the stack.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    out += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, bytes.length)));
+  }
+  return out;
+}
+
 /** The bytes of an ASCII string, for spelling cookies out where they are used. */
 export function bytesOf(text: string): Uint8Array {
   const out = new Uint8Array(text.length);

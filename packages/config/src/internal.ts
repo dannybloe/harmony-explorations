@@ -15,6 +15,10 @@ export * as bytes from './support/bytes.ts';
 export * from './container/gspm.ts';
 export * from './container/ezhex.ts';
 export * from './container/firmwarepackage.ts';
+// A file made anonymous before it joins the repository, and the check for known values left in it.
+export * from './container/anonymise.ts';
+export * from './container/anonymisetext.ts';
+export * from './container/knownvalues.ts';
 export * from './edit/growth.ts';
 export * from './edit/relocate.ts';
 // The sections: value maps, state tables, modes, the tagged lists, the tables, and the action lists.
