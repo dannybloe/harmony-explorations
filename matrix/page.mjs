@@ -30,7 +30,8 @@ import {
 const state = {
   matrix: null,
   editable: false,
-  filters: { remote: 'all', release: 'all', list: 'all', open: false, state: 'all' },
+  // `remotes` is the remotes picked, any number of them; `remotesOn` switches that pick off without forgetting it.
+  filters: { remotes: [], remotesOn: true, release: 'all', list: 'all', open: false, state: 'all' },
   expanded: new Set(),
   filterSignature: '',
 };
@@ -59,10 +60,15 @@ function remoteByKey(key) {
   return state.matrix.remotes.find((remote) => remote.key === key);
 }
 
-/** The remote columns on show: all of them, or the one the remote filter picked. */
+/** Whether the remote filter narrows the columns: some remotes picked, and the pick switched on. */
+function remoteFilterActive() {
+  return state.filters.remotesOn && state.filters.remotes.length > 0;
+}
+
+/** The remote columns on show: all of them, or the ones the remote filter picked, in the matrix's order. */
 function visibleRemotes() {
   const all = state.matrix.remotes.map((remote) => remote.key);
-  return state.filters.remote === 'all' ? all : all.filter((key) => key === state.filters.remote);
+  return remoteFilterActive() ? all.filter((key) => state.filters.remotes.includes(key)) : all;
 }
 
 /** The key of the SDK's one column, which no remote has. */
@@ -115,8 +121,9 @@ function readFiltersFromAddress() {
   const parameters = new URLSearchParams(location.hash.slice(1));
   const f = state.filters;
   const remotes = state.matrix.remotes.map((remote) => remote.key);
-  const remote = parameters.get('remote');
-  if (remote && remotes.includes(remote)) f.remote = remote;
+  // The picked remotes as a list, and whether the pick is switched off, so a reload keeps both.
+  f.remotes = (parameters.get('remote') || '').split(',').filter((key) => remotes.includes(key));
+  f.remotesOn = parameters.get('remotes') !== 'off';
   const release = parameters.get('release');
   if (release && state.matrix.releases.includes(release)) f.release = release;
   const list = parameters.get('list');
@@ -129,7 +136,8 @@ function readFiltersFromAddress() {
 function writeFiltersToAddress() {
   const f = state.filters;
   const parameters = new URLSearchParams();
-  if (f.remote !== 'all') parameters.set('remote', f.remote);
+  if (f.remotes.length > 0) parameters.set('remote', f.remotes.join(','));
+  if (f.remotes.length > 0 && !f.remotesOn) parameters.set('remotes', 'off');
   if (f.release !== 'all') parameters.set('release', f.release);
   if (f.list !== 'all') parameters.set('list', f.list);
   if (f.open) parameters.set('open', '1');
@@ -190,6 +198,46 @@ function filterGroup(name, key, options) {
   return group;
 }
 
+/**
+ * The remote filter: a button per remote that picks it or drops it, any number at once, and All, which switches the
+ * pick off and on again without forgetting it, so a set of remotes can be put aside and brought back in one click.
+ */
+function remoteGroup(remotes) {
+
+  const group = el('div', { className: 'group', role: 'group', 'aria-label': 'Remote' });
+  const f = state.filters;
+
+  group.append(el('span', { className: 'group-name', text: 'Remote' }));
+  group.append(el('button', {
+    type: 'button',
+    text: 'All',
+    title: 'Show every remote; the remotes picked stay marked and come back with a second click',
+    'data-remotes-all': '',
+    onclick: () => setFilters({ remotesOn: f.remotes.length > 0 && !f.remotesOn }),
+  }));
+
+  for (const remote of remotes) {
+    group.append(el('button', {
+      type: 'button',
+      text: shortName(remote.name),
+      title: remote.name,
+      'data-remote': remote.key,
+      onclick: () => {
+
+        const picked = f.remotes.includes(remote.key)
+          ? f.remotes.filter((key) => key !== remote.key)
+          : [...f.remotes, remote.key];
+
+        setFilters({ remotes: picked, remotesOn: true });
+
+      },
+    }));
+  }
+
+  return group;
+
+}
+
 /** The short name of each list on its filter button. */
 const LIST_LABELS = {
   setup: 'Configuration',
@@ -208,10 +256,7 @@ function renderFilters() {
     state.filterSignature = signature;
     const filters = $('filters');
     filters.replaceChildren(
-      filterGroup('Remote', 'remote', [
-        { label: 'All', value: 'all' },
-        ...m.remotes.map((remote) => ({ label: shortName(remote.name), value: remote.key, title: remote.name })),
-      ]),
+      remoteGroup(m.remotes),
       filterGroup('Release', 'release', [
         { label: 'All', value: 'all' },
         ...m.releases.map((release) => ({ label: release, value: release })),
@@ -236,7 +281,14 @@ function renderFilters() {
         type: 'button',
         className: 'clear',
         text: 'Clear filters',
-        onclick: () => setFilters({ remote: 'all', release: 'all', list: 'all', open: false, state: 'all' }),
+        onclick: () => setFilters({
+          remotes: [],
+          remotesOn: true,
+          release: 'all',
+          list: 'all',
+          open: false,
+          state: 'all',
+        }),
       }),
     );
   }
@@ -244,6 +296,13 @@ function renderFilters() {
     const current = String(state.filters[button.dataset.key]);
     button.setAttribute('aria-pressed', String(current === button.dataset.value));
   }
+  // A picked remote stays marked while the pick is switched off, dimmed to say it is ignored.
+  for (const button of $('filters').querySelectorAll('button[data-remote]')) {
+    button.setAttribute('aria-pressed', String(state.filters.remotes.includes(button.dataset.remote)));
+    button.classList.toggle('ignored', !state.filters.remotesOn);
+  }
+  $('filters').querySelector('button[data-remotes-all]')
+    ?.setAttribute('aria-pressed', String(!remoteFilterActive()));
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -272,7 +331,7 @@ function renderStatistics() {
 
   const body = el('tbody');
   for (const remote of m.remotes) {
-    const row = el('tr', { className: state.filters.remote === remote.key ? 'selected' : undefined });
+    const row = el('tr', { className: remoteFilterActive() && state.filters.remotes.includes(remote.key) ? 'selected' : undefined });
     row.append(el('th', { scope: 'row', text: remote.name }));
     for (const release of counted.releases) {
       row.append(el('td', {}, statisticFigure(counted.remotes[remote.key][release], remote, release)));
@@ -332,8 +391,8 @@ function statisticFigure(figure, remote, release) {
     ? `Show what the ${SDK_NAME} still lacks for release ${release}`
     : `Show what is still open on the ${remote.name} for release ${release}`;
   const filters = remote === null
-    ? { remote: 'all', list: SDK_LIST, release, open: true, state: 'all' }
-    : { remote: remote.key, release, open: true, state: 'all' };
+    ? { remotes: [], remotesOn: true, list: SDK_LIST, release, open: true, state: 'all' }
+    : { remotes: [remote.key], remotesOn: true, release, open: true, state: 'all' };
   return el('button', {
     type: 'button',
     className: `stat${figure.ready ? ' ready' : ''}`,
@@ -576,7 +635,7 @@ function renderList(list, visible) {
 function renderLists() {
   const remotes = visibleRemotes();
   // The editing list has no remote column, so a remote filter hides it.
-  const remoteChosen = state.filters.remote !== 'all';
+  const remoteChosen = remoteFilterActive();
   const lists = (state.filters.list === 'all' ? LISTS : [state.filters.list])
     .filter((list) => !(remoteChosen && list === SDK_LIST));
   const sections = [];

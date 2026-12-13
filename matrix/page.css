@@ -139,6 +139,8 @@ button.stat:hover { border-color: var(--rule); }
   color: var(--bg);
   font-weight: 600;
 }
+/* A remote picked while the remote filter is switched off: still marked, dimmed because it is ignored. */
+.group button.ignored[aria-pressed="true"] { opacity: .4; }
 .bar-foot { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; margin-top: .35rem; }
 .count { margin: 0; font-size: .9rem; }
 .message { margin: 0; font-size: .9rem; }
