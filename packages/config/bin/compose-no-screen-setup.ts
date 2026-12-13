@@ -101,7 +101,7 @@ function keysOf(text: string): Record<string, DevicePlace> {
 const fromNothing = cli.flag('from-nothing');
 const setupPath = cli.value('setup') ?? fail('--setup <recipe.json> is required');
 const output = cli.value('out') ?? fail('--out <file> is required');
-const archive = process.env.HARMONY_IR_ARCHIVE ?? fail('HARMONY_IR_ARCHIVE names the catalogue checkout');
+const archive = process.env.DEVICE_CATALOG_PATH ?? fail('DEVICE_CATALOG_PATH names the catalogue checkout');
 // Read as every recipe is, so a file this script is given is held to the shape a build is, version 2's guard included.
 const recipe = readRecipe(JSON.parse(readFileSync(setupPath, 'utf8')));
 

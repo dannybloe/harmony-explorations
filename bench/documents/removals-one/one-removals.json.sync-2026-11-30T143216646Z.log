@@ -1,0 +1,20 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/removals-one/one-removals.json --adopted one_spare --fast
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 942421 bytes for skin 54, stamped 2026-11-30T15:32:16
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 942421 bytes, trailer checksum 0x9fd7, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1164 bytes, so it holds the configuration the record says: no block of it is read to compare
+783737 byte(s) differ from the adoption record's copy of what the remote holds, in 15 block(s): 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000
+reading 0x12de76 to 0x130000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so no neighbour is read. 15 erase(s), 16260 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 15 blocks would be written

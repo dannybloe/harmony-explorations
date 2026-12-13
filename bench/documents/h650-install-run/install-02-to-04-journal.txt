@@ -1,0 +1,16 @@
+2026-12-08T14:55:55.581Z install-firmware: unit h650, file ../lab/firmware/files/harmony-650-0.4-591df4b1.zip, commit
+2026-12-08T14:55:55.585Z file: harmony-650-0.4-591df4b1, application 0.4, 75392 bytes, verifies
+2026-12-08T14:55:55.620Z remote: firmware 0.2, safe mode, architecture 14, skin 72
+2026-12-08T14:55:55.626Z unit: the remote is h650, by its identity block
+2026-12-08T14:55:58.520Z staged: application 14.14, 15658742 bytes, does not verify
+2026-12-08T14:55:58.523Z update status: 0
+2026-12-08T14:55:58.526Z judged: Harmony 650 0.4, the firmware the libraries support on it
+2026-12-08T14:56:07.066Z backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T14:56:07.067Z plan: status byte 0, erase the staging region, write 75392 bytes, read it back, status byte 2 and restart
+2026-12-08T14:56:07.075Z backup: reads/20261208T145555Z-h650-firmware-install/staging-region-as-found.bin
+2026-12-08T14:56:07.075Z backup: kept
+2026-12-08T14:56:19.281Z staged: 0.4, read back identical
+2026-12-08T14:56:22.198Z install: status byte 2 and the restart sent
+2026-12-08T14:56:45.326Z after: firmware 0.4, software type 0, skin 72
+2026-12-08T14:56:47.821Z after: the firmware read back is 0.4, 75392 bytes, the image installed byte for byte
+2026-12-08T14:56:47.823Z outcome: installed

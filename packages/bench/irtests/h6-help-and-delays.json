@@ -1,0 +1,357 @@
+{
+  "name": "Harmony 600, 650, 665 and 700, Help, the offer to fix a delay and a delay fixed on the remote",
+  "summary": "Help with nothing running, Help in TV kijken three times until All Off offers to fix the KPN, and the Plasma's power on delay changed through Help held, kept after the batteries, and set back.",
+  "description": "On the bench Harmony 600, 650, 665 and 700 in turn, each synced first through its adoption record with --fast from its own document in the lab's work/h6-bench-built/ (h600-bench.json, h650-bench.json, h665-bench.json, h700-bench.json), and every prediction read off the build the make.py there writes. The last test of the sitting, since it takes the batteries out. Help with nothing running (S68): \"Attempting to fix the problem...\" while it sends the LG TV's PowerOff, the Plasma's PowerOff after its 2.0 s silence and the Denon's PowerOff (and the Switch's on the 650, 665 and 700), then \"Did that fix the problem?\". No: on the 600 \"Is the LG TV off?\", sending its PowerOff again; on the 650, 665 and 700 \"Is the Sony HT off?\", sending nothing. The KPN, always on, and the Kodi, needing no switching, are asked nothing (S10, S11). The key under the screen, Exit Help, goes back to the activity menu. Listen to Music starts TV kijken as in the first test; on the 665 and 700 the gap from the LG TV's PowerOn to its InputNext is 14 s (S21). Help, three rounds (S67, S70): \"Attempting to fix the problem...\" sends the Denon's PowerOn and Info, the LG TV's PowerOn, the Denon's InputCbl/Sat and the LG TV's menu, InputNext, DirectionUp, DirectionDown, OK, then \"Did that fix the problem?\"; No: \"Is the KPN on?\", nothing sent; No: the KPN's PowerToggle, \"Now is the KPN on?\"; Yes: counted for the KPN, \"Did that fix the problem?\"; Yes: TV kijken's screen. The third Yes brings the KPN's count to its top, 3. All Off then sends nothing and shows \"Delay Fixing / The KPN did not always come on in an activity.\" with Fix it now (S70); Fix it now opens the KPN's delay screen, and Back, Back and Exit leave it unchanged and go back to TV kijken, nothing sent. All Off then switches off with its own codes, the KPN's 3, the LG TV's and the Denon's PowerOff, and offers nothing. Help held until the screen changes opens \"Delay Fixing / Change how long the remote waits for a device?\" (S69): Yes, Select device, Plasma, Change Delay, Power On Delay, 5.0 s between - and +; two - make it 3.0 s; Done saves it; Back, Back, Exit. Watch a Movie: the Plasma's first code after its PowerOn, its AV or the start's Aspect, now 3.0 s after it where the document says 5.0. After the batteries out and back in the same 3.0 s, the remote copying the saved value over the configuration's at every start; the Remote Assistant is on again after the restart, so its screens show again and Exit passes them. Set to default then says \"The Plasma's delays are back to their defaults.\" and Watch a Movie waits 5.0 s again. The last step reads the saved delays and must find no slot. Saved delays spoil S21 (power on) and S24 (between devices) of any later run; this test clears the one it makes. The 665 has not had a saved delay cleared over USB, so Set to default on the remote is the clear here. The monitor judges the codes; the gaps and every screen are read from the run file and by eye.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Help",
+      "expect": [
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOff"
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Key under the screen"
+    },
+    {
+      "instruction": "Listen to Music, wait until the remote is done",
+      "expect": [
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "InputNext",
+          "pauseMs": [
+            13500,
+            16500
+          ]
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "DirectionUp"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "DirectionDown"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "OK"
+        }
+      ]
+    },
+    {
+      "instruction": "Help",
+      "expect": [
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "InputNext"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "OK"
+        }
+      ]
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        }
+      ]
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Help",
+      "expect": [
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "InputNext"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "OK"
+        }
+      ]
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        }
+      ]
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Help",
+      "expect": [
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "InputNext"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "OK"
+        }
+      ]
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        }
+      ]
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Fix it now"
+    },
+    {
+      "instruction": "Back, Back, Exit"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "3"
+        },
+        {
+          "device": [
+            "LG TV",
+            "LG_TV",
+            "TV"
+          ],
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Help, held until the screen changes"
+    },
+    {
+      "instruction": "Yes, Plasma, Change Delay, Power On Delay"
+    },
+    {
+      "instruction": "-, -, Done"
+    },
+    {
+      "instruction": "Back, Back, Exit"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 84,
+          "config": "h600_setup6_on"
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOn"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Batteries out and back in"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done; Exit on each Remote Assistant screen",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 84,
+          "config": "h600_setup6_on"
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOn"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off, wait until the remote is done; Exit",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Help, held until the screen changes"
+    },
+    {
+      "instruction": "Yes, Plasma, Set to default, OK, Back, Exit"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done; Exit",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 84,
+          "config": "h600_setup6_on"
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOn"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off, wait until the remote is done; Exit",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "On the cable: read the saved delays"
+    }
+  ]
+}

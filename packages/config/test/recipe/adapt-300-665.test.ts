@@ -17,8 +17,8 @@
  *   left. Each of the seven references into an empty 665 leaves exactly what it leaves on the 650, thing for thing,
  *   and is the same document but for the model it states: none of the One's setup, 9 of the 350's, 8 of the Touch's and
  *   none of the four of its own family. The 650's setup goes to the 665 and back with nothing left either way, the
- *   665 keeping its own settings. And the count of devices is the 665's own: the 350's eight devices are all carried,
- *   where the Harmony 600 asks for three fewer.
+ *   665 keeping its own settings. And the count of devices is the family's own: the 350's eight devices are all
+ *   carried, to the 665 and to the Harmony 600 alike, which tell sixteen devices apart.
  * * **The Harmony 300 takes what the Harmony 350 takes, but for the favourite channels.** Each of the seven references
  *   asks the same of both, the activities past the one each holds, and with its first activity alone chosen six leave
  *   the same and give the same document. The 350's own setup differs in one thing: its five favourite channels are left
@@ -254,18 +254,14 @@ test('the 650\'s setup goes into an empty 665 and back with nothing left either 
 
 });
 
-test('the count of devices is the 665\'s own: the 350\'s eight are carried to it, where the Harmony 600 asks for three fewer than its five', () => {
+test('the count of devices is the family\'s own: the 350\'s eight are carried to the 665 and to the 600 alike, past the five Logitech\'s software gave the 600', () => {
 
-  const on665 = importAll(reference('h350-test'), H665);
+  for (const model of [H665, H600]) {
+    const on = importAll(reference('h350-test'), model);
 
-  assert.deepEqual(on665.questions, []);
-  assert.equal(on665.document.devices.length, 8);
-
-  // The control: the same setup on a model of the same family that holds five.
-  const on600 = importAll(reference('h350-test'), H600);
-
-  assert.deepEqual(on600.questions.map((one) => (one.ask === 'fewer-devices' ? [one.ask, one.over] : [one.ask])), [['fewer-devices', 3]]);
-  assert.deepEqual(on600.document.devices, []);
+    assert.deepEqual(on.questions, [], model.name);
+    assert.equal(on.document.devices.length, 8, model.name);
+  }
 
 });
 

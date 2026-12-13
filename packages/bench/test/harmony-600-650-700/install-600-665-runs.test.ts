@@ -55,9 +55,13 @@ import { text } from './runs650.ts';
 const FILE_665 = 'harmony-665-0.5-35c1687e';
 const FILE_600 = 'harmony-600-0.2-8cf8422a';
 
-/** A firmware file of the lab's, by its name less `.zip`, unpacked to its application image. */
+// The firmware files these runs are compared with, from the folder FIRMWARE_PATH names or the cache `make firmware`
+// fills; the run journals still come from the lab.
+const FILES = lab.skipUnlessFirmwareFile(FILE_665, FILE_600);
+
+/** A firmware file by its name less `.zip`, unpacked to its application image. */
 function image(name: string): Uint8Array {
-  return unpackFirmware(new Uint8Array(readFileSync(join(lab.LAB!, 'firmware', 'files', `${name}.zip`)))).image;
+  return unpackFirmware(new Uint8Array(readFileSync(lab.firmwareFilePath(name)!))).image;
 }
 
 /** A journal's lines with the time the scripts put before each one taken off. */
@@ -79,14 +83,14 @@ function outcomeOf(lines: readonly string[]): string | undefined {
   return lines.filter((line) => line.startsWith('outcome:')).at(-1);
 }
 
-test('the 0.5 dumped off the Harmony 665 is the supported file\'s image byte for byte', lab.skipUnless('h665_dump_05'), () => {
+test('the 0.5 dumped off the Harmony 665 is the supported file\'s image byte for byte', lab.needing(lab.skipUnless('h665_dump_05'), FILES), () => {
 
   assert.ok(sameBytes(lab.require_('h665_dump_05'), image(FILE_665)));
 
 });
 
 test('the Harmony 665 installed its 0.5 from the application, read back byte for byte, and kept no staged copy before it',
-  lab.skipUnless('h665_install_journal'), () => {
+  lab.needing(lab.skipUnless('h665_install_journal'), FILES), () => {
 
     const lines = linesOf('h665_install_journal');
     const the05 = image(FILE_665);
@@ -105,7 +109,7 @@ test('the Harmony 665 installed its 0.5 from the application, read back byte for
   });
 
 test('the Harmony 600 installed its 0.2 from safe mode, read back byte for byte, over a staged 0.2 that was the file\'s',
-  lab.skipUnless('h600_install_journal'), () => {
+  lab.needing(lab.skipUnless('h600_install_journal'), FILES), () => {
 
     const lines = linesOf('h600_install_journal');
     const the02 = image(FILE_600);
@@ -130,7 +134,7 @@ for (const unit of [
 ] as const) {
 
   test(`a repair through the record had the ${unit.name}'s safe mode put its staged ${unit.version} back, held to its record before and after, the configuration kept`,
-    lab.skipUnless(`${unit.label}_repair_journal`), () => {
+    lab.needing(lab.skipUnless(`${unit.label}_repair_journal`), FILES), () => {
 
       const lines = linesOf(`${unit.label}_repair_journal`);
       const length = image(unit.file).length;
@@ -159,7 +163,7 @@ for (const unit of [
     });
 
   test(`a reset ran whole on the ${unit.name}: the ${unit.version} read back byte for byte, the empty document written, the store read`,
-    lab.skipUnless(`${unit.label}_reset_journal`), () => {
+    lab.needing(lab.skipUnless(`${unit.label}_reset_journal`), FILES), () => {
 
       const name = `${unit.label}_reset_journal`;
       const lines = linesOf(name);

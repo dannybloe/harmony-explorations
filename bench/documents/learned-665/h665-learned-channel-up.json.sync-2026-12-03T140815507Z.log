@@ -1,0 +1,36 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/learned-665/h665-learned-channel-up.json --adopted h665
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 999540 bytes for skin 75, stamped 2026-12-03T15:08:15
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 665: 999540 bytes, trailer checksum 0x7b1c, which recomputes
+deepest action list: 20 of 40 queue slots, at list 1
+firmware 0.5, flash id 15:1C, architecture 14, skin 75
+unit identity 30ad3043..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 665
+saved delays: inter device key 37628 5 tenths
+sync: saved on the remote: A delay between devices of 0.5 s saved on the remote under key 37628, which no device of this setup reads, and which the remote erases at its next start.
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+898967 byte(s) differ from the adoption record's copy of what the remote holds, in 16 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000
+reading 0x30000 off the remote to compare
+sync: backup
+reading 0x40000 off the remote to compare
+reading 0x50000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+reading 0xe0000 off the remote to compare
+reading 0xf0000 off the remote to compare
+reading 0x100000 off the remote to compare
+reading 0x110000 off the remote to compare
+reading 0x120000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 16 erase(s), 17344 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 16 blocks would be written

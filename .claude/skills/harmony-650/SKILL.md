@@ -88,9 +88,11 @@ and no `--dump` is named: the record is the compare base and the restore point.
 What the unit holds now: the lab's `adopted/h650.json` is the copy of what was last written through it, and a
 read of the remote is what says what it holds.
 
-**A delay the remote saved may override the configuration's.** `read-settings.ts` reads the store and
-`write-settings.ts --unit h650 --table 'power on' --key <key>` clears a slot, read only without `--commit`; `--commit`
-needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The rail, `assertSettingsWriteAllowed`, names the
+**A delay the remote saved may override the configuration's.** `read-settings.ts --unit h650` reads the store, every
+saved delay per device key, through `readSavedSettings`, the read an application makes, and
+`write-settings.ts --unit h650 --table 'power on' --key <key>` clears a slot, read only without `--commit`; every slot
+at once is `clear-saved-delays.ts --unit h650`, or `--adopted h650` through the adoption record as an application
+clears them. `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The rail, `assertSettingsWriteAllowed`, names the
 650's build 0.4 since its settings path was read; the clear itself has been sent to the 600 on 0.2 and the 700 on 2.8,
 the `harmony-600` and `harmony-700` skills.
 

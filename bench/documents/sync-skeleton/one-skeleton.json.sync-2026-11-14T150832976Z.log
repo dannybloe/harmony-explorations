@@ -1,0 +1,21 @@
+# packages/corpus/bin/write-config.ts --document ../lab/work/sync-skeleton/one-skeleton.json --dump one_spare_sync_base
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 905173 bytes for skin 54, stamped 2026-11-14T16:08:32
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 905173 bytes, trailer checksum 0xf325, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the recorded one_spare
+sync: the remote on the cable is the spare Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+22 byte(s) differ from one_spare_sync_base, in 3 block(s): 0x40000, 0x70000, 0x110000
+reading 0x40000 off the remote to compare
+sync: backup
+reading 0x70000 off the remote to compare
+reading 0x110000 off the remote to compare
+every block matches one_spare_sync_base byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 3 erase(s), 3252 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 3 blocks would be written

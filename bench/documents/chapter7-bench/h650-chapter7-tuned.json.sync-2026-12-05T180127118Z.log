@@ -1,0 +1,22 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/chapter7-bench/h650-chapter7-tuned.json --adopted h650 --fast
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1157928 bytes for skin 72, stamped 2026-12-05T19:01:27
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 1157928 bytes, trailer checksum 0x80b9, which recomputes
+deepest action list: 20 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1154 bytes, so it holds the configuration the record says: no block of it is read to compare
+1029348 byte(s) differ from the adoption record's copy of what the remote holds, in 18 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000, 0x130000, 0x140000
+reading 0x12436c to 0x130000 off the remote to compare, the part of a block this write erases that lies past the configuration
+reading 0x130000 to 0x140000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the remote differs from the adoption record's copy of what the remote holds at 0x130000, past the configuration: 0x68 on the remote, 0x29 in the record. So the backup is not this unit's current content, and nothing was written. So the remote does not hold what its record says, and nothing was written
+sync: the remote differs from its record: the remote differs from the adoption record's copy of what the remote holds at 0x130000, past the configuration: 0x68 on the remote, 0x29 in the record. So the backup is not this unit's current content, and nothing was written. So the remote does not hold what its adoption record says, and nothing was written
+sync: differs, the remote as-before: the remote holds something other than its record says, changed since it was last synced, so nothing was written

@@ -187,7 +187,7 @@
     {
       "instruction": "Press Power once. If the monitor shows the receiver's code 20, its power on, the remote thought it was off: wait three seconds and press Power once more. Stop when the last thing heard is the receiver's code 13, its power off. The catalogue has no name for either",
       "expect": [
-        { "device": "Denon_AV_Receiver", "code": 13, "config": "work/350-delay/before.bin" }
+        { "device": "Denon_AV_Receiver", "code": 13, "config": "bench/documents/350-delay/before.bin" }
       ]
     },
     {

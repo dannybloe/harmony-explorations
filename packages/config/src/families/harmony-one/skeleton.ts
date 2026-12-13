@@ -58,8 +58,8 @@
  * background: the copy is made from the set when blending runs, after the screens are drawn, and the set stays
  * as the fallback a select keeps where its texts sit on more than one colour, `blending.ts`; leaving it out
  * would leave a builder nothing to select before blending. Three, sets 9, 10 and 12, because only the welcome
- * tour draws them and the tour is left out by default, `OneChoices.welcomeTour`: they keep that choice open on
- * an empty One. One, set 14, because the composed device pages count in an added copy; it is the set Logitech's
+ * tour draws them, which every build leaves out: they stay where every build has held them, for the renumbering
+ * below. One, set 14, because the composed device pages count in an added copy; it is the set Logitech's
  * compiles count a device page and a device list of several pages in, so it stays for a builder
  * that keeps that choice. Leaving any set out renumbers every later one, and what it saves is bytes only: the
  * nine are 90238 of the table's 183518 bytes, on a region the Harmony One's writes

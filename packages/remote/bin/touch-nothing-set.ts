@@ -17,8 +17,8 @@
  * (`packages/remote/setups/touch-test.json`), the archive and the account file, `withNothing`, each under a digest of its
  * content, and writes `set.json`, `sources.json`, which names the setup file, the account file's path and never its
  * content, and the archive, and the two pictures as files beside them, `background.png` and `background-small.png`, for
- * a person to look at before the set goes anywhere. The archive is `HARMONY_IR_ARCHIVE` or the checkout beside this
- * repository unless `--archive` names one.
+ * a person to look at before the set goes anywhere. The archive is the checkout `DEVICE_CATALOG_PATH` names unless
+ * `--archive` names one.
  *
  * **`--build --back`** writes the put back, the six documents of `--back`'s set, content and tags, `putBackNothing`; the
  * set in `--from` is the one it puts back.
@@ -88,7 +88,7 @@ function insideTheLab(path: string, what: string): string {
 
 const readSet = (folder: string): TouchSet => JSON.parse(readFileSync(join(folder, 'set.json'), 'utf8')) as TouchSet;
 const documentsOf = (set: TouchSet): harmonyTouch.SyncDocuments => harmonyTouch.documentsOfAnswers(set.answers as unknown as harmonyTouch.SyncAnswer[]);
-const archive = (): string => cli.value('archive') ?? IR_ARCHIVE ?? fail('no archive of the catalogue: set HARMONY_IR_ARCHIVE or pass --archive');
+const archive = (): string => cli.value('archive') ?? IR_ARCHIVE ?? fail('no archive of the catalogue: set DEVICE_CATALOG_PATH or pass --archive');
 
 function newFolder(folder: string): string {
   const out = insideTheLab(folder, 'the set folder');

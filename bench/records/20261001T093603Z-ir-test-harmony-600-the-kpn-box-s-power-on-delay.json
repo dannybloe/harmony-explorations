@@ -1,0 +1,1950 @@
+{
+  "kind": "test",
+  "name": "Harmony 600, the KPN box's power on delay",
+  "startedAt": "2026-10-01T09:36:03.711Z",
+  "endedAt": "2026-10-01T09:36:32.194Z",
+  "current": 3,
+  "steps": [
+    {
+      "instruction": "On the Harmony 600, press Off and wait until the remote is done, so everything starts from off",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 6717,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Start TV kijken and wait until the remote is done, about fifteen seconds",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 35,
+          "config": "h600_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "KPN",
+          "code": 41,
+          "config": "h600_config"
+        }
+      ],
+      "startedMs": 6717,
+      "endedMs": 20650,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-10-01T09:36:16.674Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 393
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 734
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 210
+              },
+              {
+                "mark": true,
+                "us": 734
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 734
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 210
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 413
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 210
+              },
+              {
+                "mark": true,
+                "us": 413
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 210
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 413
+              },
+              {
+                "mark": false,
+                "us": 210
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 734
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 734
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 409
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 30,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 51,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 3,
+          "atMs": 12963
+        },
+        {
+          "frame": {
+            "seq": 5,
+            "at": "2026-10-01T09:36:17.681Z",
+            "gapUs": 621000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3549
+              },
+              {
+                "mark": false,
+                "us": 1662
+              },
+              {
+                "mark": true,
+                "us": 456
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 530
+              },
+              {
+                "mark": false,
+                "us": 317
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 389
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 338
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 389
+              },
+              {
+                "mark": true,
+                "us": 505
+              },
+              {
+                "mark": false,
+                "us": 316
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 328
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 456
+              },
+              {
+                "mark": false,
+                "us": 407
+              },
+              {
+                "mark": true,
+                "us": 467
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 359
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 1221
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 1217
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1270
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 333
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 1217
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1218
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1217
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "number": "400401007c7d",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_config",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "TV",
+                "group": 0,
+                "code": 42,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 6,
+          "atMs": 13970
+        },
+        {
+          "frame": {
+            "seq": 12,
+            "at": "2026-10-01T09:36:19.080Z",
+            "gapUs": 610000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2071
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 400
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 770
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 765
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 449
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 443
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 174
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 761
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 761
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 761
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 0,
+          "atMs": 15369
+        },
+        {
+          "frame": {
+            "seq": 13,
+            "at": "2026-10-01T09:36:19.178Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 446
+              },
+              {
+                "mark": false,
+                "us": 495
+              },
+              {
+                "mark": true,
+                "us": 770
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 774
+              },
+              {
+                "mark": false,
+                "us": 491
+              },
+              {
+                "mark": true,
+                "us": 769
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 787
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 170
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 787
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 791
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 56,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 0,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 3,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 41,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 39,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 39,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 39,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 39,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": true
+          },
+          "repeats": 0,
+          "atMs": 15467
+        },
+        {
+          "frame": {
+            "seq": 14,
+            "at": "2026-10-01T09:36:19.263Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 803
+              },
+              {
+                "mark": false,
+                "us": 139
+              },
+              {
+                "mark": true,
+                "us": 6978
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 1536
+              },
+              {
+                "mark": false,
+                "us": 223
+              },
+              {
+                "mark": true,
+                "us": 4878
+              },
+              {
+                "mark": false,
+                "us": 275
+              },
+              {
+                "mark": true,
+                "us": 563
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 0,
+          "atMs": 15552
+        },
+        {
+          "frame": {
+            "seq": 15,
+            "at": "2026-10-01T09:36:19.375Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 556
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 792
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 787
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 787
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 174
+              },
+              {
+                "mark": true,
+                "us": 145
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 351
+              },
+              {
+                "mark": false,
+                "us": 487
+              },
+              {
+                "mark": true,
+                "us": 131
+              },
+              {
+                "mark": false,
+                "us": 1522
+              },
+              {
+                "mark": true,
+                "us": 87
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 104
+              },
+              {
+                "mark": false,
+                "us": 276
+              },
+              {
+                "mark": true,
+                "us": 104
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 347
+              },
+              {
+                "mark": false,
+                "us": 1129
+              },
+              {
+                "mark": true,
+                "us": 114
+              },
+              {
+                "mark": false,
+                "us": 557
+              },
+              {
+                "mark": true,
+                "us": 87
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 105
+              },
+              {
+                "mark": false,
+                "us": 275
+              },
+              {
+                "mark": true,
+                "us": 34
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 0,
+          "atMs": 15664
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "kpn · code 35 of h600_config",
+          "ok": true,
+          "detail": "heard at 12.96 s"
+        },
+        {
+          "expected": "tv · PowerOn",
+          "ok": true,
+          "detail": "heard at 13.97 s"
+        },
+        {
+          "expected": "kpn · code 41 of h600_config",
+          "ok": false,
+          "detail": "heard 0 of 1"
+        }
+      ],
+      "reached": true
+    },
+    {
+      "instruction": "Press Off and wait until the remote is done",
+      "expect": [],
+      "startedMs": 20650,
+      "endedMs": 28483,
+      "presses": [
+        {
+          "frame": {
+            "seq": 16,
+            "at": "2026-10-01T09:36:28.568Z",
+            "gapUs": 9136000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3518
+              },
+              {
+                "mark": false,
+                "us": 1667
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 478
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 478
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 478
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 478
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 389
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 456
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 456
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1247
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "number": "40040100fcfd",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_config",
+                "device": "TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "TV",
+                "group": 0,
+                "code": 49,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 6,
+          "atMs": 24857
+        },
+        {
+          "frame": {
+            "seq": 23,
+            "at": "2026-10-01T09:36:29.977Z",
+            "gapUs": 606000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 428
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 769
+              },
+              {
+                "mark": false,
+                "us": 492
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 791
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 769
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 449
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 153
+              },
+              {
+                "mark": true,
+                "us": 787
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 792
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 448
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 30,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 51,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 3,
+          "atMs": 26266
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

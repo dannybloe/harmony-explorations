@@ -9,7 +9,8 @@
  * **One derivation per rule.** The check asks the family, `Family.buildRefusals` and `Family.nameRefusal`, and the
  * build refuses by the same functions before anything is composed: `unwrittenFavourites` on the Harmony One, 600, 650
  * and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
- * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
+ * action queue on the same four, `steppedInputRefusals` for a device's inputs that both step and state commands on
+ * the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
  * and 700 and `oneScreenLabelRefusals` on the One, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
  * Harmony 300 and 350, `stepsOutsideTheActivity` for a step sending to a device its activity does not use on the Harmony
  * Touch and the Harmony 300 and 350, `devicePageLabelRefusals` for a label of a device's own page, through the same two families'
@@ -39,8 +40,8 @@ import { fileURLToPath } from 'node:url';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import {
-  buildFromRecipe, chooseByModel, ComposeError, devices, NotBuiltError, parse, recipe,
-  type Built, type Container, type Recipe, type RecipeActivity,
+  buildFromRecipe, chooseByModel, ComposeError, deviceDriving, devices, NotBuiltError, parse, recipe,
+  type Built, type Container, type DeviceInput, type Recipe, type RecipeActivity,
 } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
 import { beginTakeover } from '../../src/recipe/takeover.ts';
@@ -1398,5 +1399,52 @@ test('a step sending to a device its activity does not use is listed and refused
     activities: h350.activities.map((one): RecipeActivity => ({ ...one, start: [{ device: 'KPN', command: '7' }] })),
   };
   assert.deepEqual(recipe.check(recipe.open(own)).filter((one) => one.code === 'not-on-this-model'), []);
+
+});
+
+/**
+ * The Harmony 650 test setup with `device`'s input `input` switched by a command taught off its original remote, as a
+ * person states it through the toolkit: the code taught first, then the device's list of inputs stated again with that
+ * one input sending it.
+ */
+function withTaughtInput(device: string, input: string): Recipe {
+
+  const document = recipe.open(written('h650-test'));
+  const id = document.devices.find((one) => one.name === device)!.id!;
+  const code = recipe.codeOfCapture({
+    carrierHz: 38000,
+    durations: [9000, 4500, 560, 600, 560, 1690, 560],
+    cutInAFlash: false,
+  });
+  const taught = recipe.setDeviceCommand(document, id, 'Taught input', { code }).document;
+  const record = taught.devices.find((one) => one.id === id)!.definition!.record;
+  const list = (deviceDriving(record).inputs?.list ?? []).map((one): DeviceInput => (one.name === input
+    ? { ...one, commands: [{ kind: 'send', command: 'Taught input' }] }
+    : one));
+
+  return recipe.setDevice(taught, id, { inputs: { list } }).document;
+
+}
+
+test('a taught command given to one input of a device whose inputs step is listed and refused alike, in the input plan\'s words, and one given to a device whose inputs each send a command is passed', () => {
+
+  // The Sony HT steps through its inputs with Function, so an input of its own command is a shape the input plan
+  // refuses: the check lists it once, at the device, and the build refuses it in the same words before composing.
+  const stepped = verdicts(withTaughtInput('Sony HT', 'Audio 2'));
+  assert.deepEqual(stepped.errors, [
+    'the device Sony HT\'s inputs cannot be built: the inputs both step and state commands, which no compile shows',
+  ]);
+  assert.ok(agree(stepped), JSON.stringify(stepped));
+
+  // The LG TV states a command per input, so its HDMI 1 switched by the taught code is a list the plan takes.
+  const listed = recipe
+    .check(recipe.open(withTaughtInput('LG TV', 'HDMI 1')))
+    .filter((problem) => problem.severity === 'error');
+  assert.deepEqual(listed, []);
+
+  // The control: without the rule the check passes the Sony HT's, and the build still refuses it, while composing.
+  withoutRule('Harmony 650', /both step and state commands/, () => {
+    assert.equal(agree(verdicts(withTaughtInput('Sony HT', 'Audio 2'))), false);
+  });
 
 });

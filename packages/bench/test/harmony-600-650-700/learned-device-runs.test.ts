@@ -4,7 +4,7 @@
  * one toggle, `recipe.learnedDevice` and `recipe.addDevice`, synced to the bench unit through its adoption record and
  * run on the infrared monitor.
  *
- * **What was run.** The lab's `work/learned-650/h650-learned-device.json` is the document the unit held before,
+ * **What was run.** The lab's `bench/documents/learned-650/h650-learned-device.json` is the document the unit held before,
  * `h650-learned-held.json`, with Old TV added and nothing else. Its three codes are the unit's own filed learns made into
  * codes by `recipe.codeOfCapture`, the three the codec's learned device test pins,
  * `packages/config/test/families/learned-device.test.ts`: Power Toggle the KPN box's Mute, Mute the LG television's,
@@ -87,7 +87,7 @@ const RUN = 'h650_learned_device_run';
 const LOG = 'h650_learned_device_monitor_log';
 
 /** The build before the sync, which the bench's list holds and the run's expectations name. */
-const PREVIEW = 'work/learned-650/h650-learned-device.preview.bin';
+const PREVIEW = 'bench/documents/learned-650/h650-learned-device.preview.bin';
 
 /** The three filed learns Old TV's codes are made of, by the command each became. */
 const FILED = {
@@ -107,11 +107,11 @@ const CHANNEL_UP_STEP = 4;
 const CHANNEL_DOWN_STEP = 5;
 const OLD_TV_STEPS = [MUTE_STEP, VOLUME_UP_STEP, POWER_STEP];
 
-/** A file of the lab by its path, failing rather than skipping once the lab is there. */
+/** A file by its path, a `bench/` path from this repository, failing rather than skipping where it is missing. */
 function labFile(path: string): Uint8Array {
 
-  const full = `${lab.LAB ?? ''}/${path}`;
-  assert.ok(existsSync(full), `${path} is in the lab`);
+  const full = lab.filePath(path);
+  assert.ok(full !== undefined, `${path} is there`);
 
   return new Uint8Array(readFileSync(full));
 
@@ -320,9 +320,9 @@ test('Mute, Volume Up and the screen\'s Power Toggle were heard as Old TV\'s cod
     // Every verdict judged again by the bench's judge on the presses as filed: as recorded, every one held.
     const recorded = [
       [],
-      [['old_tv · code 1 of work/learned-650/h650-learned-device.preview.bin', true, 'heard at 13.19 s']],
-      [['old_tv · code 2 of work/learned-650/h650-learned-device.preview.bin', true, 'heard at 17.26 s']],
-      [['old_tv · code 3 of work/learned-650/h650-learned-device.preview.bin', true, 'heard at 21.63 s']],
+      [['old_tv · code 1 of bench/documents/learned-650/h650-learned-device.preview.bin', true, 'heard at 13.19 s']],
+      [['old_tv · code 2 of bench/documents/learned-650/h650-learned-device.preview.bin', true, 'heard at 17.26 s']],
+      [['old_tv · code 3 of bench/documents/learned-650/h650-learned-device.preview.bin', true, 'heard at 21.63 s']],
       [],
       [['kpn · ChannelDown', true, 'heard at 37.23 s']],
     ];

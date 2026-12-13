@@ -25,7 +25,8 @@
  *
  * **What is built from it.** The empty Harmony 665 is the empty Harmony 650 with its own skin, two bytes apart, the
  * version word's low byte and the trailer; a takeover of the 665's compile builds as a 665, skin 75; and the 665 takes
- * ten devices where the 650 and 700 take eight, from the model table, `maxDevices`, through the check and the build.
+ * ten devices, as the 650 and 700 do past the eight Logitech's software gave them, the family counting sixteen,
+ * `FOUR_SLOT_DEVICES_AT_MOST`, and the state variables deciding below it, `devicelimit.test.ts`.
  *
  * **Our record is left out of every build here**, since it carries the document whole and what is compared here is the
  * configuration the document makes. A build of a 665 carries it otherwise: its application 0.5 is read and found never
@@ -194,7 +195,7 @@ function withDevices(name: string, skin: number, count: number): Record<string, 
 
 }
 
-test('the Harmony 665 takes ten devices and refuses an eleventh, where the 650 and the 700 refuse a ninth', slow(), () => {
+test('the Harmony 665 takes ten devices, and the 650 and the 700 a ninth past Logitech\'s eight; seventeen are past the count on each', slow(), () => {
 
   const overLimit = (document: Record<string, unknown>): string[] => recipe.check(recipe.open(document), { record: false })
     .filter((one) => one.code === 'over-limit')
@@ -204,12 +205,9 @@ test('the Harmony 665 takes ten devices and refuses an eleventh, where the 650 a
   assert.deepEqual(overLimit(ten), []);
   assert.equal(devices(parse(built(ten))).length, 10);
 
-  assert.deepEqual(overLimit(withDevices('Harmony 665', 75, 11)), ['a Harmony 665 holds 10 devices, and the document holds 11']);
-  assert.throws(() => built(withDevices('Harmony 665', 75, 11)), /this model holds 10/);
-
-  for (const [name, skin] of [['Harmony 650', 72], ['Harmony 700', 66]] as const) {
-    assert.deepEqual(overLimit(withDevices(name, skin, 9)), [`a ${name} holds 8 devices, and the document holds 9`]);
-    assert.throws(() => built(withDevices(name, skin, 9)), /this model holds 8/);
+  for (const [name, skin] of [['Harmony 650', 72], ['Harmony 700', 66], ['Harmony 665', 75]] as const) {
+    assert.deepEqual(overLimit(withDevices(name, skin, 9)), [], name);
+    assert.ok(overLimit(withDevices(name, skin, 17)).includes(`a ${name} holds 16 devices, and the document holds 17`), name);
   }
 
 });

@@ -1,0 +1,4 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/combined-650/h650-combined.json --adopted h650 --fast
+sync: identify
+sync: check
+sync: refused, the remote as-before: the device KPN's repeat count of 3 cannot be built: the device states a repeat count of 3 and its Toshiba 32 Bit commands' family states 1, and on such a device Logitech's compiler does not always use the device's number

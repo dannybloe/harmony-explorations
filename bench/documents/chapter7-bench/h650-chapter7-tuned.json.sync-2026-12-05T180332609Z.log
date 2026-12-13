@@ -1,0 +1,25 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/chapter7-bench/h650-chapter7-tuned.json --adopted h650 --fast --when-differs write
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1157928 bytes for skin 72, stamped 2026-12-05T19:03:32
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 1157928 bytes, trailer checksum 0xb980, which recomputes
+deepest action list: 20 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1154 bytes, so it holds the configuration the record says: no block of it is read to compare
+1029348 byte(s) differ from the adoption record's copy of what the remote holds, in 18 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000, 0x130000, 0x140000
+reading 0x12436c to 0x130000 off the remote to compare, the part of a block this write erases that lies past the configuration
+reading 0x130000 to 0x140000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the remote differs from the adoption record's copy of what the remote holds at 0x130000, past the configuration: 0x68 on the remote, 0x29 in the record. So the backup is not this unit's current content, and nothing was written. The sync was asked to write it all the same, and takes no backup: the blocks it lands in, 1179648 bytes from 0x30000, are read off the remote so what lies past the new configuration in them is written back as it is
+927519 byte(s) differ from the adoption record's copy of what the remote holds, in 18 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000, 0x130000, 0x140000
+the blocks the write lands in were read off the remote just now, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 650 on firmware 0.2 with flash part 15:1C, so no neighbour is read. 18 erase(s), 19512 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 18 blocks would be written

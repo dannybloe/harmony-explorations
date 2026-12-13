@@ -227,6 +227,25 @@ function composeDelays(
 }
 
 /**
+ * **The most devices a Harmony 600, 650, 665 or 700 tells apart, 16**, `Family.devicesAtMost`, where Logitech's software
+ * allowed 5 on the 600, 8 on the 650 and 700 and 10 on the 665, a limit of its accounts and not of the remote.
+ *
+ * The firmware's infrared queue keeps the device of each entry in the low four bits of its tag, `kind << 4 | group`, so
+ * groups 0 to 15 wait for their own sends and toggle their own codes, and a seventeenth group's bit 4 lands in the kind,
+ * which the queue's picker skips, so its codes are never sent: on all five builds read, the scan splitting the tag with
+ * `0xF0` and `0x0F` and the picker playing kind 0 alone, at `0x11EBE` and `0x1205E` on the 600's and 650's 0.2, `0x1216C`
+ * and `0x123F4` on the 650's 0.4 and the 665's 0.5, and `0x13220` and `0x133CE` on the 700's 2.8,
+ * `reference/config-format/actions.md`. A device a build of ours composes takes the next infrared group, so counting
+ * devices is counting groups.
+ *
+ * **The state variables bind first**: a write names one in seven bits, so 128 in all, and a device costs eight to
+ * twelve, so the real number depends on the devices, counted before the build, `variablecount.ts`. The settings store
+ * keeps saved delays for six devices on the 0.2 builds and eight on the others, `memory.md`; a device past those saves no
+ * delay from Help held and otherwise works.
+ */
+export const FOUR_SLOT_DEVICES_AT_MOST = 16;
+
+/**
  * The most devices a document can number before two would share a key in the remote's settings store: the key is the
  * identifier's last five decimal digits, or its last four where five exceed 65535, and an identifier of
  * `fourSlotIdentifier` carries its number in those five, so numbers 1 to 65535 are their own keys.

@@ -1,0 +1,1300 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch 7.1, the keys in Listen to Music",
+  "startedAt": "2026-11-07T09:19:22.746Z",
+  "endedAt": "2026-11-07T09:19:28.054Z",
+  "current": 9,
+  "steps": [
+    {
+      "instruction": "Button: Off",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 5308,
+      "presses": [
+        {
+          "frame": {
+            "seq": 556,
+            "at": "2026-11-07T09:19:25.104Z",
+            "gapUs": 3780000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 310
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 716
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1771
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1771
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1775
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1771
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1775
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 303
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 307
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 12,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 2358
+        },
+        {
+          "frame": {
+            "seq": 562,
+            "at": "2026-11-07T09:19:26.292Z",
+            "gapUs": 767000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9074
+              },
+              {
+                "mark": false,
+                "us": 4446
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1602
+              },
+              {
+                "mark": true,
+                "us": 608
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1599
+              },
+              {
+                "mark": true,
+                "us": 611
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 635
+              },
+              {
+                "mark": false,
+                "us": 467
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1591
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              }
+            ],
+            "number": "77e1c0b9",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Kodi",
+                "group": 3,
+                "code": 51,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Kodi",
+                "group": 4,
+                "code": 50,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 59,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Kodi",
+                "group": 5,
+                "code": 35,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 3546
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Activity: Listen to Music",
+      "expect": [
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Plex",
+          "command": "PowerToggle",
+          "pauseMs": [
+            800,
+            1350
+          ]
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "InputMediaPlayer",
+          "pauseMs": [
+            2800,
+            3150
+          ]
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "denon av receiver · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · InputMediaPlayer",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Menu → Button: Exit → Button: Info → Button: Guide → Button: Previous",
+      "expect": [
+        {
+          "device": "Plex",
+          "command": "Menu"
+        },
+        {
+          "device": "Plex",
+          "command": "Exit"
+        },
+        {
+          "device": "Plex",
+          "command": "Info"
+        },
+        {
+          "device": "Plex",
+          "command": "Guide"
+        },
+        {
+          "device": "Plex",
+          "command": "Prev"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "plex · Menu",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Exit",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Info",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Guide",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Prev",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Up → Button: Down → Button: Left → Button: Right → Button: OK",
+      "expect": [
+        {
+          "device": "Plex",
+          "command": "DirectionUp"
+        },
+        {
+          "device": "Plex",
+          "command": "DirectionDown"
+        },
+        {
+          "device": "Plex",
+          "command": "DirectionLeft"
+        },
+        {
+          "device": "Plex",
+          "command": "DirectionRight"
+        },
+        {
+          "device": "Plex",
+          "command": "Ok"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "plex · DirectionUp",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · DirectionDown",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · DirectionLeft",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · DirectionRight",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Ok",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Volume Up → Button: Volume Down → Button: Mute → Button: Channel Up → Button: Channel Down",
+      "expect": [
+        {
+          "device": "Denon AV Receiver",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "VolumeDown"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "Mute"
+        },
+        {
+          "device": "Plex",
+          "command": "ChannelUp"
+        },
+        {
+          "device": "Plex",
+          "command": "ChannelDown"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "denon av receiver · VolumeUp",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · VolumeDown",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · Mute",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · ChannelUp",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · ChannelDown",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Red → Button: Green → Button: Yellow → Button: Blue",
+      "expect": [
+        {
+          "device": "Plex",
+          "command": "Red"
+        },
+        {
+          "device": "Plex",
+          "command": "Green"
+        },
+        {
+          "device": "Plex",
+          "command": "Yellow"
+        },
+        {
+          "device": "Plex",
+          "command": "Blue"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "plex · Red",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Green",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Yellow",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Blue",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Rewind → Button: Play → Button: Pause → Button: Fast Forward → Button: Stop → Button: Record",
+      "expect": [
+        {
+          "device": "Plex",
+          "command": "Rewind"
+        },
+        {
+          "device": "Plex",
+          "command": "Play"
+        },
+        {
+          "device": "Plex",
+          "command": "Pause"
+        },
+        {
+          "device": "Plex",
+          "command": "FastForward"
+        },
+        {
+          "device": "Plex",
+          "command": "Stop"
+        },
+        {
+          "device": "Plex",
+          "command": "Record"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "plex · Rewind",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Play",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Pause",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · FastForward",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Stop",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · Record",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Rewind, hold 1 s → Button: Fast Forward, hold 1 s",
+      "expect": [
+        {
+          "device": "Plex",
+          "command": "SkipBackward"
+        },
+        {
+          "device": "Plex",
+          "command": "SkipForward"
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "plex · SkipBackward",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · SkipForward",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Plex",
+          "command": "PowerToggle",
+          "pauseMs": [
+            800,
+            1350
+          ]
+        }
+      ],
+      "startedMs": 5308,
+      "endedMs": 5308,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "denon av receiver · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    }
+  ]
+}

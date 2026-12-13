@@ -110,8 +110,10 @@ otherwise.
 of the remote is what says what it holds. Its keys were pressed for their column, `watch-columns.ts`, the 600's census button for button; which variable of 0.5
 holds a pressed key is not established, since a remote on the cable runs no keypad handler.
 
-**A delay the remote saved may override the configuration's.** `write-settings.ts --unit h665 --table 'power on' --key <key>`
-clears a slot, read only without `--commit`; `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`.
+**A delay the remote saved may override the configuration's.** `read-settings.ts --unit h665` reads the store, every
+saved delay per device key, as an application reads it, `readSavedSettings`;
+`write-settings.ts --unit h665 --table 'power on' --key <key>` clears a slot and `clear-saved-delays.ts --unit h665`, or
+`--adopted h665` through the adoption record, every slot, each read only without `--commit`; `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`.
 The rail names the 665's build 0.5, and the clear has not been sent to this unit; it ran on the 600 and the 700, the
 `harmony-600` and `harmony-700` skills.
 

@@ -489,6 +489,42 @@ export interface BuiltHelpCounters {
   readonly shift: Partial<Record<FixKind, number>>;
 }
 
+/** Each device and kind `asked` names once, in the order of `devices`, power first: the counters a build makes. */
+function countedPairs<D extends { readonly name: string }>(
+  devices: readonly D[],
+  asked: readonly { readonly device: string; readonly kind: FixKind }[],
+): { device: D; kind: FixKind }[] {
+
+  const deviceOf = (name: string): D => {
+    const device = devices.find((one) => one.name === name);
+    if (device === undefined) throw new ComposeError(`no device of the document is called ${name}`);
+    return device;
+  };
+
+  return (['power', 'input'] as const).flatMap((kind) => devices
+    .filter((device) => asked.some((one) => one.kind === kind && deviceOf(one.device) === device))
+    .map((device) => ({ device, kind })));
+
+}
+
+/**
+ * **How many state variables `withFourSlotHelpCounters` adds for `asked`**: the prompts' bit, a pair per kind counted,
+ * and per device and kind a counter and its offer's count of showings, the order the builder appends them in; none
+ * where nothing counts, as the assembly then builds no counter. Asked by the count of the variables a build will use,
+ * `variablecount.ts`, so the count follows the builder's own pairing, `countedPairs`.
+ */
+export function fourSlotHelpCounterVariables(
+  devices: readonly string[],
+  asked: readonly { readonly device: string; readonly kind: FixKind }[],
+): number {
+
+  const wanted = countedPairs(devices.map((name) => ({ name })), asked);
+  const kinds = new Set(wanted.map((one) => one.kind));
+
+  return wanted.length === 0 ? 0 : 1 + 2 * kinds.size + 2 * wanted.length;
+
+}
+
 /**
  * **The counters a Yes counts on, built onto a configuration of ours before its help**, one per device and kind the help
  * will ask about, `asked`: the variables as Logitech's compiler names them, the pairs and the prompts' variable, which it
@@ -502,15 +538,8 @@ export function withFourSlotHelpCounters(
   asked: readonly { readonly device: string; readonly kind: FixKind }[],
 ): { container: Container; built: BuiltHelpCounters } {
 
-  const deviceOf = (name: string): FixDevice => {
-    const device = devices.find((one) => one.name === name);
-    if (device === undefined) throw new ComposeError(`no device of the document is called ${name}`);
-    return device;
-  };
   // Each device and kind once, in the document's order, power first.
-  const wanted = (['power', 'input'] as const).flatMap((kind) => devices
-    .filter((device) => asked.some((one) => one.kind === kind && deviceOf(one.device) === device))
-    .map((device) => ({ device, kind })));
+  const wanted = countedPairs(devices, asked);
   if (wanted.length === 0) throw new ComposeError('no question counts, so no counter is built');
   const kinds = (['power', 'input'] as const).filter((kind) => wanted.some((one) => one.kind === kind));
   // A pair holds a device by its place in the document, 1 up, as Logitech's by its place in theirs: a value that lives

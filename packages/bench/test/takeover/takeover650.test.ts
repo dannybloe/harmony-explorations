@@ -7,7 +7,7 @@
  * as Logitech's service compiled them for the bench Harmony 650. The document is that configuration taken over as an
  * application takes one over, `beginTakeover` and `finishTakeover`, each device chosen as the setup's catalogue device
  * and each activity given the setup's type, as the codec's takeover test of that compile chooses them: the lab's
- * `work/takeover-650/h650-takeover.json`, made by `make-document.ts` beside it. The test builds that document as a
+ * `bench/documents/takeover-650/h650-takeover.json`, made by `make-document.ts` beside it. The test builds that document as a
  * sync does, so it holds what the remote will be given, whatever moment the sync stamps.
  *
  * **What this holds.** Every step is walked on both files with `takeovermodel.ts`, the takeover's own reading of a
@@ -37,8 +37,8 @@ import { fileURLToPath } from 'node:url';
 
 import { beginTakeover, buildFromRecipe, irGroups, parse, payloadOf, type Container } from '@freeharmony-sdk/config/node';
 import {
+  filePath,
   IR_ARCHIVE_SAMPLE,
-  LAB,
   needing,
   require_,
   skipWithoutIrArchiveSample,
@@ -66,8 +66,8 @@ import { builtOf, documentOf, runOf } from '../harmony-600-650-700/runs650.ts';
  * beside it, which the monitor names the build's codes from, since it is on the bench's list before any sync.
  */
 const COMPILE = 'h650_test_config';
-const DOCUMENT = 'work/takeover-650/h650-takeover.json';
-const PREVIEW = 'work/takeover-650/h650-takeover.preview.bin';
+const DOCUMENT = 'bench/documents/takeover-650/h650-takeover.json';
+const PREVIEW = 'bench/documents/takeover-650/h650-takeover.preview.bin';
 const DEFINITION = '650-takeover';
 
 /** The instruction of the step before the presses, which sends nothing. */
@@ -134,10 +134,10 @@ function ours(): { c: Container } {
 
   if (builtBytes === undefined) {
 
-    const path = join(LAB!, DOCUMENT);
+    const path = filePath(DOCUMENT);
 
-    // The lab is there, so a missing document fails rather than skips: the claim is about this one file.
-    assert.ok(existsSync(path), `${DOCUMENT} is in the lab`);
+    // Once the test runs, a missing document fails rather than skips: the claim is about this one file.
+    assert.ok(path !== undefined, `${DOCUMENT} is there`);
 
     const built = buildFromRecipe(JSON.parse(readFileSync(path, 'utf8')), { builtAt: '2026-11-27T12:00:00' });
     if (built.kind !== 'configuration') assert.fail(`a build of ${built.kind}`);
@@ -166,9 +166,9 @@ function spelledSteps(c: Container): string[][] {
  */
 function preview(c: Container): Container {
 
-  const path = join(LAB!, PREVIEW);
+  const path = filePath(PREVIEW);
 
-  assert.ok(existsSync(path), `${PREVIEW} is in the lab`);
+  assert.ok(path !== undefined, `${PREVIEW} is there`);
 
   const named = parse(new Uint8Array(readFileSync(path)));
   const codes = (one: Container): string[][] => irGroups(one)!.map((group, at) => group.addresses
@@ -183,7 +183,7 @@ function preview(c: Container): Container {
 /** The bench's book of the preview build, its codes named from the catalogue as the bench names them. */
 function book(c: Container): CodeBook {
 
-  const bytes = new Uint8Array(readFileSync(join(LAB!, PREVIEW)));
+  const bytes = new Uint8Array(readFileSync(filePath(PREVIEW)!));
   const named = new CodeBook((name) => (name === PREVIEW ? bytes : undefined), [PREVIEW], IR_ARCHIVE_SAMPLE);
   named.nameFromCatalogue(BENCH_CODESETS);
   preview(c);
@@ -236,7 +236,7 @@ test('the build sends the codes Logitech\'s compile sends, by what they spell, i
   });
 
 test('every expectation in the bench test is what the monitor will name the code the build sends, where its order is certain',
-  needing(skipWithoutLab(), skipWithoutIrArchiveSample()), () => {
+  needing(skipWithoutIrArchiveSample()), () => {
 
     const { c } = ours();
     const named = book(c);

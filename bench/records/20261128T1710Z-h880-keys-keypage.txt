@@ -1,0 +1,73 @@
+Harmony key map, from the key reader page
+model chosen: Harmony 880
+remote reported: Harmony 880, skin 15, firmware 4.4
+
+key test: 51 different keys answered
+key test, codes no key on the drawing has: 31, 63, 50, 24, 10, 38, 43, 12, 41, 40, 48, 45, 5, 6, 7, 8, 1, 3, 2, 46
+
+keys, in the order asked:
+AllOff (OFF): 2
+Activities (ACTIVITIES): 1
+Help (HELP): 3
+ScreenLeft1 (the top key left of the screen): 5
+ScreenRight1 (the top key right of the screen): 45
+ScreenLeft2 (the second key left of the screen): 6
+ScreenRight2 (the second key right of the screen): 46
+ScreenLeft3 (the third key left of the screen): 7
+ScreenRight3 (the third key right of the screen): 48
+ScreenLeft4 (the bottom key left of the screen): 8
+ScreenRight4 (the bottom key right of the screen): 44
+ScreenPrev (the arrow key below the screen, on the left): 12
+ScreenNext (the arrow key below the screen, on the right): 43
+VolumeMute (MUTE): 11
+Device (DEVICE): 10
+Media (MEDIA): 38
+PrevChannel (PREV): 40
+VolumeUp (volume up, the plus at the top of the curve on the left): 13
+DirectionUp (up, on the ring around OK): 16
+ChannelUp (channel up, the plus at the top of the curve on the right): 37
+DirectionLeft (left, on the ring around OK): 14
+Select (OK): 33
+DirectionRight (right, on the ring around OK): 35
+VolumeDown (volume down, the minus lower on the curve on the left): 15
+DirectionDown (down, on the ring around OK): 34
+ChannelDown (channel down, the minus lower on the curve on the right): 36
+UpArrow (the left key at the bottom of the curve, printed with an up chevron): 20
+DownArrow (the right key at the bottom of the curve, printed with a down chevron): 52
+Menu (MENU): 17
+Exit (EXIT): 18
+Guide (GUIDE): 50
+Info (INFO): 51
+Stop (STOP): 21
+SkipBack (REPLAY): 24
+SkipForward (SKIP): 53
+Play (PLAY): 56
+Record (REC): 22
+Rewind (REW): 23
+FastForward (FWD): 54
+Pause (PAUSE): 55
+Number1 (1): 25
+Number2 (2): 57
+Number3 (3): 58
+Number4 (4): 26
+Number5 (5): 61
+Number6 (6): 59
+Number7 (7): 29
+Number8 (8): 27
+Number9 (9): 62
+Clear (CLEAR): 31
+Number0 (0): 32
+Enter (ENTER): 63
+
+presses that did not fit:
+7: already the code of ScreenLeft3 while ScreenRight4 was asked
+8: already the code of ScreenLeft4 while ScreenRight4 was asked
+50: already the code of Guide while Stop was asked
+51: already the code of Info while Stop was asked
+25: already the code of Number1 while Number4 was asked
+61: the second press, after 27 while Number5 was asked; both were dropped
+61: the second press, after 27 while Number5 was asked; both were dropped
+61: the second press, after 27 while Number5 was asked; both were dropped
+
+key map check: 0 of 52 learned keys confirmed
+key map check, codes the map does not have: none

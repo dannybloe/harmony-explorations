@@ -123,8 +123,7 @@ const ERASE_BLOCK = 0x10000;
 const input = cli.value('in') ?? fail('--in is the container to add to');
 const output = cli.value('out') ?? fail('--out is where the result goes');
 if (IR_ARCHIVE === undefined) {
-  fail('no infrared archive: clone logitech-harmony-ir-archive beside this repository, '
-    + 'or set HARMONY_IR_ARCHIVE');
+  fail('no infrared archive: DEVICE_CATALOG_PATH names a checkout of it');
 }
 const archive: string = IR_ARCHIVE;
 

@@ -1,0 +1,23 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/bench-600-session/h600-session-b.json --adopted h600 --fast
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 858012 bytes for skin 71, stamped 2026-12-07T15:08:04
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 600: 858012 bytes, trailer checksum 0xf53f, which recomputes
+deepest action list: 14 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 71
+unit identity 4b303f25..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 600
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+battery: 2606 mV
+sync: battery 2606 mV, fine, low at or below 2200 mV, cut off below 1900 mV
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 916 bytes, so it holds the configuration the record says: no block of it is read to compare
+769782 byte(s) differ from the adoption record's copy of what the remote holds, in 14 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so no neighbour is read. 14 erase(s), 15176 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 14 blocks would be written

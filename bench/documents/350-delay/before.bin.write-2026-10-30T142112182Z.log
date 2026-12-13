@@ -1,0 +1,29 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/350-delay/before.bin --backup ../lab/work/350-every-key/every-key.bin --commit
+Harmony 350, unit record h350: writing 35591 bytes to /cfg/usercfg, checksum 0xe5ad, in 12 chunks of 575 data packets
+the remote states architecture 0x10, skin 0x68, firmware 1.4.0, and serves /cfg/usercfg as 35651 bytes
+/sys/guid matches units/h350.txt
+the remote holds the backup
+read: architecture 0x10, skin 0x68, firmware 1.4.0, /cfg/usercfg 35651 bytes
+the unit matches its record, and the container is 35591 bytes with checksum 0xe5ad
+the remote holds the backup, so nothing the lab cannot restore is erased
+file system reset: answered
+opening /cfg/usercfg for writing: the remote erases its configuration before it answers
+opened: handle 5
+chunk 1 of 12: 50 packets, 3100 of 35591 bytes, answered 0xb4
+chunk 2 of 12: 50 packets, 6200 of 35591 bytes, answered 0xa7
+chunk 3 of 12: 50 packets, 9300 of 35591 bytes, answered 0x9a
+chunk 4 of 12: 50 packets, 12400 of 35591 bytes, answered 0x8d
+chunk 5 of 12: 50 packets, 15500 of 35591 bytes, answered 0x80
+chunk 6 of 12: 50 packets, 18600 of 35591 bytes, answered 0xb3
+chunk 7 of 12: 50 packets, 21700 of 35591 bytes, answered 0xa6
+chunk 8 of 12: 50 packets, 24800 of 35591 bytes, answered 0x99
+chunk 9 of 12: 50 packets, 27900 of 35591 bytes, answered 0x8c
+chunk 10 of 12: 50 packets, 31000 of 35591 bytes, answered 0xbf
+chunk 11 of 12: 50 packets, 34100 of 35591 bytes, answered 0xb2
+chunk 12 of 12: 25 packets, 35591 of 35591 bytes, answered 0xfe
+check: answered "m", the stored checksum arrived
+flush: answered
+closed
+read back 35587 bytes: identical to what was sent, less the end marker the remote does not serve
+reboot sent
+verified: 35587 bytes read back identical, check answered m, reboot sent

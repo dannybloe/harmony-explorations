@@ -7,8 +7,8 @@
  * and 8 missed, and every list nothing reaches drops out of every compile with every check passing; on the test
  * setup's donor each holder of the census is one the drop cannot do without but the leading list. Then
  * `withoutTourAndAssistant` on the sixteen English compiles of skin 54: what it takes out, that nothing left names
- * any of it, and that every builder of the One family rebuilds the result byte for byte. And the choice on the
- * composed path, `OneChoices.welcomeTour`, off by default.
+ * any of it, and that every builder of the One family rebuilds the result byte for byte. And the composed path, which
+ * always leaves both out, the SDK offering the tour on no remote.
  *
  * Arch 12 (Harmony One) alone: the One family's step, and the census measured here on that family's compiles;
  * the Harmony 600, 650 and 700's census is `assemble.test.ts`.
@@ -319,17 +319,15 @@ test('on each English compile of skin 54 walked, the pair on a step and all sixt
 });
 
 // ---------------------------------------------------------------------------------------------------------
-// The choice
+// The composed path
 
-test('the composed path leaves the tour and the Remote Assistant out unless the family\'s choice keeps them, and kept it builds what it built before',
+test('the composed path always leaves the tour and the Remote Assistant out, and the builders still rebuild a compile that holds them byte for byte',
      skipUnless('harvest_one_two_devices'), () => {
-  assert.equal(ONE_CHOICES.welcomeTour, false);
   const c = containerOf('harvest_one_two_devices');
-  // Logitech's pictures kept, a choice of the family, so what is held here is the tour's choice alone.
-  const kept = withOneComposedBuilders(c, [], { ...ONE_CHOICES, welcomeTour: true, logitechPictures: true }).container;
-  assert.equal(Buffer.compare(kept.blob, withOneBuilders(c).container.blob), 0);
-  assert.equal(Buffer.compare(kept.blob, c.blob), 0);
-  const left = withOneComposedBuilders(c, [], { ...ONE_CHOICES, welcomeTour: false, logitechPictures: true }).container;
+  // A compile of Logitech's with the tour is still read and rebuilt whole.
+  assert.equal(Buffer.compare(withOneBuilders(c).container.blob, c.blob), 0);
+  // Logitech's pictures kept, a choice of the family, so what is held here is the tour and the Assistant alone.
+  const left = withOneComposedBuilders(c, [], { ...ONE_CHOICES, logitechPictures: true }).container;
   assert.equal(Buffer.compare(left.blob, withoutTourAndAssistant(c).container.blob), 0);
   assert.equal(c.blob.length - left.blob.length, 245519);
 });

@@ -1,0 +1,16 @@
+2026-12-08T19:33:36.907Z install-firmware: unit h600, file ../lab/firmware/files/harmony-600-0.2-8cf8422a.zip, commit
+2026-12-08T19:33:36.911Z file: harmony-600-0.2-8cf8422a, application 0.2, 70336 bytes, verifies
+2026-12-08T19:33:36.959Z remote: firmware 0.2, safe mode, architecture 14, skin 71
+2026-12-08T19:33:36.966Z unit: the remote is h600, by its identity block
+2026-12-08T19:33:39.852Z staged: application 0.2, 70336 bytes, verifies
+2026-12-08T19:33:39.856Z update status: 0
+2026-12-08T19:33:39.863Z judged: Harmony 600 0.2, the firmware the libraries support on it
+2026-12-08T19:33:48.360Z backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:33:48.360Z plan: status byte 0, erase the staging region, write 70336 bytes, read it back, status byte 2 and restart
+2026-12-08T19:33:48.369Z backup: reads/20261208T193336Z-h600-firmware-install/staging-region-as-found.bin
+2026-12-08T19:33:48.371Z backup: kept
+2026-12-08T19:34:00.253Z staged: 0.2, read back identical
+2026-12-08T19:34:03.164Z install: status byte 2 and the restart sent
+2026-12-08T19:34:24.292Z after: firmware 0.2, software type 0, skin 71
+2026-12-08T19:34:26.628Z after: the firmware read back is 0.2, 70336 bytes, the image installed byte for byte
+2026-12-08T19:34:26.630Z outcome: installed

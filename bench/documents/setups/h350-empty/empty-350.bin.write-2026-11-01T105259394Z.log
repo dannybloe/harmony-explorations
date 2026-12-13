@@ -1,0 +1,3 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/setups/h350-empty/empty-350.bin --backup ../lab/work/setups/h350-test/composed-4.5-node-deflate.bin
+Harmony 350, unit record h350: writing 1101 bytes to /cfg/usercfg, checksum 0x8c63, in 1 chunks of 18 data packets
+FAILED: no reply to command 0x0 within 5000 ms

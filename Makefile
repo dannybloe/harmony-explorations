@@ -1,7 +1,9 @@
 # Development tasks. Nothing here needs anything beyond a Python 3 install.
 #
 # Tests that need firmware images look for HARMONY_LAB and skip cleanly without it,
-# because the binaries are not in this repository. See docs/checksums.md.
+# because the binaries are not in this repository. See docs/checksums.md. A firmware file or
+# image archive.org holds is read from the folder FIRMWARE_PATH names, else from the cache
+# `make firmware` fills outside the tracked tree, and its test skips when neither holds it.
 #
 #   export HARMONY_LAB=/path/to/lab
 #
@@ -36,7 +38,7 @@ JAVA_21 ?= /opt/homebrew/opt/openjdk@21
 
 export PYTHONPATH := $(SRC):$(TESTS)
 
-.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page matrix-check
+.PHONY: help firmware device-catalog inputs site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page matrix-check
 
 BENCH_PORT ?= 8731
 MATRIX_PORT ?= 8770
@@ -49,6 +51,9 @@ help:
 	@echo "prose        check documents for em-dashes and en-dashes"
 	@echo "corpus      inventory the dumps in the lab directory"
 	@echo "ghidra       build or refresh the Ghidra project (needs a lab directory)"
+	@echo "firmware     fetch the firmware files and images the tests read from archive.org into the cache, checksum checked; FIRMWARE_PATH names a folder instead"
+	@echo "device-catalog  fetch the sample of the infrared catalogue the tests read from GitHub into the cache, checksum checked; DEVICE_CATALOG_PATH names a checkout instead"
+	@echo "inputs       what all and full do first: use what FIRMWARE_PATH and DEVICE_CATALOG_PATH name, else fetch what the caches lack, else stop with an error"
 	@echo "ts           typecheck and test the TypeScript packages"
 	@echo "audit        check the npm dependency tree for known vulnerabilities"
 	@echo "hooks        install the pre-commit hook (per clone, so run it once after cloning)"
@@ -80,7 +85,7 @@ help:
 	@echo "activities   which activity each key starts, and which label is its name"
 	@echo "catalogue    what Logitech's device catalogue says about our own configs' devices"
 	@echo "catalogue-raw  update the infrared archive and its raw capture, and derive what the archive drops"
-	@echo "archive-sample  check the lab's sample of the infrared archive, which the tests read, against its list"
+	@echo "archive-sample  check the cached sample of the infrared archive, which the tests read, against its list"
 	@echo "archive-measure  run the measurements over the whole infrared archive, which the tests do not"
 	@echo "prontocheck  our waveforms against the archive's renderings of two million commands"
 	@echo "composecensus  which archive commands the catalogue composer writes, and why it refuses the rest"
@@ -140,13 +145,19 @@ test-verbose:
 # its summary even through a pipe and puts the reset sequence between `FAIL` and `: test`, so a grep
 # for `FAIL: test` matches nothing and the failure list comes back empty while the target correctly
 # exits 1. That has now cost time twice in one day, once here and once at a shell prompt.
+#
+# No firmware folder and the cache pointed nowhere as well, so this is a fresh clone whatever `make firmware` or
+# the shell left here; the same for the infrared catalogue and `make device-catalog`.
+NO_FIRMWARE := FIRMWARE_PATH= FIRMWARE_CACHE_PATH=$(CURDIR)/.nofirmware-does-not-exist \
+  DEVICE_CATALOG_PATH= DEVICE_CATALOG_CACHE_PATH=$(CURDIR)/.nocatalogue-does-not-exist
 test-nolab:
-	@HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(PYTHON) -m unittest discover -s $(TESTS) \
+	@HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(NO_FIRMWARE) \
+	  $(PYTHON) -m unittest discover -s $(TESTS) \
 	  > /dev/null 2>&1 && echo "skips cleanly with no lab" || \
 	  { echo "FAILED with no lab: something asserts rather than skipping"; \
-	    NO_COLOR=1 HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(PYTHON) -m unittest discover \
-	      -s $(TESTS) 2>&1 | grep -E '^(FAIL|ERROR): test' ; exit 1; }
-	@HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(PNPM) test \
+	    NO_COLOR=1 HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(NO_FIRMWARE) \
+	      $(PYTHON) -m unittest discover -s $(TESTS) 2>&1 | grep -E '^(FAIL|ERROR): test' ; exit 1; }
+	@HARMONY_LAB=$(CURDIR)/.nolab-does-not-exist $(NO_FIRMWARE) $(PNPM) test \
 	  > /dev/null 2>&1 && echo "TypeScript skips cleanly with no lab" || \
 	  { echo "FAILED with no lab on the TypeScript side: run it yourself to see which"; exit 1; }
 
@@ -154,9 +165,10 @@ test-nolab:
 # inside `subTest` skips that sample and lets the loop finish, so a test with half its samples
 # present asserts over half of them and still reports a pass, with its title unchanged. There is no
 # failure for `test-nolab` to find, because passing is the bug. Measured on 13 August 2026: 43 tests
-# behaved this way against a lab holding one sample.
+# behaved this way against a lab holding one sample. The firmware folders are switched off as for
+# test-nolab, so the one sample is all there is.
 test-partial:
-	@$(PYTHON) bin/check-partial-lab.py
+	@$(NO_FIRMWARE) $(PYTHON) bin/check-partial-lab.py
 
 # `bin` is here because it was not, until 13 August 2026: `check-publishable.py` runs in the
 # pre-commit hook and was byte compiled by nothing, which is the same shape as the tsconfig bug
@@ -211,6 +223,29 @@ lab-check:
 # is what put 58 in CLAUDE.md where the register holds 44.
 lab-progress:
 	@$(PYTHON) tools/lab_register.py --progress
+
+# The firmware files and images archive.org holds, for a run that is given no FIRMWARE_PATH: each file fetched into
+# node_modules/.cache/freeharmony-sdk/firmware (or FIRMWARE_CACHE_PATH), refused unless its SHA-256 is the
+# one packages/lab/firmware-archive.json records, and the images cut out of it and checked the same way.
+# The only step that reaches the network for the tests; a test itself never does. FIRMWARE_ARGS=--file <name>
+# fetches one.
+firmware:
+	@node packages/lab/bin/fetch-firmware.ts $(FIRMWARE_ARGS)
+
+# The sample of the infrared catalogue the tests read, for a run that is given no DEVICE_CATALOG_PATH: every file
+# packages/lab/ir-archive-sample.sha256 lists, fetched from the release's tag on GitHub into
+# node_modules/.cache/freeharmony-sdk/device-catalog (or DEVICE_CATALOG_CACHE_PATH), refused unless its SHA-256 is
+# the listed one. DEVICE_CATALOG_ARGS=--cache <folder> fills another folder.
+device-catalog:
+	@node packages/lab/bin/fetch-device-catalog.ts $(DEVICE_CATALOG_ARGS)
+
+# What a whole run needs from outside, made present before `all` and `full` start a test: the folder FIRMWARE_PATH
+# names, else the cache, filled from archive.org first where it lacks anything the record names; and the checkout
+# DEVICE_CATALOG_PATH names, else the catalogue's sample in its cache, filled from GitHub first where it is not
+# whole. Only a fetch that fails stops the run, with an error naming the variable. test-nolab and test-partial never
+# run it: a fresh clone with nothing fetched is what they measure.
+inputs:
+	@node packages/lab/bin/ensure-inputs.ts
 
 ghidra:
 	@JAVA_HOME=$(JAVA_21) GHIDRA_HOME=$(GHIDRA) ./bin/setup-ghidra.sh
@@ -373,21 +408,20 @@ catalogue:
 	@node packages/config/bin/catalogue.ts $(CATALOGUE_ARGS)
 
 # Keep the infrared archive and its raw capture current and derive what the archive drops: pull the
-# archive checkout, fetch a newer raw release from GitHub when its SHA256SUMS differ from
-# the lab's, and in one pass over the 5.5 GB capture write a seekable copy, an index of every device and
-# the side file of fields the archive drops into the lab's `work/ir-archive-raw/derived/`. The derivation
-# runs only when those files are absent or stale. Needs the network, the archive and the lab; not in
+# archive checkout DEVICE_CATALOG_PATH names, fetch a newer raw release from GitHub when its SHA256SUMS differ from
+# the ones held in the checkout's `raw/` folder, and in one pass over the 5.5 GB capture write a seekable copy, an
+# index of every device and the side file of fields the archive drops into `raw/derived/`. The derivation
+# runs only when those files are absent or stale. Needs the network and the checkout; not in
 # `make all`. CATALOGUE_RAW_ARGS=--force rebuilds, --no-pull leaves the checkout alone, --offline both.
 catalogue-raw:
 	@node packages/config/bin/catalogue-raw.ts $(CATALOGUE_RAW_ARGS)
 
-# The tests never read the archive's checkout, which is a third party's living repository: they read a
-# sample of it in the lab, the few hundred files they need copied once and held to the list of paths and
-# checksums in `packages/lab/ir-archive-sample.sha256`. This checks the lab's copy against that list.
-# ARCHIVE_SAMPLE_ARGS=--take copies what the list names out of the checkout, a new line in the list
-# included, and refuses a checkout at another release than the list was pinned at; `--take --repin` moves
-# the whole sample to the checkout's release, after which the tests that hold its contents are run again.
-# Needs the lab, and the checkout only to take; no network.
+# The tests read a sample of the infrared archive, the few hundred files they need, held to the list of paths
+# and checksums in `packages/lab/ir-archive-sample.sha256` and kept in a cache `make device-catalog` fills.
+# This checks the cached copy against that list. ARCHIVE_SAMPLE_ARGS=--take copies what the list names out of
+# the checkout DEVICE_CATALOG_PATH names, a new line in the list included, and refuses a checkout at another
+# release than the list was pinned at; `--take --repin` moves the whole sample to the checkout's release, after
+# which the tests that hold its contents are run again. The checkout only to take; no network.
 archive-sample:
 	@node packages/config/bin/archive-sample.ts $(ARCHIVE_SAMPLE_ARGS)
 
@@ -395,7 +429,8 @@ archive-sample:
 # name no definition, the raw capture against every device. They are statements about one release of the
 # archive, so each is bound to the release it was taken at and skipped at any other, and they stand in
 # `*.measure.ts` files beside the tests, which the suite's pattern does not match. Run on request, the
-# slow ones included; needs the archive checkout and the lab, minutes of a full pass, never in `make all`.
+# slow ones included; needs the archive checkout DEVICE_CATALOG_PATH names, minutes of a full pass, never in
+# `make all`.
 archive-measure:
 	@HARMONY_SLOW_TESTS=1 node --test 'packages/*/test/**/*.measure.ts'
 
@@ -580,11 +615,15 @@ hooks:
 # the TypeScript tests. The rest of the Python suite tests the research tooling or states a fact about a
 # remote against a lab file, measured on 15 November 2026 at about five minutes run alone and eleven beside
 # the TypeScript tests, and none of it runs a function an application calls. It is `full`'s.
-all: lint pyright prose test-project test-rails ts audit
+# `inputs` runs alone before anything else, so that no test starts without what it reads from outside and passes by
+# skipping; the rest then runs concurrently in a make of its own.
+all: inputs
+	@$(MAKE) lint pyright prose test-project test-rails ts audit
 
 # Everything: after a change to `src/harmony`, `tools` or the lab, and before a release. `release-check` is here and
 # not in `all` because it compiles every shipped package and installs them, which a change to a test never needs.
-full: all test test-nolab test-partial release-check
+full: inputs
+	@$(MAKE) all test test-nolab test-partial release-check
 
 clean:
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null; true

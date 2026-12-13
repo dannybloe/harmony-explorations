@@ -1,0 +1,32 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/subscreens-650/h650-subscreens-tuned.json --adopted h650
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 874084 bytes for skin 72, stamped 2026-11-28T17:08:05
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 874084 bytes, trailer checksum 0xcd9b, which recomputes
+deepest action list: 15 of 40 queue slots, at list 3967
+firmware 0.2, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+566349 byte(s) differ from the adoption record's copy of what the remote holds, in 14 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000
+reading 0x30000 off the remote to compare
+sync: backup
+reading 0x40000 off the remote to compare
+reading 0x50000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+reading 0xe0000 off the remote to compare
+reading 0xf0000 off the remote to compare
+reading 0x100000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 14 erase(s), 15176 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 14 blocks would be written

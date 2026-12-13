@@ -1,0 +1,6 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/setups/h350-empty/empty-350.bin --backup ../lab/work/setups/h350-test/composed-4.5-node-deflate.bin
+Harmony 350, unit record h350: writing 1101 bytes to /cfg/usercfg, checksum 0x8c63, in 1 chunks of 18 data packets
+the remote states architecture 0x10, skin 0x68, firmware 1.4.0, and serves /cfg/usercfg as 118503 bytes
+/sys/guid matches units/h350.txt
+the remote holds the backup
+read only: nothing was sent that changes the remote. With --commit, HARMONY_ENABLE_WRITES=1 (not set) and HARMONY_FILE_WRITE=1 (not set), the open for writing erases the configuration before it answers, then 1 write commands, the check, the flush, the close, a read back and the reboot

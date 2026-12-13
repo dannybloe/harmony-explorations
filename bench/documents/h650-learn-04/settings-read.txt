@@ -1,0 +1,7 @@
+node packages/usb/bin/read-settings.ts --product 0xc122, the Harmony 650 on 0.4, before the learn
+product 0xc122 at DevSrvsID:4299649391
+firmware 0.4: 8 slots a table, from 0x00 and 0x20
+
+read 65 settings
+no saved delays
+setting 0x80: 0xfe

@@ -5,7 +5,7 @@
  *
  * **What was run.** The learn, as a learn step of the bench test "Harmony 650, learning the KPN's Channel Up": two
  * presses that agree, the first kept, a 56291 hertz code of four frames, `learn-runs.test.ts`. The lab's
- * `work/learned-650/h650-learned-channel-up.json` is the document the unit held before, `h650-learned.json`, with two
+ * `bench/documents/learned-650/h650-learned-channel-up.json` is the document the unit held before, `h650-learned.json`, with two
  * changes made through the toolkit: the KPN's ChannelUp given the code of that learn's kept capture with no held run, and device
  * mode's Channel Up, which the document before gave nothing, put back to its default, the KPN's ChannelUp. Each build is
  * kept beside its document as `.built.bin`, the one the sync wrote; `h650-learned-channel-up.preview.bin` is the same
@@ -99,7 +99,7 @@ const RUN = 'h650_learned_channel_up_run';
 const LOG = 'h650_learned_channel_up_monitor_log';
 
 /** The build before the sync, which the bench's list holds and the run's expectation names. */
-const PREVIEW = 'work/learned-650/h650-learned-channel-up.preview.bin';
+const PREVIEW = 'bench/documents/learned-650/h650-learned-channel-up.preview.bin';
 
 /** The KPN's group in these builds and the place of its ChannelUp, as the build stores them. */
 const KPN_GROUP = 3;
@@ -184,11 +184,11 @@ function intervalsOf(words: readonly number[]): number[] {
 
 }
 
-/** A file of the lab by its path, failing rather than skipping once the lab is there. */
+/** A file by its path, a `bench/` path from this repository, failing rather than skipping where it is missing. */
 function labFile(path: string): Uint8Array {
 
-  const full = `${lab.LAB ?? ''}/${path}`;
-  assert.ok(existsSync(full), `${path} is in the lab`);
+  const full = lab.filePath(path);
+  assert.ok(full !== undefined, `${path} is there`);
 
   return new Uint8Array(readFileSync(full));
 

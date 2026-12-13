@@ -13,20 +13,18 @@
  *
  * **What the build does with them.** The family's builders read the wiring's settings, `WiringSettings`, out of the
  * choices, `FourSlotChoices.settings`, under their own names, `glowTime`, `tiltSensor` and `remoteAssistant`, beside
- * four that are not a person's to set and stay choices of ours: the Harmony 700's boot step, the tour's form, the
- * restore of saved delays and Help, which no MyHarmony setting names; the last two are built after the wiring,
+ * three that are not a person's to set and stay choices of ours: the Harmony 700's boot step, the restore of saved
+ * delays and Help, which no MyHarmony setting names; the last two are built after the wiring,
  * `delayfixing.ts` and `help.ts`. So a build reads the document's choices, `fourSlotDocumentChoices`, and sets the
  * three from its settings, both in `fourSlotRecipeChoices`. A document never states them in `choices`: there each is a
  * member the choices' `settings` does not have, refused as any other it does not know, by the one reader the build and
  * the toolkit's check both ask, `fourSlotChoicesRefusal`.
  *
- * **Why the tour's form is no setting, where the Harmony One's tour is one.** The One's `welcomeTour` keeps or leaves
- * out sixteen screens and the Options items that reach them, which a person sees on the
- * remote. The form here, `WiringSettings.tourShown`, only chooses whether the tour's start list enters the tour's first
- * screen or marks it seen and goes quiet, and a configuration of ours holds no tour screens to
- * enter, `emptyModes`; what decides between the two forms on Logitech's compiles is not known,
- * `reference/remotes/harmony-650/behaviour.md`. So it is a fact of how a configuration is put together and stays a
- * choice, and a tour a person could keep or leave out, as on the One, has nothing of ours to build it from.
+ * **The tour is neither a setting nor a choice.** The SDK offers the welcome tour on no remote, so every build leaves
+ * it off, as on the Harmony One: the tour's start list marks it seen and goes quiet, and a configuration of ours holds
+ * no tour screens, `emptyModes`. The shown form, `WiringSettings.tourShown`, is read off Logitech's compiles and never
+ * chosen: the choices' `settings` has no such member, so a document stating it is refused, and an assembly onto one of
+ * Logitech's compiles builds the skipped form whatever the compile held.
  *
  * **A glow time of 0 is taken and not checked.** The range is the timer's, sixteen bits from 0, `glowTimeRefusal`;
  * what the remote does with a screen lit for no seconds has not been seen on any of the three models. Not checked.
@@ -34,6 +32,11 @@
  * **What is built.** `RemoteAssistant` switched on builds the Assistant, its screens, chains and gate, `assistant.ts`,
  * on every configuration of ours that holds a device; one of no device builds the off form, for the reason that
  * module's header gives. A setup assembled onto one of Logitech's compiles carries their Assistant.
+ *
+ * **The background colour**, `BackgroundColour`, is a fourth, a person's own and no setting of MyHarmony's, named as the
+ * Harmony One's and the Harmony Touch's: the colour every screen of a device, an activity and the menus is drawn on in
+ * place of the family's state colours, refused where white text does not read on it. On the Harmony 600 it is the one
+ * look's colour, shown by the monochrome panel as a grey of its own, `backgroundChoices`.
  *
  * **Which architectures**: arch 14, the Harmony 600, 650 and 700, whose wiring is one catalogue, `wiring.ts`.
  */
@@ -52,6 +55,11 @@ import {
   type FourSlotChoicesGiven,
 } from './choices.ts';
 import { glowTimeRefusal } from './wiring.ts';
+import { ONE_LOOK_SKINS } from './backgrounds.ts';
+import { backgroundStateColours } from './statelook.ts';
+import { rgbTo565 } from '../../screens/png.ts';
+import { ComposeError } from '../../support/refusal.ts';
+import { WHITE_TEXT_CONTRAST, colourChannels, contrastWithWhite } from '../../support/colour.ts';
 
 /** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
 const LONGEST_GLOW_TIME = 0xffff;
@@ -62,6 +70,40 @@ const LONGEST_GLOW_TIME = 0xffff;
  * row, since the rows are the family's and the same on all four models.
  */
 const NOT_CHECKED_ON_THE_665 = 'The setting is not checked on the Harmony 665.';
+
+/**
+ * **The screens' background as a colour of the person's choice**, the setting's name in a document, as the Harmony One's
+ * and the Harmony Touch's: a colour, `#rrggbb`, with no row of its own, since unstated the build draws the family's
+ * state colours, `FourSlotChoices.stateColours`, or on the Harmony 600 its one grey, `oneLookColour`.
+ */
+const BACKGROUND_COLOUR = 'BackgroundColour';
+
+/**
+ * **Why the screens' background does not take `value`**, or undefined where it does: a value that is no `#rrggbb`, a
+ * colour too light for the white letters these screens draw on their background, at the contrast every screen family
+ * is judged at, `WHITE_TEXT_CONTRAST`, and a colour with no three near it that keep the states' looks apart,
+ * `backgroundStateColours`, asked here so the check refuses what the build would.
+ */
+function backgroundRefusal(value: unknown): string | undefined {
+
+  const contrast = typeof value === 'string' ? contrastWithWhite(value) : undefined;
+
+  if (contrast === undefined) return `${BACKGROUND_COLOUR} takes a colour written #rrggbb`;
+  if (contrast < WHITE_TEXT_CONTRAST) {
+    return `${BACKGROUND_COLOUR}: ${value as string} is too light for the white text a Harmony 600, 650, 665 or 700 draws `
+      + `on its background, a contrast of ${contrast.toFixed(1)} to 1 where ${WHITE_TEXT_CONTRAST} to 1 is the least taken`;
+  }
+
+  try {
+    backgroundStateColours(rgbTo565(...(colourChannels(value) as [number, number, number])));
+  } catch (error) {
+    if (error instanceof ComposeError) return `${BACKGROUND_COLOUR}: ${error.message}`;
+    throw error;
+  }
+
+  return undefined;
+
+}
 
 /** The family's defaults for the three, `FOUR_SLOT_CHOICES.settings`, so a document stating none builds as it did. */
 const DEFAULTS = FOUR_SLOT_CHOICES.settings;
@@ -121,7 +163,18 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
     },
   ],
   notBuilt: [],
-  refusedValue: (name, value) => (name === 'GlowTime' ? glowTimeRefusal(value) : yesOrNoRefusal(name, value)),
+  colours: [
+    {
+      name: BACKGROUND_COLOUR,
+      label: 'Background colour',
+      notKnown: 'The Harmony 600\'s screen is monochrome and shows the colour as a grey of its own; which grey is not '
+        + 'known. The Harmony 665 is not checked.',
+    },
+  ],
+  refusedValue: (name, value) => {
+    if (name === BACKGROUND_COLOUR) return backgroundRefusal(value);
+    return name === 'GlowTime' ? glowTimeRefusal(value) : yesOrNoRefusal(name, value);
+  },
 };
 
 /** The members of the choices' `settings` the document's settings set, refused when the choices state one. */
@@ -155,7 +208,11 @@ export function fourSlotDocumentChoices(recipe: Recipe, defaults: FourSlotChoice
  * refused, since `fourSlotChoices` judges the choices given alone. `Family.choicesRefusal`.
  */
 export function fourSlotChoicesRefusal(recipe: Recipe, defaults: FourSlotChoices): string | undefined {
-  return choicesRefusal(() => fourSlotDocumentChoices(recipe, defaults));
+
+  // The background's look too, which depends on how deep the document's subscreens nest, so the check refuses a colour
+  // the build cannot keep three looks of, `backgroundChoices`, as the build does.
+  return choicesRefusal(() => backgroundChoices(recipe, fourSlotDocumentChoices(recipe, defaults)));
+
 }
 
 /**
@@ -189,7 +246,78 @@ export function fourSlotRecipeChoices(
 
   return {
     ...choices,
+    ...backgroundChoices(recipe, choices),
     settings,
   };
+
+}
+
+/**
+ * **The look a background of the person's choice gives**, over the choices it would otherwise be drawn in, or nothing
+ * where the document states none: on a model drawn in one look, the Harmony 600, its one colour, `oneLookColour`, which
+ * the monochrome panel shows as a grey of its own; on the others every state's colour, the person's colour and two a
+ * step of blue from it, `backgroundStateColours`, kept off the firmware screens' fill, `iconBackground`. **The setting
+ * wins over the colours the choices state**, which are the family's look until a person's setting replaces them, as
+ * `FourSlotChoices.stateColours` says; a subscreen's own colour stays its own, `subscreenColours`. Judged before, by
+ * `statedSettings`, so a value here is one the family takes.
+ */
+function backgroundChoices(recipe: Recipe, choices: FourSlotChoices): Partial<FourSlotChoices> {
+
+  const stated = recipe.settings?.[BACKGROUND_COLOUR];
+  const channels = colourChannels(stated);
+  if (channels === undefined) return {};
+
+  // A document that names its model without a skin gives both: the empty configuration of ours draws a model in one
+  // look by its skin alone, and the assembly reads the choices again off the document with its skin stated, `asLaidOut`.
+  const colour = rgbTo565(...channels);
+  const skin = recipe.model.skin;
+  if (skin !== undefined && ONE_LOOK_SKINS.has(skin)) return { oneLookColour: colour };
+
+  const stateColours = backgroundStateColours(
+    colour,
+    [choices.iconBackground],
+    subscreenDepth(recipe),
+  );
+
+  return {
+    stateColours,
+    ...(skin === undefined ? { oneLookColour: colour } : {}),
+  };
+
+}
+
+/**
+ * **How deep the document's subscreens nest**, 0 where it states none: a subscreen opened from a device's or an
+ * activity's own screen is 1 deep, one opened from that 2, and so on, each opened by exactly one entry,
+ * `RecipeSubscreen`. A subscreen with no colour of its own is drawn in a shade of the screen above, `subscreenShade`,
+ * so this is how many shades of a state's colour a configuration of the document can hold.
+ */
+function subscreenDepth(recipe: Recipe): number {
+
+  const owners = [...recipe.devices, ...recipe.activities];
+  let deepest = 0;
+
+  for (const owner of owners) {
+
+    const subscreens = owner.subscreens ?? [];
+    const opened = (items: readonly unknown[]): string[] => items.flatMap((item) => (
+      typeof item === 'object' && item !== null && 'subscreen' in item ? [String(item.subscreen)] : []
+    ));
+
+    // Each level the subscreens the one above opens, until none is opened or every one has been met.
+    let level = opened(owner.screen ?? []);
+    const met = new Set<string>();
+    for (let depth = 1; level.length > 0; depth += 1) {
+      deepest = Math.max(deepest, depth);
+      level.forEach((name) => met.add(name));
+      level = subscreens
+        .filter((one) => level.includes(one.name))
+        .flatMap((one) => opened(one.screen))
+        .filter((name) => !met.has(name));
+    }
+
+  }
+
+  return deepest;
 
 }

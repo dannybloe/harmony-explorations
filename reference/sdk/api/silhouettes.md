@@ -495,7 +495,7 @@ interface Key {
   readonly accent?: string;
   /**
    * The scan code, present **only** where something established it, and `scanFrom` says what: 38 of 44
-   * keys on a Harmony One, 41 of 54 on a Harmony 600, none of the 50 on a Harmony 525, 53 of the 55 on a
+   * keys on a Harmony One, 52 of 54 on a Harmony 600, 650, 665 and 700, none of the 50 on a Harmony 525, 53 of the 55 on a
    * Harmony 350, 49 of the 55 on the Harmony 300's European printing and none on its US printing, all 55 on
    * a Harmony 885, 29 of the 53 on a Harmony 880, and none of the 29 on a Harmony Touch. Never filled in on a
    * guess. A wrong scan
@@ -707,6 +707,10 @@ const SCAN_SOURCES = {
     + 'second pass',
   't-one-runs-u': 'seen on the spare remote pressing the key in a run on a configuration of ours, its code the '
     + 'only one that, in that build, reaches what the remote did',
+  't-600-family-runs-u': 'seen on a bench Harmony 650, 665 or 700 pressing the key in a run on a configuration of '
+    + "ours, its code the only one not already another key's that, in that build, reaches what the remote did",
+  't-665-columns-u': 'the one code left in the column the bench Harmony 665 reported for the key, every other code '
+    + 'of that column being another key\'s',
 } as const
 ```
 

@@ -66,9 +66,10 @@ test('the scan found the scripts, rather than nothing', () => {
   // 98 with `remote/bin/clear-saved-delays.ts`, 99 with `remote/bin/reset-remote.ts`, 100 with `lab/bin/fontlicence.ts`,
   // 99 without `config/bin/requirements.ts`, the generator of the requirement documents, gone with them, 102 with
   // `config/bin/matrix-check.ts` and the two modules it reads its probes and its judge from, 103 with
-  // `remote/bin/set-clock.ts`.
+  // `remote/bin/set-clock.ts`, 104 with `lab/bin/fetch-firmware.ts`, 105 with `lab/bin/ensure-inputs.ts`, 106 with
+  // `lab/bin/fetch-device-catalog.ts`.
   const all = scripts();
-  assert.equal(all.length, 103);
+  assert.equal(all.length, 106);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

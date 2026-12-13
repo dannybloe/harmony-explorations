@@ -1,0 +1,307 @@
+commit: a learn of two presses that agree on h650
+firmware 0.4, skin 72
+the unit on the cable is the recorded h650
+a learn sends a3 0a 07 00 and reads f0 a0, then sends 70, reads the reports until a key is pressed at the receiver and a moment after, then sends 80 and reads until f0 70, then sends a3 0a 08 00 and reads until f0 a0; nothing else is sent while the session is open
+session 1, for press 1: Press 1 of 2.
+
+>>> Press 1 of 2.
+
+session: start learn
+report at 250 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+
+>>> Wait: the remote is getting ready to listen. Do not press yet.
+
+the person is told to press now, 3020 ms after the session opened
+
+>>> Press the key on the original remote now, once, pointed at the receiver.
+
+report at 20735 ms: 90 00 00 06 01 30 00 12 ... last byte 8
+report at 20737 ms: 90 10 03 be 02 70 00 00 ... last byte 6
+session: heard
+report at 20739 ms: 90 20 04 ff 01 30 00 00 ... last byte 6
+report at 20741 ms: 90 30 02 7f 02 6f 00 00 ... last byte 6
+report at 20743 ms: 90 40 04 fe 02 6f 00 00 ... last byte 6
+report at 20743 ms: 90 50 04 fd 01 31 00 00 ... last byte 6
+report at 20745 ms: 90 60 02 7f 01 31 00 00 ... last byte 6
+report at 20747 ms: 90 70 02 7f 01 30 02 7f ... last byte 10
+report at 20748 ms: 90 80 02 7f 01 30 00 00 ... last byte 6
+report at 20750 ms: 90 90 02 7f 02 6f 00 00 ... last byte 6
+report at 20751 ms: 90 a0 04 fe 01 30 00 00 ... last byte 6
+report at 20753 ms: 90 b0 02 7e 02 70 00 00 ... last byte 6
+report at 20755 ms: 90 c0 03 bf 01 30 00 00 ... last byte 6
+report at 20755 ms: 90 d0 03 be 01 31 02 7f ... last byte 10
+report at 20757 ms: 90 e0 04 fe 01 31 00 00 ... last byte 6
+report at 20835 ms: 90 f0 80 00 00 00 80 00 ... last byte 14
+report at 20837 ms: 90 00 03 be 02 74 00 00 ... last byte 6
+report at 20839 ms: 90 10 04 fe 01 34 00 00 ... last byte 6
+report at 20840 ms: 90 20 02 7f 02 73 00 00 ... last byte 6
+report at 20842 ms: 90 30 04 fd 02 74 00 00 ... last byte 6
+report at 20844 ms: 90 40 04 fe 01 35 00 00 ... last byte 6
+report at 20845 ms: 90 50 02 7f 01 35 00 00 ... last byte 6
+report at 20847 ms: 90 60 02 7f 01 35 00 00 ... last byte 6
+report at 20849 ms: 90 70 02 7f 01 35 02 7f ... last byte 10
+report at 20850 ms: 90 80 02 7f 02 74 00 00 ... last byte 6
+report at 20852 ms: 90 90 04 fe 01 34 00 00 ... last byte 6
+report at 20854 ms: 90 a0 02 7f 02 74 00 00 ... last byte 6
+report at 20855 ms: 90 b0 03 be 01 34 00 00 ... last byte 6
+report at 20856 ms: 90 c0 03 be 01 35 02 7f ... last byte 10
+report at 20858 ms: 90 d0 04 fe 01 35 00 00 ... last byte 6
+report at 20923 ms: 90 e0 80 00 00 00 80 00 ... last byte 10
+report at 20935 ms: 90 f0 4e a6 01 37 00 00 ... last byte 6
+report at 20937 ms: 90 00 03 be 02 77 00 00 ... last byte 6
+report at 20939 ms: 90 10 04 fe 01 37 00 00 ... last byte 6
+report at 20940 ms: 90 20 02 7f 02 77 00 00 ... last byte 6
+report at 20942 ms: 90 30 04 fe 02 77 00 00 ... last byte 6
+report at 20954 ms: 90 40 04 fe 01 37 00 00 ... last byte 6
+report at 20956 ms: 90 50 02 7f 01 37 00 00 ... last byte 6
+report at 20962 ms: 90 60 02 7f 01 37 00 00 ... last byte 6
+report at 20963 ms: 90 70 02 7f 01 37 02 7f ... last byte 10
+report at 20965 ms: 90 80 02 7f 02 76 00 00 ... last byte 6
+report at 20967 ms: 90 90 04 fe 01 36 00 00 ... last byte 6
+report at 20968 ms: 90 a0 02 7e 02 77 00 00 ... last byte 6
+report at 20970 ms: 90 b0 03 bf 01 37 00 00 ... last byte 6
+report at 20972 ms: 90 c0 03 be 01 37 02 7f ... last byte 10
+report at 20973 ms: 90 d0 04 fe 01 37 00 00 ... last byte 6
+report at 21055 ms: 90 e0 80 00 00 00 80 00 ... last byte 10
+report at 21120 ms: 90 f0 80 00 00 00 80 00 ... last byte 10
+report at 21186 ms: 90 00 80 00 00 00 80 00 ... last byte 10
+report at 21251 ms: 90 10 80 00 00 00 80 00 ... last byte 10
+report at 21317 ms: 90 20 80 00 00 00 80 00 ... last byte 10
+report at 21382 ms: 90 30 80 00 00 00 80 00 ... last byte 10
+report at 21449 ms: 90 40 80 00 00 00 80 00 ... last byte 10
+report at 21513 ms: 90 50 80 00 00 00 80 00 ... last byte 10
+report at 21579 ms: 90 60 80 00 00 00 80 00 ... last byte 10
+report at 21644 ms: 90 70 80 00 00 00 80 00 ... last byte 10
+report at 21712 ms: 90 80 80 00 00 00 80 00 ... last byte 10
+report at 21775 ms: 90 90 80 00 00 00 80 00 ... last byte 10
+session: stopping
+report at 21783 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 21973 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 58 learn reports, 0 other reports
+stop learn answered
+carrier 57047 Hz, 51 flashes, quiet after at least 786121 us
+durations 304 654 624 655 304 335 623 655 623 654 305 334 305 334 304 335 304 335 304 335 623 655 304 334 624 335 304 654 305 334 624 654 305 85355 308 650 628 650 308 331 627 650 628 650 309 330 309 330 309 330 309 330 309 330 628 650 308 331 628 330 308 650 309 330 628 650 309 85361 311 647 631 647 311 328 631 647 631 647 311 328 311 328 311 328 311 328 311 328 630 648 310 328 631 328 311 647 311 328 630 648 311
+
+>>> Press 1 heard.
+
+session 2, for press 2: Press 2 of 2.
+
+>>> Press 2 of 2.
+
+session: start learn
+report at 239 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+
+>>> Wait: the remote is getting ready to listen. Do not press yet.
+
+the person is told to press now, 3033 ms after the session opened
+
+>>> Press the key on the original remote now, once, pointed at the receiver.
+
+report at 12782 ms: 90 00 00 07 01 35 00 12 ... last byte 8
+report at 12785 ms: 90 10 03 bf 02 74 00 00 ... last byte 6
+session: heard
+report at 12792 ms: 90 20 04 fe 01 35 00 00 ... last byte 6
+report at 12794 ms: 90 30 02 7f 02 74 00 00 ... last byte 6
+report at 12795 ms: 90 40 04 fe 02 75 00 00 ... last byte 6
+report at 12797 ms: 90 50 04 fe 01 35 00 00 ... last byte 6
+report at 12799 ms: 90 60 02 80 01 35 00 00 ... last byte 6
+report at 12800 ms: 90 70 02 7f 01 35 02 7f ... last byte 10
+report at 12801 ms: 90 80 02 7f 01 35 00 00 ... last byte 6
+report at 12803 ms: 90 90 02 7f 01 35 02 7f ... last byte 10
+report at 12805 ms: 90 a0 02 7f 01 36 02 7f ... last byte 10
+report at 12807 ms: 90 b0 03 bf 01 36 00 00 ... last byte 6
+report at 12809 ms: 90 c0 03 bf 01 35 00 00 ... last byte 6
+report at 12811 ms: 90 d0 02 7f 02 75 00 00 ... last byte 6
+report at 12814 ms: 90 e0 04 fe 01 36 00 00 ... last byte 6
+report at 12882 ms: 90 f0 80 00 00 00 80 00 ... last byte 14
+report at 12883 ms: 90 00 03 bf 02 77 00 00 ... last byte 6
+report at 12885 ms: 90 10 04 fe 01 38 00 00 ... last byte 6
+report at 12886 ms: 90 20 02 7f 02 77 00 00 ... last byte 6
+report at 12888 ms: 90 30 04 fe 02 78 00 00 ... last byte 6
+report at 12889 ms: 90 40 04 fe 01 38 00 00 ... last byte 6
+report at 12891 ms: 90 50 02 80 01 38 00 00 ... last byte 6
+report at 12893 ms: 90 60 02 7f 01 38 02 7f ... last byte 10
+report at 12895 ms: 90 70 02 7f 01 38 00 00 ... last byte 6
+report at 12897 ms: 90 80 02 7f 02 77 00 00 ... last byte 6
+report at 12898 ms: 90 90 04 fe 01 38 00 00 ... last byte 6
+report at 12900 ms: 90 a0 02 7f 02 78 00 00 ... last byte 6
+report at 12900 ms: 90 b0 03 bf 01 38 03 bf ... last byte 10
+report at 12902 ms: 90 c0 02 7f 02 77 00 00 ... last byte 6
+report at 12903 ms: 90 d0 04 fe 01 38 00 00 ... last byte 6
+report at 12982 ms: 90 e0 80 00 00 00 80 00 ... last byte 14
+report at 12983 ms: 90 f0 03 bf 02 77 00 00 ... last byte 6
+report at 12985 ms: 90 00 04 fe 01 38 00 00 ... last byte 6
+report at 12987 ms: 90 10 02 7f 02 78 00 00 ... last byte 6
+report at 12988 ms: 90 20 04 fe 02 78 00 00 ... last byte 6
+report at 12990 ms: 90 30 04 fe 01 38 00 00 ... last byte 6
+report at 12991 ms: 90 40 02 7f 01 38 00 00 ... last byte 6
+report at 12993 ms: 90 50 02 7f 01 38 02 7f ... last byte 10
+report at 12995 ms: 90 60 02 7f 01 38 00 00 ... last byte 6
+report at 12997 ms: 90 70 02 7f 02 78 00 00 ... last byte 6
+report at 12998 ms: 90 80 04 fe 01 39 00 00 ... last byte 6
+report at 13000 ms: 90 90 02 7f 02 78 00 00 ... last byte 6
+report at 13001 ms: 90 a0 03 bf 01 38 00 00 ... last byte 6
+report at 13003 ms: 90 b0 03 be 01 38 02 7f ... last byte 10
+report at 13005 ms: 90 c0 04 fe 01 38 00 00 ... last byte 6
+report at 13082 ms: 90 d0 80 00 00 00 80 00 ... last byte 14
+report at 13083 ms: 90 e0 03 bf 02 78 00 00 ... last byte 6
+report at 13085 ms: 90 f0 04 fe 01 38 00 00 ... last byte 6
+report at 13087 ms: 90 00 02 7e 02 78 00 00 ... last byte 6
+report at 13088 ms: 90 10 04 fe 02 78 00 00 ... last byte 6
+report at 13090 ms: 90 20 04 fe 01 39 00 00 ... last byte 6
+report at 13092 ms: 90 30 02 7f 01 39 00 00 ... last byte 6
+report at 13094 ms: 90 40 02 7f 01 39 00 00 ... last byte 6
+report at 13096 ms: 90 50 02 80 01 38 02 7f ... last byte 10
+report at 13097 ms: 90 60 02 7f 02 78 00 00 ... last byte 6
+report at 13099 ms: 90 70 04 fe 01 38 00 00 ... last byte 6
+report at 13101 ms: 90 80 02 7f 02 78 00 00 ... last byte 6
+report at 13102 ms: 90 90 03 be 01 39 00 00 ... last byte 6
+report at 13105 ms: 90 a0 03 bf 01 38 02 7f ... last byte 10
+report at 13106 ms: 90 b0 04 fe 01 38 00 00 ... last byte 6
+report at 13214 ms: 90 c0 80 00 00 00 80 00 ... last byte 10
+report at 13278 ms: 90 d0 80 00 00 00 80 00 ... last byte 10
+report at 13345 ms: 90 e0 80 00 00 00 80 00 ... last byte 10
+report at 13410 ms: 90 f0 80 00 00 00 80 00 ... last byte 10
+report at 13476 ms: 90 00 80 00 00 00 80 00 ... last byte 10
+report at 13541 ms: 90 10 80 00 00 00 80 00 ... last byte 10
+report at 13607 ms: 90 20 80 00 00 00 80 00 ... last byte 10
+report at 13673 ms: 90 30 80 00 00 00 80 00 ... last byte 10
+report at 13738 ms: 90 40 80 00 00 00 80 00 ... last byte 10
+report at 13804 ms: 90 50 80 00 00 00 80 00 ... last byte 10
+session: stopping
+report at 13811 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 14188 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 70 learn reports, 0 other reports
+stop learn answered
+carrier 56291 Hz, 69 flashes, quiet after at least 655048 us
+durations 309 650 628 650 309 330 628 650 629 649 309 331 309 330 309 330 309 330 309 330 309 330 309 330 310 329 629 330 310 649 309 330 629 649 310 85382 312 647 631 647 312 327 631 647 632 646 312 328 312 327 312 327 312 327 312 327 631 647 312 327 632 327 312 647 312 327 631 647 312 85372 312 647 631 647 312 327 632 646 632 646 312 327 312 327 312 327 312 327 312 327 632 646 313 326 632 327 312 646 312 327 632 646 312 85360 313 646 632 646 312 326 632 646 632 646 313 326 313 326 313 327 312 327 312 327 632 646 312 327 632 326 313 646 312 327 632 646 312
+press 2 against press 1: they differ, one first frame holds 33 flashes and pauses and the other 35
+
+>>> Press 2 differs from press 1.
+
+session 3, for press 3: These two differ, press once more.
+
+>>> These two differ, press once more.
+
+session: start learn
+report at 242 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+
+>>> Wait: the remote is getting ready to listen. Do not press yet.
+
+the person is told to press now, 3028 ms after the session opened
+
+>>> Press the key on the original remote now, once, pointed at the receiver.
+
+report at 19283 ms: 90 00 00 05 01 33 00 12 ... last byte 8
+report at 19284 ms: 90 10 03 be 02 73 00 00 ... last byte 6
+session: heard
+report at 19289 ms: 90 20 04 fe 01 33 00 00 ... last byte 6
+report at 19290 ms: 90 30 02 7f 02 73 00 00 ... last byte 6
+report at 19292 ms: 90 40 04 fe 02 73 00 00 ... last byte 6
+report at 19293 ms: 90 50 04 fe 01 34 00 00 ... last byte 6
+report at 19295 ms: 90 60 02 7f 01 34 00 00 ... last byte 6
+report at 19297 ms: 90 70 02 7f 01 34 02 7f ... last byte 10
+report at 19298 ms: 90 80 02 7f 01 34 02 7f ... last byte 10
+report at 19300 ms: 90 90 02 7f 01 33 00 00 ... last byte 6
+report at 19301 ms: 90 a0 02 7f 01 33 02 7f ... last byte 10
+report at 19303 ms: 90 b0 03 be 01 34 00 00 ... last byte 6
+report at 19305 ms: 90 c0 03 be 01 34 00 00 ... last byte 6
+report at 19306 ms: 90 d0 02 7f 02 73 00 00 ... last byte 6
+report at 19308 ms: 90 e0 04 fe 01 34 00 00 ... last byte 6
+report at 19370 ms: 90 f0 80 00 00 00 80 00 ... last byte 10
+report at 19382 ms: 90 00 4e a3 01 37 00 00 ... last byte 6
+report at 19384 ms: 90 10 03 bf 02 75 00 00 ... last byte 6
+report at 19385 ms: 90 20 04 fd 01 37 00 00 ... last byte 6
+report at 19387 ms: 90 30 02 7f 02 76 00 00 ... last byte 6
+report at 19389 ms: 90 40 04 fe 02 76 00 00 ... last byte 6
+report at 19390 ms: 90 50 04 fe 01 36 00 00 ... last byte 6
+report at 19392 ms: 90 60 02 7f 01 36 00 00 ... last byte 6
+report at 19393 ms: 90 70 02 7f 01 36 02 7f ... last byte 10
+report at 19395 ms: 90 80 02 7f 01 36 02 7f ... last byte 10
+report at 19397 ms: 90 90 04 fe 01 36 00 00 ... last byte 6
+report at 19399 ms: 90 a0 02 7f 02 75 00 00 ... last byte 6
+report at 19400 ms: 90 b0 03 be 01 36 00 00 ... last byte 6
+report at 19402 ms: 90 c0 03 be 01 37 00 00 ... last byte 6
+report at 19403 ms: 90 d0 02 80 02 76 00 00 ... last byte 6
+report at 19405 ms: 90 e0 04 fe 01 36 00 00 ... last byte 6
+report at 19483 ms: 90 f0 80 00 00 00 80 00 ... last byte 14
+report at 19485 ms: 90 00 03 bf 02 76 00 00 ... last byte 6
+report at 19486 ms: 90 10 04 fe 01 37 00 00 ... last byte 6
+report at 19488 ms: 90 20 02 7f 02 77 00 00 ... last byte 6
+report at 19489 ms: 90 30 04 fe 02 77 00 00 ... last byte 6
+report at 19491 ms: 90 40 04 ff 01 37 00 00 ... last byte 6
+report at 19493 ms: 90 50 02 7f 01 37 00 00 ... last byte 6
+report at 19494 ms: 90 60 02 7f 01 37 02 7f ... last byte 10
+report at 19496 ms: 90 70 02 7f 01 37 00 00 ... last byte 6
+report at 19497 ms: 90 80 02 7f 02 77 00 00 ... last byte 6
+report at 19503 ms: 90 90 04 fe 01 37 02 7f ... last byte 10
+report at 19505 ms: 90 a0 03 bf 01 37 00 00 ... last byte 6
+report at 19506 ms: 90 b0 03 be 01 37 00 00 ... last byte 6
+report at 19508 ms: 90 c0 02 7f 02 77 00 00 ... last byte 6
+report at 19510 ms: 90 d0 04 fe 01 37 00 00 ... last byte 6
+report at 19568 ms: 90 e0 80 00 00 00 80 00 ... last byte 10
+report at 19583 ms: 90 f0 4e ac 01 37 00 00 ... last byte 6
+report at 19584 ms: 90 00 03 be 02 77 00 00 ... last byte 6
+report at 19586 ms: 90 10 04 fe 01 37 00 00 ... last byte 6
+report at 19586 ms: 90 20 02 7f 02 77 00 00 ... last byte 6
+report at 19588 ms: 90 30 04 fe 02 77 00 00 ... last byte 6
+report at 19591 ms: 90 40 04 fe 01 37 00 00 ... last byte 6
+report at 19592 ms: 90 50 02 7f 01 37 00 00 ... last byte 6
+report at 19594 ms: 90 60 02 7f 01 37 02 7f ... last byte 10
+report at 19595 ms: 90 70 02 7f 01 37 00 00 ... last byte 6
+report at 19597 ms: 90 80 02 7f 02 77 00 00 ... last byte 6
+report at 19598 ms: 90 90 04 fe 01 37 02 7f ... last byte 10
+report at 19599 ms: 90 a0 03 bf 01 37 00 00 ... last byte 6
+report at 19601 ms: 90 b0 03 be 01 37 00 00 ... last byte 6
+report at 19603 ms: 90 c0 02 7f 02 77 00 00 ... last byte 6
+report at 19604 ms: 90 d0 04 fe 01 37 00 00 ... last byte 6
+report at 19699 ms: 90 e0 80 00 00 00 80 00 ... last byte 10
+report at 19764 ms: 90 f0 80 00 00 00 80 00 ... last byte 10
+report at 19830 ms: 90 00 80 00 00 00 80 00 ... last byte 10
+report at 19894 ms: 90 10 80 00 00 00 80 00 ... last byte 10
+report at 19961 ms: 90 20 80 00 00 00 80 00 ... last byte 10
+report at 20025 ms: 90 30 80 00 00 00 80 00 ... last byte 10
+report at 20092 ms: 90 40 80 00 00 00 80 00 ... last byte 10
+report at 20157 ms: 90 50 80 00 00 00 80 00 ... last byte 10
+report at 20223 ms: 90 60 80 00 00 00 80 00 ... last byte 10
+report at 20289 ms: 90 70 80 00 00 00 80 00 ... last byte 10
+session: stopping
+report at 20293 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 20671 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 72 learn reports, 0 other reports
+stop learn answered
+carrier 56291 Hz, 69 flashes, quiet after at least 655049 us
+durations 307 651 627 651 307 332 627 651 627 651 308 331 308 331 308 331 308 331 308 331 307 332 307 332 307 332 627 331 308 650 308 331 627 651 308 85359 311 648 629 648 311 328 630 648 630 648 310 329 310 329 310 329 310 329 310 329 629 649 310 329 629 329 310 648 311 329 630 648 310 85373 311 648 630 648 311 328 631 647 631 648 311 328 311 328 311 328 311 328 311 328 631 647 311 328 631 328 311 647 311 328 631 647 311 85365 311 647 631 647 311 328 631 647 631 647 311 328 311 328 311 328 311 328 311 328 631 647 311 328 631 328 311 647 311 328 631 647 311
+press 3 against press 1: they differ, one first frame holds 33 flashes and pauses and the other 35
+press 3 against press 2: they agree
+
+>>> Press 3 agrees with press 2.
+
+presses 2 and 3 agree; press 2 is kept
+
+>>> Presses 2 and 3 agree; the code of press 2 is kept.
+
+session 1 filed as reads/20261208T191145Z-h650-learn-1.json
+session 2 filed as reads/20261208T191145Z-h650-learn-2.json
+session 3 filed as reads/20261208T191145Z-h650-learn-3.json
+the run filed as reads/20261208T191145Z-h650-learn-run.json
+
+[exited with code 0]

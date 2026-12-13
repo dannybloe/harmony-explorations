@@ -1,0 +1,77 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/chapter9-bench/h700-chapter9-b.json --adopted h700 --fast --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1168642 bytes for skin 66, stamped 2026-12-08T15:19:37
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 700: 1168642 bytes, trailer checksum 0x6284, which recomputes
+deepest action list: 20 of 40 queue slots, at list 2
+firmware 2.8, flash id 15:1C, architecture 14, skin 66
+unit identity ca06b160..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 700
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+battery: 2639 mV
+sync: battery 2639 mV, fine, low at or below 2475 mV, cut off below 2200 mV
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1154 bytes, so it holds the configuration the record says: no block of it is read to compare
+10 byte(s) differ from the adoption record's copy of what the remote holds, in 2 block(s): 0x40000, 0x70000
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so no neighbour is read. 2 erase(s), 2168 reports in total
+sync: write
+dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+arch 14: the first erase is 0x40000, not the configuration's first block, so the drop's flag is spent there and the settings store is left alone, section 282
+erasing 0x40000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x40000
+writing 3150 bytes at 0x40c4e
+writing 3150 bytes at 0x4189c
+writing 3150 bytes at 0x424ea
+writing 3150 bytes at 0x43138
+writing 3150 bytes at 0x43d86
+writing 3150 bytes at 0x449d4
+writing 3150 bytes at 0x45622
+writing 3150 bytes at 0x46270
+writing 3150 bytes at 0x46ebe
+writing 3150 bytes at 0x47b0c
+writing 3150 bytes at 0x4875a
+writing 3150 bytes at 0x493a8
+writing 3150 bytes at 0x49ff6
+writing 3150 bytes at 0x4ac44
+writing 3150 bytes at 0x4b892
+writing 3150 bytes at 0x4c4e0
+writing 3150 bytes at 0x4d12e
+writing 3150 bytes at 0x4dd7c
+writing 3150 bytes at 0x4e9ca
+writing 2536 bytes at 0x4f618
+erasing 0x70000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x70000
+writing 3150 bytes at 0x70c4e
+writing 3150 bytes at 0x7189c
+writing 3150 bytes at 0x724ea
+writing 3150 bytes at 0x73138
+writing 3150 bytes at 0x73d86
+writing 3150 bytes at 0x749d4
+writing 3150 bytes at 0x75622
+writing 3150 bytes at 0x76270
+writing 3150 bytes at 0x76ebe
+writing 3150 bytes at 0x77b0c
+writing 3150 bytes at 0x7875a
+writing 3150 bytes at 0x793a8
+writing 3150 bytes at 0x79ff6
+writing 3150 bytes at 0x7ac44
+writing 3150 bytes at 0x7b892
+writing 3150 bytes at 0x7c4e0
+writing 3150 bytes at 0x7d12e
+writing 3150 bytes at 0x7dd7c
+writing 3150 bytes at 0x7e9ca
+writing 2536 bytes at 0x7f618
+sync: verify
+every block written read back byte for byte as written, so the configuration is not read back whole
+sync: restart
+restarting the remote, which is what a battery pull was doing by hand
+the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+sync: written, the remote new-configuration
+the adoption record after this run is kept in adopted/h700.json

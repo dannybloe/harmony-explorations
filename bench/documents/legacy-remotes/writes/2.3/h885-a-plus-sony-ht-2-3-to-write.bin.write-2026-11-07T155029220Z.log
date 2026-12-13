@@ -1,0 +1,19 @@
+# .claude/worktrees/prepare-885/packages/corpus/bin/write-config.ts --config ../../../../lab/work/legacy-remotes/writes/2.3/h885-a-plus-sony-ht-2-3-to-write.bin --dump h885_b_after_2_1_region
+stamped 2026-11-07T16:50:30: the build timestamp and the clock records, which the remote's clock is set back to at every restart
+../../../../lab/work/legacy-remotes/writes/2.3/h885-a-plus-sony-ht-2-3-to-write.bin: 572270 bytes, trailer checksum 0x535f, which recomputes
+deepest action list: 13 of 40 queue slots, at list 10
+firmware 4.4, flash id 01:49, architecture 8, skin 17
+unit identity 3894757b..., which matches the recorded h885_b
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+225662 byte(s) differ from h885_b_after_2_1_region, in 7 block(s): 0x20000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000
+reading 0x20000 off the remote to compare
+reading 0x50000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+every block matches h885_b_after_2_1_region byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 7 erase(s), 7588 reports in total
+install status at data 0x100 before the first erase: 0 (0x101 holds 0)
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it

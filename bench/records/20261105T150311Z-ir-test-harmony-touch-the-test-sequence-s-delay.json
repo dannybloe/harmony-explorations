@@ -1,0 +1,3669 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch, the test sequence's delay",
+  "startedAt": "2026-11-05T15:03:11.028Z",
+  "endedAt": "2026-11-05T15:03:44.101Z",
+  "current": 4,
+  "steps": [
+    {
+      "instruction": "Activity: Watch a Blu-ray",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 15327,
+      "presses": [
+        {
+          "frame": {
+            "seq": 98,
+            "at": "2026-11-05T15:03:13.543Z",
+            "gapUs": 426000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9086
+              },
+              {
+                "mark": false,
+                "us": 4446
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 507
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 630
+              },
+              {
+                "mark": false,
+                "us": 470
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 621
+              }
+            ],
+            "number": "20df23dc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 3,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 6,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 65,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 25,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 37,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 2515
+        },
+        {
+          "frame": {
+            "seq": 100,
+            "at": "2026-11-05T15:03:14.513Z",
+            "gapUs": 928000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 310
+              },
+              {
+                "mark": false,
+                "us": 717
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 717
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 1774
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 717
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 713
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1775
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 1774
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 1775
+              },
+              {
+                "mark": true,
+                "us": 322
+              },
+              {
+                "mark": false,
+                "us": 1760
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 717
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 713
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 717
+              },
+              {
+                "mark": true,
+                "us": 308
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 20,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 6,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 3485
+        },
+        {
+          "frame": {
+            "seq": 106,
+            "at": "2026-11-05T15:03:15.552Z",
+            "gapUs": 668000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2453
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 639
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              }
+            ],
+            "number": "74b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "PowerOn",
+                "codesets": 65
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 4524
+        },
+        {
+          "frame": {
+            "seq": 109,
+            "at": "2026-11-05T15:03:18.625Z",
+            "gapUs": 2903000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3422
+              },
+              {
+                "mark": false,
+                "us": 1621
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 464
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 350
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1193
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 459
+              },
+              {
+                "mark": false,
+                "us": 350
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 347
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 350
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 350
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 347
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 347
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1193
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1198
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1193
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1193
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 1197
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 351
+              },
+              {
+                "mark": true,
+                "us": 458
+              }
+            ],
+            "number": "2a4c0288b43e",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 22,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 30,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 30,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 133,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 61,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 61,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 134,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 60,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 60,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 133,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 41,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 7597
+        },
+        {
+          "frame": {
+            "seq": 112,
+            "at": "2026-11-05T15:03:23.968Z",
+            "gapUs": 5049000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9087
+              },
+              {
+                "mark": false,
+                "us": 4451
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 484
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 595
+              },
+              {
+                "mark": false,
+                "us": 1616
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1592
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 510
+              },
+              {
+                "mark": true,
+                "us": 589
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 631
+              },
+              {
+                "mark": false,
+                "us": 1579
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 484
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 621
+              }
+            ],
+            "number": "20df33cc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 10,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 24,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 78,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 26,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 79,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 26,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 79,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 12940
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Yellow, tap",
+      "expect": [],
+      "startedMs": 15327,
+      "endedMs": 21807,
+      "presses": [
+        {
+          "frame": {
+            "seq": 114,
+            "at": "2026-11-05T15:03:28.439Z",
+            "gapUs": 4429000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2453
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 639
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1247
+              }
+            ],
+            "number": "18b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "Stop",
+                "codesets": 75
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 17411
+        },
+        {
+          "frame": {
+            "seq": 117,
+            "at": "2026-11-05T15:03:29.687Z",
+            "gapUs": 1132000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2452
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 639
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 639
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              }
+            ],
+            "number": "34b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "TopMenu",
+                "codesets": 59
+              },
+              {
+                "name": "Menu",
+                "codesets": 1
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 18659
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Yellow, tap",
+      "expect": [],
+      "startedMs": 21807,
+      "endedMs": 26639,
+      "presses": [
+        {
+          "frame": {
+            "seq": 120,
+            "at": "2026-11-05T15:03:34.527Z",
+            "gapUs": 4742000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2453
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1242
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1243
+              }
+            ],
+            "number": "18b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "Stop",
+                "codesets": 75
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 23499
+        },
+        {
+          "frame": {
+            "seq": 123,
+            "at": "2026-11-05T15:03:35.783Z",
+            "gapUs": 1138000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2453
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 647
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              }
+            ],
+            "number": "34b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "TopMenu",
+                "codesets": 59
+              },
+              {
+                "name": "Menu",
+                "codesets": 1
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 24755
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [],
+      "startedMs": 26639,
+      "endedMs": 33073,
+      "presses": [
+        {
+          "frame": {
+            "seq": 126,
+            "at": "2026-11-05T15:03:39.423Z",
+            "gapUs": 3485000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9089
+              },
+              {
+                "mark": false,
+                "us": 4449
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1594
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1593
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 483
+              },
+              {
+                "mark": true,
+                "us": 616
+              }
+            ],
+            "number": "20dfa35c",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 16,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 60,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 46,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 49,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 39,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 28395
+        },
+        {
+          "frame": {
+            "seq": 128,
+            "at": "2026-11-05T15:03:40.399Z",
+            "gapUs": 918000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 310
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1774
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 708
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 708
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1769
+              },
+              {
+                "mark": true,
+                "us": 326
+              },
+              {
+                "mark": false,
+                "us": 694
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1774
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 708
+              },
+              {
+                "mark": true,
+                "us": 312
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 12,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 29371
+        },
+        {
+          "frame": {
+            "seq": 134,
+            "at": "2026-11-05T15:03:41.430Z",
+            "gapUs": 670000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2452
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1251
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 647
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 643
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 1246
+              },
+              {
+                "mark": false,
+                "us": 523
+              },
+              {
+                "mark": true,
+                "us": 1246
+              }
+            ],
+            "number": "f4b47",
+            "bits": 20,
+            "matches": [],
+            "guesses": [
+              {
+                "name": "PowerOff",
+                "codesets": 65
+              }
+            ],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 30402
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

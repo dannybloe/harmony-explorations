@@ -1,0 +1,15 @@
+{
+  "unit": "h700",
+  "firmware": "2.8",
+  "skin": 66,
+  "result": "stopped",
+  "message": "Stopped before two presses agreed, so no code was kept.",
+  "presses": 0,
+  "sessions": [
+    {
+      "session": 1,
+      "record": "20261204T090318Z-h700-learn-1.json",
+      "result": "stopped"
+    }
+  ]
+}

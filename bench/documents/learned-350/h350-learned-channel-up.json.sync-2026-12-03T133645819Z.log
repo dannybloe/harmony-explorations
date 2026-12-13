@@ -1,0 +1,15 @@
+# packages/remote/bin/file-family-sync.ts --adopted h350 --document ../lab/work/learned-350/h350-learned-channel-up.json
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 125454 bytes for skin 104, stamped 2026-12-03T14:36:45
+Harmony 350, unit record adopted: writing 125454 bytes to /cfg/usercfg, checksum 0xef8d, in 41 chunks of 2024 data packets
+sync: backup
+the remote states architecture 0x10, skin 0x68, firmware 1.4.0, and serves /cfg/usercfg as 125158 bytes
+/sys/guid matches the adoption record
+sync: the remote on the cable is the adopted Harmony 350
+the remote holds what its record says
+sync: the remote holds what its record says
+read only: nothing was sent that changes the remote. With --commit, HARMONY_ENABLE_WRITES=1 (not set) and HARMONY_FILE_WRITE=1 (not set), the open for writing erases the configuration before it answers, then 41 write commands, the check, the flush, the close, a read back and the reboot
+sync: dry-run, the remote as-before: everything up to the write was done, and a configuration of 125454 bytes would be written whole, in 41 write commands
+journal: work/learned-350/h350-learned-channel-up.json.sync-2026-12-03T133645819Z.log

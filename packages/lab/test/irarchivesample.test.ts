@@ -1,11 +1,12 @@
 /**
- * The lab's sample of the infrared archive is its list, and the list is well formed.
+ * The sample of the infrared archive is its list, and the list is well formed.
  *
- * Tests read the sample and never the archive's checkout, `IR_ARCHIVE_SAMPLE` in the index, so the sample is test
- * data like any other the lab holds, and what makes it trustworthy is that it cannot change unseen: this repository
- * holds every path of it with the SHA-256 it was copied at, and the lab's folder is held to that list here, file by
- * file, with nothing beside them but the one note of ours. A file edited in the lab, one missing, one added by hand
- * and one listed but never taken are each a failure naming the file.
+ * Tests read the sample, `IR_ARCHIVE_SAMPLE` in the index, and what makes it trustworthy is that it cannot change
+ * unseen: this repository holds every path of it with its SHA-256, and the cache `make device-catalog` fills is held
+ * to that list here, file by file, with nothing beside them but the one note of ours. A file edited in the cache, one
+ * missing, one added by hand and one listed but never taken are each a failure naming the file. A checkout given at
+ * the sample's release, read in the cache's place, holds every file of its release, so of it only the listed files
+ * are held.
  *
  * The check is a function of a folder and a list, so its control runs it on a folder built to break each rule.
  *
@@ -22,8 +23,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   formatSampleList, IR_ARCHIVE_SAMPLE, IR_ARCHIVE_SAMPLE_LIST, IR_ARCHIVE_SAMPLE_NOTE, isSamplePath, parseSampleList,
-  sampleFaults, sha256OfFile, skipWithoutIrArchiveSample,
+  sampleFaults, sampleListDigest, sha256OfFile, skipWithoutIrArchiveSample,
 } from '../src/index.ts';
+import { deviceCatalogCache } from '../src/devicecatalog.ts';
 
 const list = (): ReturnType<typeof parseSampleList> => parseSampleList(readFileSync(IR_ARCHIVE_SAMPLE_LIST, 'utf8'));
 
@@ -53,14 +55,31 @@ test('the list refuses a line that is not a checksum and a path, a path outside 
   }
 });
 
-test('the lab\'s sample holds exactly the listed files, each at its checksum, and the note of ours',
+test('the sample holds exactly the listed files, each at its checksum, and the note of ours',
   skipWithoutIrArchiveSample(), () => {
-  assert.deepEqual(sampleFaults(IR_ARCHIVE_SAMPLE!, list(), [IR_ARCHIVE_SAMPLE_NOTE]), []);
-  // The note says which release the sample was taken at, the one its own manifest states.
-  const note = JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, IR_ARCHIVE_SAMPLE_NOTE), 'utf8')) as { release?: unknown; files?: unknown };
+
+  const inCache = IR_ARCHIVE_SAMPLE === deviceCatalogCache();
+
+  // A checkout holds the whole release, so only its listed files are held to the list.
+  const faults = sampleFaults(IR_ARCHIVE_SAMPLE!, list(), [IR_ARCHIVE_SAMPLE_NOTE])
+    .filter((fault) => inCache || !fault.endsWith(': in the folder and not on the list'));
+
+  assert.deepEqual(faults, []);
+
+  if (!inCache) return;
+
+  // The note says which release the sample was taken at, the one its own manifest states, and the list it is whole against.
+  const note = JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, IR_ARCHIVE_SAMPLE_NOTE), 'utf8')) as {
+    release?: unknown;
+    files?: unknown;
+    list?: unknown;
+  };
   const manifest = JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, 'manifest.json'), 'utf8')) as { generated?: unknown };
+
   assert.equal(note.release, manifest.generated);
   assert.equal(note.files, list().length);
+  assert.equal(note.list, sampleListDigest());
+
 });
 
 test('the control: a file changed, one missing, one not on the list and one never taken are each found by name', () => {

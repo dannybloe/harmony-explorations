@@ -1,0 +1,2102 @@
+{
+  "kind": "test",
+  "name": "Harmony 665 and Touch, a learned Channel Up held down",
+  "startedAt": "2026-12-04T10:32:22.213Z",
+  "endedAt": "2026-12-04T10:34:18.624Z",
+  "current": 6,
+  "steps": [
+    {
+      "instruction": "Harmony 665 off the cable, point at the receiver",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1705,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Devices → KPN → hold Channel Up about two seconds",
+      "expect": [],
+      "startedMs": 1705,
+      "endedMs": 9763,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-12-04T10:32:28.892Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 450
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 720
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 430
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 720
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 404
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 24,
+          "atMs": 6679
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Channel Up once, briefly",
+      "expect": [],
+      "startedMs": 9763,
+      "endedMs": 13689,
+      "presses": [
+        {
+          "frame": {
+            "seq": 26,
+            "at": "2026-12-04T10:32:34.599Z",
+            "gapUs": 3324000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 402
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 509
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 400
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 422
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 12386
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Harmony Touch off the cable, point at the receiver",
+      "expect": [],
+      "startedMs": 13689,
+      "endedMs": 93479,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Devices → KPN → hold Channel Up about two seconds",
+      "expect": [],
+      "startedMs": 93479,
+      "endedMs": 112720,
+      "presses": [
+        {
+          "frame": {
+            "seq": 31,
+            "at": "2026-12-04T10:34:11.221Z",
+            "gapUs": 31043000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 420
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 400
+              },
+              {
+                "mark": false,
+                "us": 204
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 10,
+          "atMs": 109008
+        },
+        {
+          "frame": {
+            "seq": 42,
+            "at": "2026-12-04T10:34:12.312Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 591
+              },
+              {
+                "mark": false,
+                "us": 332
+              },
+              {
+                "mark": true,
+                "us": 883
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 761
+              },
+              {
+                "mark": false,
+                "us": 485
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 204
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 426
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 110099
+        },
+        {
+          "frame": {
+            "seq": 43,
+            "at": "2026-12-04T10:34:12.407Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 481
+              },
+              {
+                "mark": false,
+                "us": 442
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 400
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 204
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 110194
+        },
+        {
+          "frame": {
+            "seq": 49,
+            "at": "2026-12-04T10:34:13.343Z",
+            "gapUs": 417000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 393
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 716
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 716
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 395
+              },
+              {
+                "mark": false,
+                "us": 209
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 716
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 400
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 399
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 720
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 407
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 111130
+        },
+        {
+          "frame": {
+            "seq": 52,
+            "at": "2026-12-04T10:34:13.639Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 718
+              },
+              {
+                "mark": false,
+                "us": 205
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 426
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 111426
+        },
+        {
+          "frame": {
+            "seq": 53,
+            "at": "2026-12-04T10:34:13.744Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 419
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 743
+              },
+              {
+                "mark": false,
+                "us": 503
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 746
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 422
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 38,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 56293.62756136005
+              }
+            ],
+            "guesses": [],
+            "bare": true,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 111531
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Channel Up once, briefly",
+      "expect": [],
+      "startedMs": 112720,
+      "endedMs": 116411,
+      "presses": [
+        {
+          "frame": {
+            "seq": 55,
+            "at": "2026-12-04T10:34:16.488Z",
+            "gapUs": 2643000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 560
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 861
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 507
+              },
+              {
+                "mark": true,
+                "us": 418
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 428
+              },
+              {
+                "mark": false,
+                "us": 176
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 452
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 56303.136084679914
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 114275
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

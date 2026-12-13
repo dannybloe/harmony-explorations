@@ -4,7 +4,7 @@
  * names one release, and keeps each in the cache it is given so a file is fetched once.
  *
  * **No network is reached by this file.** The source is handed its way to fetch, and here that is a function that
- * serves the lab's sample of the archive by the URL's path, and counts what it was asked for. The sample
+ * serves the sample of the archive by the URL's path, and counts what it was asked for. The sample
  * holds no index of the protocol definitions, so the function makes one from the definitions' own files, in the two
  * fields the source reads of the archive's, a definition's name and its file; and it holds a few manufacturers'
  * folders, so one it does not hold is served as a manufacturer with no model.
@@ -43,7 +43,12 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
+import {
+  DEVICE_CATALOG_RELEASE,
+  deviceCatalogUrl,
+  IR_ARCHIVE_SAMPLE,
+  skipWithoutIrArchiveSample,
+} from '@freeharmony-sdk/lab';
 
 import {
   ARCHIVE_RELEASE, ArchiveError, archiveReleases, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
@@ -71,7 +76,7 @@ function memoryCache(): DeviceCache & { readonly held: Map<string, Uint8Array> }
 }
 
 /**
- * A fetch that serves the lab's sample by a URL's path under a release, and lists every path it was asked for. A path
+ * A fetch that serves the sample by a URL's path under a release, and lists every path it was asked for. A path
  * the sample does not hold is refused as a server refuses one.
  */
 function sampleFetch(release = ARCHIVE_RELEASE) {
@@ -107,6 +112,15 @@ const TELEVISION = { manufacturer: 'Sony', model: 'KDL-32W705B' };
 test('a file\'s URL names the release and escapes each part of the path', () => {
   assert.equal(archiveUrl('20261110', 'devices/Sony/KDL-32W705B.json'), `${ARCHIVE_NETWORK_BASE}/20261110/devices/Sony/KDL-32W705B.json`);
   assert.equal(archiveUrl('a b', 'devices/B&O/x y.json'), `${ARCHIVE_NETWORK_BASE}/a%20b/devices/B%26O/x%20y.json`);
+});
+
+test('the tests\' sample is fetched from the release the libraries measured, at the URL the libraries ask', () => {
+
+  // `@freeharmony-sdk/lab` fills the sample's cache with a copy of this URL's shape, since it may not import the
+  // codec; these two lines hold the copy to the original.
+  assert.equal(DEVICE_CATALOG_RELEASE, ARCHIVE_RELEASE);
+  assert.equal(deviceCatalogUrl('protocols/NEC 32 Bit.json'), archiveUrl(ARCHIVE_RELEASE, 'protocols/NEC 32 Bit.json'));
+
 });
 
 test('the archive over the network finds what the archive on disk finds, and asks for indexes and the results\' records alone',

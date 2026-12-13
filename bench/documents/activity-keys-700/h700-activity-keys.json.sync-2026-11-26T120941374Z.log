@@ -1,0 +1,34 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-700/h700-activity-keys.json --adopted h700
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1020107 bytes for skin 66, stamped 2026-11-26T13:09:41
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 700: 1020107 bytes, trailer checksum 0x789, which recomputes
+deepest action list: 15 of 40 queue slots, at list 4015
+firmware 2.8, flash id 15:1C, architecture 14, skin 66
+unit identity ca06b160..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 700
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+reading 0x40000 off the remote to compare, a block this write leaves as it is
+sync: backup
+reading 0x50000 off the remote to compare, a block this write leaves as it is
+428932 byte(s) differ from the adoption record's copy of what the remote holds, in 14 block(s): 0x30000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000
+reading 0x30000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+reading 0xe0000 off the remote to compare
+reading 0xf0000 off the remote to compare
+reading 0x100000 off the remote to compare
+reading 0x110000 off the remote to compare
+reading 0x120000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 14 erase(s), 15176 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 14 blocks would be written

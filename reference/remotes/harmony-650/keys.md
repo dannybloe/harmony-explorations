@@ -37,10 +37,11 @@ button map is **not** known. What does hold on the 650 is that its mode 0 lists 
 so it has the same 54 codes.
 
 <!-- generated:keys -->
-54 keys on the drawing `h650`, 42 on the keypad and 12 that the screen speaks for. 41 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help.
+54 keys on the drawing `h650`, 42 on the keypad and 12 that the screen speaks for. 52 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 10 seen on a bench Harmony 650, 665 or 700 pressing the key in a run on a configuration of ours, its code the only one not already another key's that, in that build, reaches what the remote did; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help; 1 the one code left in the column the bench Harmony 665 reported for the key, every other code of that column being another key's.
 
 | key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
 |---|---|---|---|---|---|---|
+| `AllOff` | keypad | printed | 6 (0x06) | seen in a run on a build of ours |  | All Off |
 | `Menu` | keypad | catalogue | 10 (0x0A) | Logitech's button maps |  | Menu |
 | `Exit` | keypad | catalogue | 12 (0x0C) | Logitech's button maps |  | Exit |
 | `Red` | keypad | catalogue | 13 (0x0D) | Logitech's button maps |  |  |
@@ -81,33 +82,31 @@ so it has the same 54 codes.
 | `Select` | keypad | catalogue | 51 (0x33) | Logitech's button maps |  | OK |
 | `DirectionLeft` | keypad | catalogue | 52 (0x34) | Logitech's button maps |  |  |
 | `Number8` | keypad | catalogue | 53 (0x35) | Logitech's button maps |  | 8, tuv |
-| `AllOff` | keypad | printed | not measured |  |  | All Off |
-| `Enter` | keypad | printed | not measured |  |  | E, enter |
+| `Enter` | keypad | printed | 54 (0x36) | the last code of its column on the 665 |  | E, enter |
+| `WatchAMovie` | screen | printed | 1 (0x01) | seen in a run on a build of ours |  | Watch a Movie |
+| `ScreenUpperRight` | screen | printed | 2 (0x02) | seen in a run on a build of ours | 2 |  |
 | `Help` | screen | printed | 3 (0x03) | every activity's Help |  | Help |
-| `ListenToMusic` | screen | printed | not measured |  |  | Listen to Music |
-| `MoreActivities` | screen | printed | not measured |  |  | More Activities |
-| `ScreenLowerLeft` | screen | printed | not measured |  | 3 |  |
-| `ScreenLowerRight` | screen | printed | not measured |  | 4 |  |
+| `MoreActivities` | screen | printed | 4 (0x04) | seen in a run on a build of ours |  | More Activities |
+| `WatchTV` | screen | printed | 5 (0x05) | seen in a run on a build of ours |  | Watch TV |
+| `ListenToMusic` | screen | printed | 7 (0x07) | seen in a run on a build of ours |  | Listen to Music |
+| `ScreenUpperLeft` | screen | printed | 8 (0x08) | seen in a run on a build of ours | 1 |  |
+| `ScreenLowerLeft` | screen | printed | 9 (0x09) | seen in a run on a build of ours | 3 |  |
+| `ScreenSelect` | screen | printed | 25 (0x19) | seen in a run on a build of ours | 5 |  |
+| `ScreenLowerRight` | screen | printed | 34 (0x22) | seen in a run on a build of ours | 4 |  |
 | `ScreenNext` | screen | printed | not measured |  |  |  |
 | `ScreenPrev` | screen | printed | not measured |  |  |  |
-| `ScreenSelect` | screen | printed | not measured |  | 5 |  |
-| `ScreenUpperLeft` | screen | printed | not measured |  | 1 |  |
-| `ScreenUpperRight` | screen | printed | not measured |  | 2 |  |
-| `WatchAMovie` | screen | printed | not measured |  |  | Watch a Movie |
-| `WatchTV` | screen | printed | not measured |  |  | Watch TV |
 
 Generated from `packages/silhouettes/src/models/h650.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-## What the drawing does not yet carry
+## The keys seen in runs
 
-These scan codes are known and not yet on the drawing.
-
-| key | the scan code |
-|---|---|
-| the four screen corners and the centre key | 8, 2, 9, 34 and 25, above |
-| Watch TV, Watch a Movie, Listen to Music | 5, 1 and 7, read from thirteen Logitech compiles including two of the 650's; Listen to Music by elimination |
-| More Activities | 4, **not confirmed on the 650**. On the Harmony 700, which has this face, pressing More Activities ran what the activity menu binds to scan 4; on a 650 the press did nothing on a file binding scan 4 back to the menu, as that file predicts |
+The four corners, the centre key, the activity keys, More Activities and All Off carry codes seen in runs on
+configurations of ours on the bench 650, 665 and 700, and Enter its code by its column on the 665,
+[the 600's keys](../harmony-600/keys.md#the-keys-seen-in-runs). On the 650 itself, in "Harmony 650, Logitech's compile
+of the test setup taken over", the centre key opened the device list, Watch TV, Watch a Movie and Listen to Music
+started the activities their build puts on scans 5, 1 and 7, and All Off switched every device off. The two arrows
+below the display are scans 11 and 35, which is which not read.
 
 The drawing calls the activity keys and Help `screen` keys, which is a statement about the drawing's
 layers. In the configuration they are hard keys bound by the always installed key map, not keys the
@@ -132,17 +131,16 @@ The placeholders and "USB Connected" bind the keypad in a way of their own, the 
 models: [the architecture's misc.md](../../architectures/harmony-600-650-700/misc.md). On the 650's
 drawing the keys "USB Connected" waits for, scans 11, 12 and 51, are an unnamed key, Exit and OK.
 
-## Keys with no code at all
+## All Off, and no Devices key
 
-* **All Off** has no known scan code. It sends the activity's off sequence, per the manual. In the
-  device mode of a Panasonic television whose power commands Logitech's compile bound to screen keys
-  only, the keypad's power key did nothing on a 650; that key is **probably All Off**, the only key on
-  the drawing it can mean, which is inferred and not seen.
+* **All Off** is scan 6, above. It sends the activity's off sequence, per the manual. In the device mode
+  of a Panasonic television whose power commands Logitech's compile bound to screen keys only, the
+  keypad's power key, All Off, did nothing on a 650.
 * **No Devices key.** Device mode is the centre key below the display, under the word "Devices"; see
   [behaviour.md](behaviour.md).
 
 ## Not known
 
 * The 650's own button map: every scan code on the drawing is the 600's, carried over.
-* The scan codes of the two arrows below the display, All Off, Enter and More Activities.
+* Which of scans 11 and 35 is the left arrow below the display and which the right.
 * The repeat timer's unit, and whether repeat fires once or keeps firing.

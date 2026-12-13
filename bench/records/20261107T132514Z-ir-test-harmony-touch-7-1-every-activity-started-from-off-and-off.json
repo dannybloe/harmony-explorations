@@ -1,0 +1,1515 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch 7.1, every activity started from Off, and Off",
+  "startedAt": "2026-11-07T13:25:14.918Z",
+  "endedAt": "2026-11-07T13:25:23.897Z",
+  "current": 11,
+  "steps": [
+    {
+      "instruction": "Button: Off",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 8978,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-11-07T13:25:20.318Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9081
+              },
+              {
+                "mark": false,
+                "us": 4443
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 507
+              },
+              {
+                "mark": true,
+                "us": 617
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1614
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1614
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1586
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1592
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1587
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1613
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 624
+              }
+            ],
+            "number": "20df23dc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 3,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 6,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 65,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 25,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 37,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 5400
+        },
+        {
+          "frame": {
+            "seq": 3,
+            "at": "2026-11-07T13:25:21.266Z",
+            "gapUs": 916000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 310
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1767
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1767
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1767
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1767
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1771
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1768
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 20,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 6,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 6348
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Activity: Watch TV",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOn",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "InputTVAudio",
+          "pauseMs": [
+            3750,
+            4350
+          ]
+        },
+        {
+          "device": "LG TV",
+          "command": "InputHdmi1",
+          "pauseMs": [
+            5000,
+            5600
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · InputTVAudio",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "lg tv · InputHdmi1",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOff",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Activity: Watch a Blu-ray",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOn",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        },
+        {
+          "device": "Blu-ray",
+          "command": "PowerOn",
+          "pauseMs": [
+            750,
+            1300
+          ]
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "InputBlu-ray",
+          "pauseMs": [
+            2850,
+            3200
+          ]
+        },
+        {
+          "device": "LG TV",
+          "command": "InputHdmi2",
+          "pauseMs": [
+            5000,
+            5600
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "blu-ray · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · InputBlu-ray",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "lg tv · InputHdmi2",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOff",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        },
+        {
+          "device": "Blu-ray",
+          "command": "PowerOff",
+          "pauseMs": [
+            750,
+            1300
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "blu-ray · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Activity: Listen to Music",
+      "expect": [
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Plex",
+          "command": "PowerToggle",
+          "pauseMs": [
+            800,
+            1350
+          ]
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "InputMediaPlayer",
+          "pauseMs": [
+            2800,
+            3150
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "denon av receiver · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · InputMediaPlayer",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Plex",
+          "command": "PowerToggle",
+          "pauseMs": [
+            800,
+            1350
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "denon av receiver · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "plex · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Activity: Switch Box",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "KPN",
+          "command": "PowerToggle",
+          "pauseMs": [
+            550,
+            1100
+          ]
+        },
+        {
+          "device": "Switch",
+          "command": "PowerOn",
+          "pauseMs": [
+            1550,
+            2100
+          ]
+        },
+        {
+          "device": "Switch",
+          "command": "Input2",
+          "pauseMs": [
+            1550,
+            2100
+          ]
+        },
+        {
+          "device": "LG TV",
+          "command": "InputHdmi3",
+          "pauseMs": [
+            5450,
+            6250
+          ]
+        },
+        {
+          "device": "KPN",
+          "command": "Info",
+          "pauseMs": [
+            550,
+            1100
+          ]
+        },
+        {
+          "device": "KPN",
+          "command": "7",
+          "pauseMs": [
+            2050,
+            2600
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "kpn · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "switch · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "switch · Input2",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "lg tv · InputHdmi3",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "kpn · Info",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "kpn · 7",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "Mute"
+        },
+        {
+          "device": "LG TV",
+          "command": "PowerOff",
+          "pauseMs": [
+            150,
+            700
+          ]
+        },
+        {
+          "device": "KPN",
+          "command": "PowerToggle",
+          "pauseMs": [
+            550,
+            1100
+          ]
+        },
+        {
+          "device": "Switch",
+          "command": "PowerOff",
+          "pauseMs": [
+            1550,
+            2100
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · Mute",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "lg tv · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "kpn · PowerToggle",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "switch · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Activity: Play a Game",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOn",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        },
+        {
+          "device": "Xbox",
+          "command": "PowerOn",
+          "pauseMs": [
+            250,
+            750
+          ]
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "InputGame1",
+          "pauseMs": [
+            3350,
+            3900
+          ]
+        },
+        {
+          "device": "LG TV",
+          "command": "InputHdmi4",
+          "pauseMs": [
+            5000,
+            5600
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "xbox · PowerOn",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · InputGame1",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "lg tv · InputHdmi4",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    },
+    {
+      "instruction": "Button: Off",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Denon AV Receiver",
+          "command": "PowerOff",
+          "pauseMs": [
+            700,
+            1250
+          ]
+        },
+        {
+          "device": "Xbox",
+          "command": "PowerOff",
+          "pauseMs": [
+            250,
+            750
+          ]
+        }
+      ],
+      "startedMs": 8978,
+      "endedMs": 8978,
+      "presses": [],
+      "verdicts": [
+        {
+          "expected": "lg tv · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "denon av receiver · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        },
+        {
+          "expected": "xbox · PowerOff",
+          "ok": false,
+          "detail": "not reached"
+        }
+      ],
+      "reached": false
+    }
+  ]
+}

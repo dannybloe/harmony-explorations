@@ -487,10 +487,10 @@ configuration has the tilt sensor on is picked up with its screen dark, which ag
 two lights; Help is not tried on a 600. Logitech's manuals name a keypad backlight and say a pick up lights "the
 display and buttons", [the Harmony 600's hardware](../remotes/harmony-600/hardware.md). A key press turns the
 second light on, except on eleven keys, scan codes 1 to 5, 7 to 9, 11, 34 and 35, which light the screen alone.
-By [the keys page](../remotes/harmony-600/keys.md#what-the-drawing-does-not-yet-carry) they are the four keys
-beside the screen, 2, 8, 9 and 34; Help above it, 3; the activity keys above it, 5, 1 and 7, the last by
-elimination, and 4, which More Activities is taken to be, not confirmed; and 11 and 35, whose keys are not
-known. The centre key below the screen, 25, is not among them, and every keypad key whose scan code is known
+By [the keys page](../remotes/harmony-600/keys.md#the-keys-seen-in-runs) they are the four keys
+beside the screen, 8, 2, 9 and 34; Help above it, 3; the activity keys above it, 5, 1 and 7, and More
+Activities, 4, each seen in a run; and 11 and 35, the two arrows below the screen, which is which not
+read. The centre key below the screen, 25, is not among them, and every keypad key whose scan code is known
 turns the second light on.
 
 So the instructions Logitech's compiles of these models carry, on every one read, read: a key press

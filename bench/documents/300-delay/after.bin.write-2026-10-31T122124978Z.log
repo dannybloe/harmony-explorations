@@ -1,0 +1,3 @@
+# packages/usb/bin/write-file-config.ts --unit h300 --config ../lab/work/300-delay/after.bin --backup ../lab/work/300-delay/before.bin --commit
+Harmony 300, unit record h300: writing 97474 bytes to /cfg/usercfg, checksum 0x17d4, in 32 chunks of 1573 data packets
+FAILED: no reply to command 0x0 within 5000 ms

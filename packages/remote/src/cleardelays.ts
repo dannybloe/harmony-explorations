@@ -24,8 +24,11 @@
  * Harmony Touch's settings are one of the documents a sync writes. The Harmony 300 and 350 keep a settings store that
  * nothing a person does writes, `reference/architectures/harmony-300-350/memory.md`, so they have no saved delay to clear.
  *
- * **Which remotes**: a unit of `SAVED_DELAYS_CLEAR_UNITS`, the bench's Harmony 600, 650, 665 and 700, by its record's
- * name and the identity block the record holds. A user's own remote is not among them yet.
+ * **Which remotes**: two doors, as the configuration write and the clock have. A bench unit of
+ * `SAVED_DELAYS_CLEAR_UNITS`, the bench's Harmony 600, 650, 665 and 700, by its record's name and the identity block
+ * the record holds; or a person's own remote of a model of `SAVED_DELAYS_CLEAR_MODELS`, by its adoption record,
+ * `AdoptedSavedDelaysClear`, its identity checked against the identity block read off the remote in the same way and
+ * the build its record states held to the builds whose settings write is read before anything is opened.
  *
  * @privateRemarks
  * The store's append, the purge's order and the slots are `reference/architectures/harmony-600-650-700/memory.md`,
@@ -41,11 +44,14 @@ import {
   type DelayTables,
 } from '@freeharmony-sdk/usb';
 import { clearSlotWrites, predictStoreAfter, type SettingWrite } from '@freeharmony-sdk/usb/internal';
+import { identifiesAUnit } from '@freeharmony-sdk/usb';
 import {
   SETTINGS_WRITE_READ_ON,
   SETTINGS_WRITE_SLOTS,
   assertUnitIsPermitted,
 } from '@freeharmony-sdk/usb/rails';
+
+import type { AdoptedUnit } from './writeconfig.ts';
 
 /**
  * **The units a clear may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700, whose builds'
@@ -57,6 +63,16 @@ import {
 export const SAVED_DELAYS_CLEAR_UNITS = ['h600', 'h650', 'h665', 'h700'] as const;
 
 export type SavedDelaysClearUnitLabel = (typeof SAVED_DELAYS_CLEAR_UNITS)[number];
+
+/**
+ * **The models whose saved delays are cleared on a person's own remote, through its adoption record**, the second door
+ * beside `SAVED_DELAYS_CLEAR_UNITS`: `AdoptedSavedDelaysClear`. The four models a clear has run on a bench unit of, or
+ * whose build's settings write is read as the same path; which builds is the rail's, `SETTINGS_WRITE_READ_ON`.
+ */
+export const SAVED_DELAYS_CLEAR_MODELS = ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700'] as const;
+
+/** A model whose saved delays are cleared through its adoption record, one of `SAVED_DELAYS_CLEAR_MODELS`. */
+export type SavedDelaysClearModelName = (typeof SAVED_DELAYS_CLEAR_MODELS)[number];
 
 /** The only platform with a settings store, the Harmony 600, 650, 665 and 700's. */
 const ARCHITECTURE = 14;
@@ -102,6 +118,16 @@ export interface SavedDelaysClear {
   readonly line: (text: string) => void;
   /** Send the writes. Absent or false, the clear reads the remote, says what it would send and stops. */
   readonly commit?: boolean;
+}
+
+/**
+ * **What a clear of a person's own remote is given**: what a bench unit's is given but the unit and its record, and the
+ * adoption record's unit in their place. The model has to be one of `SAVED_DELAYS_CLEAR_MODELS`, the build the record
+ * states one whose settings write is read, and the record's identity one that tells a unit apart, each refused before
+ * anything is opened; on the cable the remote is judged as a bench unit is, its identity block against the record's.
+ */
+export interface AdoptedSavedDelaysClear extends Omit<SavedDelaysClear, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
 }
 
 /** What a clear did. */
@@ -159,6 +185,67 @@ function assertClearable(firmware: string, found: readonly DelaySlot[]): void {
 
 }
 
+/** The remote a clear is for, as far as it is known before anything is opened. */
+interface Target {
+  /** What it is called in a line: the bench unit's label, or the adopted model. */
+  readonly name: string;
+  /** The identity the remote on the cable has to match. */
+  readonly permittedUnit: Uint8Array;
+}
+
+/** The cast names what `includes` just established, which the compiler does not carry over to the string. */
+function modelOf(name: string): SavedDelaysClearModelName | undefined {
+  return (SAVED_DELAYS_CLEAR_MODELS as readonly string[]).includes(name) ? name as SavedDelaysClearModelName : undefined;
+}
+
+/**
+ * The remote a clear is for, after every check that needs no remote, each refused with `SavedDelaysClearRefusal`: a
+ * bench label not on the list; for an adoption record, a model not on the list, a build whose settings write nobody
+ * read, and an identity that tells no unit apart, which would match every remote of the model.
+ */
+function targetOf(request: SavedDelaysClear | AdoptedSavedDelaysClear): Target {
+
+  if (!('adopted' in request)) {
+
+    const { unit, permittedUnit } = request;
+
+    if (!(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit)) {
+      throw new SavedDelaysClearRefusal(
+        `${unit} is not a unit whose saved delays may be cleared; the list is ${SAVED_DELAYS_CLEAR_UNITS.join(', ')}`,
+      );
+    }
+
+    return { name: unit, permittedUnit };
+
+  }
+
+  const { adopted } = request;
+  const model = modelOf(adopted.model);
+
+  if (model === undefined) {
+    throw new SavedDelaysClearRefusal(`a ${adopted.model} is not a model whose saved delays this clears: those are `
+      + `${SAVED_DELAYS_CLEAR_MODELS.join(', ')}`);
+  }
+
+  const builds = SETTINGS_WRITE_READ_ON[ARCHITECTURE] ?? [];
+
+  if (!builds.includes(adopted.firmware)) {
+    throw new SavedDelaysClearRefusal(`the record says the ${model} runs firmware ${adopted.firmware}, and the `
+      + `settings write is read on ${builds.join(', ')} only`);
+  }
+
+  if (!identifiesAUnit(adopted.identity)) {
+    throw new SavedDelaysClearRefusal('the record\'s unit identity carries no per unit value, so nothing can say '
+      + 'whether the remote on the cable is that unit');
+  }
+
+  return {
+    name: `the adopted ${model}`,
+    permittedUnit: adopted.identity,
+  };
+
+}
+
 /** `items` in runs of at most `size`. */
 function runsOf<T>(items: readonly T[], size: number): T[][] {
 
@@ -177,25 +264,23 @@ function runsOf<T>(items: readonly T[], size: number): T[][] {
  * commit: the store handed to `keepBackup`, the writes sent two slots at a time, each run's store read back and
  * compared with the prediction, and the store read again at the end, which must hold no delay.
  *
- * Refused with `SavedDelaysClearRefusal` before anything is sent; a rail's refusal comes as the `RailError` it throws,
+ * A person's own remote goes through its adoption record, `AdoptedSavedDelaysClear`, judged on the cable as a bench
+ * unit is. Refused with `SavedDelaysClearRefusal` before anything is sent; a rail's refusal comes as the `RailError` it throws,
  * before its run is sent; a store read back otherwise than predicted stops the clear with `SavedDelaysClearStopped`.
  */
-export async function clearSavedDelays(request: SavedDelaysClear): Promise<SavedDelaysCleared> {
+export async function clearSavedDelays(
+  request: SavedDelaysClear | AdoptedSavedDelaysClear,
+): Promise<SavedDelaysCleared> {
 
   const {
-    unit,
-    permittedUnit,
     open,
     keepBackup,
     line,
     commit = false,
   } = request;
 
-  if (!(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit)) {
-    throw new SavedDelaysClearRefusal(
-      `${unit} is not a unit whose saved delays may be cleared; the list is ${SAVED_DELAYS_CLEAR_UNITS.join(', ')}`,
-    );
-  }
+  const target = targetOf(request);
+  const { permittedUnit } = target;
 
   if (commit && keepBackup === undefined) {
     throw new SavedDelaysClearRefusal('a commit needs keepBackup, so the store is kept first');
@@ -226,7 +311,7 @@ export async function clearSavedDelays(request: SavedDelaysClear): Promise<Saved
       throw new SavedDelaysClearRefusal((error as Error).message);
     }
 
-    line(`unit: the remote is ${unit}, by its identity block`);
+    line(`unit: the remote is ${target.name}, by its identity block`);
 
     const store = await remote.readSettingsStore();
     const found = delaySlots(latestSettings(store), tables);

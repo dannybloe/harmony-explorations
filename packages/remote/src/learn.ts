@@ -14,9 +14,10 @@
  * for the Harmony 300, 350 and Touch, as `LEARN_UNITS` says each unit's model is learned on; the dialect a session
  * speaks is then the library's choice by that same unit, as it is for the bench.
  *
- * **Which remotes**: a unit of `LEARN_UNITS`, by its record's name and its identity block, since a learn is permitted
- * on the bench units alone. A user's own remote is not among them: learning on it is not built yet, since it
- * needs a decision of its own as the adoption record was for a write, and nothing here opens a door for it.
+ * **Which remotes**: two doors, as the configuration write and the clock have. A unit of `LEARN_UNITS`, by its record's
+ * name and its identity block; or a person's own remote of a model of `ADOPTED_LEARN_MODELS`, the Harmony 600, 650,
+ * 665 and 700, by its adoption record, `AdoptedAttachedLearner`, its model, its build and its identity judged by the
+ * library's learn before anything is opened and on the cable as a unit's are.
  *
  * **A pretend remote answers a learn with nothing attached and no switch**, by a route of its own that sends nothing to
  * anything: `learnPretend`, which reads what the pretend remote hears, `PretendOptions.heard`, and tells the events a
@@ -33,6 +34,7 @@ import {
   type Transport,
 } from '@freeharmony-sdk/usb';
 import {
+  ADOPTED_LEARN_MODELS,
   LEARN_UNITS,
   LearnRunRefused,
   keptOf,
@@ -45,6 +47,7 @@ import {
 
 import { modelNameOfSkin } from './adoption.ts';
 import { pretendLearnFacts, type PretendHeard, type PretendRemote } from './sync.ts';
+import type { AdoptedUnit } from './writeconfig.ts';
 
 /**
  * **A remote on the cable to learn with**: the one `listHarmony` or `listFileBasedRemotes` found, and the unit it is,
@@ -65,9 +68,21 @@ export interface AttachedLearner {
   readonly open?: () => Promise<Transport>;
 }
 
-/** The remote a learn is asked of: one on the cable, or a pretend one, `pretendRemote`. */
+/**
+ * **A person's own remote on the cable to learn with, through its adoption record**: what a unit of the list is given
+ * but the unit and its record, and the adoption record's unit in their place. The model has to be one of
+ * `ADOPTED_LEARN_MODELS`, the build the record states one the learn session was read in, and the record's identity one
+ * that tells a unit apart, each refused before anything is opened; on the cable the remote's skin has to be one of its
+ * model's and its identity block the record's.
+ */
+export interface AdoptedAttachedLearner extends Omit<AttachedLearner, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+
+/** The remote a learn is asked of: one on the cable, a unit of the list or a person's own, or a pretend one. */
 export type LearnRemote =
   | AttachedLearner
+  | AdoptedAttachedLearner
   | PretendRemote;
 
 /** What a learn is given. */
@@ -124,11 +139,28 @@ export async function learnCode(request: LearnRequest): Promise<LearnedCode> {
 // A remote on the cable
 // ---------------------------------------------------------------------------------------------------
 
-/** A learn on a remote on the cable: the library's learn, the remote opened as its unit's model is learned on. */
-async function learnAttached(request: LearnRequest, remote: AttachedLearner): Promise<LearnedCode> {
+/** The model and protocol a remote on the cable is learned as, by the door it came through, or undefined off the lists. */
+function aboutOf(remote: AttachedLearner | AdoptedAttachedLearner): { model: string; protocol: string } | undefined {
 
-  const { found, unit, permittedUnit } = remote;
-  const about = Object.hasOwn(LEARN_UNITS, unit) ? LEARN_UNITS[unit] : undefined;
+  if (!('adopted' in remote)) return Object.hasOwn(LEARN_UNITS, remote.unit) ? LEARN_UNITS[remote.unit] : undefined;
+
+  const { model } = remote.adopted;
+  const facts = Object.hasOwn(ADOPTED_LEARN_MODELS, model) ? ADOPTED_LEARN_MODELS[model] : undefined;
+
+  return facts === undefined ? undefined : { model, protocol: facts.protocol };
+
+}
+
+/** A learn on a remote on the cable: the library's learn, the remote opened as its unit's model is learned on. */
+async function learnAttached(
+  request: LearnRequest,
+  remote: AttachedLearner | AdoptedAttachedLearner,
+): Promise<LearnedCode> {
+
+  const { found } = remote;
+  const about = aboutOf(remote);
+  // What the refusal of a remote of the other family calls it: "the adopted unit is a Harmony 650".
+  const unit = 'adopted' in remote ? 'adopted' : remote.unit;
   const selector = found.path === undefined
     ? { productId: found.productId }
     : { productId: found.productId, path: found.path };
@@ -150,9 +182,16 @@ async function learnAttached(request: LearnRequest, remote: AttachedLearner): Pr
 
   };
 
+  // The door the remote came through, which the library's learn judges before it opens anything.
+  const door = 'adopted' in remote
+    ? {
+      adopted: { model: remote.adopted.model, firmware: remote.adopted.firmware },
+      permittedUnit: remote.adopted.identity,
+    }
+    : { unit: remote.unit, permittedUnit: remote.permittedUnit };
+
   const result = await learnAgreedCode({
-    unit,
-    permittedUnit,
+    ...door,
     open,
     commit: request.commit,
     line: request.journal,

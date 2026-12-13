@@ -1,0 +1,152 @@
+commit: a learn of two presses that agree on touch
+firmware 4.15.330, skin 99
+the unit on the cable is the recorded touch
+the opening ping was answered at the first try
+a learn opens /ir/ir_cap for reading and waits up to 40 s for a size of 0, reads its handle once and waits for its reply and ten reports, pauses a second, sends device control 6 and reads until f0 70 for up to 30 s, then closes the handle and waits up to 30 s; a wait that runs out or an answer that fails its check ends the learn with nothing more sent, as Logitech's client does
+session 1, for press 1: Press 1 of 2.
+session: start learn
+report at 5 ms: ff 01 80 02 01 01 04 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+report at 10 ms: ff 04 80 02 01 01 01 00 ... last byte 0
+the person is told to press now, 3064 ms after the session opened
+report at 14087 ms: 90 00 00 01 c4 ff 00 b8 ... last byte 8
+report at 14090 ms: 90 10 80 00 00 00 80 00 ... last byte 62
+report at 14092 ms: 90 20 80 00 00 00 80 00 ... last byte 62
+report at 14094 ms: 90 30 80 00 00 00 80 00 ... last byte 62
+report at 14095 ms: 90 40 80 00 00 00 80 00 ... last byte 62
+report at 14097 ms: 90 50 80 00 00 00 80 00 ... last byte 16
+report at 14099 ms: 90 60 00 00 00 00 00 00 ... last byte 2
+report at 14100 ms: 90 70 00 00 00 00 00 00 ... last byte 2
+report at 14102 ms: 90 80 00 00 00 00 00 00 ... last byte 2
+report at 14105 ms: 90 90 00 00 00 00 00 00 ... last byte 2
+session: heard
+report at 14113 ms: 90 a0 00 00 00 00 00 00 ... last byte 2
+session: stopping
+report at 15180 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 15185 ms: ff 07 80 01 01 01 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 11 learn reports, 0 other reports
+stop learn answered
+no capture: the session does not open on the carrier's three words (1, 50431, 184): the receiver caught the code after its start, or heard something else first. Learn again, holding the sending remote close and pressing once, with nothing else in front of the receiver
+session 2, for press 1: Not heard whole, press again: 1 of 2.
+session: start learn
+report at 5 ms: ff 01 80 02 01 02 04 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+report at 10 ms: ff 04 80 02 01 02 01 00 ... last byte 0
+the person is told to press now, 3049 ms after the session opened
+report at 15622 ms: 90 00 00 0b 01 39 00 12 ... last byte 8
+report at 15625 ms: 90 10 03 be 02 78 04 fd ... last byte 62
+report at 15627 ms: 90 20 02 7e 02 78 04 fe ... last byte 62
+report at 15629 ms: 90 30 04 fe 01 38 02 7e ... last byte 62
+report at 15631 ms: 90 40 02 7e 01 38 02 7e ... last byte 62
+report at 15633 ms: 90 50 02 7e 02 79 04 fe ... last byte 62
+report at 15635 ms: 90 60 80 00 00 00 80 00 ... last byte 36
+report at 15637 ms: 90 70 00 00 00 00 00 00 ... last byte 2
+report at 15639 ms: 90 80 00 00 00 00 00 00 ... last byte 2
+report at 15645 ms: 90 90 00 00 00 00 00 00 ... last byte 2
+session: heard
+report at 15648 ms: 90 a0 00 00 00 00 00 00 ... last byte 2
+session: stopping
+report at 16695 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 16701 ms: ff 07 80 01 01 02 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 11 learn reports, 0 other reports
+stop learn answered
+carrier 56291 Hz, 69 flashes, quiet after at least 0 us, stopped in a flash
+durations 313 645 632 645 313 327 632 645 633 645 313 325 313 327 312 326 312 326 313 325 313 327 312 326 312 326 632 326 312 646 312 326 632 646 312 85369 313 645 632 645 313 327 631 646 632 645 313 327 312 326 312 326 312 326 312 326 632 646 312 326 632 326 312 645 313 327 631 646 312 85356 312 646 632 645 313 327 631 646 632 645 313 327 312 326 312 326 312 326 312 326 632 646 312 326 632 326 312 646 312 326 632 646 312 85350 313 645 632 645 313 325 633 645 632 645 313 325 313 325 313 325 313 325 313 327 632 645 313 325 632 326 312 645 313 325 632 645 313
+session 3, for press 2: Press 2 of 2.
+session: start learn
+report at 4 ms: ff 01 80 02 01 03 04 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+report at 9 ms: ff 04 80 02 01 03 01 00 ... last byte 0
+the person is told to press now, 3030 ms after the session opened
+report at 5307 ms: 90 00 00 0d 01 3c 00 12 ... last byte 8
+report at 5316 ms: 90 20 02 7e 02 7c 04 fe ... last byte 62
+report at 5321 ms: 90 30 02 6c 01 38 02 7e ... last byte 62
+report at 5323 ms: 90 40 04 fd 01 39 02 80 ... last byte 62
+report at 5325 ms: 90 50 00 11 00 2d 00 35 ... last byte 62
+report at 5327 ms: 90 60 00 47 00 08 00 11 ... last byte 62
+report at 5329 ms: 90 70 01 86 00 1b 00 24 ... last byte 62
+report at 5330 ms: 90 80 02 b4 00 08 00 11 ... last byte 62
+report at 5332 ms: 90 90 00 11 00 08 00 11 ... last byte 62
+report at 5334 ms: 90 a0 00 11 00 08 00 11 ... last byte 62
+session: heard
+report at 5336 ms: 90 b0 00 11 00 2d 00 35 ... last byte 62
+report at 5337 ms: 90 c0 01 63 00 08 00 11 ... last byte 62
+report at 5338 ms: 90 d0 00 11 00 2d 00 35 ... last byte 62
+report at 5340 ms: 90 e0 00 11 00 2d 00 35 ... last byte 62
+report at 5342 ms: 90 f0 00 11 00 0a 01 51 ... last byte 62
+report at 5343 ms: 90 00 00 35 00 08 00 11 ... last byte 62
+report at 5345 ms: 90 10 00 11 00 08 00 11 ... last byte 62
+report at 5346 ms: 90 20 00 35 00 08 00 11 ... last byte 62
+report at 5351 ms: 90 30 00 11 00 08 00 11 ... last byte 62
+report at 5353 ms: 90 40 00 11 00 08 00 11 ... last byte 62
+report at 5354 ms: 90 50 00 24 00 08 00 11 ... last byte 62
+report at 5356 ms: 90 60 00 12 00 08 00 11 ... last byte 62
+report at 5358 ms: 90 70 00 47 00 08 00 11 ... last byte 62
+report at 5360 ms: 90 80 00 47 00 08 00 11 ... last byte 62
+report at 5364 ms: 90 90 00 11 00 1b 01 63 ... last byte 62
+report at 5366 ms: 90 a0 00 47 00 08 00 11 ... last byte 62
+report at 5367 ms: 90 b0 00 11 00 3e 00 47 ... last byte 62
+report at 5369 ms: 90 c0 00 11 00 3e 00 47 ... last byte 62
+report at 5370 ms: 90 d0 00 47 00 50 00 58 ... last byte 62
+report at 5372 ms: 90 e0 00 11 00 3e 00 47 ... last byte 62
+report at 5373 ms: 90 f0 00 58 00 50 00 58 ... last byte 62
+report at 5375 ms: 90 00 04 fd 02 78 04 fd ... last byte 62
+report at 5377 ms: 90 10 80 00 00 00 80 00 ... last byte 28
+session: stopping
+report at 6427 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 6433 ms: ff 07 80 01 01 03 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 33 learn reports, 0 other reports
+stop learn answered
+no capture: report 1 carries sequence 2 where 1 was due, so a report is missing
+session 4, for press 2: Not heard whole, press again: 2 of 2.
+session: start learn
+report at 5 ms: ff 01 80 02 01 04 04 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+report at 12 ms: ff 04 80 02 01 04 01 00 ... last byte 0
+the person is told to press now, 3051 ms after the session opened
+report at 4809 ms: 90 00 00 02 01 2f 00 12 ... last byte 8
+report at 4811 ms: 90 10 03 be 02 6f 04 fd ... last byte 62
+report at 4813 ms: 90 20 02 7e 02 71 04 fe ... last byte 62
+report at 4815 ms: 90 30 04 fd 01 34 02 80 ... last byte 62
+report at 4817 ms: 90 40 02 7e 01 34 02 80 ... last byte 62
+report at 4819 ms: 90 50 02 7e 02 73 04 fd ... last byte 62
+report at 4820 ms: 90 60 80 00 00 00 4e a6 ... last byte 62
+report at 4822 ms: 90 70 03 be 01 33 02 7e ... last byte 62
+report at 4825 ms: 90 80 02 7e 02 74 04 fd ... last byte 62
+report at 4826 ms: 90 90 02 7e 01 2f 02 7e ... last byte 62
+session: heard
+report at 4828 ms: 90 a0 80 00 00 00 80 00 ... last byte 24
+session: stopping
+report at 5880 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 5887 ms: ff 07 80 01 01 04 00 00 ... last byte 0
+session: stop learn answered
+session ended: heard, 11 learn reports, 0 other reports
+stop learn answered
+carrier 56478 Hz, 122 flashes, quiet after at least 0 us, stopped in a flash
+durations 303 655 623 654 305 333 625 653 623 654 305 335 303 335 305 333 305 333 305 335 303 335 305 333 305 333 625 333 305 653 305 333 625 653 303 85374 307 651 627 650 307 331 627 651 627 650 307 331 308 330 308 332 307 331 307 331 627 650 308 332 627 330 308 650 307 331 627 650 308 85359 310 648 628 650 308 330 628 649 628 650 308 330 308 330 308 332 308 330 308 330 628 649 308 330 628 330 308 650 308 330 627 650 308 85365 308 650 628 650 307 331 627 650 628 649 308 332 308 330 308 330 308 332 307 331 627 650 308 330 628 330 308 650 308 330 628 650 308 85362 308 650 627 650 308 332 627 650 627 650 308 330 308 332 307 331 307 331 307 331 627 650 308 330 627 331 307 651 307 331 627 650 307 85360 308 649 628 650 308 330 627 650 628 649 308 332 308 330 308 330 308 330 308 330 628 649 310 330 627 330 308 650 308 330 628 649 310 85355 305 653 623 654 305 333 623 654 623 655 303 335 303 335 303 335 303 335 303 335 622 656 302 336 622 354 285 672 286 371 497 35 53 674 231 35 18
+press 2 against press 1: they agree
+presses 1 and 2 agree; press 1 is kept
+session 1 filed as reads/20261203T165741Z-touch-learn-1.json
+session 2 filed as reads/20261203T165741Z-touch-learn-2.json
+session 3 filed as reads/20261203T165741Z-touch-learn-3.json
+session 4 filed as reads/20261203T165741Z-touch-learn-4.json
+the run filed as reads/20261203T165741Z-touch-learn-run.json

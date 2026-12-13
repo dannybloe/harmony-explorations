@@ -5,7 +5,7 @@
  * **What the files are.** Logitech's compile is `one_config`: a Harmony One's five devices and eight activities as
  * Logitech's software compiled them, the One compile the codec's kept codes test takes over with nothing chosen. The
  * document is that configuration taken over as an application takes one over, `beginTakeover` and `finishTakeover`
- * with nothing chosen, so every device keeps the codes the remote stored: the lab's `work/takeover-one/one-takeover.json`,
+ * with nothing chosen, so every device keeps the codes the remote stored: `bench/documents/takeover-one/one-takeover.json`,
  * made by `make-document.ts` beside it. The test builds that document as a sync does, so it holds what the remote will
  * be given, whatever moment the sync stamps.
  *
@@ -34,8 +34,8 @@ import { fileURLToPath } from 'node:url';
 
 import { buildFromRecipe, devices, irGroups, parse, payloadOf, type Container } from '@freeharmony-sdk/config/node';
 import {
+  filePath,
   IR_ARCHIVE_SAMPLE,
-  LAB,
   needing,
   require_,
   skipWithoutIrArchiveSample,
@@ -58,7 +58,7 @@ import type { Sent, TakeoverRemote } from './takeovermodel.ts';
 
 /** Logitech's compile, by its lab name, and the document taken over from it, by its path in the lab. */
 const COMPILE = 'one_config';
-const DOCUMENT = 'work/takeover-one/one-takeover.json';
+const DOCUMENT = 'bench/documents/takeover-one/one-takeover.json';
 const DEFINITION = 'one-takeover';
 
 /** The instruction of the step before the presses, which sends nothing. */
@@ -123,10 +123,10 @@ function ours(): Container {
 
   if (builtBytes === undefined) {
 
-    const path = join(LAB!, DOCUMENT);
+    const path = filePath(DOCUMENT);
 
-    // The lab is there, so a missing document fails rather than skips: the claim is about this one file.
-    assert.ok(existsSync(path), `${DOCUMENT} is in the lab`);
+    // Once the test runs, a missing document fails rather than skips: the claim is about this one file.
+    assert.ok(path !== undefined, `${DOCUMENT} is there`);
 
     const built = buildFromRecipe(JSON.parse(readFileSync(path, 'utf8')), { builtAt: '2026-11-27T12:00:00' });
     if (built.kind !== 'configuration') assert.fail(`a build of ${built.kind}`);

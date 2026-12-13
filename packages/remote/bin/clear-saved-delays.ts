@@ -1,26 +1,30 @@
 /**
- * Clear every delay a bench Harmony 600, 650, 665 or 700 saved for itself, the reset's last step. A thin script over
- * `clearSavedDelays`, `@freeharmony-sdk/remote/write`.
+ * Clear every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit by its label or
+ * a remote through its adoption record. A thin script over `clearSavedDelays`, `@freeharmony-sdk/remote/write`.
  *
  *   node packages/remote/bin/clear-saved-delays.ts --unit h700
  *   HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \
  *     node packages/remote/bin/clear-saved-delays.ts --unit h700 --commit
+ *   node packages/remote/bin/clear-saved-delays.ts --adopted h650
  *
  * Without `--commit` it reads the remote, lists the delays saved and the records a clear would append, and sends
  * nothing. Every run gets a folder of its own in the lab's `reads/`: the journal, every line the clear reports, and on a
  * commit the store as it was found, written there before the first write.
  *
- * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt`; the list of
- * labels is the library's, `SAVED_DELAYS_CLEAR_UNITS`. The rail, the flags and the remote's own checks are
- * `clearSavedDelays`'s and `HarmonyRemote`'s, and nothing here relaxes one.
+ * `--unit` names a bench unit, compared by its identity block with the lab's `units/<label>.txt`; the list of labels is
+ * the library's, `SAVED_DELAYS_CLEAR_UNITS`. `--adopted` names a unit's adoption record, the lab's
+ * `adopted/<label>.json`, whose model, build and identity the clear judges as it would a person's own remote's. The
+ * rail, the flags and the remote's own checks are `clearSavedDelays`'s and `HarmonyRemote`'s, and nothing here relaxes
+ * one.
  */
-import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, writeSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { HarmonyRemote, RailError, listHarmony, openHarmony, unitIdentityFromText } from '@freeharmony-sdk/usb';
 
+import { readAdoptionRecord } from '../src/adopt.ts';
 import {
   SAVED_DELAYS_CLEAR_UNITS,
   SavedDelaysClearRefusal,
@@ -31,25 +35,56 @@ import {
 
 const cli = commandLine({
   usage: [
-    'usage: node packages/remote/bin/clear-saved-delays.ts --unit <label>',
+    'usage: node packages/remote/bin/clear-saved-delays.ts --unit <label> | --adopted <label>',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \\',
-    '         node packages/remote/bin/clear-saved-delays.ts --unit <label> --commit',
+    '         node packages/remote/bin/clear-saved-delays.ts --unit <label> | --adopted <label> --commit',
   ].join('\n'),
-  values: ['unit'],
+  values: ['unit', 'adopted'],
   flags: ['commit'],
 });
 
 const unit = cli.value('unit');
+const adoptedUnit = cli.value('adopted');
 const commit = cli.flag('commit');
 
-if (unit === undefined) fail(`--unit names the unit, one of ${SAVED_DELAYS_CLEAR_UNITS.join(', ')}`);
+if ((unit === undefined) === (adoptedUnit === undefined)) {
+  fail(`give one of --unit, a bench unit of ${SAVED_DELAYS_CLEAR_UNITS.join(', ')}, and --adopted, a unit's adoption record`);
+}
+
 if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
 
-const recorded = unitIdentity(unit);
-if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+// The one of the two the command line named, so the run's folder and its first line say which.
+const label = (unit ?? adoptedUnit)!;
+
+/** The bench unit's identity from its record in the lab, or the adoption record's unit as the clear judges it. */
+function door(): { readonly unit: string; readonly permittedUnit: Uint8Array } | { readonly adopted: { readonly model: string; readonly identity: Uint8Array; readonly firmware: string } } {
+
+  if (unit !== undefined) {
+    const recorded = unitIdentity(unit);
+    if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+
+    return { unit, permittedUnit: unitIdentityFromText(recorded) };
+  }
+
+  const recordPath = join(LAB!, 'adopted', `${label}.json`);
+  if (!existsSync(recordPath)) fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${label}`);
+
+  const record = readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8')));
+
+  return {
+    adopted: {
+      model: record.model,
+      identity: unitIdentityFromText(record.unit),
+      firmware: record.firmware,
+    },
+  };
+
+}
+
+const which = door();
 
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-const folder = join(LAB, 'reads', `${stamp}-${unit}-clear-saved-delays`);
+const folder = join(LAB, 'reads', `${stamp}-${label}-clear-saved-delays`);
 mkdirSync(folder, { recursive: true });
 
 const journal = join(folder, 'journal.txt');
@@ -95,13 +130,12 @@ async function keepBackup(store: Uint8Array): Promise<void> {
 
 }
 
-line(`clear-saved-delays: unit ${unit}${commit ? ', commit' : ', dry run'}`);
+line(`clear-saved-delays: ${unit !== undefined ? `unit ${unit}` : `adopted ${adoptedUnit}`}${commit ? ', commit' : ', dry run'}`);
 
 try {
 
   const result = await clearSavedDelays({
-    unit,
-    permittedUnit: unitIdentityFromText(recorded),
+    ...which,
     open,
     keepBackup,
     line,

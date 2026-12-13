@@ -54,6 +54,10 @@ const INSTALL = 'one_spare_install_journal';
 const REPAIR = 'one_spare_repair_journal';
 const PACKAGE = 'harmony-one-3.4-812350ea.zip';
 
+// The firmware files these runs are compared with, from the folder FIRMWARE_PATH names or the cache `make firmware`
+// fills; the run journals still come from the lab.
+const FILES = lab.skipUnlessFirmwareFile(PACKAGE.replace(/\.zip$/, ''));
+
 /** A journal's lines with the time the scripts put before each one taken off. */
 function linesOf(name: string): string[] {
 
@@ -69,17 +73,17 @@ function beside(name: string, file: string): Uint8Array {
   return new Uint8Array(readFileSync(join(dirname(lab.imagePath(name)!), file)));
 }
 
-/** Logitech's 3.4 application for the Harmony One, cut from their package in the lab. */
+/** Logitech's 3.4 application for the Harmony One, out of its firmware file. */
 function the34(): Uint8Array {
 
-  const packaged = readFileSync(join(lab.LAB!, 'firmware', 'files', PACKAGE));
+  const packaged = readFileSync(lab.firmwareFilePath(PACKAGE.replace(/\.zip$/, ''))!);
 
   return unpackFirmware(new Uint8Array(packaged)).image;
 
 }
 
 test('the spare Harmony One\'s 3.4 went over its stored copy and was installed, read back out of the processor byte for byte',
-  lab.skipUnless(INSTALL), () => {
+  lab.needing(lab.skipUnless(INSTALL), FILES), () => {
 
     const lines = linesOf(INSTALL);
     const image = the34();
@@ -139,7 +143,7 @@ test('a repair had the spare Harmony One\'s safe mode put its stored 3.4 back, h
   });
 
 test('a reset ran whole on the spare Harmony One: its 3.4 installed and read back byte for byte, the empty document written through its record',
-  lab.skipUnless('one_spare_reset_journal'), () => {
+  lab.needing(lab.skipUnless('one_spare_reset_journal'), FILES), () => {
 
     const lines = linesOf('one_spare_reset_journal');
     const readBack = `firmware: after: the firmware read back is 3.4, ${the34().length} bytes, the image installed byte for byte`;

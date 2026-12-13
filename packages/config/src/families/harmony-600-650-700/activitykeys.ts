@@ -52,7 +52,8 @@ import {
   stateVariables, ENTER_MODE,
 } from '../../inventory/inventory.ts';
 import { PUSH_MODE, STATE_WRITE_BASE } from '../../container/actions.ts';
-import { characterMap, screenStrings } from '../../screens/text.ts';
+import { WiringError } from '../../assembly/wiringparts.ts';
+import { FIRMWARE_SCREENS, wiringModelOfSkin } from './wiring.ts';
 import { EditError } from '../../edit/edit.ts';
 import type { Edit } from '../../edit/edit.ts';
 import type { Container, Instruction } from '../../container/gspm.ts';
@@ -78,14 +79,6 @@ export type ActivityKey = keyof typeof ACTIVITY_KEYS;
 export const ACTIVITY_KEY_MAP_ENTRY = 1;
 
 
-/**
- * The text that identifies the placeholder mode, the screen an empty activity key opens.
- *
- * Found by its words rather than by a mode number because the number is per model, 0 on the Harmony
- * 600 and 650 and 4 on the 700, and the words are the same on all three: the inventory test that
- * measured the activity keys identifies it this way too.
- */
-const PLACEHOLDER_TEXT = /add an Activity on/;
 
 /** What one activity key does in a configuration, as `activityKeys` reads it. */
 export interface ActivityKeyBinding {
@@ -164,20 +157,32 @@ export function activityOfSet(c: Container, set: number): number | undefined {
 }
 
 /**
- * The placeholder mode, the screen an empty activity key opens, found by its text. Undefined when no
- * mode draws it, and a refusal when several do, since then which one a key should open is a guess.
+ * **The placeholder mode, the screen an empty activity key opens**, by its place among the firmware's own screens at
+ * the front of the mode table, `FIRMWARE_SCREENS`: mode 0 on the Harmony 600, 650 and 665 and mode 4 on the 700, whose
+ * charging frames come first. Undefined on a configuration of a skin the wiring has not measured, or one holding fewer
+ * modes.
+ *
+ * **Found by its place and never by its words**, which are the language's: a configuration built in Dutch draws
+ * "Voeg een activiteit" there, and a reader looking for "add an Activity on" found no placeholder in it, so composing a
+ * second activity read the first one's key as the placeholder's and the wiring no longer read back.
  */
 export function placeholderMode(c: Container): number | undefined {
-  const programs = new Set(screenStrings(c, characterMap(c))
-    .filter((one) => PLACEHOLDER_TEXT.test(one.text)).map((one) => one.program));
-  const modes: number[] = [];
-  (modeRecords(c) ?? []).forEach((record, index) => {
-    if (record.pages.some((page) => programs.has(page.program))) modes.push(index);
-  });
-  if (modes.length > 1) {
-    throw new EditError(`modes ${modes.join(', ')} all draw the "add an Activity" text`);
+
+  const skin = c.versionWord === undefined ? undefined : c.versionWord & 0xff;
+  if (skin === undefined) return undefined;
+
+  let screens: readonly string[];
+  try {
+    screens = FIRMWARE_SCREENS[wiringModelOfSkin(skin)];
+  } catch (error) {
+    if (error instanceof WiringError) return undefined;
+    throw error;
   }
-  return modes[0];
+
+  const mode = screens.indexOf('addActivityHere');
+
+  return mode < (modeRecords(c)?.length ?? 0) ? mode : undefined;
+
 }
 
 /** Whether base slot 10 list `index` of `lists`, the file's `actionLists`, is exactly `[07 FFFD, 7E mode]`. */

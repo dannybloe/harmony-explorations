@@ -9,8 +9,7 @@
  *
  * **The recipe's choices over `ONE_CHOICES`, with the members its settings set**, `oneRecipeChoices`, in both: the
  * empty configuration is built with them, and `composeSetup` reads them again through `Family.readChoices` for every
- * step it runs. The settings are judged here first, as the toolkit's check judges them, so a setting switched on that a
- * configuration of ours cannot hold, the welcome tour, is not built rather than left out.
+ * step it runs. The settings are judged here first, as the toolkit's check judges them.
  */
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';

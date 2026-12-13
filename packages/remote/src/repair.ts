@@ -30,12 +30,16 @@
  * step's and the reset's own steps passed through, and `stop` is honoured only before anything is sent,
  * `RemoteRepair.stop` says where.
  *
- * **Which remotes**: where the firmware step reaches, the bench's Harmony 600, 650, 665 and 700 and the spare Harmony
- * One, `FIRMWARE_INSTALL_UNITS`. A user's own remote waits on a bench run of this path.
+ * **Which remotes**: where the firmware step reaches: the bench's Harmony 600, 650, 665 and 700 and the spare Harmony
+ * One, `FIRMWARE_INSTALL_UNITS`, and a person's own remote of a model and build `ADOPTED_FIRMWARE_MODELS` names,
+ * through its adoption record, `AdoptedFirmwareInstall`. **A model that keeps no copy to put back**, or one whose copy
+ * does not verify, is refused by the firmware step's dry run before anything is sent; that remote is reset with a
+ * firmware file instead, `resetRemote`, which writes a configuration after it.
  */
 import {
   FirmwareInstallStopped,
   installFirmware,
+  type AdoptedFirmwareInstall,
   type FirmwareInstall,
   type FirmwareInstallResult,
   type FirmwareInstallStep,
@@ -58,9 +62,12 @@ export interface RemoteRepair {
   readonly sync: RemoteReset['sync'];
   /**
    * The firmware step: `installFirmware`'s request without a file, `commit`, `line`, `stop` and `onStep`, so the copy
-   * kept is put back; the repair supplies the four.
+   * kept is put back; the repair supplies the four. A bench unit's by its label, or a person's own remote's through its
+   * adoption record, `AdoptedFirmwareInstall`, the record the configuration step goes through.
    */
-  readonly firmware: Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>;
+  readonly firmware:
+    | Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>
+    | Omit<AdoptedFirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>;
   /**
    * The document written where the copy is another version than the record's: the person's own, or the model's empty
    * one. Kept until the repair ends, for the reason `RemoteReset.document` gives.

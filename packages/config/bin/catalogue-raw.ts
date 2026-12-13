@@ -6,7 +6,7 @@
  *
  * 1. **The archive checkout** is updated with `git pull --ff-only` and its commit printed. A pull that
  *    is not a fast forward stops the run rather than merging somebody else's history into ours.
- * 2. **The newest raw release** on GitHub is compared with the lab's `SHA256SUMS`. When it differs, every
+ * 2. **The newest raw release** on GitHub is compared with the capture's `SHA256SUMS`. When it differs, every
  *    file it lists is downloaded into `incoming-<tag>/` and checked against its checksum, and only when
  *    all of them verify are the old files moved to `previous-<sha>/` and the new ones put in their place.
  *    So an interrupted or corrupt download leaves the capture as it was.
@@ -20,7 +20,7 @@
  *
  * Step 3 runs only when the derived files are absent, stale against `SHA256SUMS`, built with another
  * field list, or aligned against another archive build; `--force` runs it anyway. `--no-pull` skips step 1 and `--offline` skips steps
- * 1 and 2. Never in `make all`: it reads 5.5 GB and writes about 400 MB into the lab.
+ * 1 and 2. Never in `make all`: it reads 5.5 GB and writes about 400 MB into the checkout's raw folder.
  *
  * **Token rule: never print a raw line or a whole device.** This prints counts and sizes only.
  */
@@ -35,7 +35,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
 import { createGunzip, gzipSync } from 'node:zlib';
-import { IR_ARCHIVE, LAB, imagePath } from '@freeharmony-sdk/lab';
+import { DEVICE_CATALOG_RAW, IR_ARCHIVE } from '@freeharmony-sdk/lab';
 import { archiveManifest } from '../src/catalogue/archive.node.ts';
 import { deviceDriving } from '../src/catalogue/driving.ts';
 import {
@@ -59,14 +59,13 @@ const noPull = offline || cli.flag('no-pull');
 const force = cli.flag('force');
 
 if (IR_ARCHIVE === undefined) {
-  console.error('no infrared archive: clone logitech-harmony-ir-archive beside this repository, or set HARMONY_IR_ARCHIVE');
+  console.error('no infrared archive: DEVICE_CATALOG_PATH names a checkout of it');
   process.exit(1);
 }
-const featuresPath = imagePath('ir_archive_raw_features');
-const RAW = featuresPath !== undefined ? dirname(featuresPath)
-  : LAB !== undefined ? join(LAB, 'work', 'ir-archive-raw') : undefined;
-if (RAW === undefined || !existsSync(join(RAW, RAW_SUMS_FILE))) {
-  console.error('no raw capture in the lab: expected work/ir-archive-raw/ with its SHA256SUMS');
+// The raw capture lives in the checkout's `raw/` folder, which a pull leaves alone since git does not track it.
+const RAW = DEVICE_CATALOG_RAW !== undefined ? dirname(DEVICE_CATALOG_RAW) : join(IR_ARCHIVE, 'raw');
+if (!existsSync(join(RAW, RAW_SUMS_FILE))) {
+  console.error(`no raw capture: expected ${RAW} with its SHA256SUMS`);
   process.exit(1);
 }
 
@@ -133,9 +132,9 @@ if (!offline) {
   const same = theirs.size === ours.size && [...theirs].every(([file, sum]) => ours.get(file) === sum);
   if (same) {
     release = newest.tag_name;
-    console.log(`raw release: ${newest.tag_name} is what the lab holds`);
+    console.log(`raw release: ${newest.tag_name} is what the checkout's raw folder holds`);
   } else {
-    console.log(`raw release: ${newest.tag_name} differs from the lab's ${RAW_SUMS_FILE}, downloading`);
+    console.log(`raw release: ${newest.tag_name} differs from the held ${RAW_SUMS_FILE}, downloading`);
     const incoming = join(RAW, `incoming-${newest.tag_name}`);
     mkdirSync(incoming, { recursive: true });
     for (const [file, sum] of theirs) {

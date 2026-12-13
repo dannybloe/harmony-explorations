@@ -87,7 +87,21 @@ export function describeActivityHelp(c: Container, set: number): HelpDescription
   const address = handlerSets(c)?.addresses[set];
   const enter = address === undefined ? undefined
     : taggedList(c, address)?.entries.find((one) => one.tag === HANDLER_TAG_ENTER);
-  const start = enter === undefined ? [] : lists[enter.operand] ?? [];
+
+  return describeStartWrites(c, enter === undefined ? [] : lists[enter.operand] ?? []);
+
+}
+
+/**
+ * **The help a start of `start`'s instructions asks**, `describeActivityHelp` for a start not yet in a configuration:
+ * the same reading of its writes and of the lists it calls one level down, over the devices' variables and transitions
+ * `c` holds. So a caller that knows what a start will write, before the activity is composed, asks the rule the help is
+ * built by rather than a copy of it: the Harmony 600, 650, 665 and 700's count of the variables a build will use,
+ * `families/harmony-600-650-700/variablecount.ts`.
+ */
+export function describeStartWrites(c: Container, start: readonly Instruction[]): HelpDescription {
+
+  const lists = c.actionLists() ?? [];
   const byIndex = new Map(deviceVariables(c).map((one) => [one.index, one]));
   const records = stateRecords(c) ?? [];
 

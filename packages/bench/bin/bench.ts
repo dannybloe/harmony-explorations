@@ -14,11 +14,10 @@
  * Started without them both pages say so and offer no learn; the rail reads them when it loads, so they cannot be
  * turned on in a bench that is running.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { IR_ARCHIVE, LAB, load, unitIdentity } from '@freeharmony-sdk/lab';
+import { filePath, IR_ARCHIVE, LAB, load, unitIdentity } from '@freeharmony-sdk/lab';
 import { listFileBasedRemotes, unitIdentityFromText } from '@freeharmony-sdk/usb';
 import { LEARN_DOOR, WRITES_ENABLED } from '@freeharmony-sdk/usb/rails';
 
@@ -61,9 +60,9 @@ let book: CodeBook | undefined;
 // file is a working copy, and naming it would put it in every corpus population the tables feed.
 const loadBenchConfig = (name: string): Uint8Array | undefined => {
   if (!name.includes('/')) return load(name);
-  if (LAB === undefined) return undefined;
-  const path = join(LAB, name);
-  return existsSync(path) ? new Uint8Array(readFileSync(path)) : undefined;
+  // A path under `bench/` is this repository's copy, any other the lab's.
+  const path = filePath(name);
+  return path === undefined ? undefined : new Uint8Array(readFileSync(path));
 };
 const codeBook = (): CodeBook => {
   if (book === undefined) {

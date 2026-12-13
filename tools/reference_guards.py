@@ -137,7 +137,7 @@ def person_names(root=ROOT):
 
 
 def catalogue_checkout(root=ROOT):
-    """Where `packages/lab` finds the lab's sample of Logitech's device database, or None.
+    """Where `packages/lab` finds the sample of Logitech's device database, or None.
 
     Asked of `packages/lab` itself, through node, rather than located a second time here, so the two
     languages cannot disagree about where it is. The sample, never the checkout it was taken from: nothing

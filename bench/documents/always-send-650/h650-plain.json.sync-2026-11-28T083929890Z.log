@@ -1,0 +1,119 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/always-send-650/h650-plain.json --adopted h650 --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 852179 bytes for skin 72, stamped 2026-11-28T09:39:29
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 852179 bytes, trailer checksum 0x95f3, which recomputes
+deepest action list: 15 of 40 queue slots, at list 3967
+firmware 0.2, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+reading 0x40000 off the remote to compare, a block this write leaves as it is
+sync: backup
+reading 0x50000 off the remote to compare, a block this write leaves as it is
+reading 0x70000 off the remote to compare, a block this write leaves as it is
+reading 0x80000 off the remote to compare, a block this write leaves as it is
+reading 0x90000 off the remote to compare, a block this write leaves as it is
+reading 0xa0000 off the remote to compare, a block this write leaves as it is
+reading 0xb0000 off the remote to compare, a block this write leaves as it is
+reading 0xc0000 off the remote to compare, a block this write leaves as it is
+reading 0xd0000 off the remote to compare, a block this write leaves as it is
+reading 0xe0000 off the remote to compare, a block this write leaves as it is
+reading 0xf0000 off the remote to compare, a block this write leaves as it is
+77 byte(s) differ from the adoption record's copy of what the remote holds, in 3 block(s): 0x30000, 0x60000, 0x100000
+reading 0x30000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x100000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 3 erase(s), 3252 reports in total
+sync: write
+dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+arch 14: the first erase is the configuration's first block, so the remote will also look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282
+reading neighbour 0x20000 as a baseline
+reading neighbour 0x40000 as a baseline
+erasing 0x30000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x30000
+writing 3150 bytes at 0x30c4e
+writing 3150 bytes at 0x3189c
+writing 3150 bytes at 0x324ea
+writing 3150 bytes at 0x33138
+writing 3150 bytes at 0x33d86
+writing 3150 bytes at 0x349d4
+writing 3150 bytes at 0x35622
+writing 3150 bytes at 0x36270
+writing 3150 bytes at 0x36ebe
+writing 3150 bytes at 0x37b0c
+writing 3150 bytes at 0x3875a
+writing 3150 bytes at 0x393a8
+writing 3150 bytes at 0x39ff6
+writing 3150 bytes at 0x3ac44
+writing 3150 bytes at 0x3b892
+writing 3150 bytes at 0x3c4e0
+writing 3150 bytes at 0x3d12e
+writing 3150 bytes at 0x3dd7c
+writing 3150 bytes at 0x3e9ca
+writing 2536 bytes at 0x3f618
+reading neighbour 0x50000 as a baseline
+reading neighbour 0x70000 as a baseline
+erasing 0x60000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x60000
+writing 3150 bytes at 0x60c4e
+writing 3150 bytes at 0x6189c
+writing 3150 bytes at 0x624ea
+writing 3150 bytes at 0x63138
+writing 3150 bytes at 0x63d86
+writing 3150 bytes at 0x649d4
+writing 3150 bytes at 0x65622
+writing 3150 bytes at 0x66270
+writing 3150 bytes at 0x66ebe
+writing 3150 bytes at 0x67b0c
+writing 3150 bytes at 0x6875a
+writing 3150 bytes at 0x693a8
+writing 3150 bytes at 0x69ff6
+writing 3150 bytes at 0x6ac44
+writing 3150 bytes at 0x6b892
+writing 3150 bytes at 0x6c4e0
+writing 3150 bytes at 0x6d12e
+writing 3150 bytes at 0x6dd7c
+writing 3150 bytes at 0x6e9ca
+writing 2536 bytes at 0x6f618
+reading neighbour 0xf0000 as a baseline
+reading neighbour 0x110000 as a baseline
+erasing 0x100000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x100000
+writing 3150 bytes at 0x100c4e
+writing 3150 bytes at 0x10189c
+writing 3150 bytes at 0x1024ea
+writing 3150 bytes at 0x103138
+writing 3150 bytes at 0x103d86
+writing 3150 bytes at 0x1049d4
+writing 3150 bytes at 0x105622
+writing 3150 bytes at 0x106270
+writing 3150 bytes at 0x106ebe
+writing 3150 bytes at 0x107b0c
+writing 3150 bytes at 0x10875a
+writing 3150 bytes at 0x1093a8
+writing 3150 bytes at 0x109ff6
+writing 3150 bytes at 0x10ac44
+writing 3150 bytes at 0x10b892
+writing 3150 bytes at 0x10c4e0
+writing 3150 bytes at 0x10d12e
+writing 3150 bytes at 0x10dd7c
+writing 3150 bytes at 0x10e9ca
+writing 2536 bytes at 0x10f618
+sync: verify
+reading the configuration back to compare with the file
+the whole configuration reads back byte for byte identical to the file. A config we produced is on the remote.
+sync: restart
+restarting the remote, which is what a battery pull was doing by hand
+the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+sync: written, the remote new-configuration
+the adoption record after this run is kept in adopted/h650.json

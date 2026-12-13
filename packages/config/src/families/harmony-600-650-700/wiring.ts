@@ -41,7 +41,8 @@
  * generated ones call are not built, each belonging to something a configuration of ours leaves out today: the restore
  * of saved delays, the Assistant's gate and the Help list of scan 6, read as All Off's; three settings leave them out,
  * `delayRestore`, `remoteAssistant` and `help`. Also carried: the settings, the screen light's time, the tilt sensor,
- * the Remote Assistant and the tour's form, which are the configuration's own; which base slot 9 entry each activity
+ * the Remote Assistant and the tour's form, read and never chosen, which are the configuration's own; which base
+ * slot 9 entry each activity
  * key selects, or that it is empty; and a device's own timer, a power timer writing one variable, with its place in the
  * table, since what orders the table is not established.
  *
@@ -190,9 +191,12 @@ export interface WiringSettings {
   /**
    * Whether the tour's start list enters the welcome tour's first screen, the shown form, or marks it seen and goes
    * quiet, the skipped form. Shown on two of 21 compiles read and on three of another 22; a configuration that leaves
-   * the tour's screens out has the skipped form.
+   * the tour's screens out has the skipped form. **Read, never chosen**: only the description of one of Logitech's
+   * compiles sets it, so that compile's wiring rebuilds byte for byte. Absent means false, and no build of ours
+   * holds the tour, so a document cannot state it: the family's choices have no such setting, `FOUR_SLOT_CHOICES`, and
+   * an assembly onto one of Logitech's compiles builds the skipped form whatever the compile held.
    */
-  tourShown: boolean;
+  tourShown?: boolean;
   /**
    * Whether the start list restores the delays saved on the remote: `start`'s second call,
    * a list that clears the settings store's marks, reads every saved delay back into its variable, and
@@ -303,8 +307,8 @@ const E9 = (low: number): WiringInstruction => ({ op: 0x1f, operand: 0xe900 | lo
 const ELEVEN_KEY_SCANS: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 7, 8, 9, 11, 34, 35]);
 /**
  * The scan read as All Off's. Read from its binding in entry 1, whose every path that runs none of Help's
- * own lists ends by selecting the idle entry, which is All Off; not pressed on a remote to
- * check, and `reference/remotes/harmony-650/keys.md` lists All Off's scan as unmeasured.
+ * own lists ends by selecting the idle entry, which is All Off; and pressed on a bench Harmony 650 in a run on a
+ * build of ours, where All Off switched every device off, `reference/remotes/harmony-600/keys.md`.
  */
 export const ALL_OFF_SCAN = 6;
 /** Base slot 9's entries every configuration has: entries 0 to 4 and the leftover entry. */
@@ -443,8 +447,15 @@ function conditionals(model: WiringModel, settings: WiringSettings, lists: Map<s
     SIX_BYTE, settings.remoteAssistant ? { call: 'assistantGate' } : { map: 'locationMap', on: 'location' },
   ]);
 
-  // The tour's start list: the mark, then the tour's first screen or the quiet list.
-  lists.set('tour', [{ write: 'tourMark', value: 1 }, settings.tourShown ? { enter: 'tourFirst' } : { call: 'quiet' }]);
+  // The tour's start list: the mark, then the quiet list, or the tour's first screen where the description of one of
+  // Logitech's compiles read the shown form, `WiringSettings.tourShown`, which no build of ours chooses.
+  lists.set('tour', [
+    {
+      write: 'tourMark',
+      value: 1,
+    },
+    settings.tourShown === true ? { enter: 'tourFirst' } : { call: 'quiet' },
+  ]);
 
   if (!seven) return;
   // The Harmony 700's own: its USB screen's leave handler's second call, the battery events 0x23 to
@@ -1030,7 +1041,10 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
   const offHelp = idleTags.includes(0x43);
   const delayFixing = idleTags.includes(0xc3);
   const settings: WiringSettings = {
-    glowTime: u24(firmware[glowAt]!.bytes, 1), tiltSensor, remoteAssistant, bootStep, tourShown, delayRestore, help,
+    glowTime: u24(firmware[glowAt]!.bytes, 1), tiltSensor, remoteAssistant, bootStep, delayRestore, help,
+    // The shown form is stated only where read, so the skipped form describes as the settings a build of ours is
+    // given, with no tour member at all.
+    ...(tourShown ? { tourShown } : {}),
     ...(offHelp ? { offHelp } : {}),
     ...(delayFixing ? { delayFixing } : {}),
   };

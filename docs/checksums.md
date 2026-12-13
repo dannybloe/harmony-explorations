@@ -101,6 +101,50 @@ image's own header checksum verifies over all 70336 bytes, and the 65534 bytes b
 express agree byte for byte. The truncated file stays listed, because the agreement between the
 two is the evidence.
 
+## Firmware files on archive.org
+
+Every firmware file this project holds of the supported remotes, and the 650's 0.2 and the 700's 2.5, is also an item on archive.org, one item per file, named as the
+file is, at `https://archive.org/download/<name>/<name>.zip`. Each is a ZIP holding the image, `<name>.bin`, and its
+description, `<name>.json`. archive.org's own SHA-1 and MD5 of each item agree with the copy this project holds. A test reads a
+file from the folder `FIRMWARE_PATH` names, else from the cache `make firmware` fills outside the tracked tree,
+`packages/lab/firmware-archive.json` holding the same numbers as this section, and refuses a copy whose SHA-256 is not
+the one below.
+
+| File | SHA-256 of the ZIP |
+|---|---|
+| `harmony-one-3.4-812350ea.zip` | `12d08ef4f6c6b8ec2c4a0fbb46dea02ce8c61100dbe7795d432c4f37b0aef334` |
+| `harmony-300-1.4-d18c0f37.zip` | `0f83d0a3171cd745cbbd76043836a20caa69e0831126de7aad5a5231833b170b` |
+| `harmony-350-1.4-7762d372.zip` | `cc9a2b808f9f227a50912f4b72b73549c0a69c18fd7676e2718e79bd13e58f30` |
+| `harmony-600-0.2-8cf8422a.zip` | `7d98492298d208a670ccc80522221a01f948b16db43d5056857564e0469734af` |
+| `harmony-650-0.2-2f898126.zip` | `bd5bae5985c86b477add5925e242ec3b642a82feccfc97523d41523fa71a0654` |
+| `harmony-650-0.4-591df4b1.zip` | `d01b66a1b7431997d5ee57cf7ff65ced37ed544107a3f2bfc78369476743d559` |
+| `harmony-665-0.5-35c1687e.zip` | `5c8dd6aa16c390fde0cd9732ac29045132eee29fbb7893b7bd1e24d62fd51444` |
+| `harmony-700-2.5-e6e95e5b.zip` | `4efdc6e276ecb01d12147768add00654e58357c9834d6de90c0ff5384a8d9931` |
+| `harmony-700-2.8-ae341df2.zip` | `3da2b556bcbf1ac77bb21cb43cd0ba9fbe1a43562432e4c059e68dea2edfed53` |
+
+The images the tests name that come out of those files, each the first bytes of the file's image, are below. The two
+fw_normalmode reads are what a Harmony 300 and a Harmony 350 serve as their application, eight bytes short of the
+whole image. The 700's 2.5 is held for the tests that read the file, and no image of the table comes from it.
+
+| Image | From | Bytes | SHA-256 |
+|---|---|---|---|
+| `one-3.4-code-base0x20000.bin` | `harmony-one-3.4-812350ea` | 60050 | `812350eacfd9ff244fa9ec0a9e96fc1bcb6d3cfa7e274158a0f754b96c35c0f6` |
+| the Harmony 300's `fw_normalmode.bin` | `harmony-300-1.4-d18c0f37` | 73464 | `526408af7bf7c8bee671f22f57b4cc8dfd89051d6f14033cc52f06c2edb7bdf0` |
+| `350-1.4-Region_2-code-base0x9000.bin` | `harmony-350-1.4-7762d372` | 73472 | `7762d37273b8a22fcb58e733ddb064d77ec91c358a65d5e6062d325f0649c300` |
+| the Harmony 350's `fw_normalmode.bin` | `harmony-350-1.4-7762d372` | 73464 | `6b79e9317c4974704fbb7b529b277b95c1d278c03cb042c69cee4835bc389240` |
+| `600-0.2-code-base0x9000-TRUNCATED64k.bin` | `harmony-600-0.2-8cf8422a` | 65536 | `3c923a93216fabdb4f0ba19f7b5123192054c7c84e878e88a9d99d276a5e4db1` |
+| `600-0.2-code-base0x9000-COMPLETE.bin` | `harmony-600-0.2-8cf8422a` | 70336 | `8cf8422a3ec3ce6d8a313af72c4fb2eb3215884352fdedbb7ff060ed8f897841` |
+| `650-0.2-code-base0x9000-bench.bin` | `harmony-650-0.2-2f898126` | 70336 | `2f898126daedc2be9a40155ded565d6d7c32e2014f55943859f18fd1f23c0234` |
+| `650-0.4-Region_2-code-base0x9000.bin` | `harmony-650-0.4-591df4b1` | 75392 | `591df4b1da4407deb59dbec7c6484a778366ba2ffcef60d5fda00703953b3a8f` |
+| `665-0.5-code-base0x9000.bin` | `harmony-665-0.5-35c1687e` | 75968 | `35c1687e3ac026087362354f953b7c70bd281d4d213ffeebf5cd29f43cbaada3` |
+| `700-2.8-Region_2-code-base0x9000.bin` | `harmony-700-2.8-ae341df2` | 76672 | `ae341df2d4255743de46466dcfca9081bc01d93f10a8ba1072a1c1be341d1cc3` |
+
+archive.org's search finds none of Logitech's `.hfw` packages, and its copy of Logitech's FTP server holds the
+classic desktop software and no firmware for a remote, so what only a package has is not there: the Harmony One's
+decoded `Region_2` with the configuration ahead of its code, the 700's and 650's safe mode configurations out of
+`Region_3`, and the packages themselves. Nor does it hold what was read off a unit beyond its application: internal
+pages, safe mode images, staging regions, configurations. A test that needs one of those still needs the lab.
+
 ## Publicly shared config samples
 
 Unlike everything else here, these seven files are already public, posted by their owners. They

@@ -3,7 +3,7 @@
  * learned off its own remote", `irtests/done/650-learned-mute.json`, held against the infrared monitor's naming before the
  * run: whether a press of the learned code can meet the step's expectation at all.
  *
- * **What the files are.** The lab's `work/learned-650/h650-learned.json` is the three runs setup with the KPN's Mute
+ * **What the files are.** The lab's `bench/documents/learned-650/h650-learned.json` is the three runs setup with the KPN's Mute
  * given the code the bench 650 kept off the KPN box's own remote; `h650-learned.preview.bin` beside it is its build,
  * which `BENCH_CONFIGS` lists so the monitor names the build's codes before any sync. In that build the KPN's Mute is
  * the KPN group's code 26, one class 1 record whose one block is the capture word for word,
@@ -33,13 +33,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LAB, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath } from '@freeharmony-sdk/lab';
 
 import { BENCH_CONFIGS, CodeBook, IrMonitor, type HeardFrame, type LineSource } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type RunPress } from '../../src/irsession.ts';
 
-const PREVIEW = 'work/learned-650/h650-learned.preview.bin';
-const BEFORE = 'work/three-runs-650/h650-three-runs.json.built.bin';
+const PREVIEW = 'bench/documents/learned-650/h650-learned.preview.bin';
+const BEFORE = 'bench/documents/three-runs-650/h650-three-runs.json.built.bin';
 const DEFINITION = '650-learned-mute';
 
 /**
@@ -61,12 +61,12 @@ const PRESS: readonly string[] = [
 const BETWEEN_FRAMES = '+86000';
 const BETWEEN_PRESSES = '+1000000';
 
-/** A lab file by its path, as the bench loads one. */
+/** A file by its path, as the bench loads one: a `bench/` path from this repository, any other from the lab. */
 const load = (name: string): Uint8Array | undefined => {
 
-  const path = join(LAB ?? '', name);
+  const path = filePath(name);
 
-  return existsSync(path) ? new Uint8Array(readFileSync(path)) : undefined;
+  return path === undefined ? undefined : new Uint8Array(readFileSync(path));
 
 };
 
@@ -117,7 +117,7 @@ function mutes() {
 
 }
 
-test('three presses of the original remote\'s Mute, named from the preview build, are each the KPN\'s code 26 with its three repeats, and meet the step\'s expectation', skipWithoutLab(), () => {
+test('three presses of the original remote\'s Mute, named from the preview build, are each the KPN\'s code 26 with its three repeats, and meet the step\'s expectation', () => {
 
   assert.ok(BENCH_CONFIGS.includes(PREVIEW), 'the preview build is on the bench\'s list, so the monitor names its codes');
 
@@ -163,7 +163,7 @@ test('three presses of the original remote\'s Mute, named from the preview build
 
 });
 
-test('the control: the build the 650 held before, whose KPN Mute is the definition\'s 38 kHz code, names none of the frames as the KPN\'s code 26', skipWithoutLab(), () => {
+test('the control: the build the 650 held before, whose KPN Mute is the definition\'s 38 kHz code, names none of the frames as the KPN\'s code 26', () => {
 
   const frames = heard([BEFORE]);
 

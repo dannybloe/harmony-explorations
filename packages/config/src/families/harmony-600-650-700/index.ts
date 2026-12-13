@@ -21,7 +21,7 @@ import { FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices } from '
 import { FOUR_SLOT_ACTIVITY_KEY_EDITOR } from './activitykeys.ts';
 import { FOUR_SLOT_STATE_TABLES } from './statetables.ts';
 import { FOUR_SLOT_FONTS } from './fonts.ts';
-import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts';
+import { FOUR_SLOT_DEVICES_AT_MOST, FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import { FOUR_SLOT_REFUSAL_STEPS, fourSlotFromRecipe, fourSlotNameRefusal } from './fromrecipe.ts';
@@ -91,6 +91,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   buildsSubscreens: true,
   // Each subscreen in a colour of its own, a shade of the screen above or its document's.
   buildsSubscreenColours: true,
+  // An activity's own icon, in front of its name on the activity menu, `activityicons.ts`.
+  buildsActivityIcons: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
@@ -122,6 +124,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // A device's power keys pointed at the long press version a configuration read off a remote holds: its power
   // commands are on its device mode's screen, each key running a send of three lists, as on this family's compiles.
   longPressPowerKeys: true,
+  // As many devices as the firmware tells apart, `FOUR_SLOT_DEVICES_AT_MOST`, where Logitech's software allowed five to
+  // ten; the state variables, counted before the build, decide the real number, `variablecount.ts`.
+  devicesAtMost: FOUR_SLOT_DEVICES_AT_MOST,
   // The places, the commands carried and the default maps, derived by the functions the build runs.
   maps: FOUR_SLOT_MAPS,
   composeDeviceScreen: composeFourSlotDeviceScreen,

@@ -1,0 +1,10 @@
+2026-12-08T15:09:05.478Z install-firmware: unit h650, no file, a recovery, commit
+2026-12-08T15:09:05.514Z remote: firmware 0.2, safe mode, architecture 14, skin 72
+2026-12-08T15:09:05.522Z unit: the remote is h650, by its identity block
+2026-12-08T15:09:08.434Z staged: application 0.4, 75392 bytes, verifies
+2026-12-08T15:09:08.437Z update status: 0
+2026-12-08T15:09:08.442Z plan: status byte 2 and restart, and the remote installs the 0.4 it holds staged
+2026-12-08T15:09:11.369Z install: status byte 2 and the restart sent
+2026-12-08T15:09:34.501Z after: firmware 0.4, software type 0, skin 72
+2026-12-08T15:09:36.997Z after: the firmware read back is 0.4, 75392 bytes, the image installed byte for byte
+2026-12-08T15:09:36.998Z outcome: installed

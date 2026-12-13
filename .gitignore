@@ -8,6 +8,9 @@
 *.EZUp
 *.EzHex
 *.EzUpgrade
+# Except the bench's configurations, built from its documents or read off a bench remote, which the tests read.
+# They were checked for serials and account details; firmware never goes here.
+!bench/**/*.bin
 
 # Remote dumps and concordance output. The *-info.txt files carry serial GUIDs.
 *-info.txt

@@ -1,0 +1,33 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/subscreens-one-spare/one-subscreens-icon.json --adopted one_spare
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 956136 bytes for skin 54, stamped 2026-11-28T18:56:56
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 956136 bytes, trailer checksum 0x4042, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+886424 byte(s) differ from the adoption record's copy of what the remote holds, in 15 block(s): 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000
+reading 0x40000 off the remote to compare
+sync: backup
+reading 0x50000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+reading 0xe0000 off the remote to compare
+reading 0xf0000 off the remote to compare
+reading 0x100000 off the remote to compare
+reading 0x110000 off the remote to compare
+reading 0x120000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 15 erase(s), 16260 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 15 blocks would be written

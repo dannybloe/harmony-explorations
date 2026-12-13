@@ -4962,8 +4962,8 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  * * the Harmony Touch nine: its seven rows, `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`,
  *   `EditLock`, `KeyBrightness` and `AccelFlag`, then its background colour, `BackgroundColour`, and the least contrast
  *   with white that colour must give, `BackgroundContrast`, the model's while the document states none;
- * * the Harmony One six: `GlowTime`, how long the screen stays lit, `startupAssistant`, `welcomeTour`, `screenSounds`,
- *   `screenSensitivity` and `TwelveHourClock`;
+ * * the Harmony One six: `GlowTime`, how long the screen stays lit, `startupAssistant`, `activityAssistant`,
+ *   `screenSounds`, `screenSensitivity` and `TwelveHourClock`;
  * * the Harmony 600, 650, 665 and 700 the same three, their family's and MyHarmony's: `GlowTime`, `TiltSensor` and
  *   `RemoteAssistant`.
  *

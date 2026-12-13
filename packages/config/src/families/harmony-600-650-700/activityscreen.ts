@@ -38,6 +38,8 @@ import {
 import { handlerSets, modeRecords, modeTable, type TaggedEntry, taggedList } from '../../container/sections.ts';
 import { activityKeyedMaps, type ActivityMaps, nextActivityValue } from '../../shared/activities.ts';
 import { arch14Starts, type Arch14Starts } from './start.ts';
+import { FOUR_SLOT_OPENING_SCREENS } from './recipemaps.ts';
+import { modelForSkin } from '@freeharmony-sdk/base/models';
 import { ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
@@ -1027,6 +1029,12 @@ function checkActivityScreensWith(c: Container, chrome: ActivityScreenChrome, st
     if (working?.opcode !== ENTER_MODE || working.operand !== starts.endsOn.get(activity)) {
       throw new ComposeError(`activity ${activity}'s working screen case does not enter the screen its start sequence ends on`);
     }
+    // A start that shows another screen first shows the activity's own device list, through a record under the key under
+    // Devices, as that key does, `fourSlotOpeningInstruction`, and nothing else.
+    const opening = starts.opensOn.get(activity);
+    if (opening !== undefined && (opening.opcode !== MAP_VALUE_OPCODE || !maps.devices.includes(opening.operand >> 8))) {
+      throw new ComposeError(`activity ${activity}'s start shows a screen through record ${opening.operand >> 8}, which is not under the key under Devices`);
+    }
     const name = titleOf(working.operand);
     if (name === undefined || (named.has(activity) && named.get(activity) !== name)) {
       throw new ComposeError(`activity ${activity}'s working screen pages are not titled with one name, the menu's`);
@@ -1114,11 +1122,9 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError('every start up screen on a Harmony 600, 650 or 700 draws one picture, so there is '
       + 'no other activity\'s to show: startupLike is the Harmony One\'s');
   }
-  // The family names no screen an activity opens on, so a document stating one is refused as not built before it
-  // reaches here; refused here too, for a caller of the composer that names one anyway.
-  if (options.opensOn !== undefined) {
-    throw new ComposeError(`an activity opening on ${options.opensOn} is not composed for the Harmony 600, 650, 665 and 700`);
-  }
+  // The screen the start shows in place of the working screen, where the document states another. Asked before
+  // anything moves, so a word the family has no screen for is refused here as well as by the toolkit.
+  const opening = fourSlotOpeningInstruction(c, options.opensOn);
   // Both screens and the cases are built, and the configuration's own are checked against
   // what is built before anything moves.
   const chrome = activityScreenChrome(c);
@@ -1326,5 +1332,45 @@ export function composeFourSlotActivityScreen(
     startVariable: starts.startVariable, flagVariable: starts.flagVariable, set,
     maps: keyed, pages: pageCount, drawnName,
     ...(screens.length > 1 ? { subscreens: screens.slice(1).map((_, k) => mode + 1 + k) } : {}),
+    ...(opening === undefined ? {} : { opening }),
   };
 }
+
+/** The default of `FOUR_SLOT_OPENING_SCREENS`, the working screen, which the start enters by its mode. */
+const FOUR_SLOT_WORKING_WORD: (typeof FOUR_SLOT_OPENING_SCREENS)[number] = 'Commands';
+
+/** The activity's own device list's word in `FOUR_SLOT_OPENING_SCREENS`. */
+const FOUR_SLOT_DEVICES_WORD: (typeof FOUR_SLOT_OPENING_SCREENS)[number] = 'Devices';
+
+/**
+ * **The instruction that shows the screen an activity opens on, where it is not its working screen**, for
+ * `FOUR_SLOT_START` to run where the start would enter the working screen, or undefined for the working screen,
+ * "Commands", which the start enters by its mode:
+ *
+ * * "Devices", the activity's own device list: `0x72` on the record under the key under Devices keyed by the activity
+ *   counter, the very instruction the working screen binds that key to, `devicesKeyOperand`. The start has written the
+ *   counter by the time it runs, so the case it reaches is the running activity's, the device list
+ *   `composeActivityDeviceList` gives it, and that list's own key under the screen leads back to the working screen.
+ *
+ * No compile of Logitech's for these remotes opens an activity anywhere but its working screen; this enters the device
+ * list with the instruction those compiles enter it with from the working screen, deferred as the working screen is.
+ * `0x3F` band `0xD0` takes a `0x72` as its argument once in Logitech's compiles read, `reference/config-format/
+ * actions.md`. Refuses a word that is none of `FOUR_SLOT_OPENING_SCREENS`.
+ */
+export function fourSlotOpeningInstruction(c: Container, opensOn: string | undefined): Instruction | undefined {
+
+  if (opensOn === undefined || opensOn === FOUR_SLOT_WORKING_WORD) return undefined;
+
+  if (opensOn !== FOUR_SLOT_DEVICES_WORD) {
+    // In the words the toolkit's check lists it in, the model named by the skin the configuration states, as Logitech
+    // names it, which is the model table's name after "Harmony".
+    const name = modelForSkin(takeApart(c).skin)?.name;
+    const model = name === undefined ? 'Harmony 600, 650, 665 or 700' : `Harmony ${name}`;
+
+    throw new ComposeError(`an activity of a ${model} opens on ${FOUR_SLOT_OPENING_SCREENS.join(', ')}, and not on ${opensOn}`);
+  }
+
+  return { operand: devicesKeyOperand(c), opcode: MAP_VALUE_OPCODE };
+
+}
+

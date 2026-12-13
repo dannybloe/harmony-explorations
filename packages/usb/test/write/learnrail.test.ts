@@ -28,7 +28,8 @@
  *
  * The runs with both switches set are the ways a learn reaches a remote through the guard: one session,
  * `learnOneCode`, and a code from two presses that agree, `learnAgreedCode`, one session after another on the remote it
- * judged once, each session the same four reports and the rail's version read before them.
+ * judged once, each session the same four reports and the rail's version read before them, for a unit of the list and
+ * for a person's own remote through its adoption record alike.
  *
  * **And the same learn over the file protocol**, the Harmony 300 and 350's, whose rail is `assertFileLearnAllowed` on
  * the same two switches and whose guard is the one `openFileBasedRemote` returns: the last tests run a code from two
@@ -636,7 +637,7 @@ const AGREED = `
     const events = [];
     const stop = new AbortController();
     const result = await run.learnAgreedCode({
-      unit: 'h650',
+      ...(extra.door ?? { unit: 'h650' }),
       permittedUnit: fake.UNIT,
       open: async () => internal.guardMutations(learner.transport),
       commit: extra.commit ?? true,
@@ -697,6 +698,37 @@ test('with both switches set, two presses that agree are kept, each its own sess
   assert.deepEqual(sessions, [['captured', 1, []], ['captured', 2, [1]]]);
   // The remote judged once, then two sessions, each its version read for the rail and then start learn, the start, the
   // stop and stop learn.
+  assert.deepEqual(log, [
+    'version',
+    'version',
+    'start learn',
+    'start',
+    'stop',
+    'stop learn',
+    'version',
+    'start learn',
+    'start',
+    'stop',
+    'stop learn',
+  ]);
+
+});
+
+test('with both switches set, a person\'s own Harmony 650 of the European printing learns through its adoption record as the bench unit does', () => {
+
+  // Skin 74, the 650's European printing, which no unit of the list states; the record's identity is the fake's unit.
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify(await agreed([code(0x08, 2), code(0x08, 1)], {
+      door: { adopted: { model: 'Harmony 650', firmware: '0.2' } },
+      learner: { skin: 74 },
+    })));
+  `);
+
+  const { outcome, log } = JSON.parse(output) as { outcome: Record<string, unknown>; log: string[] };
+
+  assert.equal(outcome['result'], 'agreed');
+  assert.equal(outcome['kept'], 2);
+  // The same four reports a session of a bench unit sends, the rail's version read before each.
   assert.deepEqual(log, [
     'version',
     'version',

@@ -89,7 +89,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FILE_BASED_FAMILY, LAB, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { FILE_BASED_FAMILY, filePath, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import { applyEdits, deviceDelays, devices, parse, setPowerOnDelay } from '../../../src/index.ts';
 import { powerOnInstructions, stateVariables, trailerChecksum } from '../../../src/internal.ts';
@@ -265,18 +265,18 @@ test('each activity copy of a read delay equals the device\'s, is the one the fa
  * after the power code against 6.543 s before. `before.bin` is the unit's own configuration, `h300_programmed_config`; the heard file is the
  * known answer, so the edit has to reproduce it whole.
  */
-const DELAY_BEFORE = 'work/300-delay/before.bin';
-const DELAY_AFTER = 'work/300-delay/after.bin';
+const DELAY_BEFORE = 'bench/documents/300-delay/before.bin';
+const DELAY_AFTER = 'bench/documents/300-delay/after.bin';
 
 function labFile(path: string): Uint8Array {
-  const at = join(LAB!, path);
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(at), `${path} is in the lab`);
+  const at = filePath(path);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(at !== undefined, `${path} is there`);
   return new Uint8Array(readFileSync(at));
 }
 
 test('the Harmony 300 television\'s delay set to 100 tenths reproduces the file heard on the bench, byte for byte',
-  skipWithoutLab(), () => {
+  () => {
     const before = labFile(DELAY_BEFORE);
     const heard = labFile(DELAY_AFTER);
     const c = parse(before);

@@ -1,0 +1,16 @@
+2026-12-08T14:17:38.110Z install-firmware: unit h700, file ../lab/firmware/files/harmony-700-2.8-ae341df2.zip, commit
+2026-12-08T14:17:38.114Z file: harmony-700-2.8-ae341df2, application 2.8, 76672 bytes, verifies
+2026-12-08T14:17:38.148Z remote: firmware 2.5, application, architecture 14, skin 66
+2026-12-08T14:17:38.155Z unit: the remote is h700, by its identity block
+2026-12-08T14:17:41.050Z staged: application 2.5, 71552 bytes, verifies
+2026-12-08T14:17:41.053Z update status: 0
+2026-12-08T14:17:41.055Z judged: Harmony 700 2.8, the firmware the libraries support on it
+2026-12-08T14:17:49.556Z backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T14:17:49.556Z plan: status byte 0, erase the staging region, write 76672 bytes, read it back, status byte 2 and restart
+2026-12-08T14:17:49.561Z backup: reads/20261208T141738Z-h700-firmware-install/staging-region-as-found.bin
+2026-12-08T14:17:49.561Z backup: kept
+2026-12-08T14:18:01.837Z staged: 2.8, read back identical
+2026-12-08T14:18:04.752Z install: status byte 2 and the restart sent
+2026-12-08T14:18:43.918Z after: firmware 2.8, software type 0, skin 66
+2026-12-08T14:18:46.450Z after: the firmware read back is 2.8, 76672 bytes, the image installed byte for byte
+2026-12-08T14:18:46.450Z outcome: installed

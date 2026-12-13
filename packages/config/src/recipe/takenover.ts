@@ -298,8 +298,7 @@ export interface TakeoverChoices {
  *   favourite channels' logos, which the record they were read from does not hold; a build names its own background;
  * * `setting-not-stated`: a setting of the remote's own the configuration holds, by its name, `Takeover.settings`, at a
  *   value a build of the document with nothing stated does not give, which the document does not state: the document's
- *   model has no such setting, or its build does not write that value yet, as a Harmony One's Remote Assistant at
- *   start switched on or its tour kept; a build gives the setting its default.
+ *   model has no such setting, or its family refuses that value; a build gives the setting its default.
  */
 export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
@@ -774,8 +773,8 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
  * **The remote's own settings stated in the document**, `Takeover.settings`, each where its value differs from the
  * default of the document's model's row, which a build gives it with nothing stated, so a setup taken over builds again
  * to the same settings: a Harmony One's screen light of 30 seconds is stated, one of 10, the default, is not. A value
- * the document cannot state is reported, `setting-not-stated`: a setting the model does not have, and a value its build
- * does not write yet, judged by the one judgement the build and the check take, `settingVerdict`.
+ * the document cannot state is reported, `setting-not-stated`: a setting the model does not have, and a value its family
+ * refuses, judged by the one judgement the build and the check take, `settingVerdict`.
  */
 function withSettings(
   document: Recipe,

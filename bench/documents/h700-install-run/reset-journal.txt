@@ -1,0 +1,118 @@
+2026-12-08T14:42:03.473Z reset-remote: unit h700, the empty document, firmware ../lab/firmware/files/harmony-700-2.8-ae341df2.zip, commit
+2026-12-08T14:42:03.479Z configuration: sync: identify
+2026-12-08T14:42:03.480Z configuration: sync: check
+2026-12-08T14:42:03.483Z configuration: sync: build
+2026-12-08T14:42:04.247Z configuration: sync: built a configuration of 548198 bytes for skin 66, stamped 2026-12-08T15:42:03
+2026-12-08T14:42:04.252Z configuration: --as-is: the file is written with its own stamp
+2026-12-08T14:42:04.253Z configuration: the configuration built for Harmony 700: 548198 bytes, trailer checksum 0xb8b5, which recomputes
+2026-12-08T14:42:04.254Z configuration: deepest action list: 11 of 40 queue slots, at list 19
+2026-12-08T14:42:10.288Z configuration: firmware 2.8, flash id 15:1C, architecture 14, skin 66
+2026-12-08T14:42:10.295Z configuration: unit identity ca06b160..., which matches the adoption record
+2026-12-08T14:42:10.296Z configuration: sync: the remote on the cable is the adopted Harmony 700
+2026-12-08T14:42:10.705Z configuration: saved delays: none
+2026-12-08T14:42:10.715Z configuration: sync: saved on the remote: nothing that differs from the document
+2026-12-08T14:42:10.729Z configuration: battery: 2656 mV
+2026-12-08T14:42:10.730Z configuration: sync: battery 2656 mV, fine, low at or below 2475 mV, cut off below 2200 mV
+2026-12-08T14:42:10.732Z configuration: compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+2026-12-08T14:42:10.739Z configuration: sync: backup
+2026-12-08T14:42:10.758Z configuration: the configuration's header, stamp, checksum, record read off the remote are the record's, 308 bytes, so it holds the configuration the record says: no block of it is read to compare
+2026-12-08T14:42:10.832Z configuration: 101 byte(s) differ from the adoption record's copy of what the remote holds, in 2 block(s): 0x30000, 0xb0000
+2026-12-08T14:42:10.836Z configuration: reading 0xb5d66 to 0xc0000 off the remote to compare, the part of a block this write erases that lies past the configuration
+2026-12-08T14:42:12.245Z configuration: the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+2026-12-08T14:42:12.252Z configuration: plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so no neighbour is read. 2 erase(s), 2168 reports in total
+2026-12-08T14:42:12.253Z configuration: dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+2026-12-08T14:42:12.254Z configuration: sync: dry-run, the remote as-before: everything up to the write was done, and 2 blocks would be written
+2026-12-08T14:42:12.260Z firmware: file: harmony-700-2.8-ae341df2, application 2.8, 76672 bytes, verifies
+2026-12-08T14:42:12.286Z firmware: remote: firmware 2.8, application, architecture 14, skin 66
+2026-12-08T14:42:12.292Z firmware: unit: the remote is h700, by its identity block
+2026-12-08T14:42:15.188Z firmware: staged: application 2.8, 76672 bytes, verifies
+2026-12-08T14:42:15.191Z firmware: update status: 0
+2026-12-08T14:42:15.192Z firmware: judged: Harmony 700 2.8, the firmware the libraries support on it
+2026-12-08T14:42:23.734Z firmware: backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T14:42:23.735Z firmware: plan: status byte 0, erase the staging region, write 76672 bytes, read it back, status byte 2 and restart
+2026-12-08T14:42:23.741Z backup: reads/20261208T144203Z-h700-reset/staging-region-as-found.bin
+2026-12-08T14:42:23.744Z firmware: backup: kept
+2026-12-08T14:42:35.991Z firmware: staged: 2.8, read back identical
+2026-12-08T14:42:38.911Z firmware: install: status byte 2 and the restart sent
+2026-12-08T14:43:00.027Z firmware: after: firmware 2.8, software type 0, skin 66
+2026-12-08T14:43:02.556Z firmware: after: the firmware read back is 2.8, 76672 bytes, the image installed byte for byte
+2026-12-08T14:43:02.571Z configuration: sync: identify
+2026-12-08T14:43:02.573Z configuration: sync: check
+2026-12-08T14:43:02.576Z configuration: sync: build
+2026-12-08T14:43:02.717Z configuration: sync: built a configuration of 548198 bytes for skin 66, stamped 2026-12-08T15:42:03
+2026-12-08T14:43:02.732Z configuration: --as-is: the file is written with its own stamp
+2026-12-08T14:43:02.734Z configuration: the configuration built for Harmony 700: 548198 bytes, trailer checksum 0xb8b5, which recomputes
+2026-12-08T14:43:02.735Z configuration: deepest action list: 11 of 40 queue slots, at list 19
+2026-12-08T14:43:08.784Z configuration: firmware 2.8, flash id 15:1C, architecture 14, skin 66
+2026-12-08T14:43:08.795Z configuration: unit identity ca06b160..., which matches the adoption record
+2026-12-08T14:43:08.797Z configuration: sync: the remote on the cable is the adopted Harmony 700
+2026-12-08T14:43:09.258Z configuration: saved delays: none
+2026-12-08T14:43:09.269Z configuration: sync: saved on the remote: nothing that differs from the document
+2026-12-08T14:43:09.284Z configuration: battery: 2661 mV
+2026-12-08T14:43:09.286Z configuration: sync: battery 2661 mV, fine, low at or below 2475 mV, cut off below 2200 mV
+2026-12-08T14:43:09.287Z configuration: compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+2026-12-08T14:43:09.294Z configuration: sync: backup
+2026-12-08T14:43:09.323Z configuration: the configuration's header, stamp, checksum, record read off the remote are the record's, 308 bytes, so it holds the configuration the record says: no block of it is read to compare
+2026-12-08T14:43:09.405Z configuration: 101 byte(s) differ from the adoption record's copy of what the remote holds, in 2 block(s): 0x30000, 0xb0000
+2026-12-08T14:43:09.405Z configuration: reading 0xb5d66 to 0xc0000 off the remote to compare, the part of a block this write erases that lies past the configuration
+2026-12-08T14:43:10.812Z configuration: the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+2026-12-08T14:43:10.813Z configuration: plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so no neighbour is read. 2 erase(s), 2168 reports in total
+2026-12-08T14:43:10.815Z configuration: sync: write
+2026-12-08T14:43:10.815Z configuration: dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+2026-12-08T14:43:10.815Z configuration: arch 14: the first erase is the configuration's first block, so the remote will also look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282
+2026-12-08T14:43:10.819Z configuration: erasing 0x30000
+2026-12-08T14:43:11.172Z configuration: erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T14:43:11.175Z configuration: writing 3150 bytes at 0x30000
+2026-12-08T14:43:11.308Z configuration: writing 3150 bytes at 0x30c4e
+2026-12-08T14:43:11.438Z configuration: writing 3150 bytes at 0x3189c
+2026-12-08T14:43:11.557Z configuration: writing 3150 bytes at 0x324ea
+2026-12-08T14:43:11.675Z configuration: writing 3150 bytes at 0x33138
+2026-12-08T14:43:11.797Z configuration: writing 3150 bytes at 0x33d86
+2026-12-08T14:43:11.912Z configuration: writing 3150 bytes at 0x349d4
+2026-12-08T14:43:12.031Z configuration: writing 3150 bytes at 0x35622
+2026-12-08T14:43:12.149Z configuration: writing 3150 bytes at 0x36270
+2026-12-08T14:43:12.285Z configuration: writing 3150 bytes at 0x36ebe
+2026-12-08T14:43:12.413Z configuration: writing 3150 bytes at 0x37b0c
+2026-12-08T14:43:12.547Z configuration: writing 3150 bytes at 0x3875a
+2026-12-08T14:43:12.664Z configuration: writing 3150 bytes at 0x393a8
+2026-12-08T14:43:12.789Z configuration: writing 3150 bytes at 0x39ff6
+2026-12-08T14:43:12.926Z configuration: writing 3150 bytes at 0x3ac44
+2026-12-08T14:43:13.046Z configuration: writing 3150 bytes at 0x3b892
+2026-12-08T14:43:13.176Z configuration: writing 3150 bytes at 0x3c4e0
+2026-12-08T14:43:13.310Z configuration: writing 3150 bytes at 0x3d12e
+2026-12-08T14:43:13.426Z configuration: writing 3150 bytes at 0x3dd7c
+2026-12-08T14:43:13.543Z configuration: writing 3150 bytes at 0x3e9ca
+2026-12-08T14:43:13.675Z configuration: writing 2536 bytes at 0x3f618
+2026-12-08T14:43:15.990Z configuration: erasing 0xb0000
+2026-12-08T14:43:16.387Z configuration: erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T14:43:16.387Z configuration: writing 3150 bytes at 0xb0000
+2026-12-08T14:43:16.504Z configuration: writing 3150 bytes at 0xb0c4e
+2026-12-08T14:43:16.622Z configuration: writing 3150 bytes at 0xb189c
+2026-12-08T14:43:16.745Z configuration: writing 3150 bytes at 0xb24ea
+2026-12-08T14:43:16.873Z configuration: writing 3150 bytes at 0xb3138
+2026-12-08T14:43:17.007Z configuration: writing 3150 bytes at 0xb3d86
+2026-12-08T14:43:17.133Z configuration: writing 3150 bytes at 0xb49d4
+2026-12-08T14:43:17.268Z configuration: writing 3150 bytes at 0xb5622
+2026-12-08T14:43:17.396Z configuration: writing 3150 bytes at 0xb6270
+2026-12-08T14:43:17.529Z configuration: writing 3150 bytes at 0xb6ebe
+2026-12-08T14:43:17.671Z configuration: writing 3150 bytes at 0xb7b0c
+2026-12-08T14:43:17.820Z configuration: writing 3150 bytes at 0xb875a
+2026-12-08T14:43:17.963Z configuration: writing 3150 bytes at 0xb93a8
+2026-12-08T14:43:18.093Z configuration: writing 3150 bytes at 0xb9ff6
+2026-12-08T14:43:18.223Z configuration: writing 3150 bytes at 0xbac44
+2026-12-08T14:43:18.346Z configuration: writing 3150 bytes at 0xbb892
+2026-12-08T14:43:18.471Z configuration: writing 3150 bytes at 0xbc4e0
+2026-12-08T14:43:18.596Z configuration: writing 3150 bytes at 0xbd12e
+2026-12-08T14:43:18.722Z configuration: writing 3150 bytes at 0xbdd7c
+2026-12-08T14:43:18.846Z configuration: writing 3150 bytes at 0xbe9ca
+2026-12-08T14:43:18.988Z configuration: writing 2536 bytes at 0xbf618
+2026-12-08T14:43:21.315Z configuration: sync: verify
+2026-12-08T14:43:21.319Z configuration: every block written read back byte for byte as written, so the configuration is not read back whole
+2026-12-08T14:43:21.330Z configuration: sync: restart
+2026-12-08T14:43:21.331Z configuration: restarting the remote, which is what a battery pull was doing by hand
+2026-12-08T14:43:21.337Z configuration: the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+2026-12-08T14:43:21.340Z configuration: sync: written, the remote new-configuration
+2026-12-08T14:43:36.427Z saved delays: remote: firmware 2.8, architecture 14, skin 66
+2026-12-08T14:43:36.435Z saved delays: unit: the remote is h700, by its identity block
+2026-12-08T14:43:36.507Z saved delays: saved: no delay; nothing to clear
+2026-12-08T14:43:36.523Z outcome: reset

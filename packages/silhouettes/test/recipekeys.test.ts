@@ -16,11 +16,11 @@
  * names another key than the drawing's at its scan. The other way round, every keypad key the drawing gives a scan is a
  * key the family offers. Counts exact.
  *
- * **And for the Harmony 600, 650 and 700**, one family and three drawings: of its 41 words, 40 name the key each drawing
- * carries at the same scan, and the 41st, `Enter`, is a key every drawing names and carries no scan for, its scan, 54,
- * argued in the family's table, `families/harmony-600-650-700/recipekeys.ts`. Every keypad key a drawing gives a scan
- * is one the family offers; the one other key a drawing gives a scan, Help, is drawn as a key of the screen and is in no
- * map this family builds.
+ * **And for the Harmony 600, 650 and 700**, one family and three drawings: each of its 41 words names the key each
+ * drawing carries at the same scan, `Enter` among them, whose 54 the family's table argues from Logitech's compiler,
+ * `families/harmony-600-650-700/recipekeys.ts`, and the drawing from its column on the 665. Every keypad key a drawing
+ * gives a scan is one the family offers but All Off, seen in a run; the keys of the screen a drawing gives a scan, Help,
+ * the corners, the centre key and the activity keys, are in no map this family lets a person choose.
  *
  * **And for the Harmony 300 and 350**, one family and two printings, whose words are turned into scans on the printing
  * a configuration states, so each drawing is compared with the words the family gives its skin. The Harmony 350, skin
@@ -120,23 +120,35 @@ test('the Harmony One family\'s 37 words for its keys are the drawing\'s, each a
   assert.equal(keyOfScan(ONE, 13)?.name, 'Enter');
 });
 
-test('the Harmony 600, 650 and 700 family\'s 41 words for its keys are each drawing\'s: 40 at the drawing\'s own scan, Enter on a key the drawing carries no scan for, and none other', () => {
+test('the Harmony 600, 650 and 700 family\'s 41 words for its keys are each drawing\'s, every one at the drawing\'s own scan, Enter\'s 54 the one code of its column left on the 665, and none other', () => {
   for (const [model, name, skin] of [[H600, 'Harmony 600', 71], [H650, 'Harmony 650', 72], [H700, 'Harmony 700', 66]] as const) {
     const { words, scanOf } = familyKeys(name, skin);
     assert.equal(words.length, 41, name);
     const found = compare(model, words, scanOf);
-    assert.equal(found.sameScan.length, 40, name);
-    assert.deepEqual(found.drawnWithoutScan, ['Enter'], name);
+    assert.equal(found.sameScan.length, 41, name);
+    assert.deepEqual(found.drawnWithoutScan, [], name);
     assert.deepEqual(found.notDrawn, [], name);
     assert.deepEqual(found.differs, [], name);
-    assert.deepEqual(found.notOffered, [], name);
-    // The drawing's keys with a scan: the 40 keypad keys and Help, a key of the screen that no map of this family binds.
+    // All Off, seen in a run, is a keypad key the family offers no word for: what it does is the remote's own.
+    assert.deepEqual(found.notOffered, ['AllOff'], name);
+    // The drawing's keys with a scan: the 41 keypad keys and All Off, and of the keys the screen speaks for Help,
+    // the corners, the centre key and the activity keys, which no map of this family lets a person choose.
     const scanned = model.keys.filter((key) => key.scan !== undefined);
-    assert.equal(scanned.length, 41, name);
-    assert.deepEqual(scanned.filter((key) => key.kind !== 'keypad').map((key) => [key.name, key.scan]), [['Help', 3]], name);
-    // The scan the family gives Enter is one the drawing gives no key.
+    assert.equal(scanned.length, 52, name);
+    assert.deepEqual(
+      scanned
+        .filter((key) => key.kind !== 'keypad')
+        .map((key) => key.name)
+        .sort(),
+      [
+        'Help', 'ListenToMusic', 'MoreActivities', 'ScreenLowerLeft', 'ScreenLowerRight', 'ScreenSelect',
+        'ScreenUpperLeft', 'ScreenUpperRight', 'WatchAMovie', 'WatchTV',
+      ],
+      name,
+    );
+    // The scan the family gives Enter is the drawing's own for the key printed E.
     assert.equal(scanOf('Enter'), 54, name);
-    assert.equal(keyOfScan(model, 54), undefined, name);
+    assert.equal(keyOfScan(model, 54)?.name, 'Enter', name);
   }
 });
 

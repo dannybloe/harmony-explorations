@@ -16,9 +16,8 @@
  * Not a test file itself, so the runner does not pick it up.
  */
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
-import { LAB } from '@freeharmony-sdk/lab';
+import { firmwareFilePath } from '@freeharmony-sdk/lab';
 import { checkFirmwareImage, encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
 import {
   RailError,
@@ -62,8 +61,16 @@ export interface InstallScenario {
   readonly staged?: 'image' | 'broken' | 'nothing';
   /** Which unit is on the cable, by seed; 1, the recorded one, when absent. */
   readonly onCable?: number;
-  /** The unit's label the install is given; `h700` when absent. */
+  /** The unit's label the install is given; `h700` when absent. Ignored where `adopted` is given. */
   readonly unit?: string;
+  /** Installed through an adoption record instead of a bench label. */
+  readonly adopted?: {
+    readonly model: string;
+    /** The firmware build the record states, `2.5` and the like. */
+    readonly firmware: string;
+    /** The record's unit by seed, 1 when absent; 0 is an identity of filler. */
+    readonly unit?: number;
+  };
   readonly commit?: boolean;
   /** Give no `keepBackup`. */
   readonly noKeeper?: boolean;
@@ -109,9 +116,19 @@ export interface InstallRun {
   readonly steps: readonly FirmwareInstallStep[];
 }
 
-/** A firmware file of the lab's, by its name less `.zip`. */
+/**
+ * A firmware file by its name less `.zip`, from the folder FIRMWARE_PATH names or the cache `make firmware` fills,
+ * each copy checked against the recorded SHA-256. A test asks `skipUnlessFirmwareFile` for the files its runs read
+ * before it starts one.
+ */
 export function labFile(name: string): Uint8Array {
-  return new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', `${name}.zip`)));
+
+  const path = firmwareFilePath(name);
+
+  if (path === undefined) throw new Error(`no firmware file ${name}.zip in FIRMWARE_PATH or the cache; run make firmware`);
+
+  return new Uint8Array(readFileSync(path));
+
 }
 
 /** The Harmony 700's 2.5, the application the pretend remote runs before an install. */
@@ -379,9 +396,19 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
   let result: FirmwareInstallResult | undefined;
 
   try {
+    const { adopted } = scenario;
+    const door = adopted === undefined
+      ? { unit: scenario.unit ?? 'h700', permittedUnit: identityFor(1) }
+      : {
+        adopted: {
+          model: adopted.model,
+          identity: adopted.unit === 0 ? new Uint8Array(64).fill(0xee) : identityFor(adopted.unit ?? 1),
+          firmware: adopted.firmware,
+        },
+      };
+
     result = await installFirmware({
-      unit: scenario.unit ?? 'h700',
-      permittedUnit: identityFor(1),
+      ...door,
       ...(scenario.file === undefined ? {} : { firmwareFile: labFile(scenario.file) }),
       ...(scenario.notAFirmwareFile ? { firmwareFile: new TextEncoder().encode('not a zip') } : {}),
       open,

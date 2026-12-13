@@ -6,7 +6,7 @@
  * commands come from the code table it names. In Node the readers of `@freeharmony-sdk/config/node` open the files
  * and hand each to its parser here; in a renderer, where there is no disk, an application fetches a record from
  * wherever it keeps the catalogue and calls the parser itself, which is why the four are on the main entry and
- * take what a JSON parse gives. Until this file each was run only through its Node reader, on the lab's sample
+ * take what a JSON parse gives. Until this file each was run only through its Node reader, on the sample
  * of the archive: what a parser does with a record was never stated apart from which file the reader opened, and
  * none of it ran without the lab.
  *

@@ -1,0 +1,24 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/bench-600-session/h600-session-b.json --adopted h600 --fast
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 858012 bytes for skin 71, stamped 2026-12-07T15:31:58
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 600: 858012 bytes, trailer checksum 0xdc16, which recomputes
+deepest action list: 14 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 71
+unit identity 4b303f25..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 600
+saved delays: power on key 2 30 tenths
+sync: saved on the remote: The Plasma's power on delay of 3.0 s saved on the remote, where the document gives 5.0 s, which the remote keeps using.
+battery: 2582 mV
+sync: battery 2582 mV, fine, low at or below 2200 mV, cut off below 1900 mV
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 788 bytes, so it holds the configuration the record says: no block of it is read to compare
+6 byte(s) differ from the adoption record's copy of what the remote holds, in 3 block(s): 0x30000, 0x60000, 0x100000
+reading 0x10179c to 0x110000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so no neighbour is read. 3 erase(s), 3252 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 3 blocks would be written

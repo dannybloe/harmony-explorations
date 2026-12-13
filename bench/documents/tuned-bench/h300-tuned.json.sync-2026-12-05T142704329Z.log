@@ -1,0 +1,8 @@
+# packages/remote/bin/file-family-sync.ts --adopted h300 --document ../lab/work/tuned-bench/h300-tuned.json
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 150103 bytes for skin 79, stamped 2026-12-05T15:27:04
+Harmony 300, unit record adopted: writing 150103 bytes to /cfg/usercfg, checksum 0x7c60, in 49 chunks of 2422 data packets
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no reply to command 0x0 within 5000 ms
+journal: work/tuned-bench/h300-tuned.json.sync-2026-12-05T142704329Z.log

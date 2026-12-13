@@ -20,7 +20,7 @@ const cli = commandLine({
 });
 
 if (IR_ARCHIVE === undefined) {
-  console.error('no infrared archive checkout; clone logitech-harmony-ir-archive alongside or set HARMONY_IR_ARCHIVE');
+  console.error('no infrared archive checkout; DEVICE_CATALOG_PATH names one');
   process.exit(1);
 }
 const target = join(import.meta.dirname, '..', 'src', 'infrared', 'segmentlengths.ts');

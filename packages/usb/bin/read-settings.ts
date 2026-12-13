@@ -1,48 +1,55 @@
 /**
- * Read the saved delays out of a running Harmony 600, 650, 665 or 700's settings store, over USB, and
- * optionally compare them with a dump of the same unit's internal program memory in the lab. Read only.
+ * Read what a running Harmony 600, 650, 665 or 700 saved of its own settings off its settings store, over USB: every
+ * saved delay per device key, whether it checks its configuration's checksum at start, every other setting the store
+ * holds and how full it is. A thin script over `readSavedSettings` on `@freeharmony-sdk/usb`, the function an
+ * application calls. Read only.
  *
  *   node packages/usb/bin/read-settings.ts --product 0xc122
+ *   node packages/usb/bin/read-settings.ts --unit h650
  *   node packages/usb/bin/read-settings.ts --product 0xc122 --compare h600_internal_ff_region
  *
- * One `0x13 0xB2` read per setting of the two delay tables in the shape of the build the remote runs,
- * `delayTablesOf`, and one of setting `0x80`: 49 on a 0.2 build, whose tables are
- * `0x00` to `0x17` and `0x18` to `0x2F`, and 65 on 0.4, 0.5 and 2.8, `0x00` to `0x1F` and `0x20` to `0x3F`.
- * A build whose tables nobody read is refused before any setting is read. The request and its reply
- * are the firmware's statement and this is the first thing to send them, so a reply in any other
- * shape stops the run with its bytes printed rather than being read at a guessed offset.
+ * The store is read whole, one read of internal memory of its two blocks, and turned into the delay tables of the build
+ * the remote runs, `delayTablesOf`; a build whose tables nobody read and a remote in safe mode are refused before the
+ * store is read.
  *
- * `--compare` names a lab dump of internal page `0xFF`, read by `read-region.ts`. The arch 14
- * units enumerate alike, so a comparison against another unit's dump will disagree, which is the
- * signal to check which remote is on the cable. Nothing is written; the settings write is refused by
- * the transport.
+ * `--unit` names a unit by its record in the lab, `units/<label>.txt`, and holds the read to it as an adoption record's
+ * identity holds an application's: a remote whose identity block differs is refused before its store is read. The
+ * record an adoption takes refuses a unit that does not match the same file, so this is the adopted unit's identity too.
+ *
+ * `--compare` names a lab dump of internal page `0xFF`, read by `read-region.ts`, and compares the latest value of every
+ * setting either holds. The units of this platform enumerate alike, so a comparison against another unit's dump will
+ * disagree, which is the signal to check which remote is on the cable. Nothing is written.
  */
-import { require_ } from '@freeharmony-sdk/lab';
+import { require_, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import {
   HarmonyRemote,
-  architectureFromVersion,
-  delaySlots,
-  delayTablesOf,
+  SavedSettingsRefusal,
   latestSettings,
   listHarmony,
   openHarmony,
-  readVersion,
+  readSavedSettings,
+  unitIdentityFromText,
 } from '../src/index.ts';
-import { SETTING_0X80, delaySettingsOf } from '../src/internal.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
-  usage: 'usage: node packages/usb/bin/read-settings.ts [--product 0xc122] [--path <path>] [--compare <lab image>]',
-  values: ['product', 'path', 'compare'],
+  usage: 'usage: node packages/usb/bin/read-settings.ts [--product 0xc122] [--path <path>] [--unit <label>] '
+    + '[--compare <lab image>]',
+  values: ['product', 'path', 'unit', 'compare'],
 });
 
 const hex = (n: number, width = 2) => `0x${n.toString(16).padStart(width, '0')}`;
 
 const wanted = cli.value('product');
 const wantedPath = cli.value('path');
+const unit = cli.value('unit');
 const compare = cli.value('compare');
+
 // Loaded before the remote is opened, so a wrong lab name costs nothing on the cable.
 const dump = compare === undefined ? undefined : latestSettings(require_(compare));
+const recorded = unit === undefined ? undefined : unitIdentity(unit);
+
+if (unit !== undefined && recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
 
 const attached = await listHarmony();
 const candidates = attached.filter(
@@ -66,34 +73,51 @@ const remote = new HarmonyRemote(
 );
 
 try {
-  // `getVersion` pins the architecture, which `readSetting` requires to be 14, and retries once on a
-  // remote that has been idle. The tables' shape is the build's, so it is read first.
-  const version = await remote.getVersion();
-  const firmware = readVersion(version).firmware;
-  const tables = delayTablesOf(architectureFromVersion(version), firmware);
-  process.stdout.write(`firmware ${firmware}: ${tables.slots} slots a table, from ${hex(tables.powerOn)} and ${hex(tables.interDevice)}\n`);
-  const settings = [...delaySettingsOf(tables), SETTING_0X80];
-  const read = new Map<number, number>();
-  for (const setting of settings) read.set(setting, await remote.readSetting(setting));
 
-  process.stdout.write(`\nread ${read.size} settings\n`);
-  const slots = delaySlots(read, tables);
-  if (slots.length === 0) process.stdout.write('no saved delays\n');
-  for (const slot of slots) {
-    process.stdout.write(
-      `${slot.table} slot ${slot.slot}: key ${hex(slot.key, 4)} (${slot.key}), value ${slot.value} tenths\n`,
-    );
+  const saved = await readSavedSettings(
+    remote,
+    recorded === undefined ? {} : { identity: unitIdentityFromText(recorded) },
+  );
+
+  process.stdout.write(`firmware ${saved.firmware}, skin ${saved.skin}${unit === undefined ? '' : `, the recorded ${unit}`}\n`);
+
+  if (saved.delays.length === 0) process.stdout.write('no saved delays\n');
+
+  for (const delay of saved.delays) {
+    process.stdout.write(`${delay.delay} slot ${delay.slot}: key ${hex(delay.key, 4)} (${delay.key}), `
+      + `${delay.tenths} tenths\n`);
   }
-  process.stdout.write(`setting 0x80: ${hex(read.get(SETTING_0X80)!)}\n`);
+
+  const gate = saved.checksumAtStart === undefined ? 'not read on this build' : saved.checksumAtStart ? 'yes' : 'no';
+  process.stdout.write(`checksum checked at start: ${gate}\n`);
+
+  for (const other of saved.others) process.stdout.write(`setting ${hex(other.setting)}: ${hex(other.value)}\n`);
+
+  process.stdout.write(`store: ${saved.records} records, ${saved.freeRecords} free\n`);
 
   if (dump !== undefined) {
-    const differing = settings.filter((s) => read.get(s) !== (dump.get(s) ?? 0xff));
+
+    const read = latestSettings(await remote.readSettingsStore());
+    const settings = [...new Set([...read.keys(), ...dump.keys()])].sort((a, b) => a - b);
+    const differing = settings.filter((s) => (read.get(s) ?? 0xff) !== (dump.get(s) ?? 0xff));
+
     process.stdout.write(`\nagainst ${compare}: ${settings.length - differing.length} of ${settings.length} agree\n`);
+
     for (const s of differing) {
-      process.stdout.write(`  setting ${hex(s)}: remote ${hex(read.get(s)!)}, dump ${hex(dump.get(s) ?? 0xff)}\n`);
+      process.stdout.write(`  setting ${hex(s)}: remote ${hex(read.get(s) ?? 0xff)}, dump ${hex(dump.get(s) ?? 0xff)}\n`);
     }
+
     if (differing.length > 0) process.exitCode = 2;
+
   }
+
+} catch (error) {
+
+  if (!(error instanceof SavedSettingsRefusal)) throw error;
+
+  process.stdout.write(`refused: ${error.message}\n`);
+  process.exitCode = 1;
+
 } finally {
   await remote.close();
 }

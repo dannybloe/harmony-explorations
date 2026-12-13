@@ -82,7 +82,7 @@ import {
 import { fourSlotPageList, fourSlotTemplate, menuPageBytes, menuPageListBytes } from './menus.ts';
 import { FOUR_SLOT_LABEL_Y, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
 import { arch14Starts } from './start.ts';
-import { describeActivityHelp, POWER, sendsOfTransition, type HelpPart, withHandlerEntry } from '../../shared/activityhelp.ts';
+import { describeActivityHelp, type HelpDescription, POWER, sendsOfTransition, type HelpPart, withHandlerEntry } from '../../shared/activityhelp.ts';
 import { longPressVersions } from '../../edit/longpress.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { withWiring } from '../../assembly/wiringparts.ts';
@@ -579,8 +579,20 @@ export function fourSlotHelpQuestions(
   activity: HelpActivity,
   names: ReadonlyMap<string, string>,
 ): HelpQuestion[] {
+  return helpQuestionsOf(describeActivityHelp(c, set), activity, names);
+}
 
-  const described = describeActivityHelp(c, set);
+/**
+ * `fourSlotHelpQuestions` from a start already described, `describeActivityHelp` or `describeStartWrites`: the one rule
+ * of which part is asked about, so a caller describing a start before the activity is composed asks the questions the
+ * build will, the count of the variables a build will use, `variablecount.ts`.
+ */
+export function helpQuestionsOf(
+  described: HelpDescription,
+  activity: HelpActivity,
+  names: ReadonlyMap<string, string>,
+): HelpQuestion[] {
+
   const nameOf = (label: string): string => {
     const name = names.get(label);
     if (name === undefined) throw new ComposeError(`no device of the document is the configuration's ${label}`);

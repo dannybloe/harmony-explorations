@@ -73,7 +73,7 @@ of every screen:
 skin that holds it, among them the single item and crossed four corner backgrounds and the bars.
 Six are a fill or a band of one coloured rows, drawn by rule; the curved backgrounds, the start up
 picture, the corner mark and the firmware screens' battery and USB pictures are designed images, and
-**none is a device or activity icon**, so the 650 draws none. Four of the pictures are drawn only by
+**none is a device or activity icon**, so Logitech's 650 draws none; a build of ours draws an activity's icon in front of its name in the list of activities, 14 pixels high, 6 before the name, in the name's colour. Four of the pictures are drawn only by
 programs switching on state variable 17: a small mark at 114, 112 and three patches in the colour of the
 background under it. **The mark is the infrared indicator above**, not a battery gauge.
 
@@ -108,7 +108,7 @@ seven state variables, which every restart of the 0.2 build resets to the config
 650's memory read over USB shows. So a wrong stamp is **invisible on this remote** and is checked by
 reading its memory, never by looking at it.
 
-Nor does it draw device or activity icons, above. Whether it shows anything else, such as a volume or
+Nor does Logitech's configuration draw device or activity icons, above; ours draws an activity's icon in its list. Whether it shows anything else, such as a volume or
 channel readout, is not known.
 
 ## Not known

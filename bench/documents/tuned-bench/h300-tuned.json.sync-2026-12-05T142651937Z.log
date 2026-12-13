@@ -1,0 +1,1 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/tuned-bench/h300-tuned.json --adopted h300 --fast

@@ -8,7 +8,7 @@
  * hand, `packages/bench/test/harmony-300-350/eventff300.test.ts`; whether a build of ours sends from groups 4 to 7 on a Harmony 300 was
  * not heard.
  *
- * **What was run.** The lab's `work/setups/h350-test/from-nothing-5.4.bin`, 124170 bytes, written to the bench
+ * **What was run.** The lab's `bench/documents/setups/h350-test/from-nothing-5.4.bin`, 124170 bytes, written to the bench
  * Harmony 350 and then, unchanged, to the bench Harmony 300, read back identical each time. On each, the bench test of
  * fifteen steps, `packages/bench/irtests/done/350-5-3-final.json` and `300-5-3-final.json`, the same expectations
  * worded for each model's printing: `h350_final_ir` and `h300_final_ir`. Steps 2, 4, 6 and 8 are the four long press
@@ -41,14 +41,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LAB, needing, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, needing, require_, skipUnless } from '@freeharmony-sdk/lab';
 
 import { devices, irGroups, parse } from '../../../src/index.ts';
 
 /** The file both remotes were written with, by its path in the lab, as the runs' expectations name it. */
-const FILE = 'work/setups/h350-test/from-nothing-5.4.bin';
+const FILE = 'bench/documents/setups/h350-test/from-nothing-5.4.bin';
 const RUNS = ['h350_final_ir', 'h300_final_ir'] as const;
-const NEEDS = needing(skipWithoutLab(), skipUnless(...RUNS));
+const NEEDS = needing(skipUnless(...RUNS));
 
 interface Expectation { readonly device: string; readonly command?: string; readonly code?: number; readonly config?: string }
 interface Step { readonly reached: boolean; readonly expect: readonly Expectation[]; readonly verdicts: readonly { readonly ok: boolean }[] }
@@ -58,10 +58,10 @@ const run = (name: string): Run => JSON.parse(new TextDecoder().decode(require_(
 
 test('every code a Harmony 350 and a Harmony 300 were heard to send from one build from nothing, 33 of 33 each, is a code of a device the codec reads in that file', NEEDS, () => {
 
-  const at = join(LAB!, FILE);
+  const at = filePath(FILE);
 
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(at), `${FILE} is in the lab`);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(at !== undefined, `${FILE} is there`);
 
   const c = parse(new Uint8Array(readFileSync(at)));
   const groups = irGroups(c)!;

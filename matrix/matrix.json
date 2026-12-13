@@ -116,7 +116,7 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
@@ -376,12 +376,12 @@
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -528,22 +528,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -552,7 +552,7 @@
     }
    },
    "old": [],
-   "notes": "An assumption the software leans on: it takes Logitech's number as the remote's limit. Adding a device beyond it is refused today (toolkit addDevice and check, 'over-limit'). Harmony One: 16, read in its firmware's infrared queue (application 3.4), which tells devices apart by four bits; the other remotes are still at Logitech's number."
+   "notes": "The One: 16, its firmware's queue. The 600 family: 16 by the firmware's queue (a device in four bits, on 0.2, 0.4, 0.5 and 2.8), and below that the 128 state variables, counted by the check before the build: about nine to twelve devices; Logitech's account limits do not bound it."
   },
   {
    "id": "a-device-switched-with-one-power-button-or-with-separate-on-and-off-bu",
@@ -2668,38 +2668,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (steps 13 to 15); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (steps 8 and 9)",
-      "what": "Firmware 0.2. Activities opened on their own command screen, the one our build gives them: after Listen to Music started TV kijken its screen's Extra entry was used straight away and Mode Movie heard, and after Plasma kijken started its screen's Radio entry was pressed and heard.",
-      "differs": "That is the only opening screen our build gives on this remote; no document chose another one, and whether the 600 can open on another screen is not known."
-     }
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/findings.md section 344",
-      "what": "Firmware 0.2. On Logitech's compile with favourite channels, TV kijken was seen opening on its commands page, with Favorite Channels as a button leading to a second page.",
-      "differs": "That was the opening screen Logitech's compile gives; no configuration of ours chose another opening screen and none was looked at. Searched also for \"opens on\" in the 650 documents, test notes, bench tests and runs: nothing."
-     }
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"opens on\", \"first screen\", \"favourites\"; every activity started opened on its command screen as built, and no document chose another screen in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -2709,7 +2693,7 @@
    "old": [
     "R91"
    ],
-   "notes": "Touch: Watch TV opened on its favourites, not the default, seen twice. Others: whether a remote can open elsewhere is not checked (R91). Dash: no screen."
+   "notes": "Touch: Watch TV opened on its favourites, not the default, seen twice. Others: whether a remote can open elsewhere is not checked (R91). Dash: no screen. 600 family: built for Devices and Commands; Devices with the Remote Assistant on is not built yet."
   },
   {
    "id": "an-activity-shows-its-icon",
@@ -2734,28 +2718,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "icon, activity picture: no 600 document gives an activity an icon, and every 600 test describes the activity menu by names only, with no note about pictures. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "state": "built"
     },
     "harmony-650": {
-     "can": false
+     "can": true,
+     "shown": false,
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"icon\", \"picture\" next to an activity's name in the menu; the icon hits are the remote picture, the USB symbol and the batteries of the status screens in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -2765,7 +2743,7 @@
    "old": [
     "R27"
    ],
-   "notes": "650: draws no activity icons (reference/remotes/harmony-650/display.md). 600, 665, 700: no page says (R27). Dash 300, 350: no screen."
+   "notes": "650: draws no activity icons (reference/remotes/harmony-650/display.md). 600, 665, 700: no page says (R27). Dash 300, 350: no screen. 600 family: an activity's icon in front of its name in the list of activities, 14 pixels high on the 650, 6 before the name, in the name's colour."
   },
   {
    "id": "the-activity-menu-is-in-the-configured-order",
@@ -3658,24 +3636,20 @@
      "can": false
     },
     "harmony-600": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: a command's box on these screens is too small for an icon, and the remote's own colour keys make a colour circle unneeded."
     },
     "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: a command's box on these screens is too small for an icon, and the remote's own colour keys make a colour circle unneeded."
     },
     "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: a command's box on these screens is too small for an icon, and the remote's own colour keys make a colour circle unneeded."
     },
     "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: a command's box on these screens is too small for an icon, and the remote's own colour keys make a colour circle unneeded."
     },
     "harmony-touch": {
      "can": true,
@@ -4002,28 +3976,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/findings.md sections 387 and 391; ../lab/reads/20261014T150706Z-ir-test-harmony-600-the-empty-configuration-with-the-off-screen-s-mark-at-0.json (step 2); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
-      "what": "Firmware 0.2. Backgrounds our build chose were seen: our green came out as a mid grey (\"gray but not very dark\"), the grey the project then picked for every screen was judged good, and the six device setup's screens were noted as looking good.",
-      "differs": "A plain colour chosen by the project, not a picture or colour of the person's own choosing."
-     }
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -4033,7 +4001,7 @@
    "old": [
     "R42"
    ],
-   "notes": "Refused on the 650, 665, 700; not offered on the One. 600: grey panel, not settled."
+   "notes": "Built on the One and the 600 family as BackgroundColour, refused where white text falls below 4.5 to 1. On the 600's monochrome panel the colour shows as a grey of its own, so a person chooses how light or dark the screens are."
   },
   {
    "id": "the-remote-s-own-words-show-in-the-chosen-language",
@@ -4059,22 +4027,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -4084,7 +4052,7 @@
    "old": [
     "R94"
    ],
-   "notes": "Only English listed for the One and 600 family (R94)."
+   "notes": "English and Dutch on the One and the 600 family; the 600 family's Dutch from Logitech's Dutch compiles of a 665 and a 700, reworded where our letters are wider. More languages: S94."
   },
   {
    "id": "the-remote-s-own-words-show-in-more-languages",
@@ -5723,8 +5691,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261212T1456Z-h700-mh-s11-base-config.json: the bench 700's version block 28 00 1c 15, firmware 2.8, hardware 0.0, flash 15:1C, read off the remote."
     },
     "harmony-touch": {
      "can": true,
@@ -5978,17 +5946,16 @@
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not settled"
     },
     "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "on the cable a pressed key gives only its keypad column, never the key, as on the 600 (reads/20261126T1112Z-h665-watch-columns.log)."
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not settled"
     },
     "harmony-touch": {
      "can": true,
@@ -6610,7 +6577,7 @@
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
@@ -6713,7 +6680,7 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not settled"
     },
     "harmony-650": {
      "can": true,
@@ -6757,7 +6724,7 @@
    "old": [
     "R41"
    ],
-   "notes": "600: what the grey panel makes of each colour not measured. Touch: nothing renders its screens."
+   "notes": "600: what the grey panel makes of each colour not measured. Touch: nothing renders its screens. 600: how its monochrome panel turns a colour into grey is not measured; a page of colour swatches on the 600 settles it."
   },
   {
    "id": "draw-the-remote-and-know-which-button-is-which",
@@ -6791,7 +6758,7 @@
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
@@ -6800,7 +6767,7 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -6810,7 +6777,7 @@
    "old": [
     "R43"
    ],
-   "notes": "Scan codes missing for some keys (R43)."
+   "notes": "Scan codes missing for some keys (R43). 600 family: 52 of 54 keys from bench runs; the two arrows below the screen, 11 and 35, wait on which one turns the page forward."
   },
   {
    "id": "start-a-new-configuration-for-a-remote",

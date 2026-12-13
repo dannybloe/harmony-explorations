@@ -1,0 +1,16 @@
+2026-12-08T19:25:18.874Z install-firmware: unit h665, file ../lab/firmware/files/harmony-665-0.5-35c1687e.zip, commit
+2026-12-08T19:25:18.878Z file: harmony-665-0.5-35c1687e, application 0.5, 75968 bytes, verifies
+2026-12-08T19:25:18.930Z remote: firmware 0.5, application, architecture 14, skin 75
+2026-12-08T19:25:18.937Z unit: the remote is h665, by its identity block
+2026-12-08T19:25:21.822Z staged: application 14.14, 15658742 bytes, does not verify
+2026-12-08T19:25:21.825Z update status: 0
+2026-12-08T19:25:21.835Z judged: Harmony 665 0.5, the firmware the libraries support on it
+2026-12-08T19:25:30.321Z backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:25:30.323Z plan: status byte 0, erase the staging region, write 75968 bytes, read it back, status byte 2 and restart
+2026-12-08T19:25:30.328Z backup: reads/20261208T192518Z-h665-firmware-install/staging-region-as-found.bin
+2026-12-08T19:25:30.329Z backup: kept
+2026-12-08T19:25:42.450Z staged: 0.5, read back identical
+2026-12-08T19:25:45.387Z install: status byte 2 and the restart sent
+2026-12-08T19:26:08.509Z after: firmware 0.5, software type 0, skin 75
+2026-12-08T19:26:11.035Z after: the firmware read back is 0.5, 75968 bytes, the image installed byte for byte
+2026-12-08T19:26:11.037Z outcome: installed

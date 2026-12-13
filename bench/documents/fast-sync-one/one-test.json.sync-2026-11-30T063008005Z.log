@@ -1,0 +1,32 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/fast-sync-one/one-test.json --adopted one_spare --commit
+one-test.json.sync-2026-11-30T062833909Z.log erased flash and never read the configuration back, so this is its rerun, built at 2026-11-30T07:28:33 as that run was
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 960405 bytes for skin 54, stamped 2026-11-30T07:28:33
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 960405 bytes, trailer checksum 0xe009, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+reading 0x40000 off the remote to compare, a block this write leaves as it is
+sync: backup
+reading 0x50000 off the remote to compare, a block this write leaves as it is
+reading 0x60000 off the remote to compare, a block this write leaves as it is
+reading 0x70000 off the remote to compare, a block this write leaves as it is
+reading 0x80000 off the remote to compare, a block this write leaves as it is
+reading 0x90000 off the remote to compare, a block this write leaves as it is
+reading 0xa0000 off the remote to compare, a block this write leaves as it is
+reading 0xb0000 off the remote to compare, a block this write leaves as it is
+reading 0xc0000 off the remote to compare, a block this write leaves as it is
+reading 0xd0000 off the remote to compare, a block this write leaves as it is
+reading 0xe0000 off the remote to compare, a block this write leaves as it is
+reading 0xf0000 off the remote to compare, a block this write leaves as it is
+reading 0x100000 off the remote to compare, a block this write leaves as it is
+reading 0x110000 off the remote to compare, a block this write leaves as it is
+reading 0x120000 off the remote to compare, a block this write leaves as it is
+the config is byte identical to the dump: there is nothing to write
+sync: nothing-to-write, the remote as-before: the remote already holds this configuration
+the adoption record after this run is kept in adopted/one_spare.json

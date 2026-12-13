@@ -68,7 +68,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LAB, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, skipWithoutLab } from '@freeharmony-sdk/lab';
 import { assertFileFamilyContainer } from '@freeharmony-sdk/usb/rails';
 
 import { type Container, irGroups, metadataArchive, parse } from '../../../src/index.ts';
@@ -267,11 +267,11 @@ test('every byte of the empty configuration is a generator\'s, and a planted byt
 });
 
 /** The empty configuration with event `0xFF` bound, written by `bin/empty-no-screen.ts`. */
-const EMPTY_54 = 'work/setups/h350-empty/empty-350-5.4.bin';
+const EMPTY_54 = 'bench/documents/setups/h350-empty/empty-350-5.4.bin';
 
-test('the 5.4 file in the lab is this build from its own stamp, byte for byte, binds event 0xFF and passes the writer\'s check', skipWithoutLab(), () => {
-  const at = join(LAB!, EMPTY_54);
-  assert.ok(existsSync(at), `${EMPTY_54} is in the lab, written by bin/empty-no-screen.ts`);
+test('the 5.4 file the bench unit was given is this build from its own stamp, byte for byte, binds event 0xFF and passes the writer\'s check', () => {
+  const at = filePath(EMPTY_54);
+  assert.ok(at !== undefined, `${EMPTY_54} is there, written by bin/empty-no-screen.ts`);
   const file = new Uint8Array(readFileSync(at));
   const c = parse(file);
   assert.equal(file.length, 1105);
@@ -317,8 +317,8 @@ const SMALLEST: readonly { path: string; skin: number; extraLists: number; other
 ];
 
 function atPath(path: string): Container {
-  const at = join(LAB!, path);
-  assert.ok(existsSync(at), `${path} is in the lab`);
+  const at = filePath(path);
+  assert.ok(at !== undefined, `${path} is there`);
   const bytes = readFileSync(at);
   return parse(new Uint8Array(bytes.subarray(bytes.indexOf('GSPM'))));
 }

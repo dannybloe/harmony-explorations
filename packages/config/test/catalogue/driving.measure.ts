@@ -2,7 +2,7 @@
  * Measurements over the whole infrared archive that belong with `driving.test.ts`, run on request by
  * `make archive-measure` and never by the test suite.
  *
- * A test reads the lab's sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
+ * A test reads the sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
  * locates. What stands here walks the archive itself and states what it counted, which is a statement about
  * one release of a third party's repository and not about this project's code:
  * that every device record reads, with the power and input counts surveyed, and that every action list is in the service's step order.
@@ -16,7 +16,14 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
 import test from 'node:test';
-import { IR_ARCHIVE, imagePath, needing, skipUnless, skipUnlessIrArchiveRelease, slow } from '@freeharmony-sdk/lab';
+import {
+  DEVICE_CATALOG_RAW,
+  IR_ARCHIVE,
+  needing,
+  skipUnlessIrArchiveRelease,
+  skipWithoutDeviceCatalogRaw,
+  slow,
+} from '@freeharmony-sdk/lab';
 import { archiveManifest } from '../../src/catalogue/archive.node.ts';
 import { deviceDriving } from '../../src/catalogue/driving.ts';
 import type { DeviceDriving, DriveStep } from '../../src/catalogue/driving.ts';
@@ -98,7 +105,7 @@ test('every device record in the archive reads, and the power and input counts a
  * of the checkout, 329 MB, so this skips without it.
  */
 test('the archive puts every power, input and channel action list in the service\'s own step order',
-  slow(needing(skipUnlessIrArchiveRelease(), skipUnless('ir_archive_raw_features'))), async () => {
+  slow(needing(skipUnlessIrArchiveRelease(), skipWithoutDeviceCatalogRaw())), async () => {
     const where = new Map<number, string>();
     const root = join(IR_ARCHIVE!, 'devices');
     // Folders only: Finder leaves a .DS_Store beside them, which is not a device.
@@ -128,7 +135,7 @@ test('the archive puts every power, input and channel action list in the service
     };
     let compared = 0;
     let shuffled = 0;
-    const lines = createInterface({ input: createReadStream(imagePath('ir_archive_raw_features')!).pipe(createGunzip()) });
+    const lines = createInterface({ input: createReadStream(DEVICE_CATALOG_RAW!).pipe(createGunzip()) });
     for await (const line of lines) {
       const raw = JSON.parse(line) as { id: number; features?: ({ __type: string } & Record<string, unknown>)[] | null };
       const file = where.get(raw.id);

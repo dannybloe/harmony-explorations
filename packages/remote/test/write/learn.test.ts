@@ -15,6 +15,9 @@
  *   door shut, by the door; with both set, another unit is refused by the unit's identity block and the recorded unit
  *   learns a code from two presses that agree, over the test kit's fake learner behind the transport's guard. So the
  *   switches the rail reads are the ones that open it, and nothing in the call goes around them.
+ * * **A person's own Harmony 600, 650, 665 or 700 learns through its adoption record** as the bench unit does: with
+ *   both switches set the record's unit learns and another is refused by its identity block, and a record of a model
+ *   the door does not name is refused before the open is called.
  * * **The open is chosen by the unit's model before anything is opened**: a unit the library does not name is refused
  *   before the open is called, and a remote of the file based family offered for a unit of the command protocol is
  *   refused there too, in this process, with no switch.
@@ -226,11 +229,16 @@ const FAKE = fileURLToPath(import.meta.resolve('@freeharmony-sdk/testkit/fake-le
 const INTERNAL = fileURLToPath(import.meta.resolve('@freeharmony-sdk/usb/internal')).replaceAll('\\', '/');
 
 /**
- * A learn on the h650 unit through `learnCode`, in a process of its own whose environment holds no `HARMONY_*` key but
+ * A learn on the h650 unit through `learnCode`, or on a person's own Harmony 650 through its adoption record where
+ * `door` asks, in a process of its own whose environment holds no `HARMONY_*` key but
  * `flags`, the cable refused: the test kit's fake learner behind the transport's guard, hearing the same NEC frame on
  * each press, its unit `unit` (the recorded one unless another is asked), and what it came to as JSON.
  */
-function learnInAChild(flags: Readonly<Record<string, string>>, unit: 'recorded' | 'other' = 'recorded'): {
+function learnInAChild(
+  flags: Readonly<Record<string, string>>,
+  unit: 'recorded' | 'other' = 'recorded',
+  door: 'unit' | 'adopted' = 'unit',
+): {
   readonly result?: string;
   readonly capture?: number;
   readonly refused?: string;
@@ -254,7 +262,14 @@ function learnInAChild(flags: Readonly<Record<string, string>>, unit: 'recorded'
     const journal = [];
     try {
       const learned = await learnCode({
-        remote: { kind: 'attached', found, unit: 'h650', permittedUnit: fake.UNIT, open: async () => internal.guardMutations(learner.transport) },
+        remote: {
+          kind: 'attached',
+          found,
+          ${door === 'adopted'
+    ? "adopted: { model: 'Harmony 650', identity: fake.UNIT, firmware: '0.2' },"
+    : "unit: 'h650', permittedUnit: fake.UNIT,"}
+          open: async () => internal.guardMutations(learner.transport),
+        },
         commit: true,
         journal: (line) => journal.push(line),
       });
@@ -310,5 +325,48 @@ test('with both switches set, another unit is refused by its identity block, and
   assert.equal(recorded.result, 'agreed', JSON.stringify(recorded));
   assert.ok((recorded.capture ?? 0) > 0);
   assert.deepEqual(recorded.log.filter((line) => line === 'start'), ['start', 'start']);
+
+});
+
+test('with both switches set, a person\'s own Harmony 650 learns through its adoption record, and another unit is refused', () => {
+
+  const both = { HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' };
+
+  const other = learnInAChild(both, 'other', 'adopted');
+  assert.match(other.refused ?? '', /^LearnRunRefused: /);
+  assert.equal(other.log.includes('start'), false);
+
+  const recorded = learnInAChild(both, 'recorded', 'adopted');
+  assert.equal(recorded.result, 'agreed', JSON.stringify(recorded));
+  assert.ok(recorded.journal.includes('the unit on the cable is the adopted Harmony 650, by its identity block'));
+  assert.deepEqual(recorded.log.filter((line) => line === 'start'), ['start', 'start']);
+
+});
+
+test('an adoption record of a model the door does not name is refused before the remote is opened', async () => {
+
+  let opened = 0;
+  const open = async (): Promise<never> => {
+    opened += 1;
+    throw new Error('opened');
+  };
+
+  for (const model of ['Harmony One', 'Harmony 885']) {
+    await assert.rejects(
+      learnCode({
+        remote: {
+          kind: 'attached',
+          found: found(0xc122),
+          adopted: { model, identity: new Uint8Array(64).fill(1), firmware: '3.4' },
+          open,
+        },
+        commit: true,
+        journal: () => undefined,
+      }),
+      (error) => error instanceof LearnRunRefused && /is not a model a person's own remote learns on/.test(error.message),
+    );
+  }
+
+  assert.equal(opened, 0);
 
 });

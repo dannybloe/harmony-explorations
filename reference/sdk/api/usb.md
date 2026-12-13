@@ -570,6 +570,19 @@ The version block, with the fields that have a known meaning named, and every by
 
 The delays a remote saved in its settings store, which win over a configuration's at start, read in the tables of the firmware build the remote runs.
 
+And everything a remote saved of its own settings in plain fields, read only, of any remote of the platform or of the one unit an adoption record names.
+
+### `CHECKSUM_GATE_READ_ON`
+
+```ts
+const CHECKSUM_GATE_READ_ON: readonly string[]
+```
+
+**The builds whose configuration validator was read to gate the trailer checksum on setting `0x80`'s bit 0**: the
+0.2 builds of the Harmony 600 and 650, through `0x744`, and the Harmony 700's 2.8, through `0x3A9`,
+[`reference/architectures/harmony-600-650-700/firmware.md`](../../architectures/harmony-600-650-700/firmware.md). The validators of the 650's 0.4 and the 665's 0.5 are
+not read, so what the bit does there is not said.
+
 ### `DelaySlot`
 
 ```ts
@@ -638,6 +651,126 @@ The latest value of every setting in a read of flash page `0xFF`, or of the stor
 exactly the two blocks. The active block is the one whose header is not erased. Throws a plain `Error` when the
 read is too short to hold the store, and when neither block or both blocks carry a header, since which one the
 remote uses cannot then be told.
+
+### `OtherSetting`
+
+```ts
+interface OtherSetting {
+  readonly setting: number;
+  readonly value: number;
+}
+```
+
+One setting of the store whose meaning is not read, with the latest value it holds.
+
+### `readSavedSettings`
+
+```ts
+async function readSavedSettings(
+  reader: SavedSettingsReader,
+  options: SavedSettingsOptions = {},
+): Promise<SavedSettings>
+```
+
+**Read what a Harmony 600, 650, 665 or 700 saved of its own settings.** Its version first, which has to state this
+platform, the application rather than safe mode, and a build whose delay tables were read; then, where an identity is
+given, its identity block against it; then the store, read whole and turned into plain fields, [`SavedSettings`](#savedsettings).
+
+Refused with [`SavedSettingsRefusal`](#savedsettingsrefusal) before the store is read: a remote of another platform, one in safe mode, a build
+whose tables nobody read, an identity that tells no unit apart and a remote that is not the unit it names; and after
+it, a store in which neither block or both carry a header, since which one the remote uses cannot then be told.
+
+Uses [`SavedSettingsReader`](#savedsettingsreader), [`SavedSettingsOptions`](#savedsettingsoptions), [`SavedSettings`](#savedsettings).
+
+### `SavedDelay`
+
+```ts
+interface SavedDelay {
+  /** The key a device of the configuration saves its delays under, the number the store holds. */
+  readonly key: number;
+  /** `power on`, the wait after the device is switched on; `inter device`, the wait between its commands. */
+  readonly delay: DelaySlot['table'];
+  /** The value in tenths of a second. */
+  readonly tenths: number;
+  /** The slot of its table, from 0. */
+  readonly slot: number;
+}
+```
+
+**One delay the remote saved**: the device by the key its configuration gave it, which of the two delays, and the
+value in tenths of a second, the shape the codec's [`StoredDelay`](config-types.md#storeddelay) takes, with the slot of the store it sits in.
+
+Uses [`DelaySlot`](#delayslot).
+
+### `SavedSettings`
+
+```ts
+interface SavedSettings {
+  /** The firmware build the remote runs, whose tables the slots were read in. */
+  readonly firmware: string;
+  /** The skin its version block states, which names the model. */
+  readonly skin: number;
+  /** Every delay saved, a slot that holds a key, the power on delays' table first; empty where none is saved. */
+  readonly delays: readonly SavedDelay[];
+  /**
+   * **Whether the remote checks its configuration's trailer checksum at start**, bit 0 of setting `0x80`, on the builds
+   * whose validator was read to take it from there, `CHECKSUM_GATE_READ_ON`; undefined on the others. A store without
+   * the setting asks for the check, since an absent setting reads as erased.
+   */
+  readonly checksumAtStart: boolean | undefined;
+  /** Every other setting the store holds, by its number, with its latest value: neither a delay nor setting `0x80`. */
+  readonly others: readonly OtherSetting[];
+  /** How many records the store's block in use holds, every value ever saved counted, the superseded ones too. */
+  readonly records: number;
+  /**
+   * How many more records fit before the block is full, at which the firmware copies the store to its other block
+   * and erases; a clear of every saved delay appends four records a slot.
+   */
+  readonly freeRecords: number;
+}
+```
+
+What a remote saved of its own settings.
+
+Uses [`SavedDelay`](#saveddelay), [`OtherSetting`](#othersetting).
+
+### `SavedSettingsOptions`
+
+```ts
+interface SavedSettingsOptions {
+  /**
+   * **The unit the read is for**, the identity an adoption record holds, `AdoptionRecord.unit` as bytes. Given, a
+   * remote whose identity block does not match it is refused before its store is read; absent, whatever remote of the
+   * platform is on the cable is read.
+   */
+  readonly identity?: Uint8Array;
+}
+```
+
+How a read is held to a remote.
+
+### `SavedSettingsReader`
+
+```ts
+interface SavedSettingsReader {
+  /** The version block, as `HarmonyRemote.getVersion` gives it, which also tells the remote its architecture. */
+  getVersion(): Promise<Uint8Array>;
+  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it; asked only when an identity is given. */
+  readUnitIdentity(): Promise<Uint8Array>;
+  /** The settings store's two blocks, as `HarmonyRemote.readSettingsStore` gives them. */
+  readSettingsStore(): Promise<Uint8Array>;
+}
+```
+
+What reading the saved settings needs of a remote, and nothing more: no write method is on it.
+
+### `SavedSettingsRefusal`
+
+```ts
+class SavedSettingsRefusal extends Error {}
+```
+
+A read refused before the store was read, with the reason in its message.
 
 ## The Harmony 300, 350 and Touch
 

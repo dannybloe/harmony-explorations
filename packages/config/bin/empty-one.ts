@@ -16,8 +16,7 @@
  *
  * `--setup` composes a setup onto the empty One: the empty One built
  * unblended, since the look blends once over every text the composers add, and the setup's devices and activities
- * composed onto it by `composeSetup` with the infrared archive `HARMONY_IR_ARCHIVE` or the checkout beside this
- * repository names, stamped at `--built-at`. The file written is the composed setup, held to every parse check, the
+ * composed onto it by `composeSetup` with the infrared archive, the checkout `DEVICE_CATALOG_PATH` names, stamped at `--built-at`. The file written is the composed setup, held to every parse check, the
  * state tables', the queue's and the writable region; the attribution of the empty One alone does not apply to it,
  * since the composers' devices, activities and infrared are not a builder's, and what it carries of its donor is
  * `composeempty.test.ts`'s census.
@@ -85,7 +84,7 @@ if (setupPath === undefined) {
   writeFileSync(out, built.bytes);
   console.log(`${out}  ${built.bytes.length} bytes, built at ${builtAt}, ${built.numbering.modes.size} modes, every byte attributed, ${room - built.bytes.length} bytes of the region left`);
 } else {
-  if (IR_ARCHIVE === undefined) throw new Error('no infrared archive: clone logitech-harmony-ir-archive beside this repository, or set HARMONY_IR_ARCHIVE');
+  if (IR_ARCHIVE === undefined) throw new Error('no infrared archive: DEVICE_CATALOG_PATH names a checkout of it');
   const donor = buildEmptyOneConfiguration({ skin: 54, builtAt, blend: false });
   const setup = readRecipe(JSON.parse(readFileSync(setupPath, 'utf8')));
   const composed = composeSetup(setup, { donor: donor.bytes, archive: archiveAt(IR_ARCHIVE), builtAt });

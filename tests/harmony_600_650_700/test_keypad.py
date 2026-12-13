@@ -44,8 +44,7 @@ H665_BUTTON_COLUMNS = (
 )
 
 # The key of the 665's drawing each button is, by the label printed on it, for the buttons whose
-# drawn key carries a scan code: 41 of the 54. The other 13, the four screen corners, the centre key
-# below the screen, the two page keys, the four activity keys, All Off and Enter, carry none.
+# drawn key carries a scan code: 52 of the 54. The other two, the page keys below the screen, carry none.
 H665_DRAWN_KEY = {
     'Menu': 'Menu', 'Info': 'Info', 'Exit': 'Exit', 'Guide': 'Guide', 'up': 'UpArrow',
     'down': 'DownArrow', 'red': 'Red', 'green': 'Green', 'yellow': 'Yellow', 'blue': 'Blue',
@@ -57,6 +56,10 @@ H665_DRAWN_KEY = {
     'pause': 'Pause', 'record': 'Record', 'stop': 'Stop', '1': 'Number1', '2': 'Number2',
     '3': 'Number3', '4': 'Number4', '5': 'Number5', '6': 'Number6', '7': 'Number7',
     '8': 'Number8', '9': 'Number9', '0': 'Number0', 'clear': 'NumberPlus', 'help': 'Help',
+    'screen left top': 'ScreenUpperLeft', 'screen right top': 'ScreenUpperRight',
+    'screen left bottom': 'ScreenLowerLeft', 'screen right bottom': 'ScreenLowerRight', 'devices': 'ScreenSelect',
+    'watch TV': 'WatchTV', 'watch a movie': 'WatchAMovie', 'listen to music': 'ListenToMusic',
+    'more activities': 'MoreActivities', 'power': 'AllOff', 'enter': 'Enter',
 }
 
 
@@ -64,9 +67,11 @@ class TestTheHarmony665Keypad(unittest.TestCase):
     """The bench Harmony 665's keypad against Logitech's compile and against its drawing.
 
     The census closes on the compile read off the same unit: the columns its 54 codes imply are the
-    columns the presses reported. Then each of the 41 codes the 665's drawing carries sits in the column
+    columns the presses reported. Then each of the 52 codes the 665's drawing carries sits in the column
     the 665 reported for that key. A code in the right column could still be the wrong code in that
-    column, which is why the 13 keys the drawing leaves without a code stay without one.
+    column, which is why the two page keys, which share a column and its two codes left, carry none.
+    Enter's code is the other way round, the one code of its column left, so for Enter the check holds
+    only that the table and the drawing agree.
     """
 
     def test_the_census_matches_the_config_read_off_the_same_unit(self):
@@ -86,7 +91,7 @@ class TestTheHarmony665Keypad(unittest.TestCase):
         self.assertEqual(dict(sorted(measured.items())), {1: 14, 2: 14, 3: 13, 4: 13})
 
     def test_every_code_the_drawing_carries_is_in_the_column_the_665_reported(self):
-        """41 codes, each against the press of its own key. The negative is the count: a code in
+        """52 codes, each against the press of its own key. The negative is the count: a code in
         another column would fail here, and a table shifted by one key fails on most of them."""
         from reference_keys import generated_keys
 
@@ -97,12 +102,12 @@ class TestTheHarmony665Keypad(unittest.TestCase):
         for button, key in H665_DRAWN_KEY.items():
             with self.subTest(button=button, key=key):
                 self.assertEqual(column_of(coded[key]), measured[button])
-        # The control: the same codes against the presses one button along agree on 7 of the 41,
-        # about the quarter chance alone gives, where the presses of their own keys agree on all 41.
+        # The control: the same codes against the presses one button along agree on 10 of the 52,
+        # about the quarter chance alone gives, where the presses of their own keys agree on all 52.
         buttons = [name for name, _ in H665_BUTTON_COLUMNS]
         shifted = {buttons[k]: measured[buttons[(k + 1) % len(buttons)]] for k in range(len(buttons))}
         agree = sum(column_of(coded[key]) == shifted[button] for button, key in H665_DRAWN_KEY.items())
-        self.assertEqual(agree, 7)
+        self.assertEqual(agree, 10)
 
 
 if __name__ == '__main__':

@@ -99,7 +99,7 @@ over what it holds. **A build says no in three ways an application tells apart, 
   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
   only a short one, and a sequence on a key where its family builds no sequence; on a Harmony Touch, a sequence as a
   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
-  Harmony One, its welcome tour switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+  Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
   a model none of whose firmware builds is read for it, unless [`BuildSources.record`](#buildsources) leaves it out, which no model
   a family builds meets, every model's firmware being read for it;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
@@ -3428,7 +3428,7 @@ interface Recipe {
    * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
    * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
    * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
-   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * `startupAssistant`, `activityAssistant`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
    * 650, 665 or 700's three, `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
@@ -5018,8 +5018,9 @@ interface Takeover {
   /**
    * **The remote's own settings its configuration holds**, by the names its family's settings give them, as the
    * family reads them back, `Family.readSettings`: how long the screen stays lit, whether the Remote Assistant greets
-   * the remote at start, whether the tour is kept, whether its screen's sounds start on and the touch panel's level
-   * the start sends, on a Harmony One.
+   * the remote at start and after an activity starts, whether its screen's sounds start on, the touch panel's level
+   * the start sends and the clock's hours, on a Harmony One. Its welcome tour is no setting, and a takeover states
+   * nothing of it.
    * `finishTakeover` states each where it differs from what a build of the document makes with nothing stated. Absent
    * where the configuration's family reads none back, and on a takeover of documents, whose family reads its own.
    */
@@ -5596,8 +5597,7 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   favourite channels' logos, which the record they were read from does not hold; a build names its own background;
 * `setting-not-stated`: a setting of the remote's own the configuration holds, by its name, [`Takeover.settings`](#takeover), at a
   value a build of the document with nothing stated does not give, which the document does not state: the document's
-  model has no such setting, or its build does not write that value yet, as a Harmony One's Remote Assistant at
-  start switched on or its tour kept; a build gives the setting its default.
+  model has no such setting, or its family refuses that value; a build gives the setting its default.
 
 ### `TakeoverOpen`
 

@@ -121,11 +121,13 @@ export {
   notACode,
 } from './learncapture.ts';
 export type { Agreement } from './learncapture.ts';
-// One learn on a remote as an application calls it: the units it may run on, the run with its events and outcome in
-// the shape a sync gives them, and the refusal it throws before anything opens.
+// One learn on a remote as an application calls it: the units it may run on, the models a person's own remote learns
+// on through its adoption record, the run with its events and outcome in the shape a sync gives them, and the refusal
+// it throws before anything opens.
 // And a code learned from two presses that agree, as an application calls it: one session after another until two
 // captures agree, with the limits it gives up at, and the wait before a person is asked to press.
 export {
+  ADOPTED_LEARN_MODELS,
   LEARN_MOST_PRESSES,
   LEARN_MOST_SESSIONS,
   LEARN_UNITS,
@@ -135,6 +137,8 @@ export {
   learnOneCode,
 } from './learnrun.ts';
 export type {
+  AdoptedLearnModel,
+  AdoptedLearner,
   AgreedLearnEvent,
   AgreedLearnOutcome,
   AgreedLearnResult,

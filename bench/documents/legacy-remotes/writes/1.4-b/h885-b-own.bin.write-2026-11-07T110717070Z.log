@@ -1,0 +1,10 @@
+# .claude/worktrees/prepare-885/packages/corpus/bin/write-config.ts --config ../lab/work/legacy-remotes/writes/1.4-b/h885-b-own.bin --dump h885_b_region
+stamped 2026-11-07T12:07:18: the build timestamp and the clock records, which the remote's clock is set back to at every restart
+../lab/work/legacy-remotes/writes/1.4-b/h885-b-own.bin: 637127 bytes, trailer checksum 0xeea7, which recomputes
+deepest action list: 13 of 40 queue slots, at list 10
+firmware 4.4, flash id 01:49, architecture 8, skin 17
+unit identity 3894757b..., which matches the recorded h885_b
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+17 byte(s) differ from h885_b_region, in 3 block(s): 0x20000, 0x50000, 0xb0000
+reading 0x20000 off the remote to compare
+reading 0x50000 off the remote to compare

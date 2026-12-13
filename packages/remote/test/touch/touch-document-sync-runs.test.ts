@@ -172,7 +172,7 @@ const accountOf = (): { readonly addresses: Readonly<Record<string, string>> } &
   (JSON.parse(text(ACCOUNT)) as { account: { addresses: Record<string, string> } & Record<string, unknown> }).account;
 
 /**
- * The set the run sent, rebuilt from its document with the lab's sample of the archive. **The document is a setup file
+ * The set the run sent, rebuilt from its document with the sample of the archive. **The document is a setup file
  * of the earlier form**, with a block of the Touch's own, which the one build an application calls refuses, naming the
  * converter; so the set is built here by that form's reader and builder, `earlierTouchSetupFile` on
  * `@freeharmony-sdk/config/internal`,

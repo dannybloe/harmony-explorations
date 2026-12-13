@@ -1,0 +1,20 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/learned-650/h650-learned-device.json --adopted h650_older --fast --commit
+h650-learned-device.json.sync-2026-12-04T093046056Z.log erased flash and never read the configuration back, so this is its rerun, built at 2026-12-04T10:30:46 as that run was
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 982749 bytes for skin 72, stamped 2026-12-04T10:30:46
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 982749 bytes, trailer checksum 0xa3b6, which recomputes
+deepest action list: 20 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+saved delays: power on key 1 60 tenths, inter device key 4 10 tenths
+sync: saved on the remote: The LG TV's power on delay of 6.0 s saved on the remote, where the document gives 10.0 s, which the remote keeps using; the KPN's delay between devices of 1.0 s saved on the remote, where the document gives 0.5 s, which the remote keeps using.
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the remote's header differs from the record's at 0x30004: it holds another configuration than the record says. So the remote does not hold what its record says, and nothing was written
+sync: the remote differs from its record: the remote's header differs from the record's at 0x30004: it holds another configuration than the record says. So the remote does not hold what its adoption record says, and nothing was written
+sync: differs, the remote as-before: the remote holds something other than its record says, changed since it was last synced, so nothing was written
+the adoption record after this run is kept in adopted/h650_older.json

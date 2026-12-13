@@ -1,0 +1,60 @@
+{
+  "name": "Harmony 600, 650, 665 and 700, favourite channels taken over as a page of their own",
+  "summary": "Logitech's compile of a Harmony 650 with four favourite channels on the box, taken over: TV kijken gets a page Favorite Channels whose entries tune each channel.",
+  "description": "On the bench Harmony 600, 650, 665 and 700 in turn, each synced through its adoption record with --fast from its own document in the lab's work/h6-bench-built/ (h600-favourites.json, h650-favourites.json, h665-favourites.json, h700-favourites.json): the takeover of Logitech's compile h650_favourites_config as a document of that model, every device kept on the codes that remote stored; for the 600, which holds five devices, the Sony HT and the Switch removed with the toolkit, which TV kijken does not use. Read off each build, the same on all four. Watch TV starts TV kijken. Its screen's first entry, top left, is Favorite Channels, which opens a page titled Favorite Channels: FvKPN1 top left sends the KPN's 1; FvKPN2 top right its 2; Fv KPN33 bottom left its 3 twice; Fv KPN666 bottom right its 6 three times; no finish after them, the KPN's tuning stating none. The key under the screen goes back to TV kijken's screen, sending nothing (A27). The 600 draws the page in grey. Since the compile is a Harmony 650's, this is not A24 on the 600, 665 or 700. After this test the remote holds this document; the sitting's own documents go back on with the next sync.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Favorite Channels, look at the page"
+    },
+    {
+      "instruction": "FvKPN1",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "1"
+        }
+      ]
+    },
+    {
+      "instruction": "FvKPN2",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "2"
+        }
+      ]
+    },
+    {
+      "instruction": "Fv KPN33",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "3",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "instruction": "Fv KPN666",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "6",
+          "times": 3
+        }
+      ]
+    },
+    {
+      "instruction": "Key under the screen"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

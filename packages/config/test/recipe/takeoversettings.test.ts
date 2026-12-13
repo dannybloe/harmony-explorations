@@ -1,6 +1,6 @@
 /**
  * **The remote's own settings read back by a takeover**: a Harmony One's configuration holds how long the
- * screen stays lit, whether the Remote Assistant greets the remote at start and whether the tour is kept, and a takeover
+ * screen stays lit and whether the Remote Assistant greets the remote at start, and a takeover
  * reads them, `Takeover.settings` through `Family.readSettings`, and states each in the document where it differs from
  * what a build makes with nothing stated, `finishTakeover`.
  *
@@ -12,12 +12,11 @@
  *   over builds to a configuration that reads back the same: the setting round trips through a build. Not the same
  *   bytes, since the document a takeover makes holds no look the person chose, which our record carries.
  * * **The reader over Logitech's nineteen compiles for the One**, the population: every screen light is 10,
- *   the Assistant at start is on but on `one_config`, whose start holds no ladder, and the tour is kept on all but
- *   `one_friend_asfound_config`, whose tour screens do not read and are left out rather than guessed, and the screen's
- *   sounds start on with no sensitivity sent, on all nineteen.
- * * **On one of those compiles the takeover states no setting and reports the two it cannot state**: the screen light
- *   is the default, and the Assistant switched on and the tour kept are values a build from a document does not write
- *   yet, so each is `setting-not-stated` and the document still builds.
+ *   the Assistant at start is on but on `one_config`, whose start holds no ladder, and the screen's
+ *   sounds start on with no sensitivity sent, on all nineteen. The tour the compiles hold is no setting and not read.
+ * * **On one of those compiles the takeover states the Assistant at start and reports nothing**: the screen light is the
+ *   default, the Assistant switched on is stated, which a build from a document writes, and the tour the compile holds
+ *   is no setting, so nothing is `setting-not-stated`.
  *
  * **The control**: a document stating the screen light at its default is not stated again, which the first claim could
  * not see, since a reader that answered nothing would pass it.
@@ -72,7 +71,6 @@ test('our empty Harmony One with nothing stated reads back as the defaults, and 
   assert.deepEqual(takeover.settings, {
     GlowTime: 10,
     startupAssistant: false,
-    welcomeTour: false,
     screenSounds: true,
     screenSensitivity: 0,
     TwelveHourClock: true,
@@ -106,7 +104,7 @@ test('the control: a screen light stated at its default is read back as the defa
 
 });
 
-test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the Assistant after an activity starts on wherever an activity and the Assistant are held, the tour kept, the sounds on at start, no sensitivity sent and a twelve hour clock but on the European two', needing(skipWithoutLab()), () => {
+test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the Assistant after an activity starts on wherever an activity and the Assistant are held, the sounds on at start, no sensitivity sent and a twelve hour clock but on the European two', needing(skipWithoutLab()), () => {
 
   const names = [...new Set([...ONE_FAMILY.full, ...ONE_SKIN_54_FAMILY.full])];
   assert.equal(names.length, 19);
@@ -116,7 +114,6 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
     || settings['startupAssistant'] !== true
     // Left out on the four compiles that hold no activity, which ask nothing after one starts.
     || settings['activityAssistant'] === false
-    || settings['welcomeTour'] !== true
     || settings['screenSounds'] !== true
     || settings['screenSensitivity'] !== 0
     || settings['TwelveHourClock'] !== true);
@@ -124,28 +121,25 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
   // The Dutch compile reads whole: its Hour picker is found by the screens' structure, since it has no English title
   // to be found by.
   assert.deepEqual(unlike, [
-    ['one_config', { GlowTime: 10, startupAssistant: false, activityAssistant: false, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
-    ['one_config_unprogrammed', { GlowTime: 10, startupAssistant: true, activityAssistant: true, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
+    ['one_config', { GlowTime: 10, startupAssistant: false, activityAssistant: false, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
+    ['one_config_unprogrammed', { GlowTime: 10, startupAssistant: true, activityAssistant: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
   ]);
 
 });
 
-test('a takeover of Logitech\'s compile states the Assistant at start, which a build from a document writes, and reports the tour, which it does not write yet', needing(skipUnless('harvest_one_two_devices')), () => {
+test('a takeover of Logitech\'s compile states the Assistant at start, which a build from a document writes, and nothing of the tour the compile holds, which no build keeps', needing(skipUnless('harvest_one_two_devices')), () => {
 
   const { takeover, finished } = takenOver(payloadOf(load('harvest_one_two_devices')!));
 
   assert.deepEqual(takeover.settings, {
     GlowTime: 10,
     startupAssistant: true,
-    welcomeTour: true,
     screenSounds: true,
     screenSensitivity: 0,
     TwelveHourClock: true,
   });
   // No activity, so the check after one starts is not read and not stated.
   assert.deepEqual(finished.document.settings, { startupAssistant: true });
-  assert.deepEqual(finished.left.filter((one) => one.left === 'setting-not-stated'), [
-    { left: 'setting-not-stated', setting: 'welcomeTour' },
-  ]);
+  assert.deepEqual(finished.left.filter((one) => one.left === 'setting-not-stated'), []);
 
 });

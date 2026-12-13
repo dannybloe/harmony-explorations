@@ -35,8 +35,8 @@
  * `skipIntroductionTour`. Measured on the sixteen English compiles of skin 54, where the result passes every check
  * and every builder of the family rebuilds it byte for byte, and on the composed test setup; the two European
  * compiles and the Dutch one are refused, as the fixed screens' and the tour's finders refuse them. Logitech's
- * compiles keep the screens and every builder still rebuilds them, the choice `OneChoices.welcomeTour` keeping
- * them in ours. Written to the spare Harmony One with the composed test setup, it started straight on its ordinary
+ * compiles keep the screens and every builder still rebuilds them; a build of ours never keeps them, since the SDK
+ * offers the tour on no remote. Written to the spare Harmony One with the composed test setup, it started straight on its ordinary
  * screen and Options showed one page of three rows; whether the everyday One's own compile, which already
  * holds no Remote Assistant, starts alike after this step has not been tried.
  */

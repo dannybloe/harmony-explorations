@@ -131,7 +131,15 @@ import {
   stateRecords,
   taggedList,
 } from '@freeharmony-sdk/config/internal';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import {
+  filePath,
+  IR_ARCHIVE_SAMPLE,
+  needing,
+  require_,
+  skipUnless,
+  skipWithoutIrArchiveSample,
+  skipWithoutLab,
+} from '@freeharmony-sdk/lab';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook, REPEAT_WINDOW_US } from '../../src/irmonitor.ts';
 import { PRESS, RELEASE, Remote, type Action, type Instruction, type Key, type Send } from './filemodel.ts';
@@ -208,9 +216,9 @@ function definition(): TestDefinition {
 }
 
 function container(file = BENCH_FILE): { c: Container; blob: Uint8Array } {
-  const path = join(LAB!, file);
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${file} is in the lab`);
+  const path = filePath(file);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${file} is there`);
   const blob = new Uint8Array(readFileSync(path));
   return { c: parse(blob), blob };
 }
@@ -667,8 +675,8 @@ test('both runs are the bench test as it stands, and the first run\'s monitor ne
     // unrecognised and seven steps failed. The second, after the server was restarted, names it.
     const configs = (name: RunName): string[] => [...new Set(runFile(name).steps
       .flatMap((step) => step.presses.flatMap((press) => press.frame.matches.map((m) => m.config))))].sort();
-    const others = ['h600_setup6_on', 'h650_devicelist_region', 'h700_28_config_region', 'one_config',
-      'one_spare_page4_base', 'work/350-delay/before.bin'];
+    const others = ['bench/documents/350-delay/before.bin', 'h600_setup6_on', 'h650_devicelist_region',
+      'h700_28_config_region', 'one_config', 'one_spare_page4_base'];
     assert.deepEqual(configs(FIRST), others);
     assert.deepEqual(configs(SECOND), [...others, BENCH_FILE].sort());
     const failed = (name: RunName): number[] => runFile(name).steps

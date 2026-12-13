@@ -1,0 +1,6617 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch, the Blu-ray's Power Off held two seconds",
+  "startedAt": "2026-12-05T18:15:31.937Z",
+  "endedAt": "2026-12-05T18:16:58.735Z",
+  "current": 4,
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1796,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Watch a Blu-ray, wait until the remote is done",
+      "expect": [],
+      "startedMs": 1796,
+      "endedMs": 43124,
+      "presses": [
+        {
+          "frame": {
+            "seq": 920,
+            "at": "2026-12-05T18:15:45.009Z",
+            "gapUs": 40543000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9070
+              },
+              {
+                "mark": false,
+                "us": 4447
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 503
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 636
+              },
+              {
+                "mark": false,
+                "us": 464
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1586
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              }
+            ],
+            "number": "20dfa35c",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 16,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 60,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 46,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 49,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 39,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 39,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 65,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 13072
+        },
+        {
+          "frame": {
+            "seq": 922,
+            "at": "2026-12-05T18:15:45.985Z",
+            "gapUs": 919000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 309
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1769
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 306
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 714
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 714
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1769
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1774
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 715
+              },
+              {
+                "mark": true,
+                "us": 306
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 12,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 14048
+        },
+        {
+          "frame": {
+            "seq": 928,
+            "at": "2026-12-05T18:15:46.985Z",
+            "gapUs": 629000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2446
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 640
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1238
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1238
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1239
+              }
+            ],
+            "number": "f4b47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 43,
+          "atMs": 15048
+        },
+        {
+          "frame": {
+            "seq": 972,
+            "at": "2026-12-05T18:15:58.976Z",
+            "gapUs": 10008000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9071
+              },
+              {
+                "mark": false,
+                "us": 4443
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 633
+              },
+              {
+                "mark": false,
+                "us": 1575
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1589
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1590
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 481
+              },
+              {
+                "mark": true,
+                "us": 615
+              }
+            ],
+            "number": "20df23dc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 3,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 6,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 65,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 25,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 37,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 64,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 27039
+        },
+        {
+          "frame": {
+            "seq": 974,
+            "at": "2026-12-05T18:15:59.965Z",
+            "gapUs": 934000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 309
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 705
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1766
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1770
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 324
+              },
+              {
+                "mark": false,
+                "us": 1757
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 20,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 6,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 28028
+        },
+        {
+          "frame": {
+            "seq": 980,
+            "at": "2026-12-05T18:16:00.948Z",
+            "gapUs": 624000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2449
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              }
+            ],
+            "number": "74b47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 30,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 29011
+        },
+        {
+          "frame": {
+            "seq": 983,
+            "at": "2026-12-05T18:16:04.069Z",
+            "gapUs": 2935000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3426
+              },
+              {
+                "mark": false,
+                "us": 1607
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1190
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1185
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1185
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 340
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1190
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1185
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1190
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1190
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1190
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1189
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 345
+              },
+              {
+                "mark": true,
+                "us": 465
+              }
+            ],
+            "number": "2a4c0288b43e",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 22,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 30,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 30,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 133,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 61,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 61,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 134,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 60,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 60,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 133,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 41,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 39,
+                "command": "InputBlu-ray",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 38000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 32132
+        },
+        {
+          "frame": {
+            "seq": 986,
+            "at": "2026-12-05T18:16:09.412Z",
+            "gapUs": 5044000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9075
+              },
+              {
+                "mark": false,
+                "us": 4437
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 482
+              },
+              {
+                "mark": true,
+                "us": 614
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 476
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 618
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 1566
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1586
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 623
+              }
+            ],
+            "number": "20df33cc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 10,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 24,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 78,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 26,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 79,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 26,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 79,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 33,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 31,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 31,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 31,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 37475
+        },
+        {
+          "frame": {
+            "seq": 988,
+            "at": "2026-12-05T18:16:10.156Z",
+            "gapUs": 682000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2450
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 662
+              },
+              {
+                "mark": false,
+                "us": 505
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1260
+              },
+              {
+                "mark": false,
+                "us": 509
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 528
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              }
+            ],
+            "number": "18b47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 25,
+                "command": "Stop",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 38219
+        },
+        {
+          "frame": {
+            "seq": 991,
+            "at": "2026-12-05T18:16:11.384Z",
+            "gapUs": 1105000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2445
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 646
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 645
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1248
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 525
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1243
+              }
+            ],
+            "number": "34b47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 27,
+                "command": "TopMenu",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 39447
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Off, wait until the remote is done",
+      "expect": [],
+      "startedMs": 43124,
+      "endedMs": 53521,
+      "presses": [
+        {
+          "frame": {
+            "seq": 994,
+            "at": "2026-12-05T18:16:18.023Z",
+            "gapUs": 6494000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9078
+              },
+              {
+                "mark": false,
+                "us": 4433
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 472
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 627
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 627
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 472
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 649
+              },
+              {
+                "mark": false,
+                "us": 447
+              },
+              {
+                "mark": true,
+                "us": 627
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1585
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 1554
+              },
+              {
+                "mark": true,
+                "us": 654
+              },
+              {
+                "mark": false,
+                "us": 1554
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 472
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 1554
+              },
+              {
+                "mark": true,
+                "us": 654
+              },
+              {
+                "mark": false,
+                "us": 447
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 472
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 1554
+              },
+              {
+                "mark": true,
+                "us": 654
+              },
+              {
+                "mark": false,
+                "us": 447
+              },
+              {
+                "mark": true,
+                "us": 648
+              },
+              {
+                "mark": false,
+                "us": 1559
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 628
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 649
+              },
+              {
+                "mark": false,
+                "us": 447
+              },
+              {
+                "mark": true,
+                "us": 627
+              }
+            ],
+            "number": "20dfa35c",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 16,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 60,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 33,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 46,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 49,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 39,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 39,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 65,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38001.140034201024
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 38000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 46086
+        },
+        {
+          "frame": {
+            "seq": 996,
+            "at": "2026-12-05T18:16:19.001Z",
+            "gapUs": 916000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 313
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 1761
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 342
+              },
+              {
+                "mark": false,
+                "us": 679
+              },
+              {
+                "mark": true,
+                "us": 342
+              },
+              {
+                "mark": false,
+                "us": 680
+              },
+              {
+                "mark": true,
+                "us": 322
+              },
+              {
+                "mark": false,
+                "us": 699
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 1760
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 1776
+              },
+              {
+                "mark": true,
+                "us": 304
+              },
+              {
+                "mark": false,
+                "us": 1761
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 341
+              },
+              {
+                "mark": false,
+                "us": 1735
+              },
+              {
+                "mark": true,
+                "us": 320
+              },
+              {
+                "mark": false,
+                "us": 701
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 705
+              },
+              {
+                "mark": true,
+                "us": 342
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 12,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-device.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000.037000037
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 37000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 37000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 47064
+        },
+        {
+          "frame": {
+            "seq": 1002,
+            "at": "2026-12-05T18:16:19.991Z",
+            "gapUs": 627000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2454
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 1251
+              },
+              {
+                "mark": false,
+                "us": 518
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 1247
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 1251
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 650
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 1278
+              }
+            ],
+            "number": "f4b47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": [],
+                "carrierHz": 40000
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 29,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": [],
+                "carrierHz": 40000
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 43,
+          "atMs": 48054
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Devices → Blu-ray, look for PowerOff on its page",
+      "expect": [],
+      "startedMs": 53521,
+      "endedMs": 86798,
+      "presses": [],
+      "verdicts": [],
+      "reached": true,
+      "problem": "geen poweroff"
+    }
+  ]
+}

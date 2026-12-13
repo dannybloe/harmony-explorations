@@ -11,8 +11,7 @@
  *    year, the donor's stamp until `composeSetup` stamps the result;
  * 3. the welcome tour and, where the wiring keeps its start ladder, the Remote Assistant,
  *    `tourscreens.ts`, where the configuration holds them: on the composed path they are left out before any builder
- *    runs unless `OneChoices.welcomeTour` keeps them, `withOneComposedBuilders`, so there this builds
- *    nothing;
+ *    runs, `withOneComposedBuilders`, so there this builds nothing;
  * 4. the twenty nine status screens past code 9's, `statusscreens.ts`, after the firmware screens
  *    because status code 28's "USB Connected" is drawn by reference to the copy the firmware screen USB Connected
  *    holds: described off the configuration with that screen already built, the home it carries is the built copy;
@@ -397,8 +396,8 @@ function withAllHelp(
 }
 
 /**
- * `Family.composedBuilders` for the One family: the welcome tour and the Remote Assistant left out first unless the
- * choice keeps them, `withoutTourAndAssistant`, and then every builder, `withOneBuilders`,
+ * `Family.composedBuilders` for the One family: the welcome tour and the Remote Assistant left out first, which the SDK
+ * offers on no remote, `withoutTourAndAssistant`, and then every builder, `withOneBuilders`,
  * so each describes the configuration as it will be: Options in its one page, no tour for the tour's builder to read
  * and the hit pages without theirs; and last ours in place of Logitech's fixed pictures unless the choice keeps
  * theirs, `withOnePictures`. A refusal of either step is the composition's, named as the
@@ -410,7 +409,7 @@ export function withOneComposedBuilders(
   // A donor of ours, the empty One, holds no tour and no Remote Assistant unless chosen and draws our pictures
   // already, so neither step runs on it.
   const ours = options.donorOfOurs === true;
-  const start = choices.welcomeTour || ours ? c : building('tour and Remote Assistant', () => withoutTourAndAssistant(c).container);
+  const start = ours ? c : building('tour and Remote Assistant', () => withoutTourAndAssistant(c).container);
   const rebuilt = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
   // The Remote Assistant's check after each activity of ours starts, where chosen, onto the activities as built: no
   // builder rebuilds it, so it comes after them.

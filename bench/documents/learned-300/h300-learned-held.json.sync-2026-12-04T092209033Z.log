@@ -1,0 +1,79 @@
+# packages/remote/bin/file-family-sync.ts --adopted h300 --document ../lab/work/learned-300/h300-learned-held.json --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 149787 bytes for skin 79, stamped 2026-12-04T10:22:09
+Harmony 300, unit record adopted: writing 149787 bytes to /cfg/usercfg, checksum 0xdf39, in 49 chunks of 2416 data packets
+sync: backup
+the remote states architecture 0x10, skin 0x4F, firmware 1.4.0, and serves /cfg/usercfg as 149707 bytes
+/sys/guid matches the adoption record
+sync: the remote on the cable is the adopted Harmony 300
+the remote holds what its record says
+sync: the remote holds what its record says
+read: architecture 0x10, skin 0x4F, firmware 1.4.0, /cfg/usercfg 149707 bytes
+the unit matches its record, and the container is 149787 bytes with checksum 0xdf39
+the remote holds the backup, so nothing the lab cannot restore is erased
+file system reset: answered
+sync: write
+opening /cfg/usercfg for writing: the remote erases its configuration before it answers
+opened: handle 5
+chunk 1 of 49: 50 packets, 3100 of 149787 bytes, answered 0xb4
+chunk 2 of 49: 50 packets, 6200 of 149787 bytes, answered 0xa7
+chunk 3 of 49: 50 packets, 9300 of 149787 bytes, answered 0x9a
+chunk 4 of 49: 50 packets, 12400 of 149787 bytes, answered 0x8d
+chunk 5 of 49: 50 packets, 15500 of 149787 bytes, answered 0x80
+chunk 6 of 49: 50 packets, 18600 of 149787 bytes, answered 0xb3
+chunk 7 of 49: 50 packets, 21700 of 149787 bytes, answered 0xa6
+chunk 8 of 49: 50 packets, 24800 of 149787 bytes, answered 0x99
+chunk 9 of 49: 50 packets, 27900 of 149787 bytes, answered 0x8c
+chunk 10 of 49: 50 packets, 31000 of 149787 bytes, answered 0xbf
+chunk 11 of 49: 50 packets, 34100 of 149787 bytes, answered 0xb2
+chunk 12 of 49: 50 packets, 37200 of 149787 bytes, answered 0xa5
+chunk 13 of 49: 50 packets, 40300 of 149787 bytes, answered 0x98
+chunk 14 of 49: 50 packets, 43400 of 149787 bytes, answered 0x8b
+chunk 15 of 49: 50 packets, 46500 of 149787 bytes, answered 0xbe
+chunk 16 of 49: 50 packets, 49600 of 149787 bytes, answered 0xb1
+chunk 17 of 49: 50 packets, 52700 of 149787 bytes, answered 0xa4
+chunk 18 of 49: 50 packets, 55800 of 149787 bytes, answered 0x97
+chunk 19 of 49: 50 packets, 58900 of 149787 bytes, answered 0x8a
+chunk 20 of 49: 50 packets, 62000 of 149787 bytes, answered 0xbd
+chunk 21 of 49: 50 packets, 65100 of 149787 bytes, answered 0xb0
+chunk 22 of 49: 50 packets, 68200 of 149787 bytes, answered 0xa3
+chunk 23 of 49: 50 packets, 71300 of 149787 bytes, answered 0x96
+chunk 24 of 49: 50 packets, 74400 of 149787 bytes, answered 0x89
+chunk 25 of 49: 50 packets, 77500 of 149787 bytes, answered 0xbc
+chunk 26 of 49: 50 packets, 80600 of 149787 bytes, answered 0xaf
+chunk 27 of 49: 50 packets, 83700 of 149787 bytes, answered 0xa2
+chunk 28 of 49: 50 packets, 86800 of 149787 bytes, answered 0x95
+chunk 29 of 49: 50 packets, 89900 of 149787 bytes, answered 0x88
+chunk 30 of 49: 50 packets, 93000 of 149787 bytes, answered 0xbb
+chunk 31 of 49: 50 packets, 96100 of 149787 bytes, answered 0xae
+chunk 32 of 49: 50 packets, 99200 of 149787 bytes, answered 0xa1
+chunk 33 of 49: 50 packets, 102300 of 149787 bytes, answered 0x94
+chunk 34 of 49: 50 packets, 105400 of 149787 bytes, answered 0x87
+chunk 35 of 49: 50 packets, 108500 of 149787 bytes, answered 0xba
+chunk 36 of 49: 50 packets, 111600 of 149787 bytes, answered 0xad
+chunk 37 of 49: 50 packets, 114700 of 149787 bytes, answered 0xa0
+chunk 38 of 49: 50 packets, 117800 of 149787 bytes, answered 0x93
+chunk 39 of 49: 50 packets, 120900 of 149787 bytes, answered 0x86
+chunk 40 of 49: 50 packets, 124000 of 149787 bytes, answered 0xb9
+chunk 41 of 49: 50 packets, 127100 of 149787 bytes, answered 0xac
+chunk 42 of 49: 50 packets, 130200 of 149787 bytes, answered 0x9f
+chunk 43 of 49: 50 packets, 133300 of 149787 bytes, answered 0x92
+chunk 44 of 49: 50 packets, 136400 of 149787 bytes, answered 0x85
+chunk 45 of 49: 50 packets, 139500 of 149787 bytes, answered 0xb8
+chunk 46 of 49: 50 packets, 142600 of 149787 bytes, answered 0xab
+chunk 47 of 49: 50 packets, 145700 of 149787 bytes, answered 0x9e
+chunk 48 of 49: 50 packets, 148800 of 149787 bytes, answered 0x91
+chunk 49 of 49: 16 packets, 149787 of 149787 bytes, answered 0xfe
+check: answered "m", the stored checksum arrived
+flush: answered
+closed
+sync: verify
+read back 149783 bytes: identical to what was sent, less the end marker the remote does not serve
+sync: restart
+reboot sent
+verified: 149783 bytes read back identical, check answered m, reboot sent
+sync: written, the remote new-configuration
+the adoption record after this run is kept in adopted/h300.json
+journal: work/learned-300/h300-learned-held.json.sync-2026-12-04T092209033Z.log

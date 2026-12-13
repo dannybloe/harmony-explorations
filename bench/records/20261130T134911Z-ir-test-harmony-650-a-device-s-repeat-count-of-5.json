@@ -1,0 +1,5708 @@
+{
+  "kind": "test",
+  "name": "Harmony 650, a device's repeat count of 5",
+  "startedAt": "2026-11-30T13:49:11.991Z",
+  "endedAt": "2026-11-30T13:49:51.035Z",
+  "current": 5,
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1154,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Devices → Plasma",
+      "expect": [],
+      "startedMs": 1154,
+      "endedMs": 6091,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Menu",
+      "expect": [],
+      "startedMs": 6091,
+      "endedMs": 11699,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-11-30T13:49:19.879Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3541
+              },
+              {
+                "mark": false,
+                "us": 1663
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 389
+              },
+              {
+                "mark": true,
+                "us": 432
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1264
+              },
+              {
+                "mark": true,
+                "us": 442
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 480
+              }
+            ],
+            "number": "400401004a4b",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 38,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 38,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 32,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 32,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "Panasonic_TV",
+                "group": 0,
+                "code": 28,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "Panasonic_TV",
+                "group": 0,
+                "code": 28,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 26,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 38,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 38,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 7888
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done",
+      "expect": [],
+      "startedMs": 11699,
+      "endedMs": 29745,
+      "presses": [
+        {
+          "frame": {
+            "seq": 6,
+            "at": "2026-11-30T13:49:26.585Z",
+            "gapUs": 6155000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3547
+              },
+              {
+                "mark": false,
+                "us": 1663
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 391
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1250
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 391
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1244
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1245
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1275
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 453
+              }
+            ],
+            "number": "400401007c7d",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 18,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 39,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 39,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 39,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 6,
+          "atMs": 14594
+        },
+        {
+          "frame": {
+            "seq": 13,
+            "at": "2026-11-30T13:49:28.048Z",
+            "gapUs": 608000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9089
+              },
+              {
+                "mark": false,
+                "us": 4429
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1600
+              },
+              {
+                "mark": true,
+                "us": 604
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 590
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 621
+              }
+            ],
+            "number": "77e1c0b9",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Kodi",
+                "group": 3,
+                "code": 51,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Kodi",
+                "group": 4,
+                "code": 50,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 59,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Kodi",
+                "group": 5,
+                "code": 35,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Kodi",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Kodi",
+                "group": 3,
+                "code": 59,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 16057
+        },
+        {
+          "frame": {
+            "seq": 15,
+            "at": "2026-11-30T13:49:28.738Z",
+            "gapUs": 633000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 309
+              },
+              {
+                "mark": false,
+                "us": 708
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1768
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 708
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 308
+              },
+              {
+                "mark": false,
+                "us": 1768
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 1769
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 281
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 286
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 734
+              },
+              {
+                "mark": true,
+                "us": 286
+              },
+              {
+                "mark": false,
+                "us": 738
+              },
+              {
+                "mark": true,
+                "us": 281
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 20,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 6,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 16747
+        },
+        {
+          "frame": {
+            "seq": 21,
+            "at": "2026-11-30T13:49:31.792Z",
+            "gapUs": 2641000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3415
+              },
+              {
+                "mark": false,
+                "us": 1611
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 464
+              },
+              {
+                "mark": false,
+                "us": 344
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1218
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1218
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1218
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1219
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 438
+              },
+              {
+                "mark": false,
+                "us": 370
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1213
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 1213
+              },
+              {
+                "mark": true,
+                "us": 436
+              },
+              {
+                "mark": false,
+                "us": 385
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 435
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1188
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1188
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1187
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 1188
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 346
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 348
+              },
+              {
+                "mark": true,
+                "us": 460
+              }
+            ],
+            "number": "2a4c0286b430",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 62,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 37,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 37,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 102,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 20,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 64,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 64,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 63,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 63,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 143,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 32,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 38,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 48,
+                "command": "InputMediaPlayer",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 19801
+        },
+        {
+          "frame": {
+            "seq": 24,
+            "at": "2026-11-30T13:49:33.271Z",
+            "gapUs": 1162000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3521
+              },
+              {
+                "mark": false,
+                "us": 1663
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1276
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              }
+            ],
+            "number": "400401208dac",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 32,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 32,
+                "command": "InputHdmi2",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 32,
+                "command": "InputHdmi2",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 32,
+                "command": "InputHdmi2",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 21280
+        },
+        {
+          "frame": {
+            "seq": 29,
+            "at": "2026-11-30T13:49:37.468Z",
+            "gapUs": 3625000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3521
+              },
+              {
+                "mark": false,
+                "us": 1663
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1250
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 458
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 1248
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 484
+              }
+            ],
+            "number": "400401207b5a",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 12,
+                "command": "Aspect",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 12,
+                "command": "Aspect",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 12,
+                "command": "Aspect",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 12,
+                "command": "Aspect",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 25477
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [],
+      "startedMs": 29745,
+      "endedMs": 39044,
+      "presses": [
+        {
+          "frame": {
+            "seq": 34,
+            "at": "2026-11-30T13:49:44.080Z",
+            "gapUs": 6037000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3522
+              },
+              {
+                "mark": false,
+                "us": 1663
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 1240
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 391
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 449
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 369
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 479
+              }
+            ],
+            "number": "400401004c4d",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 39,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 39,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 10,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 10,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "Panasonic_TV",
+                "group": 0,
+                "code": 11,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "Panasonic_TV",
+                "group": 0,
+                "code": 11,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 27,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 39,
+                "command": "Mute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 39,
+                "command": "Mute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 32089
+        },
+        {
+          "frame": {
+            "seq": 39,
+            "at": "2026-11-30T13:49:45.456Z",
+            "gapUs": 871000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 306
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 281
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 314
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 734
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 738
+              },
+              {
+                "mark": true,
+                "us": 281
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 1795
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1769
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1791
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 307
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 311
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 12,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 81,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 83,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 119,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 81,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 83,
+                "command": "PowerOff-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 33465
+        },
+        {
+          "frame": {
+            "seq": 45,
+            "at": "2026-11-30T13:49:46.459Z",
+            "gapUs": 578000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3548
+              },
+              {
+                "mark": false,
+                "us": 1636
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 417
+              },
+              {
+                "mark": true,
+                "us": 430
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 405
+              },
+              {
+                "mark": true,
+                "us": 438
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1253
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 480
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 453
+              },
+              {
+                "mark": false,
+                "us": 1249
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 479
+              },
+              {
+                "mark": false,
+                "us": 1254
+              },
+              {
+                "mark": true,
+                "us": 453
+              }
+            ],
+            "number": "40040100fcfd",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Plasma",
+                "group": 1,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Plasma",
+                "group": 1,
+                "code": 5,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Plasma",
+                "group": 1,
+                "code": 40,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 44,
+                "command": "PowerOff",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Plasma",
+                "group": 0,
+                "code": 64,
+                "command": "PowerOff",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 6,
+          "atMs": 34468
+        },
+        {
+          "frame": {
+            "seq": 52,
+            "at": "2026-11-30T13:49:47.938Z",
+            "gapUs": 604000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9058
+              },
+              {
+                "mark": false,
+                "us": 4434
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1611
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1610
+              },
+              {
+                "mark": true,
+                "us": 590
+              },
+              {
+                "mark": false,
+                "us": 1614
+              },
+              {
+                "mark": true,
+                "us": 590
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 505
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 479
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 505
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1584
+              },
+              {
+                "mark": true,
+                "us": 621
+              }
+            ],
+            "number": "77e1c0b9",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Kodi",
+                "group": 3,
+                "code": 51,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Kodi",
+                "group": 4,
+                "code": 50,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Kodi",
+                "group": 4,
+                "code": 59,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Kodi",
+                "group": 4,
+                "code": 11,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Kodi",
+                "group": 5,
+                "code": 35,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Kodi",
+                "group": 5,
+                "code": 36,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Kodi",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Kodi",
+                "group": 3,
+                "code": 59,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Plex",
+                "group": 3,
+                "code": 46,
+                "command": "PowerToggle",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 35947
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

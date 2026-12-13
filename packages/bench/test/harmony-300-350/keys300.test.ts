@@ -5,11 +5,11 @@
  *
  * **What was run.** Two bench tests on the bench Harmony 300, which is the European model, skin 79. The
  * first, `packages/bench/irtests/done/300-2-1-every-key.json`, the lab's `h300_every_key_ir`, pressed every key
- * in the television's mode on `work/300-every-key/every-key.bin`: the unit's own configuration with the twelve
+ * in the television's mode on `bench/documents/300-every-key/every-key.bin`: the unit's own configuration with the twelve
  * codes the television's map left unbound given Info's list, so every key sends something and a filled key
  * says nothing about which code it is. The second, `packages/bench/irtests/done/300-2-2-keys.json`, the lab's
  * `h300_keys_ir`, pressed every key in the television's mode and again in the KPN box's on the unit's own
- * configuration, `h300_programmed_config` (the lab's `work/300-delay/before.bin`, byte for byte). The second
+ * configuration, `h300_programmed_config` (`bench/documents/300-delay/before.bin`, byte for byte). The second
  * test was generated from the file by the lab's `work/300-every-key/k2300.ts`, each step expecting what the
  * file binds to the code the Harmony 350 raises for the key in the same place.
  *
@@ -97,7 +97,15 @@ import { fileURLToPath } from 'node:url';
 
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
 import { bytes, irBlockWords, irHeaderPointers, numberSenders, taggedList } from '@freeharmony-sdk/config/internal';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import {
+  filePath,
+  IR_ARCHIVE_SAMPLE,
+  needing,
+  require_,
+  skipUnless,
+  skipWithoutIrArchiveSample,
+  skipWithoutLab,
+} from '@freeharmony-sdk/lab';
 
 import { BENCH_CODESETS, CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type RunPress, type Verdict } from '../../src/irsession.ts';
@@ -123,7 +131,7 @@ const presses = (...keys: string[]): Action[] => keys.map((press) => ({ press })
 const RUN_21 = 'h300_every_key_ir';
 const RUN_22 = 'h300_keys_ir';
 /** The file the unit held for each run: a lab name, or a path in the lab for a working copy. */
-const FILE: Readonly<Record<string, string>> = { [RUN_21]: 'work/300-every-key/every-key.bin', [RUN_22]: 'h300_programmed_config' };
+const FILE: Readonly<Record<string, string>> = { [RUN_21]: 'bench/documents/300-every-key/every-key.bin', [RUN_22]: 'h300_programmed_config' };
 /** The name the monitor matched both runs against, `BENCH_CONFIGS`: the two files hold the same codes. */
 const NAMED_BY = 'h300_programmed_config';
 
@@ -208,9 +216,9 @@ function runFile(name: string): { readonly name: string; readonly steps: readonl
 
 function blob(file: string): Uint8Array {
   if (!file.includes('/')) return require_(file);
-  const path = join(LAB!, file);
-  // The lab is there, so a missing working copy fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${file} is in the lab`);
+  const path = filePath(file);
+  // Once the test runs, a missing working copy fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${file} is there`);
   return new Uint8Array(readFileSync(path));
 }
 
@@ -365,7 +373,7 @@ test('both runs are the bench tests as they stand, and the second\'s stored verd
 });
 
 test('the two files hold the same infrared codes, so matching both runs against the unit\'s own configuration is exact', NEEDS_RUNS, () => {
-  // `work/300-every-key/every-key.bin` is `h300_programmed_config` with key bindings added and nothing else,
+  // `bench/documents/300-every-key/every-key.bin` is `h300_programmed_config` with key bindings added and nothing else,
   // the lab's NOTE beside it; the monitor matched both runs against the latter.
   const blocks = (c: Container): string[] => irGroups(c)!.flatMap((group) => group.addresses.map((address) =>
     irHeaderPointers(c, address).map((pointer) => (pointer ? (irBlockWords(c, pointer) ?? []).join(',') : '-')).join('|')));

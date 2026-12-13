@@ -1,0 +1,3 @@
+# packages/usb/bin/write-file-config.ts --unit h300 --config ../lab/work/setups/h350-test/from-nothing-5.4.bin --backup dumps/harmony-300-programmed/harmony-300-programmed-config.bin --commit
+Harmony 300, unit record h300: writing 124170 bytes to /cfg/usercfg, checksum 0xd9e8, in 41 chunks of 2003 data packets
+FAILED: no reply to command 0x0 within 5000 ms

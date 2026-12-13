@@ -547,16 +547,31 @@ packages/testkit/               TS: what the tests of several packages share, ar
                                 which bench models and where it was shown on a unit, decision 33;
                                 it checks its own arguments and nothing else, and
                                 packages/config/bin/requirements.ts reads the calls off the sources
-packages/lab/                   TS: finds the private lab directory, mirrors tests/lab.py. Also
-                                finds the **public** infrared archive checkout, which is a
-                                separate locator on purpose: the rules about what may be copied
-                                out of each are opposite. The checkout is for scripts and for the
-                                measurements over the whole archive, `*.measure.ts` beside the
-                                tests, `make archive-measure`; **tests read the lab's sample of
-                                it**, decision 42, `IR_ARCHIVE_SAMPLE`, a fixed copy of the files
-                                they need whose list and checksums are ir-archive-sample.sha256
-                                here, taken by packages/config/bin/archive-sample.ts, `make
-                                archive-sample`. And src/cli.ts, `@freeharmony-sdk/lab/cli`, the one reader of a
+packages/lab/                   TS: finds the private lab directory, mirrors tests/lab.py. A
+                                firmware file or image archive.org holds is read from the folder
+                                FIRMWARE_PATH names, else from a cache outside the tracked tree,
+                                src/firmwarearchive.ts: `make firmware`, bin/fetch-firmware.ts,
+                                fetches the firmware files into
+                                node_modules/.cache/freeharmony-sdk/firmware (or
+                                FIRMWARE_CACHE_PATH) and cuts the images out of them; both folders
+                                are flat, `<name>.zip` and `<image>.bin` by the names
+                                firmware-archive.json here records, and every copy is refused unless
+                                its SHA-256 is the one recorded there, which tests/lab.py reads too
+                                and docs/checksums.md states. A test skips naming both ways to
+                                supply what is missing. `firmwareFilePath` and
+                                `skipUnlessFirmwareFile` do the same for the firmware files. Also
+                                finds the **public** infrared archive checkout DEVICE_CATALOG_PATH
+                                names, which is a separate locator on purpose: the rules about
+                                what may be copied out of each are opposite. The checkout is for
+                                scripts and for the measurements over the whole archive,
+                                `*.measure.ts` beside the tests, `make archive-measure`, and its
+                                `raw/` folder holds the raw capture; **tests read a sample of
+                                it**, `IR_ARCHIVE_SAMPLE`, a fixed copy of the files they need
+                                whose list and checksums are ir-archive-sample.sha256 here, kept in
+                                a cache src/devicecatalog.ts fills from GitHub, `make
+                                device-catalog`. And `BENCH`, the bench's records and documents
+                                this repository holds in bench/, which a name of the table
+                                beginning `bench/` and `filePath` read with no lab. And src/cli.ts, `@freeharmony-sdk/lab/cli`, the one reader of a
                                 script's command line, archive/todo/todo-sequence.md 7.3.7: every script under
                                 packages/<name>/bin reads its options through it, so each answers
                                 --help with its usage and exits 0 before doing anything, and an
@@ -638,13 +653,18 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 src/filelearn.ts, those of the file protocol, the Harmony 300
                                 and 350's; src/learncapture.ts says what a capture holds, its first
                                 frame, whether it is a code and whether two agree; src/learnrun.ts
-                                is a learn on a unit the library names, `LEARN_UNITS`, as an
-                                application calls it, a code from two presses that agree,
+                                is a learn on a unit the library names, `LEARN_UNITS`, or on a
+                                person's own Harmony 600, 650, 665 or 700 through its adoption
+                                record, `ADOPTED_LEARN_MODELS`, as an application calls it, a code from two presses that agree,
                                 `learnAgreedCode`, or one session alone, `learnOneCode`, with
                                 events and an outcome in the shape a sync's have and a stop. The
                                 session's requests pass the transport only after
                                 `assertLearnAllowed`, behind HARMONY_LEARN=1, decision 61. Filing a
                                 learn in the lab is the bench's, packages/bench/src/learnfile.ts.
+                                src/savedsettings.ts reads what a Harmony 600, 650, 665 or 700
+                                saved of its own settings, `readSavedSettings` on the main entry,
+                                read only, of any remote of the platform or of the unit an
+                                adoption record's identity names.
                                 `./internal` is the protocol and the transport's parts
                                 each module whole, for this repository's scripts and tests;
                                 `./touchsession` the Touch's request session, for the reason
@@ -1292,7 +1312,8 @@ showing a clean session strands nothing, the reset a hang ends in, and the parke
 three dead leads.
 
 ```
-make test          run the suite; image-backed tests need a lab directory
+make test          run the suite; image-backed tests need a lab directory, and the firmware images
+                   archive.org holds a folder named by FIRMWARE_PATH or `make firmware`
 make test-nolab    the suite against a nonexistent lab: it must skip, never assert
 make test-partial  the suite against a lab holding one sample: no test may report a pass having
                    skipped some of its own samples. The half test-nolab cannot see, since there it
@@ -1312,6 +1333,17 @@ make lab-check     what the lab register already says about a path, PATH_ARG=<la
 make lab-progress  where the lab excavation stands, per want list tag of `archive/lab-excavation.md`,
                    recomputed from the register, so that no document has to carry a count of it
 make ghidra        build or refresh the Ghidra project
+make firmware      fetch the firmware files and images archive.org holds into a cache outside the
+                   tracked tree, each checked against the SHA-256 packages/lab/firmware-archive.json
+                   records, for a run given no FIRMWARE_PATH; FIRMWARE_ARGS=--file <name> fetches one
+make device-catalog  fetch the sample of the infrared catalogue the tests read from GitHub into a cache
+                   outside the tracked tree, each file checked against the SHA-256
+                   packages/lab/ir-archive-sample.sha256 lists, for a run given no DEVICE_CATALOG_PATH
+make inputs        what all and full do before any test: use the folder FIRMWARE_PATH names and the
+                   checkout DEVICE_CATALOG_PATH names, else fetch into each cache what it lacks, else stop
+                   with an error naming the variable, so a whole run never passes by skipping;
+                   packages/lab/src/inputs.ts lists the inputs. test-nolab and test-partial skip it,
+                   since a fresh clone with nothing fetched is what they measure
 make ts            typecheck and test the TypeScript packages, the slow tier included
 make ts-test       the TypeScript tests without the slow tier, `slow()` in packages/lab, and each family's
                    per compile tests on its pair, `sampled()`: what a step runs
@@ -1363,13 +1395,13 @@ make catalogue     what Logitech's device catalogue says about the devices our o
                    which device each group is, and the command name behind every button. Needs the
                    archive checkout and the lab, no network, and deliberately not in `make all`, since
                    it is a ten second full pass over 54610 files. CATALOGUE_ARGS=--detail
-make catalogue-raw pull the archive checkout, fetch its newest raw release when the lab's SHA256SUMS
-                   differ, and derive from the 5.5 GB capture a seekable copy, an index and a side file
-                   of the fields the archive drops, into the lab. About four minutes when it derives.
+make catalogue-raw pull the archive checkout DEVICE_CATALOG_PATH names, fetch its newest raw release when
+                   the SHA256SUMS in its raw/ folder differ, and derive from the 5.5 GB capture a seekable
+                   copy, an index and a side file of the fields the archive drops, into raw/derived/. About four minutes when it derives.
                    **Never print a raw line or a whole device**: one line is up to 35000 tokens.
                    Not in `make all`. CATALOGUE_RAW_ARGS=--force, --no-pull, --offline
-make archive-sample  check the lab's sample of the infrared archive, the files the tests read in place
-                   of the checkout, against its list of paths and checksums, decision 42.
+make archive-sample  check the cached sample of the infrared archive, the files the tests read in place
+                   of the checkout, against its list of paths and checksums.
                    ARCHIVE_SAMPLE_ARGS=--take copies what the list names out of the checkout and refuses
                    a checkout at another release; --take --repin moves the sample to that release.
                    Needs the lab, and the checkout only to take
@@ -1489,12 +1521,12 @@ make site          build the reference website into site/, strict: any broken li
                    environment is made once under ~/.cache, never inside the checkout
 make site-offline  the same site with every link an explicit .html file and the search index inlined,
                    so site/index.html opens in a browser straight from disk with no server
-make all           the everyday run: the checks, the repository's rules (tests/project), test-rails and the
-                   TypeScript tests
+make all           the everyday run: inputs first, then the checks, the repository's rules (tests/project),
+                   test-rails and the TypeScript tests
 make test-rails    the nine Python files that read a source of packages/usb and hold a number in it to the
                    firmware or to Logitech's client: the write rails, the protocol, the write commands, the
                    paths never opened
-make full          all, and the whole Python suite with test-nolab and test-partial: after a change to the
+make full          inputs, all, and the whole Python suite with test-nolab and test-partial: after a change to the
                    research tooling or the lab, and before a release
 ```
 
@@ -1937,16 +1969,21 @@ node packages/usb/bin/read-file.ts --file <path> [--product 0xc12b] [--device <p
                        other. A path off that list needs `HARMONY_FILE_PATH_EXPERIMENT=1`, because on
                        this protocol a path can be an action. **What it prints may identify a unit**,
                        so the output stays on a terminal. Opens the device.
-node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page ff dump>]
-                       read the saved delays out of a Harmony 600, 650, 665 or 700's settings
-                       store, one `0x13 0xB2` read per setting of the two tables in the shape of
-                       the build the remote runs, 49 on 0.2 and 65 on 0.4, 0.5 and 2.8, a build
-                       whose tables are not read refused, and compare them with a lab dump of the same
-                       unit's internal page `0xFF`. Section 304. All reads; a reply in any shape but
-                       the one the firmware states stops the run with its bytes. Opens the device.
-node packages/remote/bin/clear-saved-delays.ts --unit <label> [--commit]
-                       empties every delay a bench Harmony 600, 650, 665 or 700 saved for itself,
-                       the reset's last step, through `clearSavedDelays`; a dry run without
+node packages/usb/bin/read-settings.ts [--product 0xc122] [--unit <label>] [--compare <lab page ff dump>]
+                       reads what a Harmony 600, 650, 665 or 700 saved of its own settings through
+                       `readSavedSettings`, the function an application calls: every saved delay
+                       per device key in the tables of the build the remote runs, whether it checks
+                       its configuration's checksum at start, every other setting the store holds and
+                       how full it is. The store is read whole in one read of internal memory; a
+                       build whose tables are not read and a remote in safe mode are refused first.
+                       --unit holds the read to the unit's identity in the lab's units/, as an
+                       adoption record's identity holds an application's; --compare compares every
+                       setting with a lab dump of the same unit's internal page `0xFF`. All reads;
+                       opens the device.
+node packages/remote/bin/clear-saved-delays.ts --unit <label> | --adopted <label> [--commit]
+                       empties every delay a Harmony 600, 650, 665 or 700 saved for itself, the
+                       reset's last step, through `clearSavedDelays`: a bench unit by its label, or a
+                       unit through its adoption record as a person's own remote; a dry run without
                        --commit lists them. Each run gets a folder in the lab's reads/ with its
                        journal and, before the first write, the store as found. A write path behind
                        HARMONY_ENABLE_WRITES=1 and HARMONY_SETTINGS_WRITE=1; opens the device.
@@ -1958,21 +1995,23 @@ node packages/remote/bin/set-clock.ts --unit <label> | --adopted <label> [--at <
                        in the lab's reads/ with its journal. A write path behind
                        HARMONY_ENABLE_WRITES=1, and behind the rail's list of architectures a data memory
                        write may reach; opens the device.
-node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] [--commit]
-                       installs a firmware file on the bench's Harmony 600, 650, 665 or 700 through
-                       `installFirmware`, only the firmware the libraries support on the remote's
+node packages/remote/bin/install-firmware.ts --unit <label> | --adopted <label> [--file <firmware.zip>] [--commit]
+                       installs a firmware file on a Harmony One, 600, 650, 665 or 700 through
+                       `installFirmware`, a bench unit by its label or a unit through its adoption
+                       record as a person's own remote, of a model and build
+                       `ADOPTED_FIRMWARE_MODELS` names; only the firmware the libraries support on the remote's
                        model, or without --file brings one in safe mode back
                        from the image it holds staged; a dry run without --commit. Each run gets a
                        folder in the lab's reads/ with its journal and, before any erase, the staging
                        region as found. A write path behind HARMONY_ENABLE_WRITES=1,
-                       HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1; opens the device.
+                       FIRMWARE_PATH_STAGE=1 and FIRMWARE_PATH_REINSTALL=1; opens the device.
                        Ctrl-C asks the install to stop, honoured before anything changes the remote.
 node packages/remote/bin/pack-lab-firmware.ts [--write]
                        fills the lab's firmware/files/ with every distinct firmware the lab holds for
                        the models the FHSDK supports, each the firmware file `packFirmware` writes:
                        one ZIP of the image and its description, named by its fingerprint. Says what
                        it would write without --write, never writes a file twice. Opens no remote.
-node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] [--commit]
+node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] [--repair] [--by-record] [--commit]
                        resets a bench Harmony 600, 650, 665 or 700 through `resetRemote`: the
                        firmware file installed where one is given, the model's empty document or the
                        one given written through the unit's adoption record on the fast route, and
@@ -1980,11 +2019,13 @@ node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zi
                        gets a folder in the lab's reads/ with its journal, the configuration built and
                        the staging region and settings store as found. A write path behind
                        HARMONY_ENABLE_WRITES=1, HARMONY_FIRST_WRITE=1 and HARMONY_SETTINGS_WRITE=1,
-                       and with --firmware HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1;
+                       and with --firmware FIRMWARE_PATH_STAGE=1 and FIRMWARE_PATH_REINSTALL=1;
                        opens the device. A bench Harmony 300 or 350, --unit h300 or h350, is reset by
                        the configuration step alone, through the file write behind
                        HARMONY_ENABLE_WRITES=1 and HARMONY_FILE_WRITE=1, and refuses --firmware and
-                       --repair. Ctrl-C asks the run to stop where the library honours a stop.
+                       --repair. Ctrl-C asks the run to stop where the library honours a stop. With
+                       --by-record the firmware and saved delays steps go through the unit's adoption
+                       record too, as a person's own remote's reset or repair does.
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.
@@ -2106,13 +2147,13 @@ node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        and 650, where the routine is only partly read. Without
                        `--commit` it reads only: the unit against the lab record, the software type,
                        the staged image's checksum and which pages of the installed one differ.
-                       `--commit` needs HARMONY_ENABLE_WRITES=1 **and** HARMONY_FIRMWARE_REINSTALL=1,
+                       `--commit` needs HARMONY_ENABLE_WRITES=1 **and** FIRMWARE_PATH_REINSTALL=1,
                        sets the update status byte to 2 and restarts, and the remote does the copy.
                        Without `--image` it sends no firmware and writes no flash from the host, and it
                        was run so once, on the Harmony 700 that arrived in safe mode, which came back
                        running its application.
                        With `--image <file> --backup <lab region read>` it first **stages** that image,
-                       decision 18 and section 297, needing HARMONY_FIRMWARE_STAGE=1 as well: the backup
+                       decision 18 and section 297, needing FIRMWARE_PATH_STAGE=1 as well: the backup
                        must equal the remote's staging region, or the region be erased and the backup
                        hold a verifying image, before anything is erased. Run twice so: the first stopped
                        past its erase and installed nothing, the second took the bench 700 to 2.8.

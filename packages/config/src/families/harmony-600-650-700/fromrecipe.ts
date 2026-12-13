@@ -36,6 +36,7 @@ import { fourSlotTemplate } from './menus.ts';
 import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
 import { ourStateColours, subscreenColourRefusal, withStateLook } from './statelook.ts';
 import { FOUR_SLOT_LANGUAGES } from './words.ts';
+import { variableCountRefusals } from './variablecount.ts';
 
 /**
  * The configuration `recipe` describes, stating `skin`. A printing the family's builders do not lay out themselves is
@@ -133,6 +134,28 @@ export function subscreenColourRefusals(recipe: Recipe): BuildRefusal[] {
 
 }
 
+/**
+ * **An activity opening on another screen than its commands with the Remote Assistant on**, which the family does not
+ * build: the Assistant's chain enters the activity's working screen where the start would, and goes on to it from its
+ * screen, `assistant.ts`, and no build of the two together has been worked out. One refusal per activity stating a screen
+ * other than the working screen, "Commands", while the document's settings switch the Assistant on. Part of
+ * `Family.buildRefusals`, and asked by `fourSlotFromRecipe` before anything is assembled.
+ */
+export function openingScreenRefusals(recipe: Recipe): BuildRefusal[] {
+
+  if (recipe.settings?.['RemoteAssistant'] !== true) return [];
+
+  return recipe.activities.flatMap((activity): BuildRefusal[] => (
+    activity.opensOn === undefined || activity.opensOn === 'Commands' ? [] : [{
+      owner: { activity: activity.name },
+      code: 'not-built',
+      message: `activity ${activity.name} opens on ${activity.opensOn} with the Remote Assistant on, which the `
+        + `${recipe.model.name}'s build does not build yet`,
+    }]
+  ));
+
+}
+
 /** The configuration a document's names and labels are judged on, as each of the family's builders sees it. */
 interface JudgedOn {
   /** In the device state's look, as the device screen's and the activity screen's builders draw on it. */
@@ -219,7 +242,8 @@ export const fourSlotNameRefusal = FOUR_SLOT_JUDGE.nameRefusal;
 /**
  * **What the Harmony 600, 650, 665 and 700's build refuses before composing, in order**, `screenRefusalSteps`: the
  * shared steps over the family's judge, sends, start, sending and timing, and last its own, an activity key past its
- * three, and a subscreen's own colour white text does not read on. The one list `fourSlotFromRecipe` stops at
+ * three, a subscreen's own colour white text does not read on, an activity opening elsewhere with the Remote
+ * Assistant on, and a setup needing more state variables than the remote names. The one list `fourSlotFromRecipe` stops at
  * the first of and the family's `Family.buildRefusals` lists whole for the check, so the two cannot take the steps in
  * different orders.
  */
@@ -232,6 +256,9 @@ export const FOUR_SLOT_REFUSAL_STEPS = screenRefusalSteps({
   ownRefusals: [
     (document) => activityKeyRefusals(document, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
     subscreenColourRefusals,
+    openingScreenRefusals,
+    // Last, since it builds: a setup needing more state variables than a write can name, `variablecount.ts`.
+    variableCountRefusals,
   ],
 });
 

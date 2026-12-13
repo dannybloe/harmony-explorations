@@ -378,25 +378,15 @@ test('the Touch\'s setup into an empty 350 asks for four activities fewer, and w
 
 });
 
-test('the 650\'s setup into an empty 600 asks for two devices fewer, and without the two activities using them fits', () => {
+test('the 650\'s setup goes into an empty 600 whole: the 600 tells sixteen devices apart, where Logitech\'s software stopped at five', () => {
 
   const h650 = reference('h650-test');
-  const asked = importAll(h650, H600);
+  const whole = importAll(h650, H600);
 
-  assert.deepEqual(asked.questions, [{
-    ask: 'fewer-devices',
-    over: 2,
-    message: 'a Harmony 600 EMEA holds 5 devices, and the document holds 0',
-  }]);
-  assert.deepEqual(asked.left, []);
-  assert.deepEqual(carried(asked.document), carried(recipe.create(H600)));
-
-  // Muziek uses Sony HT and Kodi kijken Switch, the two past the five: chosen without them, everything fits.
-  const chosen = copyIntoDocument(h650, recipe.create(H600), { activities: ['a1', 'a2', 'a5'] });
-  assert.deepEqual(chosen.questions, []);
-  assert.deepEqual(chosen.left, []);
-  assert.deepEqual(chosen.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi']);
-  assert.deepEqual(errors(chosen.document), []);
+  assert.deepEqual(whole.questions, []);
+  assert.deepEqual(whole.left, []);
+  assert.deepEqual(whole.document.devices.map((one) => one.name), h650.devices.map((one) => one.name));
+  assert.deepEqual(errors(whole.document), []);
 
 });
 
@@ -623,7 +613,7 @@ test('a device is copied whole, its own learned command and the library entry it
 
 });
 
-test('a copy leaves a key sending a device not copied and a second mark on the favourites, and asks of a device past the count', () => {
+test('a copy leaves a key sending a device not copied and a second mark on the favourites, and brings a sixth device into a Harmony 600', () => {
 
   // A key of TV kijken sending Kodi's Info, a device the activity does not use: left as unknown, and carried with
   // Kodi chosen.
@@ -664,18 +654,14 @@ test('a copy leaves a key sending a device not copied and a second mark on the f
   assert.deepEqual(intoEmpty.left, []);
   assert.equal(intoEmpty.document.activities[0]!.favourites, true);
 
-  // Muziek of the 650's setup into the 600's five: Kodi is held, and with it used Sony HT is one past the count, which
-  // the import asks about rather than leaving it out.
+  // Muziek of the 650's setup into the 600's five: Kodi is held, and with it used Sony HT comes as a sixth device, which
+  // the 600 takes, telling sixteen apart.
   const five = reference('h600-five');
   const intoFive = copyIntoDocument(reference('h650-test'), five, { activities: ['a3'] });
   assert.deepEqual(intoFive.questions, [{ ask: 'same-device', device: 'd5', held: ['d5'] }]);
-  const pastFive = copyIntoDocument(reference('h650-test'), five, { activities: ['a3'], sameDevices: { d5: 'd5' } });
-  assert.deepEqual(pastFive.questions, [{
-    ask: 'fewer-devices',
-    over: 1,
-    message: 'a Harmony 600 EMEA holds 5 devices, and the document holds 5',
-  }]);
-  assert.equal(pastFive.document, five);
+  const sixth = copyIntoDocument(reference('h650-test'), five, { activities: ['a3'], sameDevices: { d5: 'd5' } });
+  assert.deepEqual(sixth.questions, []);
+  assert.equal(sixth.document.devices.length, 6);
 
   // The 350's TV kijken brings KPN and its favourite channels into an empty 350 document; into a One's they are left,
   // with the three device keys, which a One has none of.

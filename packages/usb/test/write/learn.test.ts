@@ -190,7 +190,7 @@ import {
   runLearnSession,
 } from '../../src/learn.ts';
 import type { LearnReport } from '../../src/learn.ts';
-import { LEARN_UNITS, LearnRunRefused, learnOneCode } from '../../src/learnrun.ts';
+import { ADOPTED_LEARN_MODELS, LEARN_UNITS, LearnRunRefused, learnOneCode } from '../../src/learnrun.ts';
 import { guardMutations, payloadLengthForNibble } from '../../src/internal.ts';
 import { readVersion } from '../../src/protocol.ts';
 import {
@@ -1078,5 +1078,102 @@ test('every end of a learn is an outcome told to the caller: a label refused, a 
   assert.deepEqual(await outcomes({ ...base, open: async () => learner().transport, commit: false }), ['dry-run']);
   // In the shipped state the rail refuses the start, and that is the run's outcome too.
   assert.deepEqual(await outcomes({ ...base, open: async () => learner().transport, commit: true }), ['refused']);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A person's own remote, through its adoption record
+// ---------------------------------------------------------------------------------------------------
+
+test('a person\'s own Harmony 650 is judged through its adoption record as a unit of the list is, either printing', async () => {
+
+  for (const skin of [72, 74]) {
+
+    const { transport, log } = learner({ skin });
+    const lines: string[] = [];
+    const result = await learnOneCode({
+      adopted: { model: 'Harmony 650', firmware: '0.2' },
+      permittedUnit: UNIT,
+      open: async () => transport,
+      commit: false,
+      line: (text) => lines.push(text),
+    });
+
+    assert.equal(result.skin, skin);
+    assert.ok(lines.includes('the unit on the cable is the adopted Harmony 650, by its identity block'), String(skin));
+    assert.deepEqual(log.filter((line) => line !== 'read'), ['version']);
+
+  }
+
+});
+
+test('an adoption record names the Harmony 600, 650, 665 and 700, each opened over the command protocol', () => {
+
+  const models = Object.entries(ADOPTED_LEARN_MODELS).map(([model, facts]) => `${model} ${facts.architecture} ${facts.protocol}`);
+
+  assert.deepEqual(models, [
+    'Harmony 600 14 command',
+    'Harmony 650 14 command',
+    'Harmony 665 14 command',
+    'Harmony 700 14 command',
+  ]);
+
+});
+
+test('an adoption record is refused before anything opens: another model, a build nobody read, filler, both doors and none', async () => {
+
+  const filler = new Uint8Array(UNIT.length).fill(0xee);
+  let opened = 0;
+
+  const refusal = async (door: Partial<Parameters<typeof learnOneCode>[0]>): Promise<string> => {
+
+    try {
+      await learnOneCode({
+        permittedUnit: UNIT,
+        ...door,
+        open: async () => {
+          opened += 1;
+          return learner().transport;
+        },
+        commit: false,
+        line: () => {},
+      });
+    } catch (error: unknown) {
+      assert.ok(error instanceof LearnRunRefused, String(error));
+      return error.message;
+    }
+
+    return 'not refused';
+
+  };
+
+  assert.match(await refusal({ adopted: { model: 'Harmony One', firmware: '3.4' } }), /^a Harmony One is not a model a person's own remote learns on/);
+  // The Harmony 600's 0.3, newer than any build read.
+  assert.match(await refusal({ adopted: { model: 'Harmony 600', firmware: '0.3' } }), /^the record says the Harmony 600 runs firmware 0\.3, and the learn session is read on/);
+  assert.match(await refusal({ adopted: { model: 'Harmony 650', firmware: '0.2' }, permittedUnit: filler }), /^the record's unit identity carries no per unit value/);
+  assert.match(await refusal({ unit: 'h650', adopted: { model: 'Harmony 650', firmware: '0.2' } }), /^a learn names one remote/);
+  assert.match(await refusal({}), /^a learn names one remote/);
+  assert.equal(opened, 0);
+
+});
+
+test('a remote on the cable that is not the record\'s model or unit is refused before the session', async () => {
+
+  const run = (fake: ReturnType<typeof learner>) => learnOneCode({
+    adopted: { model: 'Harmony 700', firmware: '2.8' },
+    permittedUnit: UNIT,
+    open: async () => fake.transport,
+    commit: true,
+    line: () => {},
+  });
+
+  // The fake states the Harmony 650's skin, 72, where a 700 states 66 or 69.
+  const model = learner();
+  await assert.rejects(() => run(model), /skin 72, and the adopted Harmony 700 is a Harmony 700, skin 66 or 69/);
+  assert.ok(!model.log.includes('start'));
+
+  const other = learner({ skin: 66, unit: OTHER_UNIT });
+  await assert.rejects(() => run(other), LearnRunRefused);
+  assert.ok(!other.log.includes('start'));
 
 });

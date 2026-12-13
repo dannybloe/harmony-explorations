@@ -1,0 +1,1832 @@
+{
+  "kind": "test",
+  "name": "Harmony 650, the KPN's Channel Up learned off its own remote",
+  "startedAt": "2026-12-01T12:38:41.143Z",
+  "endedAt": "2026-12-01T12:38:57.809Z",
+  "current": 3,
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the KPN box",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1771,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Devices → KPN → Channel Up → Channel Up → Channel Up",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 14,
+          "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+          "times": 3
+        }
+      ],
+      "startedMs": 1771,
+      "endedMs": 13243,
+      "presses": [
+        {
+          "frame": {
+            "seq": 2,
+            "at": "2026-12-01T12:38:49.994Z",
+            "gapUs": 16008000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 401
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 744
+              },
+              {
+                "mark": false,
+                "us": 502
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 413
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 416
+              },
+              {
+                "mark": false,
+                "us": 188
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 408
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 8851
+        },
+        {
+          "frame": {
+            "seq": 6,
+            "at": "2026-12-01T12:38:50.631Z",
+            "gapUs": 344000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 578
+              },
+              {
+                "mark": false,
+                "us": 319
+              },
+              {
+                "mark": true,
+                "us": 838
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1546
+              },
+              {
+                "mark": false,
+                "us": 402
+              },
+              {
+                "mark": true,
+                "us": 980
+              },
+              {
+                "mark": false,
+                "us": 266
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 403
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 9488
+        },
+        {
+          "frame": {
+            "seq": 7,
+            "at": "2026-12-01T12:38:50.735Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 402
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 737
+              },
+              {
+                "mark": false,
+                "us": 509
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 198
+              },
+              {
+                "mark": true,
+                "us": 406
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": true,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 9592
+        },
+        {
+          "frame": {
+            "seq": 10,
+            "at": "2026-12-01T12:38:51.239Z",
+            "gapUs": 293000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 775
+              },
+              {
+                "mark": false,
+                "us": 165
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 221
+              },
+              {
+                "mark": true,
+                "us": 383
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 403
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 10096
+        },
+        {
+          "frame": {
+            "seq": 11,
+            "at": "2026-12-01T12:38:51.343Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 401
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 407
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 729
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 201
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 725
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 408
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 14,
+                "repeat": false,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": true,
+            "unreadable": false
+          },
+          "repeats": 0,
+          "atMs": 10200
+        },
+        {
+          "frame": {
+            "seq": 12,
+            "at": "2026-12-01T12:38:51.439Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 788
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 707
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 521
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 404
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 503
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 403
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 10296
+        },
+        {
+          "frame": {
+            "seq": 13,
+            "at": "2026-12-01T12:38:51.527Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 621
+              },
+              {
+                "mark": false,
+                "us": 302
+              },
+              {
+                "mark": true,
+                "us": 2918
+              },
+              {
+                "mark": false,
+                "us": 249
+              },
+              {
+                "mark": true,
+                "us": 724
+              },
+              {
+                "mark": false,
+                "us": 522
+              },
+              {
+                "mark": true,
+                "us": 403
+              },
+              {
+                "mark": false,
+                "us": 200
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 182
+              },
+              {
+                "mark": true,
+                "us": 422
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 179
+              },
+              {
+                "mark": true,
+                "us": 746
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 742
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 426
+              },
+              {
+                "mark": false,
+                "us": 178
+              },
+              {
+                "mark": true,
+                "us": 747
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 403
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 10384
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "kpn · code 14 of bench/documents/learned-650/h650-learned-channel-up.preview.bin ×3",
+          "ok": false,
+          "detail": "heard 1 of 3, only a trailing frame at 9.59 s"
+        }
+      ],
+      "reached": true
+    },
+    {
+      "instruction": "Channel Down",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "ChannelDown"
+        }
+      ],
+      "startedMs": 13243,
+      "endedMs": 16666,
+      "presses": [
+        {
+          "frame": {
+            "seq": 14,
+            "at": "2026-12-01T12:38:55.960Z",
+            "gapUs": 4344000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9024
+              },
+              {
+                "mark": false,
+                "us": 4453
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 570
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 566
+              },
+              {
+                "mark": false,
+                "us": 1634
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 500
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 499
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1603
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1603
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1576
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1580
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1581
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 623
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1607
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1603
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1608
+              },
+              {
+                "mark": true,
+                "us": 592
+              },
+              {
+                "mark": false,
+                "us": 1608
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1603
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1607
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 1603
+              },
+              {
+                "mark": true,
+                "us": 597
+              }
+            ],
+            "number": "20ff807f",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "h600_setup6_on",
+                "device": "KPN",
+                "group": 3,
+                "code": 12,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "KPN",
+                "group": 3,
+                "code": 16,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 15,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 15,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 15,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "KPN",
+                "group": 1,
+                "code": 12,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "KPN",
+                "group": 1,
+                "code": 16,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 12,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 16,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 12,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
+                "device": "KPN",
+                "group": 3,
+                "code": 16,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 14,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 14,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 11,
+                "command": "ChannelDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "KPN",
+                "group": 4,
+                "code": 14,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 14817
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "kpn · ChannelDown",
+          "ok": true,
+          "detail": "heard at 14.82 s"
+        }
+      ],
+      "reached": true
+    }
+  ]
+}

@@ -1,14 +1,13 @@
 /**
  * **The Harmony One's own settings as a document states them**, `FamilySettings` in `families/settings.ts`: how long
  * the screen stays lit, whether the Remote Assistant greets the remote at start, whether it asks after each activity
- * starts, whether the configuration keeps the welcome tour, whether the remote starts with its screen's sounds on, and
- * the colour behind
+ * starts, whether the remote starts with its screen's sounds on, and the colour behind
  * everything the screens draw, `BackgroundColour`, the one taking a colour, `FamilySettings.colours`. A document states
  * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
  * every model alike; `choices` keeps the family's other choices, the look among them.
  *
  * **What the build does with them.** The family's builders compose with one object of choices, `OneChoices`, which
- * holds them as `screenLightSeconds`, `startupAssistant`, `activityAssistant`, `welcomeTour` and `screenSounds`, because
+ * holds them as `screenLightSeconds`, `startupAssistant`, `activityAssistant` and `screenSounds`, because
  * every builder from
  * the empty configuration to the composed look reads them there. So a build reads the document's choices,
  * `oneDocumentChoices`, and sets them from its settings, `oneSettingChoices`, both in `oneRecipeChoices`. A document never states them
@@ -22,16 +21,15 @@
  * Logitech's service offers the One no setting at all, `reference/remotes/harmony-one/features.md`, so the others
  * have no name of Logitech's and keep the family's own: the Assistant at start here is a step of the configuration's
  * start, the Assistant after an activity starts a step of each activity's start, `activityAssistant`, which Logitech's
- * compiles switch with the one at start on one variable and ours switch each on its own, and the tour a set of screens
- * kept or left out, none of which is the 600 family's `RemoteAssistant`, whose off leaves the Assistant out of every
- * place it is reached from. A Harmony Touch's `ScreenTimeout` is not the screen
+ * compiles switch with the one at start on one variable and ours switch each on its own, neither of which is the 600
+ * family's `RemoteAssistant`, whose off leaves the Assistant out of every place it is reached from. A Harmony Touch's `ScreenTimeout` is not the screen
  * light: it puts the whole remote to sleep, off USB power alone, and its lock screen takes half of it.
  *
- * **What is not built.** A build from a document starts from the empty configuration of ours, which holds no welcome
- * tour, so the tour switched on is not built: its eleven screens draw pictures of Logitech's that ours has no drawing
- * of. The Remote Assistant is built either way, at start, `emptynumbering.ts`, and after each activity starts,
- * `activityassistant.ts`. A setup composed onto one of Logitech's compiles keeps theirs where the setting says so,
- * which is why `everyValue` lets that route take both.
+ * **The welcome tour is no setting.** The SDK offers the tour on no remote, so every build leaves it off: a build from
+ * a document starts from the empty configuration of ours, which holds no tour, and a setup composed onto one of
+ * Logitech's compiles has its tour taken out, `withoutTourAndAssistant`. A takeover of a compile that holds the tour
+ * states nothing about it. The Remote Assistant is built either way, at start, `emptynumbering.ts`, and after each
+ * activity starts, `activityassistant.ts`.
  *
  * **Which architectures**: arch 12, the Harmony One alone.
  */
@@ -48,12 +46,10 @@ import {
   statedSettings,
   yesOrNoRefusal,
   type FamilySettings,
-  type StatedSettingsOptions,
 } from '../settings.ts';
 import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
 import { oneScreenLightTimer, screenLightRefusal } from './screenlight.ts';
 import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
-import { oneTourScreenModes } from './tourscreens.ts';
 import { ONE_SENSITIVITY_LEVELS, oneFixedClockHours } from './fixedscreens.ts';
 import { describeOneWiring } from './wiring.ts';
 import { oneActivitiesAsk } from './activityassistant.ts';
@@ -69,7 +65,6 @@ const ONE_SETTING_CHOICES = {
   GlowTime: 'screenLightSeconds',
   startupAssistant: 'startupAssistant',
   activityAssistant: 'activityAssistant',
-  welcomeTour: 'welcomeTour',
   screenSounds: 'screenSounds',
   screenSensitivity: 'screenSensitivity',
   TwelveHourClock: 'twelveHourClock',
@@ -142,21 +137,17 @@ function backgroundRefusal(value: unknown): string | undefined {
 
 }
 
-/** The yes or no settings whose value on the build does not write yet, the module header: the tour. */
-const ON_WAITS: readonly string[] = ['welcomeTour'];
-
 /**
- * **The Harmony One's settings as its family states them**: the seven rows, each with the default the family's builders
+ * **The Harmony One's settings as its family states them**: the six rows, each with the default the family's builders
  * use, `ONE_CHOICES`, so a document stating none builds as it did; the build's own judgement of a value,
- * `screenLightRefusal` for the light, `sensitivityRefusal` for the level and true or false for the five switches; the
- * value not built yet, the tour switched on; and the members of `OneChoices` they set, which a document never states
- * among its choices.
+ * `screenLightRefusal` for the light, `sensitivityRefusal` for the level and true or false for the four switches; and
+ * the members of `OneChoices` they set, which a document never states among its choices.
  *
  * **How each is shown**, `SettingShown`, every label and unit as `reference/remotes/harmony-one/features.md`,
  * "Settings, and where each lives", states the setting: the screen light in seconds, a light raised to 60 having stayed
- * lit about 60 seconds, `hardware.md`; the Assistant at start and after an activity starts, the tour, which Options
- * calls the Tutorial, and the screen sounds on or off; the sensitivity by the names of Options' five levels; and the clock as 12 or 24 hours.
- * Nothing of the seven is left unknown by the reference, so none says `notKnown`. **The screen's sounds**,
+ * lit about 60 seconds, `hardware.md`; the Assistant at start and after an activity starts and the screen sounds on or
+ * off; the sensitivity by the names of Options' five levels; and the clock as 12 or 24 hours.
+ * Nothing of the six is left unknown by the reference, so none says `notKnown`. **The screen's sounds**,
  * `screenSounds`, are set at every start, since the firmware keeps them in its data memory and nothing of them in flash,
  * `reference/remotes/harmony-one/features.md`: on, as Logitech's start list sets them, or off, a start as silent as
  * Options' row leaves the remote, `OneWiringSettings.screenSounds`. The name is the family's own, Logitech's service
@@ -199,16 +190,6 @@ export const ONE_SETTINGS: FamilySettings = {
       },
       default: ONE_CHOICES.activityAssistant,
       label: 'Remote Assistant after an activity starts',
-      unit: { kind: 'on or off' },
-    },
-    {
-      name: 'welcomeTour',
-      takes: {
-        kind: 'yes or no',
-        choices: [true, false],
-      },
-      default: ONE_CHOICES.welcomeTour,
-      label: 'Welcome tour',
       unit: { kind: 'on or off' },
     },
     {
@@ -257,7 +238,6 @@ export const ONE_SETTINGS: FamilySettings = {
     if (name === 'screenSensitivity') return sensitivityRefusal(value);
     return yesOrNoRefusal(name, value);
   },
-  unbuiltValue: (name, value) => value === true && ON_WAITS.includes(name),
   settingChoices: [...Object.values(ONE_SETTING_CHOICES), 'background'],
 };
 
@@ -266,18 +246,13 @@ export const ONE_SETTINGS: FamilySettings = {
  * refusing what the toolkit's check lists: the setting's value where the document states one and the family's default
  * where it does not.
  */
-export function oneSettingChoices(
-  recipe: Recipe,
-  route: string,
-  options: StatedSettingsOptions = {},
-): Pick<OneChoices, OneSettingMember | 'background'> {
+export function oneSettingChoices(recipe: Recipe, route: string): Pick<OneChoices, OneSettingMember | 'background'> {
 
   const values = statedSettings(
     ONE_SETTINGS,
     recipe.model.name,
     recipe.settings,
     route,
-    options,
   );
 
   const members = Object
@@ -310,8 +285,6 @@ export function oneSettingChoices(
  * * `activityAssistant`, true where an activity's start reaches a ladder on the same variable, the one Options' row
  *   writes where no start ladder tests it, and the variable starts below the value hiding it, `oneActivitiesAsk`; left
  *   out where the configuration holds no activity, as four of the nineteen hold none;
- * * `welcomeTour`, whether the configuration keeps the tour's screens, `oneTourScreenModes`, left out where those
- *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds;
  * * `screenSounds`, whether the start opens the sound gate, and `screenSensitivity`, the level the start sends the touch
  *   panel, 0 where it sends none, both the wiring's reading, `describeOneWiring`, left out where the wiring does not
  *   read, and the level where the start sends a value no level of the picker sends.
@@ -337,13 +310,6 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
   const asks = variable !== undefined && oneActivitiesAsk(c, variable) === true;
   const shown = variable === undefined ? undefined : stateRecords(c)?.[variable]?.first;
   if (holdsActivity) out['activityAssistant'] = asks && shown !== undefined && shown < ASSISTANT_HIDDEN;
-
-  // The tour's screens are found by their look and words; a configuration whose screens do not read is not judged.
-  try {
-    out['welcomeTour'] = oneTourScreenModes(c).tour;
-  } catch (error) {
-    if (!(error instanceof ComposeError) && !(error instanceof WiringError)) throw error;
-  }
 
   // The start's sounds and the level it sends are the wiring's, read with the rest of it; a level no picker sends is
   // not read as one.
@@ -412,17 +378,13 @@ export function oneChoicesRefusal(recipe: Recipe): string | undefined {
 /**
  * **What a One's builders compose a document with**: its own choices, `oneDocumentChoices`, with the three its settings
  * set, `oneSettingChoices`. What the build from a document starts from, and what `Family.readChoices` answers for
- * `composeSetup`, which composes onto a configuration of ours or one of Logitech's and so builds every value.
+ * `composeSetup`, which composes onto a configuration of ours or one of Logitech's.
  */
-export function oneRecipeChoices(
-  recipe: Recipe,
-  route: string,
-  options: StatedSettingsOptions = {},
-): OneChoices {
+export function oneRecipeChoices(recipe: Recipe, route: string): OneChoices {
 
   return {
     ...oneDocumentChoices(recipe),
-    ...oneSettingChoices(recipe, route, options),
+    ...oneSettingChoices(recipe, route),
   };
 
 }

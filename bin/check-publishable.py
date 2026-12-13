@@ -74,6 +74,21 @@ BINARY_ALLOWED = (
      'it in OFL.txt; decision 19'),
 )
 
+# The bench's own material the tests read: configurations this code built from the bench documents,
+# settings stores and configurations read off a bench remote, and photos of a remote's screen, each
+# checked for serials and account details before it came in. Allowed past the name and NUL checks, but
+# still searched for a session cookie, a UserId and a home path, unlike BINARY_ALLOWED. A whole remote
+# dump is not bench material and stays refused.
+BENCH_FOLDER = 'bench/'
+BENCH_SUFFIXES = ('.bin', '.png')
+BENCH_REFUSED = ('-safe.bin',)
+
+
+def is_bench_material(path: str) -> bool:
+    lower = path.lower()
+    return (path.startswith(BENCH_FOLDER) and lower.endswith(BENCH_SUFFIXES)
+            and not lower.endswith(BENCH_REFUSED))
+
 # Files allowed to contain what the rules above forbid, with the reason each is exempt.
 EXEMPT = {
     'tests/config_format/test_ezfile.py': 'holds fabricated account fields in the real fields shape',
@@ -90,7 +105,7 @@ def staged_paths() -> list[str]:
 
 def check_name(path: str) -> list[str]:
     lower = path.lower()
-    if lower.endswith(BINARY_SUFFIXES):
+    if lower.endswith(BINARY_SUFFIXES) and not is_bench_material(path):
         return ['is a firmware or config binary; publish its checksum in '
                 'docs/checksums.md instead']
     if lower.endswith('-info.txt'):
@@ -110,7 +125,7 @@ def check_content(path: str) -> list[str]:
         head = fh.read(SNIFF_BYTES)
     if any(path.startswith(folder) and path.endswith(suffix) for folder, suffix, _ in BINARY_ALLOWED):
         return []
-    if b'\0' in head:
+    if b'\0' in head and not is_bench_material(path):
         # Caught here rather than by name, which is the point: this is what a dump renamed
         # to notes.txt looks like.
         return ['contains NUL bytes, so it is binary whatever its name says']

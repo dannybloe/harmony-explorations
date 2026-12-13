@@ -63,7 +63,7 @@ const cli = commandLine({
 
 const root = IR_ARCHIVE;
 if (root === undefined) {
-  console.error('no infrared archive checkout found; set HARMONY_IR_ARCHIVE');
+  console.error('no infrared archive checkout found; set DEVICE_CATALOG_PATH');
   process.exit(1);
 }
 const protocols = archiveProtocolsByName(archiveAt(root));

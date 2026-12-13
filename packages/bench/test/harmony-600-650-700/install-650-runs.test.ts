@@ -68,6 +68,11 @@ import { recipe } from '@freeharmony-sdk/config/node';
 import { text } from './runs650.ts';
 
 const INSTALL = 'h650_install_04_journal';
+const FILE_04 = 'harmony-650-0.4-591df4b1';
+
+// The firmware file the runs are compared with, from the folder FIRMWARE_PATH names or the cache `make firmware`
+// fills; the run journals still come from the lab.
+const FILES = lab.skipUnlessFirmwareFile(FILE_04);
 const CONFIGURATION = 'h650_install_configuration_journal';
 
 /** A journal's lines with the time `install-firmware.ts` puts before each one taken off. */
@@ -95,12 +100,10 @@ test('the Harmony 650\'s embedded configuration is the 0.4 package\'s region 3 b
   });
 
 test('the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte',
-  lab.skipUnless(INSTALL), () => {
+  lab.needing(lab.skipUnless(INSTALL), FILES), () => {
 
     const lines = linesOf(INSTALL);
-    const the04 = unpackFirmware(
-      new Uint8Array(readFileSync(join(lab.LAB!, 'firmware', 'files', 'harmony-650-0.4-591df4b1.zip'))),
-    ).image;
+    const the04 = unpackFirmware(new Uint8Array(readFileSync(lab.firmwareFilePath(FILE_04)!))).image;
 
     assert.match(lines[0]!, /^install-firmware: unit h650, file .*harmony-650-0\.4-591df4b1\.zip, commit$/);
     assert.ok(lines.includes('remote: firmware 0.2, safe mode, architecture 14, skin 72'));
@@ -130,12 +133,10 @@ test('the Harmony 650\'s configuration was written through its record on 0.4', l
 
 });
 
-test('the 0.4 dumped off the Harmony 650 is Logitech\'s byte for byte', lab.skipUnless('h650_dump_04'), () => {
+test('the 0.4 dumped off the Harmony 650 is Logitech\'s byte for byte', lab.needing(lab.skipUnless('h650_dump_04'), FILES), () => {
 
   const dumped = lab.require_('h650_dump_04');
-  const the04 = unpackFirmware(
-    new Uint8Array(readFileSync(join(lab.LAB!, 'firmware', 'files', 'harmony-650-0.4-591df4b1.zip'))),
-  ).image;
+  const the04 = unpackFirmware(new Uint8Array(readFileSync(lab.firmwareFilePath(FILE_04)!))).image;
 
   assert.equal(dumped.length, the04.length);
   assert.ok(dumped.every((byte, i) => byte === the04[i]));

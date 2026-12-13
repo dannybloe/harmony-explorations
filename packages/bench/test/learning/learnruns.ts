@@ -17,9 +17,8 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
-import { LAB } from '@freeharmony-sdk/lab';
+import { benchFile } from '@freeharmony-sdk/lab';
 import {
   LearnError,
   captureOfReports,
@@ -83,17 +82,17 @@ export type JudgedSession = Judged & {
   readonly press?: number;
 };
 
-/** The text of a file of the lab's `reads/`; it fails rather than skips once the lab is there. */
+/** The text of a bench record, a file of `bench/records/` in this repository; it fails rather than skips. */
 export function readsText(name: string): string {
 
-  const path = join(LAB ?? '', 'reads', name);
-  assert.ok(existsSync(path), `reads/${name} is in the lab`);
+  const path = benchFile(`records/${name}`);
+  assert.ok(existsSync(path), `bench/records/${name} is in the repository`);
 
   return readFileSync(path, 'utf8');
 
 }
 
-/** A file of the lab's `reads/` as JSON; it fails rather than skips once the lab is there. */
+/** A bench record as JSON; it fails rather than skips. */
 export function readsFile<T>(name: string): T {
   return JSON.parse(readsText(name)) as T;
 }

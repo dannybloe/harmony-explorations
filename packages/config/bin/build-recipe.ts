@@ -6,8 +6,8 @@
  *   node packages/config/bin/build-recipe.ts --setup <recipe.json> --out <file or folder> --built-at YYYY-MM-DDTHH:MM:SS
  *        [--archive <checkout> | --no-archive] [--account <account.json>]
  *
- * The archive is needed only for a device the recipe does not carry: `--archive`, or `HARMONY_IR_ARCHIVE`, or the
- * checkout beside this repository when one is there. The account is the Harmony Touch's own identifiers, a file that
+ * The archive is needed only for a device the recipe does not carry: `--archive`, or the checkout
+ * `DEVICE_CATALOG_PATH` names. The account is the Harmony Touch's own identifiers, a file that
  * stays in the lab.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

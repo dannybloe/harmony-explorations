@@ -108,7 +108,9 @@ export interface FourSlotChoices extends CommonChoices {
    * The wiring's settings: how long the screen stays lit, the tilt sensor, Help and the rest. **The first three are the
    * remote's own settings**, which a document states in `settings` and never here, `FOUR_SLOT_SETTINGS` in
    * `settings.ts`: they stay members because the wiring is built from this one object, and a build sets them from the
-   * document's settings, `fourSlotRecipeChoices`. The other four are choices of ours no person sets.
+   * document's settings, `fourSlotRecipeChoices`. The other three are choices of ours no person sets. The tour's form
+   * is none: the defaults hold no `tourShown`, so a document stating it is refused, and every build leaves the tour
+   * off, `WiringSettings.tourShown`.
    */
   readonly settings: Readonly<WiringSettings>;
   /** The delays a composed device starts with where the catalogue states none. */
@@ -161,16 +163,16 @@ export const FOUR_SLOT_CHOICES: FourSlotChoices = {
     WatchTV: 'Watch TV', WatchDvd: 'Watch a Movie', ListenToMusic: 'Listen to Music', Custom: undefined,
   },
   // The settings our configurations are built with: the screen lit 20 seconds, the 650's default; the tilt sensor on,
-  // waking the remote when it is picked up; and the Remote Assistant, the restore of saved delays, Help and the tour
-  // all left out of the wiring as first built: the lists the firmware's wiring calls for them are the ones the
+  // waking the remote when it is picked up; and the Remote Assistant, the restore of saved delays and Help all left
+  // out of the wiring as first built: the lists the firmware's wiring calls for them are the ones the
   // wiring's description leaves unbuilt, and the assembly builds the help and the restore afterwards and builds the
-  // wiring again with them, `help.ts` and `delayfixing.ts`. The boot step is the Harmony 700's alone.
+  // wiring again with them, `help.ts` and `delayfixing.ts`. The boot step is the Harmony 700's alone. No member
+  // names the tour: it is left out of every build, which the SDK offers on no remote.
   settings: {
     glowTime: 20,
     tiltSensor: true,
     remoteAssistant: false,
     bootStep: false,
-    tourShown: false,
     delayRestore: false,
     help: false,
   },

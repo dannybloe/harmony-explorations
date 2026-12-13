@@ -9,6 +9,7 @@
  * it otherwise. `--repair` takes no `--firmware`.
  *
  *   node packages/remote/bin/reset-remote.ts --unit h700 [--firmware <firmware.zip>] [--document <file>]
+ *   node packages/remote/bin/reset-remote.ts --unit h650 --repair --by-record
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 HARMONY_SETTINGS_WRITE=1 \
  *     [HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1] \
  *     node packages/remote/bin/reset-remote.ts --unit h700 [--firmware <firmware.zip>] [--document <file>] --commit
@@ -25,8 +26,11 @@
  * staging region and the settings store as they were found, each written there before its step changes them.
  *
  * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt` by the firmware
- * and saved delays steps and with its record by the configuration step. The rails, the flags and the remote's own
- * checks are each step's own, and nothing here relaxes one.
+ * and saved delays steps and with its record by the configuration step. **With `--by-record`** every step goes through
+ * the unit's adoption record, as an application's reset or repair of a person's own remote does: the firmware and
+ * saved delays steps judge the record's model, build and identity, `AdoptedFirmwareInstall` and
+ * `AdoptedSavedDelaysClear`, in place of the bench label. The rails, the flags and the remote's own checks are each
+ * step's own, and nothing here relaxes one.
  *
  * **The Harmony 300 and 350**, `--unit h300` or `--unit h350`, the units of the library's `FILE_FAMILY_UNITS`, are reset
  * by the configuration step alone, written through their adoption record by the file write behind `syncDocument`, so a
@@ -92,9 +96,10 @@ const cli = commandLine({
     '         [HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1] \\',
     '         node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] --commit',
     '       node packages/remote/bin/reset-remote.ts --unit <label> --repair [--document <file>] [--commit]',
+    '       --by-record takes the firmware and saved delays steps through the unit\'s adoption record as well',
   ].join('\n'),
   values: ['unit', 'firmware', 'document'],
-  flags: ['commit', 'repair'],
+  flags: ['commit', 'repair', 'by-record'],
 });
 
 const unit = cli.value('unit');
@@ -102,6 +107,7 @@ const firmwarePath = cli.value('firmware');
 const documentPath = cli.value('document');
 const commit = cli.flag('commit');
 const repair = cli.flag('repair');
+const byRecord = cli.flag('by-record');
 
 // The units this resets, from the library's own lists and never a copy: the firmware install's, the Harmony 600, 650,
 // 665 and 700 and the spare Harmony One, and the file write's, the Harmony 300 and 350.
@@ -226,7 +232,19 @@ if (attached.length !== 1) fail(`${attached.length} remotes are attached; this w
 
 const permittedUnit = recorded === undefined ? new Uint8Array(0) : unitIdentityFromText(recorded);
 
-line(`reset-remote: unit ${unit}, ${documentPath === undefined ? 'the empty document' : `document ${documentPath}`}`
+// The door the firmware and saved delays steps go through: the bench label and its unit file, or with --by-record the
+// adoption record, judged as a person's own remote's is.
+const door = byRecord
+  ? {
+    adopted: {
+      model: record.model,
+      identity: unitIdentityFromText(record.unit),
+      firmware: record.firmware,
+    },
+  }
+  : { unit, permittedUnit };
+
+line(`reset-remote: unit ${unit}${byRecord ? ' by its record' : ''}, ${documentPath === undefined ? 'the empty document' : `document ${documentPath}`}`
   + `, ${repair ? 'a repair from the copy the remote keeps' : firmwarePath === undefined ? 'no firmware'
     : `firmware ${firmwarePath}`}${commit ? ', commit' : ', dry run'}`);
 
@@ -320,8 +338,7 @@ function onStep(at: RemoteResetStep | RemoteRepairStep): void {
 
 // The saved delays step on a model that saves them; a Harmony One keeps no settings store, so its reset has none.
 const savedDelays = !(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit) ? undefined : {
-  unit,
-  permittedUnit,
+  ...door,
   open,
   keepBackup: keepInFolder('settings-store-as-found.bin'),
 };
@@ -334,8 +351,7 @@ try {
       document,
       sync,
       firmware: {
-        unit,
-        permittedUnit,
+        ...door,
         open,
       },
       ...(savedDelays === undefined ? {} : { savedDelays }),
@@ -364,8 +380,7 @@ try {
     sync,
     ...(firmwarePath === undefined ? {} : {
       firmware: {
-        unit,
-        permittedUnit,
+        ...door,
         firmwareFile: new Uint8Array(readFileSync(firmwarePath)),
         open,
         keepBackup: keepInFolder('staging-region-as-found.bin'),

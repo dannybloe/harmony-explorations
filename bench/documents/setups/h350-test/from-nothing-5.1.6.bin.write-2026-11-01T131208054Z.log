@@ -1,0 +1,3 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/setups/h350-test/from-nothing-5.1.6.bin --backup ../lab/work/setups/h350-empty/empty-350.bin --commit
+Harmony 350, unit record h350: writing 123780 bytes to /cfg/usercfg, checksum 0x5260, in 40 chunks of 1997 data packets
+FAILED: no reply to command 0x0 within 5000 ms

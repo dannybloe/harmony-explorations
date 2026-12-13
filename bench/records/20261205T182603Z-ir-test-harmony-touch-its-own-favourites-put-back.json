@@ -1,0 +1,28 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch, its own favourites put back",
+  "startedAt": "2026-12-05T18:26:03.648Z",
+  "endedAt": "2026-12-05T18:26:17.542Z",
+  "current": 2,
+  "steps": [
+    {
+      "instruction": "Off the cable",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1425,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Favourites, look at the tiles",
+      "expect": [],
+      "startedMs": 1425,
+      "endedMs": 13894,
+      "presses": [],
+      "verdicts": [],
+      "reached": true,
+      "problem": "back to normal met plaatjes"
+    }
+  ]
+}

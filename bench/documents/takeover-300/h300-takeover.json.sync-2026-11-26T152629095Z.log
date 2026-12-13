@@ -1,0 +1,8 @@
+# packages/remote/bin/file-family-sync.ts --document ../lab/work/takeover-300/h300-takeover.json --adopted h300
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 87257 bytes for skin 79, stamped 2026-11-26T16:26:29
+Harmony 300, unit record adopted: writing 87257 bytes to /cfg/usercfg, checksum 0x2316, in 29 chunks of 1408 data packets
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no reply to command 0x0 within 5000 ms
+journal: work/takeover-300/h300-takeover.json.sync-2026-11-26T152629095Z.log

@@ -1,0 +1,5670 @@
+{
+  "kind": "test",
+  "name": "Harmony 300, an input that holds a key and steps",
+  "startedAt": "2026-11-28T09:05:23.482Z",
+  "endedAt": "2026-11-28T09:06:16.237Z",
+  "current": 4,
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 1695,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Off",
+      "expect": [],
+      "startedMs": 1695,
+      "endedMs": 16621,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-11-28T09:05:27.046Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 9083
+              },
+              {
+                "mark": false,
+                "us": 4436
+              },
+              {
+                "mark": true,
+                "us": 589
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 596
+              },
+              {
+                "mark": false,
+                "us": 475
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 498
+              },
+              {
+                "mark": true,
+                "us": 573
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 1609
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1609
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1578
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1582
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 594
+              },
+              {
+                "mark": false,
+                "us": 1609
+              },
+              {
+                "mark": true,
+                "us": 597
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 478
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 620
+              },
+              {
+                "mark": false,
+                "us": 1582
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1579
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 1583
+              },
+              {
+                "mark": true,
+                "us": 619
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 1604
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 1605
+              },
+              {
+                "mark": true,
+                "us": 598
+              },
+              {
+                "mark": false,
+                "us": 1609
+              },
+              {
+                "mark": true,
+                "us": 593
+              },
+              {
+                "mark": false,
+                "us": 474
+              },
+              {
+                "mark": true,
+                "us": 624
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 620
+              }
+            ],
+            "number": "20df23dc",
+            "bits": 32,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "TV",
+                "group": 2,
+                "code": 3,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 6,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "TV",
+                "group": 3,
+                "code": 65,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 63,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 4,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "TV",
+                "group": 0,
+                "code": 17,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 25,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 37,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "LG_TV",
+                "group": 0,
+                "code": 38,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "LG_TV",
+                "group": 5,
+                "code": 64,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "LG TV",
+                "group": 0,
+                "code": 45,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 1,
+          "atMs": 3564
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done",
+      "expect": [],
+      "startedMs": 16621,
+      "endedMs": 46215,
+      "presses": [
+        {
+          "frame": {
+            "seq": 3,
+            "at": "2026-11-28T09:05:43.384Z",
+            "gapUs": 16365000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 310
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 1794
+              },
+              {
+                "mark": true,
+                "us": 286
+              },
+              {
+                "mark": false,
+                "us": 733
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 1820
+              },
+              {
+                "mark": true,
+                "us": 286
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 712
+              },
+              {
+                "mark": true,
+                "us": 280
+              },
+              {
+                "mark": false,
+                "us": 1821
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 1790
+              },
+              {
+                "mark": true,
+                "us": 264
+              },
+              {
+                "mark": false,
+                "us": 1816
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1768
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 707
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 711
+              },
+              {
+                "mark": true,
+                "us": 312
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/350-delay/before.bin",
+                "device": "Denon_AV_Receiver",
+                "group": 2,
+                "code": 20,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 6,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 26,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 86,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 118,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 84,
+                "command": "PowerOn",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 86,
+                "command": "PowerOn-MainZone",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 5,
+          "atMs": 19902
+        },
+        {
+          "frame": {
+            "seq": 9,
+            "at": "2026-11-28T09:05:43.823Z",
+            "gapUs": 79000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2718
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 1382
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 373
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 959
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 829
+              },
+              {
+                "mark": true,
+                "us": 497
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 20341
+        },
+        {
+          "frame": {
+            "seq": 10,
+            "at": "2026-11-28T09:05:45.921Z",
+            "gapUs": 2009000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 3414
+              },
+              {
+                "mark": false,
+                "us": 1605
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1182
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1183
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1182
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1186
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1183
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1187
+              },
+              {
+                "mark": true,
+                "us": 472
+              },
+              {
+                "mark": false,
+                "us": 331
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 464
+              },
+              {
+                "mark": false,
+                "us": 339
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1182
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1182
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1182
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 1187
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 352
+              },
+              {
+                "mark": true,
+                "us": 455
+              },
+              {
+                "mark": false,
+                "us": 1183
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 473
+              },
+              {
+                "mark": false,
+                "us": 1175
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1187
+              },
+              {
+                "mark": true,
+                "us": 466
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 1214
+              },
+              {
+                "mark": true,
+                "us": 439
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 439
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 439
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 439
+              },
+              {
+                "mark": false,
+                "us": 1213
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 1208
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 1208
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 1208
+              },
+              {
+                "mark": true,
+                "us": 440
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 439
+              }
+            ],
+            "number": "2a4c028cb43a",
+            "bits": 48,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 25,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 45,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 47,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 47,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_setup6_on",
+                "device": "Denon",
+                "group": 2,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 36,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 38,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 38,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 35,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 37,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 37,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/setups/h350-test/compile-Result.EzHex",
+                "device": "Denon",
+                "group": 2,
+                "code": 31,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.1.6.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 28,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/setups/h350-test/from-nothing-5.4.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 28,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/adoption-300/h300-test.json.built.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 28,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "bench/documents/takeover-650/h650-takeover.preview.bin",
+                "device": "Denon",
+                "group": 2,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.2-activity/set.json",
+                "device": "Denon AV Receiver",
+                "group": 1,
+                "code": 40,
+                "command": "InputCbl/Sat",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 22439
+        },
+        {
+          "frame": {
+            "seq": 13,
+            "at": "2026-11-28T09:06:00.959Z",
+            "gapUs": 14848000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 902
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 37477
+        },
+        {
+          "frame": {
+            "seq": 14,
+            "at": "2026-11-28T09:06:01.383Z",
+            "gapUs": 402000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 785
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 370
+              },
+              {
+                "mark": true,
+                "us": 485
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 520
+              },
+              {
+                "mark": false,
+                "us": 362
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 37901
+        },
+        {
+          "frame": {
+            "seq": 15,
+            "at": "2026-11-28T09:06:01.495Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38013
+        },
+        {
+          "frame": {
+            "seq": 16,
+            "at": "2026-11-28T09:06:01.599Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 808
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 782
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 336
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 936
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 838
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38117
+        },
+        {
+          "frame": {
+            "seq": 17,
+            "at": "2026-11-28T09:06:01.713Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2712
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1376
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 936
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38231
+        },
+        {
+          "frame": {
+            "seq": 18,
+            "at": "2026-11-28T09:06:01.815Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2690
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1227
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 516
+              },
+              {
+                "mark": false,
+                "us": 366
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38333
+        },
+        {
+          "frame": {
+            "seq": 19,
+            "at": "2026-11-28T09:06:01.927Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2716
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 805
+              },
+              {
+                "mark": true,
+                "us": 495
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 347
+              },
+              {
+                "mark": true,
+                "us": 508
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38445
+        },
+        {
+          "frame": {
+            "seq": 20,
+            "at": "2026-11-28T09:06:02.031Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 336
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1257
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 386
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 503
+              },
+              {
+                "mark": false,
+                "us": 348
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 959
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 937
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 808
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38549
+        },
+        {
+          "frame": {
+            "seq": 21,
+            "at": "2026-11-28T09:06:02.135Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2713
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1257
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38653
+        },
+        {
+          "frame": {
+            "seq": 22,
+            "at": "2026-11-28T09:06:02.247Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 1408
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 492
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 492
+              },
+              {
+                "mark": false,
+                "us": 808
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38765
+        },
+        {
+          "frame": {
+            "seq": 23,
+            "at": "2026-11-28T09:06:02.351Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 816
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 390
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 818
+              },
+              {
+                "mark": true,
+                "us": 953
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38869
+        },
+        {
+          "frame": {
+            "seq": 24,
+            "at": "2026-11-28T09:06:02.463Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2713
+              },
+              {
+                "mark": false,
+                "us": 817
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 816
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 501
+              },
+              {
+                "mark": false,
+                "us": 350
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 378
+              },
+              {
+                "mark": true,
+                "us": 473
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 38981
+        },
+        {
+          "frame": {
+            "seq": 25,
+            "at": "2026-11-28T09:06:02.567Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2711
+              },
+              {
+                "mark": false,
+                "us": 817
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 790
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1377
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 928
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39085
+        },
+        {
+          "frame": {
+            "seq": 26,
+            "at": "2026-11-28T09:06:02.679Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2713
+              },
+              {
+                "mark": false,
+                "us": 817
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 791
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1377
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 399
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 520
+              },
+              {
+                "mark": false,
+                "us": 336
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 928
+              },
+              {
+                "mark": false,
+                "us": 844
+              },
+              {
+                "mark": true,
+                "us": 906
+              },
+              {
+                "mark": false,
+                "us": 421
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 398
+              },
+              {
+                "mark": true,
+                "us": 510
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 484
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39197
+        },
+        {
+          "frame": {
+            "seq": 27,
+            "at": "2026-11-28T09:06:02.783Z",
+            "gapUs": 84000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2713
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 387
+              },
+              {
+                "mark": true,
+                "us": 1357
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 509
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 513
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39301
+        },
+        {
+          "frame": {
+            "seq": 28,
+            "at": "2026-11-28T09:06:02.894Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2713
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 785
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 1377
+              },
+              {
+                "mark": false,
+                "us": 1230
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 388
+              },
+              {
+                "mark": true,
+                "us": 463
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 372
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 959
+              },
+              {
+                "mark": false,
+                "us": 817
+              },
+              {
+                "mark": true,
+                "us": 905
+              },
+              {
+                "mark": false,
+                "us": 421
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 398
+              },
+              {
+                "mark": true,
+                "us": 457
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39412
+        },
+        {
+          "frame": {
+            "seq": 29,
+            "at": "2026-11-28T09:06:02.999Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2718
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 786
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 1376
+              },
+              {
+                "mark": false,
+                "us": 1257
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 958
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39517
+        },
+        {
+          "frame": {
+            "seq": 30,
+            "at": "2026-11-28T09:06:03.111Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2736
+              },
+              {
+                "mark": false,
+                "us": 762
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 1407
+              },
+              {
+                "mark": false,
+                "us": 1231
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 515
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 963
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39629
+        },
+        {
+          "frame": {
+            "seq": 31,
+            "at": "2026-11-28T09:06:03.215Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2716
+              },
+              {
+                "mark": false,
+                "us": 782
+              },
+              {
+                "mark": true,
+                "us": 518
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 1399
+              },
+              {
+                "mark": false,
+                "us": 1212
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 959
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39733
+        },
+        {
+          "frame": {
+            "seq": 32,
+            "at": "2026-11-28T09:06:03.319Z",
+            "gapUs": 85000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 808
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1381
+              },
+              {
+                "mark": false,
+                "us": 1226
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 534
+              },
+              {
+                "mark": false,
+                "us": 348
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 838
+              },
+              {
+                "mark": true,
+                "us": 933
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 39837
+        },
+        {
+          "frame": {
+            "seq": 33,
+            "at": "2026-11-28T09:06:03.543Z",
+            "gapUs": 196000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2718
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 781
+              },
+              {
+                "mark": true,
+                "us": 906
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 519
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 937
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 364
+              },
+              {
+                "mark": true,
+                "us": 954
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 40061
+        },
+        {
+          "frame": {
+            "seq": 34,
+            "at": "2026-11-28T09:06:03.758Z",
+            "gapUs": 197000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2717
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 838
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 337
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 1401
+              },
+              {
+                "mark": false,
+                "us": 1210
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 342
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 484
+              },
+              {
+                "mark": false,
+                "us": 367
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 932
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 906
+              },
+              {
+                "mark": false,
+                "us": 389
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 514
+              },
+              {
+                "mark": false,
+                "us": 341
+              },
+              {
+                "mark": true,
+                "us": 514
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 40276
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Off",
+      "expect": [],
+      "startedMs": 46215,
+      "endedMs": 52754,
+      "presses": [
+        {
+          "frame": {
+            "seq": 35,
+            "at": "2026-11-28T09:06:11.126Z",
+            "gapUs": 7375000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2687
+              },
+              {
+                "mark": false,
+                "us": 843
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 813
+              },
+              {
+                "mark": true,
+                "us": 483
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 812
+              },
+              {
+                "mark": true,
+                "us": 879
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 363
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 399
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 488
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 461
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 457
+              },
+              {
+                "mark": false,
+                "us": 395
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 394
+              },
+              {
+                "mark": true,
+                "us": 906
+              },
+              {
+                "mark": false,
+                "us": 420
+              },
+              {
+                "mark": true,
+                "us": 462
+              },
+              {
+                "mark": false,
+                "us": 839
+              },
+              {
+                "mark": true,
+                "us": 487
+              },
+              {
+                "mark": false,
+                "us": 368
+              },
+              {
+                "mark": true,
+                "us": 483
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false,
+            "unreadable": true
+          },
+          "repeats": 0,
+          "atMs": 47644
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

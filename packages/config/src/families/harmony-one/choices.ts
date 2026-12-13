@@ -146,14 +146,6 @@ export interface OneChoices extends CommonChoices {
    */
   readonly activityAssistant: boolean;
   /**
-   * Whether a setup composed onto one of Logitech's compiles keeps its welcome tour (eleven screens) and Remote Assistant
-   * (five) at all. Off, a choice of ours, since a person reads the manual instead: the sixteen
-   * screens, the lists, hit pages and pictures only they reach are left out, and Options loses "Turn Remote Assistant
-   * On" and "Tutorial", `withoutTourAndAssistant`. On, the configuration keeps Logitech's, and `startupAssistant`
-   * decides whether the assistant shows at start. A configuration of ours holds no tour, which is not built.
-   */
-  readonly welcomeTour: boolean;
-  /**
    * Whether the remote starts with its screen's sounds on, the setting `screenSounds`: the start opens the firmware's
    * sound gate, as every compile of Logitech's does, or closes it, `OneWiringSettings.screenSounds`. On, as theirs.
    */
@@ -196,7 +188,6 @@ export const ONE_CHOICES: OneChoices = {
   screenLightSeconds: 10,
   startupAssistant: false,
   activityAssistant: false,
-  welcomeTour: false,
   screenSounds: true,
   screenSensitivity: 0,
   twelveHourClock: true,

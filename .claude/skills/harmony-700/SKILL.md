@@ -88,8 +88,10 @@ What the unit holds now: the lab's `adopted/h700.json` is the copy of what was l
 read of the remote is what says what it holds. A write through its record has left the remote not answering on the
 cable until it was restarted off the cable.
 
-**A delay the remote saved may override the configuration's.** Read the store with `read-settings.ts --product 0xc122`
-and clear a saved slot with `write-settings.ts --unit h700 --table 'power on' --key <key>`, read only without `--commit`;
+**A delay the remote saved may override the configuration's.** Read the store with `read-settings.ts --unit h700`, every
+saved delay per device key as an application reads it, `readSavedSettings`, and clear a saved slot with
+`write-settings.ts --unit h700 --table 'power on' --key <key>`, or every slot with `clear-saved-delays.ts --unit h700`
+or `--adopted h700` through the adoption record, each read only without `--commit`;
 `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The clear ran on the bench 700 on 2.8 and the
 store read back as predicted. The rail is
 `assertSettingsWriteAllowed` and names the builds 0.2, 0.4, 0.5 and 2.8, so the 700's 2.5 is refused.

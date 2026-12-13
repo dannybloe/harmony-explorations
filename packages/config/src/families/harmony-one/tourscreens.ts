@@ -20,7 +20,7 @@
  * **Which screens a configuration gets is the wiring's to say**: the start's ladder on the assistant's variable,
  * `OneWiringSettings.startupAssistant`, is on 18 of Logitech's 19 compiles, and the one without it, the everyday One's
  * `one_config`, holds none of the five and still holds the tour. So the five are described and built exactly when the
- * wiring keeps the ladder, and the tour whenever the choice `OneChoices.welcomeTour` keeps it. A configuration of ours
+ * wiring keeps the ladder, and the tour wherever a compile of Logitech's holds it. A configuration of ours
  * holds the five without the tour where a document switches the welcome at start on, `oneStartupAssistantTemplates`,
  * a form no compile holds, read and built here by the same templates. **The start choice does
  * not take them out**: `withoutStartupAssistant` starts the variable at 3, so the remote starts past the assistant,
@@ -29,7 +29,7 @@
  * fourteen compiles, the activities' own assistant screens; the leftover entry's events 1 and 5 run the ladder. So the
  * configuration still holds a path to the five, and they are built; what raises those two events is not read, and the
  * path was not seen on a remote. Leaving them out needs the wiring without its ladder, as `one_config` is, and Options
- * without the two rows: `withoutTourAndAssistant`, the composed path's default, after which a configuration holds none
+ * without the two rows: `withoutTourAndAssistant`, which the composed path always runs, after which a configuration holds none
  * of the sixteen and this module describes and builds nothing.
  *
  * **One shape each once the numbering is set aside**, measured on the sixteen English compiles of skin 54 and
@@ -458,7 +458,7 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
 export interface OneTourScreensSpec extends TemplateScreensSpec<TourScreenFont> {
   /**
    * Whether the tour's eleven are described and built: every compile of Logitech's holds them, and ours leave them
-   * out with the assistant's five unless chosen, which this module then builds nothing of.
+   * out, which this module then builds nothing of.
    */
   tour: boolean;
   /** Whether the Remote Assistant's five are described and built after the tour's eleven: the wiring's ladder. */

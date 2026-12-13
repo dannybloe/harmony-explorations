@@ -54,11 +54,13 @@
  * out of reach and a firmware file carries no such region, so it stays as the remote holds it. Whether a Harmony 650
  * taken from 0.2 to 0.4 needs the 0.4 package's is not checked.
  *
- * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650, 665 and 700 and the spare
- * Harmony One, by its record's name
- * and the identity block the record holds, which the rails compare with the remote's own. A user's own remote is not
- * among them: installing firmware on one is not built, since it needs a decision of its own, as the adoption record
- * was for a configuration write.
+ * **Which remotes**: two doors, as the configuration write has. A unit of `FIRMWARE_INSTALL_UNITS`, the bench's
+ * Harmony 600, 650, 665 and 700 and the spare Harmony One, by its record's name and the identity block the record
+ * holds, which the rails compare with the remote's own; or a person's own remote through its adoption record,
+ * `AdoptedFirmwareInstall`, of a model and a build `ADOPTED_FIRMWARE_MODELS` names, the identity the record holds
+ * compared in the same way. An adoption of one of these models reads the whole configuration region twice, so the
+ * record a person's remote comes with holds a whole backup by the way it was taken. A remote that was never adopted,
+ * the one in safe mode among them, has no door here.
  */
 import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage, type StagingProgress } from '@freeharmony-sdk/usb/internal';
@@ -71,6 +73,8 @@ import {
   type VersionReading,
 } from '@freeharmony-sdk/usb/protocol';
 
+import { identifiesAUnit } from '@freeharmony-sdk/usb';
+
 import { remoteModel } from './attached.ts';
 import { readFirmware } from './firmware.ts';
 import {
@@ -79,6 +83,7 @@ import {
   unpackFirmware,
   type UnpackedFirmware,
 } from './firmwarefile.ts';
+import type { AdoptedUnit } from './writeconfig.ts';
 
 /**
  * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700 and a Harmony
@@ -92,6 +97,32 @@ import {
 export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700', 'one_spare'] as const;
 
 export type FirmwareInstallUnitLabel = (typeof FIRMWARE_INSTALL_UNITS)[number];
+
+/**
+ * **The models and builds firmware is put on through a person's own adoption record**, the second door beside
+ * `FIRMWARE_INSTALL_UNITS`: `AdoptedFirmwareInstall`, and through it a repair and a reset. Each model with the builds
+ * its record may state, the build the remote ran when it was adopted or last written, each one a bench unit's record
+ * stated when a run of an install, a repair or a reset through this function passed on it. A record of any other model
+ * or build is refused before anything is opened; on the cable the rails judge the build the remote reports, as they do
+ * for a bench unit.
+ *
+ * @privateRemarks
+ * Read off the bench runs' journals and the records they replaced: the spare Harmony One on 3.4, installed, repaired
+ * and reset; the Harmony 600 on 0.2, installed from safe mode, repaired and reset; the Harmony 650 on 0.2, installed to
+ * 0.4 from safe mode and brought back from its staged copy, and on 0.4 reset; the Harmony 665 on 0.5, installed,
+ * repaired and reset; the Harmony 700 on 2.5, installed to 2.8, and on 2.8 repaired and reset. A build added here is a
+ * line beside the bench run that earns it.
+ */
+export const ADOPTED_FIRMWARE_MODELS = {
+  'Harmony One': ['3.4'],
+  'Harmony 600': ['0.2'],
+  'Harmony 650': ['0.2', '0.4'],
+  'Harmony 665': ['0.5'],
+  'Harmony 700': ['2.5', '2.8'],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+
+/** A model firmware is put on through its adoption record, by its name in `ADOPTED_FIRMWARE_MODELS`. */
+export type AdoptedFirmwareModelName = keyof typeof ADOPTED_FIRMWARE_MODELS;
 
 /**
  * The architectures whose install was read and is built, the Harmony 600, 650, 665 and 700's and the Harmony One's.
@@ -172,6 +203,78 @@ export interface FirmwareInstall {
    * repair does; and after the restart the remote is installing and the rest of the run only reads.
    */
   readonly stop?: AbortSignal;
+}
+
+/**
+ * **What an install on a person's own remote is given**: what a bench unit's is given but the unit and its record, and
+ * the adoption record's unit in their place. The model and the build the record states have to be ones
+ * `ADOPTED_FIRMWARE_MODELS` names, and the record's identity one that tells a unit apart, each refused before anything
+ * is opened; on the cable the remote's identity block has to match the record's, the comparison a bench unit's takes,
+ * and every rail of the install holds as it does for a bench unit.
+ */
+export interface AdoptedFirmwareInstall extends Omit<FirmwareInstall, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+
+/** The remote an install is for, as far as it is known before anything is opened. */
+interface Target {
+  /** What it is called in a line: the bench unit's label, or the adopted model. */
+  readonly name: string;
+  /** The identity the remote on the cable has to match. */
+  readonly permittedUnit: Uint8Array;
+}
+
+/** The cast names what `hasOwn` just established, which the compiler does not carry over to the string. */
+function adoptedModelOf(name: string): AdoptedFirmwareModelName | undefined {
+  return Object.hasOwn(ADOPTED_FIRMWARE_MODELS, name) ? name as AdoptedFirmwareModelName : undefined;
+}
+
+/**
+ * The remote an install is for, after every check that needs no remote, each refused with `FirmwareInstallRefusal`:
+ * a bench label not on the list; for an adoption record, a model or a build `ADOPTED_FIRMWARE_MODELS` does not name,
+ * and an identity that tells no unit apart, which would match every remote of the model.
+ */
+function targetOf(request: FirmwareInstall | AdoptedFirmwareInstall): Target {
+
+  if (!('adopted' in request)) {
+
+    const { unit, permittedUnit } = request;
+
+    if (!(FIRMWARE_INSTALL_UNITS as readonly string[]).includes(unit)) {
+      throw new FirmwareInstallRefusal(
+        `${unit} is not a unit firmware may be installed on; the list is ${FIRMWARE_INSTALL_UNITS.join(', ')}`,
+      );
+    }
+
+    return { name: unit, permittedUnit };
+
+  }
+
+  const { adopted } = request;
+  const model = adoptedModelOf(adopted.model);
+
+  if (model === undefined) {
+    throw new FirmwareInstallRefusal(`a ${adopted.model} is not a model firmware is put on through its adoption `
+      + `record: those are ${Object.keys(ADOPTED_FIRMWARE_MODELS).join(', ')}`);
+  }
+
+  const builds: readonly string[] = ADOPTED_FIRMWARE_MODELS[model];
+
+  if (!builds.includes(adopted.firmware)) {
+    throw new FirmwareInstallRefusal(`the record says the ${model} runs firmware ${adopted.firmware}, and firmware is `
+      + `put on a ${model} through its record from ${builds.join(' and ')} only, the builds a bench run passed on`);
+  }
+
+  if (!identifiesAUnit(adopted.identity)) {
+    throw new FirmwareInstallRefusal('the record\'s unit identity carries no per unit value, so nothing can say '
+      + 'whether the remote on the cable is that unit');
+  }
+
+  return {
+    name: `the adopted ${model}`,
+    permittedUnit: adopted.identity,
+  };
+
 }
 
 /**
@@ -320,15 +423,16 @@ function imageOf(firmwareFile: Uint8Array): UnpackedFirmware {
  * `stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
  * again once it answers and its version read.
  *
- * Refused with `FirmwareInstallRefusal` before anything that changes the remote is sent; a rail's refusal comes as
+ * A person's own remote goes through its adoption record, `AdoptedFirmwareInstall`, judged on the cable as a bench
+ * unit is. Refused with `FirmwareInstallRefusal` before anything that changes the remote is sent; a rail's refusal comes as
  * the `RailError` it throws, also before anything is sent; a stop honoured comes as `FirmwareInstallStopped`, only
  * before anything is sent, `FirmwareInstall.stop` says where. Where the install is goes to `onStep` as it goes.
  */
-export async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstallResult> {
+export async function installFirmware(
+  request: FirmwareInstall | AdoptedFirmwareInstall,
+): Promise<FirmwareInstallResult> {
 
   const {
-    unit,
-    permittedUnit,
     firmwareFile,
     open,
     keepBackup,
@@ -359,11 +463,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     throw new FirmwareInstallStopped('stopped before anything was sent that changes the remote');
   };
 
-  if (!(FIRMWARE_INSTALL_UNITS as readonly string[]).includes(unit)) {
-    throw new FirmwareInstallRefusal(
-      `${unit} is not a unit firmware may be installed on; the list is ${FIRMWARE_INSTALL_UNITS.join(', ')}`,
-    );
-  }
+  const target = targetOf(request);
+  const { permittedUnit } = target;
 
   // The file is read and judged whole before the remote is opened, so a file that is no firmware file, or whose
   // image does not verify, opens nothing.
@@ -426,7 +527,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
       throw new FirmwareInstallRefusal((error as Error).message);
     }
 
-    line(`unit: the remote is ${unit}, by its identity block`);
+    line(`unit: the remote is ${target.name}, by its identity block`);
 
     const stagedBytes = await readRegion(remote, staging.start, copyLimit);
     const staged = checkFirmwareImage(stagedBytes);

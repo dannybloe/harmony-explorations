@@ -70,14 +70,20 @@ const FOUR_SLOT = [
     unit: ON_OR_OFF,
     notKnown: NOT_ON_THE_665,
   },
+  {
+    name: 'BackgroundColour',
+    label: 'Background colour',
+    unit: { kind: 'colour' },
+    notKnown: 'The Harmony 600\'s screen is monochrome and shows the colour as a grey of its own; which grey is not '
+      + 'known. The Harmony 665 is not checked.',
+  },
 ];
 
-test('the Harmony One answers its eight settings, each with a label and a unit, and nothing left unknown', () => {
+test('the Harmony One answers its seven settings, each with a label and a unit, and nothing left unknown', () => {
   assert.deepEqual(shown('Harmony One'), [
     { name: 'GlowTime', label: 'Screen light', unit: SECONDS },
     { name: 'startupAssistant', label: 'Remote Assistant at start', unit: ON_OR_OFF },
     { name: 'activityAssistant', label: 'Remote Assistant after an activity starts', unit: ON_OR_OFF },
-    { name: 'welcomeTour', label: 'Welcome tour', unit: ON_OR_OFF },
     { name: 'screenSounds', label: 'Screen sounds', unit: ON_OR_OFF },
     {
       name: 'screenSensitivity',
@@ -99,7 +105,7 @@ test('the Harmony One answers its eight settings, each with a label and a unit, 
   ]);
 });
 
-test('the Harmony 600, 650, 665 and 700 each answer their family\'s three, with what the reference leaves open said', () => {
+test('the Harmony 600, 650, 665 and 700 each answer their family\'s three and the background colour, with what the reference leaves open said', () => {
   for (const model of ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700']) {
     assert.deepEqual(shown(model), FOUR_SLOT, model);
   }

@@ -2,7 +2,7 @@
  * Measurements over the whole infrared archive that belong with `catalogueraw.test.ts`, run on request by
  * `make archive-measure` and never by the test suite.
  *
- * A test reads the lab's sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
+ * A test reads the sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
  * locates. What stands here walks the archive itself and states what it counted, which is a statement about
  * one release of a third party's repository and not about this project's code:
  * the archive's devices against the raw capture's side file, which is aligned to one release of the archive.
@@ -16,20 +16,27 @@ import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
 import test from 'node:test';
-import { IR_ARCHIVE, imagePath, needing, skipUnless, skipUnlessIrArchiveRelease, skipWithoutIrArchive, slow } from '@freeharmony-sdk/lab';
+import {
+  DEVICE_CATALOG_RAW,
+  IR_ARCHIVE,
+  needing,
+  skipUnlessIrArchiveRelease,
+  skipWithoutDeviceCatalogRaw,
+  skipWithoutIrArchive,
+  slow,
+} from '@freeharmony-sdk/lab';
 import { deviceDriving } from '../../src/catalogue/driving.ts';
 import { type RawDeviceRecord, alignDevice, rawProjection } from '../../src/catalogue/catalogueraw.ts';
 import { catalogueRules, rawDerivedState } from '../../src/catalogue/catalogueraw.node.ts';
 
-const featuresPath = imagePath('ir_archive_raw_features');
-const RAW_DIRECTORY = featuresPath === undefined ? undefined : dirname(featuresPath);
+const RAW_DIRECTORY = DEVICE_CATALOG_RAW === undefined ? undefined : dirname(DEVICE_CATALOG_RAW);
 
 /**
  * Skip when no derivation exists, and only then: a derivation that exists and is stale is a failure, so a
  * newer release downloaded and not derived is noticed rather than read through.
  */
 function skipWithoutDerived(): { skip: string | false } {
-  if (RAW_DIRECTORY === undefined) return { skip: 'no raw capture in the lab' };
+  if (RAW_DIRECTORY === undefined) return skipWithoutDeviceCatalogRaw();
   if (rawDerivedState(RAW_DIRECTORY).state === 'absent') return { skip: 'no derived raw files; run make catalogue-raw' };
   return { skip: false };
 }
@@ -78,7 +85,7 @@ test('InputOrder is not a unique numbering: two of the Denon AVR-1912\'s inputs 
  * different `next` lists, where the archive kept the first; the projection refuses it rather than pick.
  */
 test('every per input and per state action list in the archive is in the service\'s Order sequence, and none in stored order',
-  slow(needing(skipWithoutIrArchive(), skipUnless('ir_archive_raw_features'))), async () => {
+  slow(needing(skipWithoutIrArchive(), skipWithoutDeviceCatalogRaw())), async () => {
     const where = new Map<number, string>();
     const root = join(IR_ARCHIVE!, 'devices');
     // Folders only: Finder leaves a .DS_Store beside them, which is not a device.
@@ -89,7 +96,7 @@ test('every per input and per state action list in the archive is in the service
     }
     const counts: Record<string, [number, number, number, number]> = {};
     const unaligned: string[] = [];
-    const lines = createInterface({ input: createReadStream(imagePath('ir_archive_raw_features')!).pipe(createGunzip()), crlfDelay: Infinity });
+    const lines = createInterface({ input: createReadStream(DEVICE_CATALOG_RAW!).pipe(createGunzip()), crlfDelay: Infinity });
     for await (const line of lines) {
       const raw = JSON.parse(line) as RawDeviceRecord;
       const file = where.get(raw.id);

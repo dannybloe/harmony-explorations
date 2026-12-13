@@ -8,21 +8,23 @@ changes only the printed model number.
 
 ## Where the scan codes come from
 
-Every scan code on the drawing is **the Harmony 600's**, decoded from Logitech's compiles for it, and is carried over
-on the strength of the shared face. What holds on the 665 itself: its mode 0 lists the 600's 162 key events in the
+Every scan code on the drawing is **the Harmony 600's drawing's**, decoded from Logitech's compiles for the 600 or seen
+in runs on the 650, 665 and 700, and is carried over on the strength of the shared face. What holds on the 665 itself: its mode 0 lists the 600's 162 key events in the
 600's order, the Harmony 650's list byte for byte, so it has the same 54 scans. **Each key reports its column on the
 cable**, the quarter of a scan code a remote on its cable gives up: every one of the 54 sits in the column it sits in
 on the 600, 14, 14, 13 and 13 across the four, which is the census of the 54 codes its own compile binds, and each of
-the 41 codes on the drawing sits in the column its key reports. A column is not a code, so the codes themselves are
-still the 600's.
+the 52 codes on the drawing sits in the column its key reports. A column is not a code, so the codes come from
+elsewhere, [the 600's keys](../harmony-600/keys.md#the-keys-seen-in-runs), all but Enter's, which is the one code of
+its column here that no other key has.
 
 ## Every key on the drawing
 
 <!-- generated:keys -->
-54 keys on the drawing `h665`, 42 on the keypad and 12 that the screen speaks for. 41 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help.
+54 keys on the drawing `h665`, 42 on the keypad and 12 that the screen speaks for. 52 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 10 seen on a bench Harmony 650, 665 or 700 pressing the key in a run on a configuration of ours, its code the only one not already another key's that, in that build, reaches what the remote did; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help; 1 the one code left in the column the bench Harmony 665 reported for the key, every other code of that column being another key's.
 
 | key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
 |---|---|---|---|---|---|---|
+| `AllOff` | keypad | printed | 6 (0x06) | seen in a run on a build of ours |  | All Off |
 | `Menu` | keypad | catalogue | 10 (0x0A) | Logitech's button maps |  | Menu |
 | `Exit` | keypad | catalogue | 12 (0x0C) | Logitech's button maps |  | Exit |
 | `Red` | keypad | catalogue | 13 (0x0D) | Logitech's button maps |  |  |
@@ -63,20 +65,19 @@ still the 600's.
 | `Select` | keypad | catalogue | 51 (0x33) | Logitech's button maps |  | OK |
 | `DirectionLeft` | keypad | catalogue | 52 (0x34) | Logitech's button maps |  |  |
 | `Number8` | keypad | catalogue | 53 (0x35) | Logitech's button maps |  | 8, tuv |
-| `AllOff` | keypad | printed | not measured |  |  | All Off |
-| `Enter` | keypad | printed | not measured |  |  | E, enter |
+| `Enter` | keypad | printed | 54 (0x36) | the last code of its column on the 665 |  | E, enter |
+| `WatchAMovie` | screen | printed | 1 (0x01) | seen in a run on a build of ours |  | Watch a Movie |
+| `ScreenUpperRight` | screen | printed | 2 (0x02) | seen in a run on a build of ours | 2 |  |
 | `Help` | screen | printed | 3 (0x03) | every activity's Help |  | Help |
-| `ListenToMusic` | screen | printed | not measured |  |  | Listen to Music |
-| `MoreActivities` | screen | printed | not measured |  |  | More Activities |
-| `ScreenLowerLeft` | screen | printed | not measured |  | 3 |  |
-| `ScreenLowerRight` | screen | printed | not measured |  | 4 |  |
+| `MoreActivities` | screen | printed | 4 (0x04) | seen in a run on a build of ours |  | More Activities |
+| `WatchTV` | screen | printed | 5 (0x05) | seen in a run on a build of ours |  | Watch TV |
+| `ListenToMusic` | screen | printed | 7 (0x07) | seen in a run on a build of ours |  | Listen to Music |
+| `ScreenUpperLeft` | screen | printed | 8 (0x08) | seen in a run on a build of ours | 1 |  |
+| `ScreenLowerLeft` | screen | printed | 9 (0x09) | seen in a run on a build of ours | 3 |  |
+| `ScreenSelect` | screen | printed | 25 (0x19) | seen in a run on a build of ours | 5 |  |
+| `ScreenLowerRight` | screen | printed | 34 (0x22) | seen in a run on a build of ours | 4 |  |
 | `ScreenNext` | screen | printed | not measured |  |  |  |
 | `ScreenPrev` | screen | printed | not measured |  |  |  |
-| `ScreenSelect` | screen | printed | not measured |  | 5 |  |
-| `ScreenUpperLeft` | screen | printed | not measured |  | 1 |  |
-| `ScreenUpperRight` | screen | printed | not measured |  | 2 |  |
-| `WatchAMovie` | screen | printed | not measured |  |  | Watch a Movie |
-| `WatchTV` | screen | printed | not measured |  |  | Watch TV |
 
 Generated from `packages/silhouettes/src/models/h665.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
@@ -84,4 +85,4 @@ Generated from `packages/silhouettes/src/models/h665.ts` by `make remote-referen
 ## Not known
 
 * The 665's own button map beyond the column: every scan code above is the 600's.
-* The keys the 600's drawing does not yet carry, [the 700's keys](../harmony-700/keys.md), on this model.
+* Which of scans 11 and 35 is the left arrow below the screen and which the right, [the 600's keys](../harmony-600/keys.md).

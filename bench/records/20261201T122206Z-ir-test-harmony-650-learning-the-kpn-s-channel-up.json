@@ -1,0 +1,470 @@
+{
+  "kind": "test",
+  "name": "Harmony 650 learning the KPN's Channel Up",
+  "startedAt": "2026-12-01T12:22:06.627Z",
+  "endedAt": "2026-12-01T12:22:39.591Z",
+  "current": 1,
+  "steps": [
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 32964,
+      "presses": [
+        {
+          "frame": {
+            "seq": 16,
+            "at": "2026-12-01T12:22:29.679Z",
+            "gapUs": 13033000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 415
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 413
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 412
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 204
+              },
+              {
+                "mark": true,
+                "us": 721
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 23052
+        },
+        {
+          "frame": {
+            "seq": 20,
+            "at": "2026-12-01T12:22:35.195Z",
+            "gapUs": 5246000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 415
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 504
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 509
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 421
+              },
+              {
+                "mark": false,
+                "us": 183
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              },
+              {
+                "mark": false,
+                "us": 187
+              },
+              {
+                "mark": true,
+                "us": 738
+              },
+              {
+                "mark": false,
+                "us": 508
+              },
+              {
+                "mark": true,
+                "us": 417
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 53,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 49,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h300_programmed_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 28568
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "learn · ChannelUp from the KPN box's own remote",
+          "ok": true,
+          "detail": "kept from session 1, reads as no number a reader names"
+        }
+      ],
+      "reached": true,
+      "learn": {
+        "unit": "h650",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      },
+      "learns": [
+        {
+          "result": "agreed",
+          "message": "Presses 1 and 2 agree; the code of press 1 is kept.",
+          "agreed": [
+            1,
+            2
+          ],
+          "kept": 1,
+          "presses": 2,
+          "sessions": 2,
+          "capture": {
+            "carrierHz": 56291,
+            "flashes": 69,
+            "totalUs": 314769
+          },
+          "monitor": {
+            "seq": 16,
+            "at": "2026-12-01T12:22:29.679Z",
+            "names": [
+              "KPN code 53",
+              "KPN code 49",
+              "KPN code 35"
+            ]
+          },
+          "captureNumbers": [],
+          "record": "reads/20261201T122219Z-h650-learn-run.json",
+          "sessionRecords": [
+            "reads/20261201T122219Z-h650-learn-1.json",
+            "reads/20261201T122219Z-h650-learn-2.json"
+          ],
+          "journal": "reads/20261201T122219Z-h650-learn-journal.txt",
+          "keptSession": 1,
+          "keptRecord": "reads/20261201T122219Z-h650-learn-1.json",
+          "unit": "h650",
+          "startedAt": "2026-12-01T12:22:19.380Z"
+        }
+      ]
+    }
+  ]
+}

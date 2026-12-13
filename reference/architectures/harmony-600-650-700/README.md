@@ -104,7 +104,7 @@ timer's unit and whether the repeat keeps firing while the key is held are not r
 | state variables in data memory | from `0xE10`, build 0.2 | from `0xE10`, build 0.2 | not known | from `0x900`, build 2.8 |
 | parameter group 3, a light's four levels, in Logitech's compiles | 1, 3, 5, 32 | 10, 20, 8, 32 | 10, 20, 8, 32, as the 650's | 3, 5, 10, 32 |
 | external `0x000000` | a stored copy of the application | erased but for a copy of the identity block's first bytes | erased but for a copy of the identity block's first bytes | the staging region an update installs from |
-| hardware version reported | 1.1 | 1.2 | 1.4 | not known |
+| hardware version reported | 1.1 | 1.2 | 1.4 | 0.0, field 1 of the version block `0x00` on 2.3, 2.5 and 2.8 |
 | mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | the 650's key list byte for byte, its text not known | a charging battery; the placeholder is mode 4 |
 | picture look in Logitech's compiles | monochrome | colour, 2026 | colour, 2026 | colour, 2021 to 2026 |
 
@@ -134,4 +134,4 @@ service does. So the figure was raised between the two editions, and a 700 runs 
   its manual names, the 600 six, the 650 six and the 700 seven, above.
 * Whether the light parameter group 3 sets is the keypad's on the 600, 650 and 665: it is the second light of the
   `0x1F` band `0xE9`, seen to be the keypad's backlight on a 700 on 2.8 alone, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light).
-* The 700's hardware version as reported, and whether its screen differs physically from the 650's.
+* Whether the 700's screen differs physically from the 650's.

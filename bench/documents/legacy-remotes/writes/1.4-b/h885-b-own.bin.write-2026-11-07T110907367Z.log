@@ -1,0 +1,101 @@
+# .claude/worktrees/prepare-885/packages/corpus/bin/write-config.ts --config ../lab/work/legacy-remotes/writes/1.4-b/h885-b-own.bin --dump h885_b_region --commit
+stamped 2026-11-07T12:09:07: the build timestamp and the clock records, which the remote's clock is set back to at every restart
+../lab/work/legacy-remotes/writes/1.4-b/h885-b-own.bin: 637127 bytes, trailer checksum 0xf5bc, which recomputes
+deepest action list: 13 of 40 queue slots, at list 10
+firmware 4.4, flash id 01:49, architecture 8, skin 17
+unit identity 3894757b..., which matches the recorded h885_b
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+17 byte(s) differ from h885_b_region, in 3 block(s): 0x20000, 0x50000, 0xb0000
+reading 0x20000 off the remote to compare
+reading 0x50000 off the remote to compare
+reading 0xb0000 off the remote to compare
+every block matches h885_b_region byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 3 erase(s), 3252 reports in total
+install status at data 0x100 before the first erase: 0 (0x101 holds 0)
+saved the stamped configuration over ../lab/work/legacy-remotes/writes/1.4-b/h885-b-own.bin
+dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+arch 8: from the drop until the restart the remote runs on its built in configuration; a run that stops part way leaves the region half written, and the next start, a battery pull included, checks it, so do not unplug or pull the batteries, report the stop
+reading neighbour 0x10000 as a baseline
+reading neighbour 0x30000 as a baseline
+erasing 0x20000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x20000
+writing 3150 bytes at 0x20c4e
+writing 3150 bytes at 0x2189c
+writing 3150 bytes at 0x224ea
+writing 3150 bytes at 0x23138
+writing 3150 bytes at 0x23d86
+writing 3150 bytes at 0x249d4
+writing 3150 bytes at 0x25622
+writing 3150 bytes at 0x26270
+writing 3150 bytes at 0x26ebe
+writing 3150 bytes at 0x27b0c
+writing 3150 bytes at 0x2875a
+writing 3150 bytes at 0x293a8
+writing 3150 bytes at 0x29ff6
+writing 3150 bytes at 0x2ac44
+writing 3150 bytes at 0x2b892
+writing 3150 bytes at 0x2c4e0
+writing 3150 bytes at 0x2d12e
+writing 3150 bytes at 0x2dd7c
+writing 3150 bytes at 0x2e9ca
+writing 2536 bytes at 0x2f618
+reading neighbour 0x40000 as a baseline
+reading neighbour 0x60000 as a baseline
+erasing 0x50000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x50000
+writing 3150 bytes at 0x50c4e
+writing 3150 bytes at 0x5189c
+writing 3150 bytes at 0x524ea
+writing 3150 bytes at 0x53138
+writing 3150 bytes at 0x53d86
+writing 3150 bytes at 0x549d4
+writing 3150 bytes at 0x55622
+writing 3150 bytes at 0x56270
+writing 3150 bytes at 0x56ebe
+writing 3150 bytes at 0x57b0c
+writing 3150 bytes at 0x5875a
+writing 3150 bytes at 0x593a8
+writing 3150 bytes at 0x59ff6
+writing 3150 bytes at 0x5ac44
+writing 3150 bytes at 0x5b892
+writing 3150 bytes at 0x5c4e0
+writing 3150 bytes at 0x5d12e
+writing 3150 bytes at 0x5dd7c
+writing 3150 bytes at 0x5e9ca
+writing 2536 bytes at 0x5f618
+reading neighbour 0xa0000 as a baseline
+reading neighbour 0xc0000 as a baseline
+erasing 0xb0000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0xb0000
+writing 3150 bytes at 0xb0c4e
+writing 3150 bytes at 0xb189c
+writing 3150 bytes at 0xb24ea
+writing 3150 bytes at 0xb3138
+writing 3150 bytes at 0xb3d86
+writing 3150 bytes at 0xb49d4
+writing 3150 bytes at 0xb5622
+writing 3150 bytes at 0xb6270
+writing 3150 bytes at 0xb6ebe
+writing 3150 bytes at 0xb7b0c
+writing 3150 bytes at 0xb875a
+writing 3150 bytes at 0xb93a8
+writing 3150 bytes at 0xb9ff6
+writing 3150 bytes at 0xbac44
+writing 3150 bytes at 0xbb892
+writing 3150 bytes at 0xbc4e0
+writing 3150 bytes at 0xbd12e
+writing 3150 bytes at 0xbdd7c
+writing 3150 bytes at 0xbe9ca
+writing 2536 bytes at 0xbf618
+reading the configuration back to compare with the file
+the whole configuration reads back byte for byte identical to the file. A config we produced is on the remote.
+install status at data 0x100 before the restart: 0 (0x101 holds 0)
+restarting the remote, which is what a battery pull was doing by hand
+the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+arch 8: the remote comes back through its bootloader and checks the new configuration at its start, the only moment it does

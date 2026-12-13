@@ -121,8 +121,8 @@ function book(touchSets: Readonly<Record<string, harmonyTouch.SyncAnswer[]>>): C
   const load = (name: string): Uint8Array | undefined => {
     if (name in touchSets) return new TextEncoder().encode(JSON.stringify({ answers: touchSets[name] }));
     if (!name.includes('/')) return lab.load(name);
-    const path = join(lab.LAB!, name);
-    return existsSync(path) ? new Uint8Array(readFileSync(path)) : undefined;
+    const path = lab.filePath(name);
+    return path === undefined ? undefined : new Uint8Array(readFileSync(path));
   };
   return new CodeBook(load, BENCH_CONFIGS, undefined, Object.keys(touchSets));
 }
@@ -130,7 +130,7 @@ function book(touchSets: Readonly<Record<string, harmonyTouch.SyncAnswer[]>>): C
 /** Whether every bench configuration the monitor names codes from is in this lab, so no frame is left out unseen. */
 function benchConfigsPresent(): { skip: string | false } {
   if (lab.LAB === undefined) return { skip: 'no lab' };
-  const missing = BENCH_CONFIGS.filter((n) => (n.includes('/') ? !existsSync(join(lab.LAB!, n)) : lab.load(n) === undefined));
+  const missing = BENCH_CONFIGS.filter((n) => (n.includes('/') ? lab.filePath(n) === undefined : lab.load(n) === undefined));
   return { skip: missing.length > 0 ? `${missing.length} bench configurations are not in this lab` : false };
 }
 

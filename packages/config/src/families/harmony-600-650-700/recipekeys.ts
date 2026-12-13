@@ -36,11 +36,11 @@ import { HARD_KEYS } from './devicemode.ts';
  * maps named against a configuration compiled to a known setup, the devices' own maps deciding the four up
  * and down keys. `packages/silhouettes/test/recipekeys.test.ts` holds them to the drawing.
  *
- * **Scan 54 is `Enter`, the key printed "E" with "enter" below it**, which the drawing names but carries no scan for,
- * since no button map read names it. What gives it is what Logitech's compiler binds there: a device's
- * `NumberEnter`, the one candidate any device of the family's population offered, `HARD_KEYS`, and the command the
- * Harmony One's Enter key takes too. Scans 6, 11 and 35 are the others no reading names, against All Off and the two
- * arrows below the screen, so elimination alone does not settle it. No press of the key on a unit has measured it.
+ * **Scan 54 is `Enter`, the key printed "E" with "enter" below it**, though no button map read names it. What gives it
+ * is what Logitech's compiler binds there: a device's `NumberEnter`, the one candidate any device of the family's
+ * population offered, `HARD_KEYS`, and the command the Harmony One's Enter key takes too. The drawing agrees by
+ * another route: the bench Harmony 665 reported Enter's column, and of that column's codes 54 is the one no other key
+ * carries, All Off's 6 having been seen in a run. No press of the key on a unit has sent a code yet.
  */
 const FOUR_SLOT_KEYPAD_KEYS: readonly { readonly scan: number; readonly key: string }[] = [
   { scan: 10, key: 'Menu' }, { scan: 12, key: 'Exit' }, { scan: 13, key: 'Red' }, { scan: 14, key: 'VolumeUp' },

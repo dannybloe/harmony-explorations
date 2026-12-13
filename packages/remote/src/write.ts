@@ -43,15 +43,18 @@ export type {
   UnitRecords,
 } from './writeconfig.ts';
 
-// Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firmware file, or bringing one in safe
-// mode back from the image it holds staged.
+// Installing Logitech's own firmware on a Harmony One, 600, 650, 665 or 700 from a firmware file, or bringing one in
+// safe mode back from the image it holds staged: a bench unit by its label or a person's own by its adoption record.
 export {
+  ADOPTED_FIRMWARE_MODELS,
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
   FirmwareInstallStopped,
   installFirmware,
 } from './firmwareinstall.ts';
 export type {
+  AdoptedFirmwareInstall,
+  AdoptedFirmwareModelName,
   FirmwareInstall,
   FirmwareInstallResult,
   FirmwareInstallStep,
@@ -60,16 +63,20 @@ export type {
   InstalledVersion,
 } from './firmwareinstall.ts';
 
-// Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
+// Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit of
+// `SAVED_DELAYS_CLEAR_UNITS` by its label or a person's own by its adoption record.
 export {
+  SAVED_DELAYS_CLEAR_MODELS,
   SAVED_DELAYS_CLEAR_UNITS,
   SavedDelaysClearRefusal,
   SavedDelaysClearStopped,
   clearSavedDelays,
 } from './cleardelays.ts';
 export type {
+  AdoptedSavedDelaysClear,
   DelaysClearer,
   SavedDelaysClear,
+  SavedDelaysClearModelName,
   SavedDelaysClearUnitLabel,
   SavedDelaysCleared,
 } from './cleardelays.ts';
@@ -98,10 +105,12 @@ export type {
 // saved delays cleared, in that order.
 export { resetRemote } from './reset.ts';
 export type {
+  FirmwareStep,
   RemoteReset,
   RemoteResetResult,
   RemoteResetStep,
   RemoteResetStepName,
+  SavedDelaysStep,
 } from './reset.ts';
 
 // A repair through the adoption record: the copy the remote keeps put back, its configuration kept where the copy is
@@ -173,11 +182,12 @@ export type {
 // and what a pretend remote hears when it is asked to learn.
 export type { AdoptedPretendRemote, PretendHeard } from './sync.ts';
 // Learning a code, beside the sync: one call for a remote on the cable and for a pretend one, the remote opened as its
-// model is learned on, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in
+// model is learned on, a unit of the library's list or a person's own Harmony 600, 650, 665 or 700 through its adoption
+// record, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in
 // the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a
 // screen variable, so it is here and not on `./read`.
 export { learnCode } from './learn.ts';
-export type { AttachedLearner, LearnedCode, LearnRemote, LearnRequest } from './learn.ts';
+export type { AdoptedAttachedLearner, AttachedLearner, LearnedCode, LearnRemote, LearnRequest } from './learn.ts';
 export type {
   AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,

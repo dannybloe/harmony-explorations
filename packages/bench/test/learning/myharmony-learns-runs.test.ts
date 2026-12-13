@@ -491,7 +491,7 @@ for (const expected of RUNS) {
   const learn = expected.which === undefined ? 'learn' : `learn at ${expected.which}`;
 
   test(`the ${expected.model}'s ${learn} as MyHarmony drives it: each session's result, reason, capture and count of `
-    + 'learn reports come out of its reports as filed and as the journal counted them', lab.skipWithoutLab(), () => {
+    + 'learn reports come out of its reports as filed and as the journal counted them', () => {
 
     const run = runNamed(expected.lab);
     const sessions = sessionsOf(run);
@@ -525,7 +525,7 @@ for (const expected of RUNS) {
   });
 
   test(`the ${expected.model}'s ${learn} as MyHarmony drives it: the run and every session name the unit, firmware `
-    + 'and skin the journal wrote when the run opened the remote', lab.skipWithoutLab(), () => {
+    + 'and skin the journal wrote when the run opened the remote', () => {
 
     const run = runNamed(expected.lab);
     const journal = keptJournalOf(expected);
@@ -549,7 +549,7 @@ for (const expected of RUNS) {
 
   test(`the ${expected.model}'s ${learn} as MyHarmony drives it: the two presses the run names agree, each press `
     + 'agrees with the earlier presses the run filed, and the press kept is keptOf the two, the run\'s capture',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     const run = runNamed(expected.lab);
     const captures = capturesOf(run);
@@ -594,7 +594,7 @@ for (const expected of RUNS) {
 
   const title = `the ${expected.model}'s ${learn} as MyHarmony drives it: the kept capture ${verdict}`;
 
-  test(title, lab.skipWithoutLab(), () => {
+  test(title, () => {
 
     const kept = runNamed(expected.lab).capture!;
     const reference = runNamed(REFERENCE).capture!;
@@ -616,7 +616,7 @@ for (const expected of RUNS) {
 }
 
 test('the Harmony Touch\'s learn as MyHarmony drives it: two presses that agree, the kept code the 650\'s',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     const run = runNamed('touch_myharmony_learn_run');
     const reference = runNamed(REFERENCE).capture!;
@@ -629,7 +629,7 @@ test('the Harmony Touch\'s learn as MyHarmony drives it: two presses that agree,
 test('the numbering on the file protocol and on the Touch: the 300\'s and the 350\'s learn reports start at 9 as '
   + 'the read\'s reply gives, the Touch\'s at 0 where the same reply gives 9, and each held to the other\'s start is '
   + 'refused',
-lab.skipWithoutLab(), () => {
+() => {
 
   const byNumbering = (numbering: Numbering): FiledSessionRecord[] => RUNS
     .filter((expected) => expected.numbering === numbering)
@@ -669,7 +669,7 @@ lab.skipWithoutLab(), () => {
 
 test('the KPN box\'s remote sends its Channel Up in two forms: the 300\'s kept first frame lasts as long as the '
   + '650\'s, agrees in its first 20 places and parts at flash 11, and is the 600\'s earlier one frame press',
-lab.skipWithoutLab(), () => {
+() => {
 
   const reference = runNamed(REFERENCE).capture!;
   const kept = runNamed('h300_myharmony_learn_run').capture!;
@@ -723,7 +723,7 @@ for (const expected of BROKEN) {
 
   test(`the Harmony 700's learn ${expected.stamp} kept no code: each session's result and count of learn reports `
     + 'come out of its reports as filed and as the journal counted them, and each refused session opens on a flash '
-    + 'of one edge', lab.skipWithoutLab(), () => {
+    + 'of one edge', () => {
 
     const run = runNamed(expected.lab);
     const sessions = sessionsOf(run);
@@ -766,7 +766,7 @@ for (const expected of BROKEN) {
 }
 
 test('the Harmony 700\'s one press captured in a learn that kept no code: its first frame the 650\'s, its two later '
-  + 'frames as long but holding 103 flashes of 0 microseconds', lab.skipWithoutLab(), () => {
+  + 'frames as long but holding 103 flashes of 0 microseconds', () => {
 
   const capture = capturesOf(runNamed(BROKEN[0]!.lab)).get(1)!;
   const durations = capture.durations;
@@ -796,7 +796,7 @@ test('the Harmony 700\'s one press captured in a learn that kept no code: its fi
 });
 
 test('a first learn report before Press now came in 12 sessions, 3 of them captured and part of a learn that agreed',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     // Every learn of these runs, its journal's sessions in order beside the run's own results.
     const learns = [
@@ -844,7 +844,7 @@ test('a first learn report before Press now came in 12 sessions, 3 of them captu
   });
 
 test('the Harmony 700\'s learn left with no press: its one session stopped 73162 ms after it opened, nothing heard',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     const journal = journalOf('20261204T090318Z');
 
@@ -855,7 +855,7 @@ test('the Harmony 700\'s learn left with no press: its one session stopped 73162
   });
 
 test('the two bench records list every learn this file reads but the 700\'s last three, and the 300\'s first attempt '
-  + 'as unanswered, its journal one line', lab.skipWithoutLab(), () => {
+  + 'as unanswered, its journal one line', () => {
 
   const decode = (name: string) => JSON.parse(new TextDecoder().decode(lab.require_(name))) as {
     steps: { learns: { result: string; message: string; record?: string }[] }[];

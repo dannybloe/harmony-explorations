@@ -19,8 +19,8 @@ import { join } from 'node:path';
 import type { Pulse } from '@freeharmony-sdk/config/node';
 
 import {
+  filePath,
   IR_ARCHIVE_SAMPLE,
-  LAB,
   needing,
   require_,
   skipUnless,
@@ -445,12 +445,12 @@ test('the monitor keeps what it heard for a page that opens later', () => {
 test('the bench codeset table is what the whole archive pass identifies for every bench device',
   slow(needing(skipWithoutLab(), skipWithoutIrArchiveSample())), () => {
     const names = [
-      'work/setups/h350-test/compile-Result.EzHex', 'work/setups/h350-test/from-nothing-5.4.bin',
-      'work/setups/h350-test/from-nothing-5.1.6.bin', 'h350_config', 'h350_programmed_config',
+      'work/setups/h350-test/compile-Result.EzHex', 'bench/documents/setups/h350-test/from-nothing-5.4.bin',
+      'bench/documents/setups/h350-test/from-nothing-5.1.6.bin', 'h350_config', 'h350_programmed_config',
       'h350_three_devices_config', 'h300_config', 'h300_programmed_config',
     ];
-    const load = (name: string): Uint8Array => (name.startsWith('work/')
-      ? new Uint8Array(readFileSync(join(LAB!, name)))
+    const load = (name: string): Uint8Array => (name.includes('/')
+      ? new Uint8Array(readFileSync(filePath(name)!))
       : require_(name));
     const book = new CodeBook(load, names, IR_ARCHIVE_SAMPLE);
     assert.deepEqual(book.configs, names, 'every configuration loads');

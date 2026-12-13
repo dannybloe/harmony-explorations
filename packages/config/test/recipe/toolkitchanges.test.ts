@@ -1216,7 +1216,7 @@ test('opening a document that records the highest ids gives a device without an 
 // What a model lacks, a model no family serves, and what a caller passes
 // ---------------------------------------------------------------------------------------------------
 
-test('the screen an activity opens on is held to the words the Touch\'s and the One\'s families name, which are the words their builds take, not built on the 650 and not on the 300', () => {
+test('the screen an activity opens on is held to the words the Touch\'s, the One\'s and the 650\'s families name, which are the words their builds take, and not on the 300', () => {
   const touch = touchTest();
   const words = TOUCH_MAPS.openingScreens!;
   for (const word of words) {
@@ -1244,10 +1244,14 @@ test('the screen an activity opens on is held to the words the Touch\'s and the 
   assert.throws(() => recipe.setActivity(oneTest(), 'a1', { opensOn: 'Favorites' }),
     notBuilt('recipe.setActivity for a Harmony One\'s activity opening on Favorites'));
   assert.deepEqual(refused(() => recipe.setActivity(oneTest(), 'a1', { opensOn: 'Gesturepad' })), ['not-on-this-model', { kind: 'activity', activity: 'a1' }]);
-  // A family naming no screens yet, the Harmony 650's: no word is judged there, not built rather than refused.
+  // The Harmony 650's family names the same two, and its favourites page alike; a word of the Touch's is not on it.
   const h650 = recipe.open(JSON.parse(readFileSync(new URL('h650-test.json', REFERENCES), 'utf8')));
-  assert.throws(() => recipe.setActivity(h650, 'a1', { opensOn: 'Gesturepad' }),
-    notBuilt('recipe.setActivity for the screen a Harmony 650\'s activity opens on'));
+  for (const word of ['Commands', 'Devices']) {
+    assert.equal(kept(h650, () => recipe.setActivity(h650, 'a1', { opensOn: word })).document.activities[0]!.opensOn, word);
+  }
+  assert.throws(() => recipe.setActivity(h650, 'a1', { opensOn: 'Favorites' }),
+    notBuilt('recipe.setActivity for a Harmony 650\'s activity opening on Favorites'));
+  assert.deepEqual(refused(() => recipe.setActivity(h650, 'a1', { opensOn: 'Gesturepad' })), ['not-on-this-model', { kind: 'activity', activity: 'a1' }]);
   // A model without a screen opens an activity on none: not on this model, whatever the word.
   const tv = fetched(oneTest(), 'LG TV');
   let none = recipe.addDevice(recipe.create({ name: 'Harmony 300' }), { name: 'Television', device: tv }).document;

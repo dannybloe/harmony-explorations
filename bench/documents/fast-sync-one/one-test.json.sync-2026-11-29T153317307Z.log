@@ -1,0 +1,10 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/fast-sync-one/one-test.json --adopted one_spare --fast --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 960405 bytes for skin 54, stamped 2026-11-29T16:33:17
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 960405 bytes, trailer checksum 0xfa13, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no Harmony remote found on the USB bus
+the adoption record after this run is kept in adopted/one_spare.json

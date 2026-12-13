@@ -196,7 +196,7 @@ function recordBefore(): { six: readonly AdoptedDocument[]; favourites: readonly
 /**
  * The set a sync through the record builds of `json`, as `syncAttachedTouch` builds it: the account the record's
  * documents state, read by the codec's `touchAccountOf` over the six and the favourites documents by the address the
- * remote asks them at, the build `syncDocument` calls, and `touchSetOf` at the record's addresses. The lab's sample of
+ * remote asks them at, the build `syncDocument` calls, and `touchSetOf` at the record's addresses. The sample of
  * the infrared archive stands in for the checkout the script read.
  */
 function builtSet(json: unknown): TouchSet {

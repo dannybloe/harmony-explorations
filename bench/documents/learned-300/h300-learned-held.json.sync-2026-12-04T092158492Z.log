@@ -1,0 +1,15 @@
+# packages/remote/bin/file-family-sync.ts --adopted h300 --document ../lab/work/learned-300/h300-learned-held.json
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 149787 bytes for skin 79, stamped 2026-12-04T10:21:58
+Harmony 300, unit record adopted: writing 149787 bytes to /cfg/usercfg, checksum 0xd83e, in 49 chunks of 2416 data packets
+sync: backup
+the remote states architecture 0x10, skin 0x4F, firmware 1.4.0, and serves /cfg/usercfg as 149707 bytes
+/sys/guid matches the adoption record
+sync: the remote on the cable is the adopted Harmony 300
+the remote holds what its record says
+sync: the remote holds what its record says
+read only: nothing was sent that changes the remote. With --commit, HARMONY_ENABLE_WRITES=1 (not set) and HARMONY_FILE_WRITE=1 (not set), the open for writing erases the configuration before it answers, then 49 write commands, the check, the flush, the close, a read back and the reboot
+sync: dry-run, the remote as-before: everything up to the write was done, and a configuration of 149787 bytes would be written whole, in 49 write commands
+journal: work/learned-300/h300-learned-held.json.sync-2026-12-04T092158492Z.log

@@ -19,20 +19,26 @@
  * * **A dry run sends nothing** and says which way the repair would go.
  * * **A stop asked before the repair sends nothing**, ending `stopped as asked`, on either way; **the steps a screen is
  *   told** follow the repair, the copy's install among them, and where the document is written they are the reset's.
+ * * **A person's own remote is repaired through its adoption record in every step**, the firmware step's door the
+ *   record's as the configuration step's is: the configuration kept where the copy is the record's version, and the
+ *   document written with the delays cleared where it is another, the saved delays step judged on the copy's build.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { skipWithoutLab } from '@freeharmony-sdk/lab';
+import { skipUnlessFirmwareFile } from '@freeharmony-sdk/lab';
 
+import { FILE_700_25, FILE_700_28 } from './firmware-install-run.ts';
 import { runReset, type ResetRun, type ResetScenario } from './reset-run.ts';
 import { FIRMWARE_FLAGS, SETTINGS_FLAGS, standInEnvironment } from './no-hardware.ts';
 import type { SavedDelay } from './clear-delays-run.ts';
 
 /** The pretend's staged copy is the lab's Harmony 700 2.8. */
-const LAB = skipWithoutLab();
+// Its 2.5 is what the pretend remote runs before; both files from
+// the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+const FILES = skipUnlessFirmwareFile(FILE_700_28, FILE_700_25);
 
 /** The firmware pretend's calls that change it. */
 const CHANGES = /^(stageFirmware|requestFirmwareReinstall)/;
@@ -63,7 +69,7 @@ const ONE_DELAY: readonly SavedDelay[] = [
 ];
 
 test('a repair whose copy is the record\'s version puts it back and keeps the configuration, held to its record before and after',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({
       repair: true,
@@ -99,7 +105,7 @@ test('a repair whose copy is the record\'s version puts it back and keeps the co
   });
 
 test('a repair whose copy is another version writes the document after it, the record stating the copy\'s build',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({
       repair: true,
@@ -122,7 +128,7 @@ test('a repair whose copy is another version writes the document after it, the r
 
   });
 
-test('a remote that differs from its record stops a repair that would keep its configuration, with nothing sent', LAB, () => {
+test('a remote that differs from its record stops a repair that would keep its configuration, with nothing sent', FILES, () => {
 
   const run = withFlags({
     repair: true,
@@ -137,7 +143,7 @@ test('a remote that differs from its record stops a repair that would keep its c
 
 });
 
-test('a repair of a remote running its application is refused by the firmware step before anything is sent', LAB, () => {
+test('a repair of a remote running its application is refused by the firmware step before anything is sent', FILES, () => {
 
   const run = withFlags({
     repair: true,
@@ -153,7 +159,7 @@ test('a repair of a remote running its application is refused by the firmware st
 });
 
 // A Harmony 650 and 665 come with no copy staged, so a repair has nothing to put back until an install has staged one.
-test('a repair of a remote in safe mode that keeps no copy is refused by the firmware step before anything is sent', LAB, () => {
+test('a repair of a remote in safe mode that keeps no copy is refused by the firmware step before anything is sent', FILES, () => {
 
   const run = withFlags({
     repair: true,
@@ -168,7 +174,7 @@ test('a repair of a remote in safe mode that keeps no copy is refused by the fir
 
 });
 
-test('a dry run of a repair sends nothing and says which way it would go', LAB, async () => {
+test('a dry run of a repair sends nothing and says which way it would go', FILES, async () => {
 
   const keep = await runReset({
     repair: true,
@@ -196,7 +202,7 @@ test('a dry run of a repair sends nothing and says which way it would go', LAB, 
 });
 
 test('a stop asked before a repair sends nothing, where the configuration is kept and where the document is written',
-  LAB, () => {
+  FILES, () => {
 
     const keep = withFlags({
       repair: true,
@@ -229,7 +235,7 @@ test('a stop asked before a repair sends nothing, where the configuration is kep
   });
 
 test('the steps of a repair that keeps the configuration follow it: checked, the copy put back, found again and held to its record',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({
       repair: true,
@@ -257,5 +263,35 @@ test('the steps of a repair that keeps the configuration follow it: checked, the
     assert.equal(other.steps[0], 'checking');
     assert.ok(other.steps.includes('firmware restarting'));
     assert.equal(other.steps.at(-1), 'configuration outcome written');
+
+  });
+
+test('a person\'s own remote is repaired through its adoption record in every step, either way the copy goes',
+  FILES, () => {
+
+    const kept = withFlags({
+      repair: true,
+      recordFirmware: '2.8',
+      byRecord: true,
+    });
+
+    assert.equal(kept.repair?.outcome, 'repaired', kept.repair?.message);
+    assert.equal(kept.repair?.configurationKept, true);
+    assert.deepEqual(changes(kept), ['requestFirmwareReinstall']);
+    assert.equal(kept.kept, 0);
+    assert.ok(kept.lines.includes('firmware: unit: the remote is the adopted Harmony 700, by its identity block'));
+
+    // The record states 2.5, so the document is written after the copy, and the delays cleared on the copy's 2.8.
+    const written = withFlags({
+      repair: true,
+      recordFirmware: '2.5',
+      delays: ONE_DELAY,
+      byRecord: true,
+    });
+
+    assert.equal(written.repair?.outcome, 'repaired', written.repair?.message);
+    assert.equal(written.repair?.configurationKept, false);
+    assert.equal(written.kept, 1);
+    assert.deepEqual(written.left, []);
 
   });

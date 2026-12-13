@@ -17,7 +17,7 @@ again only where the 700 adds something.
 | the package's flash part | the 2.8 package's upgrade header states `0x14:0x1C`, which reads as 1 MiB, and its `Data.xml` states `0x15:0x1C`; the remote has the 2 MiB part |
 | memory in the manual | "Memory Amount 2MB", "Memory Type Flash", in the Product Specification of Logitech's manual; agrees with the remote |
 | flash parts the firmware accepts | seven pairs of capacity and manufacturer, the 650's set; the 600's image accepts six |
-| hardware version | not known |
+| hardware version | 0.0 as reported: field 1 of the version block reads `0x00` on every read of the bench unit, in safe mode 2.3 and on the applications 2.5 and 2.8, where a Harmony 600 reports 1.1, a 650 1.2 and a 665 1.4 |
 
 ## Power and charging
 
@@ -66,7 +66,6 @@ as a pick up does is not known.
 
 ## Not known
 
-* The hardware version a 700 reports.
 * What the pins the charger test reads are wired to; their readings are inferred from the code.
 * The battery thresholds on 2.5.
 * What the battery cut off's input, `PORTB` bit 1, is wired to, so whether the cut off acts on a remote on the

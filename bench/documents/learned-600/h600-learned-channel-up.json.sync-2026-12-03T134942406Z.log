@@ -1,0 +1,32 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/learned-600/h600-learned-channel-up.json --adopted h600
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 786305 bytes for skin 71, stamped 2026-12-03T14:49:42
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 600: 786305 bytes, trailer checksum 0x79ab, which recomputes
+deepest action list: 16 of 40 queue slots, at list 1
+firmware 0.2, flash id 15:1C, architecture 14, skin 71
+unit identity 4b303f25..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 600
+saved delays: inter device key 3622 15 tenths
+sync: saved on the remote: A delay between devices of 1.5 s saved on the remote under key 3622, which no device of this setup reads, and which the remote erases at its next start.
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+660048 byte(s) differ from the adoption record's copy of what the remote holds, in 12 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000
+reading 0x30000 off the remote to compare
+sync: backup
+reading 0x40000 off the remote to compare
+reading 0x50000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+reading 0xe0000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 12 erase(s), 13008 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 12 blocks would be written

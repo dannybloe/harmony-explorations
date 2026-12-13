@@ -1,0 +1,2708 @@
+{
+  "kind": "test",
+  "name": "Harmony Touch 8.1, Test Projector in device mode",
+  "startedAt": "2026-11-06T11:55:46.885Z",
+  "endedAt": "2026-11-06T11:56:51.806Z",
+  "current": 7,
+  "steps": [
+    {
+      "instruction": "Button: Off",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 4630,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Screen: Devices → Screen: Test Projector",
+      "expect": [],
+      "startedMs": 4630,
+      "endedMs": 20306,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Menu → Button: Exit",
+      "expect": [
+        {
+          "device": "Test Projector",
+          "command": "Menu"
+        },
+        {
+          "device": "Test Projector",
+          "command": "Exit"
+        }
+      ],
+      "startedMs": 20306,
+      "endedMs": 29428,
+      "presses": [
+        {
+          "frame": {
+            "seq": 1,
+            "at": "2026-11-06T11:56:09.507Z",
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2447
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 552
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "e0f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 6,
+                "command": "Menu",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 6,
+                "command": "Menu",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 22622
+        },
+        {
+          "frame": {
+            "seq": 5,
+            "at": "2026-11-06T11:56:14.464Z",
+            "gapUs": 4820000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2448
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              }
+            ],
+            "number": "10f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 7,
+                "command": "Exit",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 7,
+                "command": "Exit",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 27579
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "test projector · Menu",
+          "ok": true,
+          "detail": "heard at 22.62 s"
+        },
+        {
+          "expected": "test projector · Exit",
+          "ok": true,
+          "detail": "heard at 27.58 s"
+        }
+      ],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Up → Button: Down → Button: Left → Button: Right → Button: OK",
+      "expect": [
+        {
+          "device": "Test Projector",
+          "command": "DirectionUp"
+        },
+        {
+          "device": "Test Projector",
+          "command": "DirectionDown"
+        },
+        {
+          "device": "Test Projector",
+          "command": "DirectionLeft"
+        },
+        {
+          "device": "Test Projector",
+          "command": "DirectionRight"
+        },
+        {
+          "device": "Test Projector",
+          "command": "Select"
+        }
+      ],
+      "startedMs": 29428,
+      "endedMs": 36584,
+      "presses": [
+        {
+          "frame": {
+            "seq": 9,
+            "at": "2026-11-06T11:56:18.424Z",
+            "gapUs": 3826000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2449
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              }
+            ],
+            "number": "40f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 1,
+                "command": "DirectionUp",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 1,
+                "command": "DirectionUp",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 3,
+          "atMs": 31539
+        },
+        {
+          "frame": {
+            "seq": 13,
+            "at": "2026-11-06T11:56:19.264Z",
+            "gapUs": 686000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2443
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "c0f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 2,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 2,
+                "command": "DirectionDown",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 32379
+        },
+        {
+          "frame": {
+            "seq": 16,
+            "at": "2026-11-06T11:56:20.128Z",
+            "gapUs": 759000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2444
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "20f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 3,
+                "command": "DirectionLeft",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 3,
+                "command": "DirectionLeft",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 33243
+        },
+        {
+          "frame": {
+            "seq": 19,
+            "at": "2026-11-06T11:56:20.784Z",
+            "gapUs": 550000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2444
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "a0f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 4,
+                "command": "DirectionRight",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 4,
+                "command": "DirectionRight",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 33899
+        },
+        {
+          "frame": {
+            "seq": 22,
+            "at": "2026-11-06T11:56:21.496Z",
+            "gapUs": 599000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2443
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "60f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 5,
+                "command": "Select",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 5,
+                "command": "Select",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 34611
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "test projector · DirectionUp",
+          "ok": true,
+          "detail": "heard at 31.54 s"
+        },
+        {
+          "expected": "test projector · DirectionDown",
+          "ok": true,
+          "detail": "heard at 32.38 s"
+        },
+        {
+          "expected": "test projector · DirectionLeft",
+          "ok": true,
+          "detail": "heard at 33.24 s"
+        },
+        {
+          "expected": "test projector · DirectionRight",
+          "ok": true,
+          "detail": "heard at 33.90 s"
+        },
+        {
+          "expected": "test projector · Select",
+          "ok": true,
+          "detail": "heard at 34.61 s"
+        }
+      ],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Volume Up → Button: Volume Down → Button: Mute",
+      "expect": [
+        {
+          "device": "Test Projector",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Test Projector",
+          "command": "VolumeDown"
+        },
+        {
+          "device": "Test Projector",
+          "command": "VolumeMute"
+        }
+      ],
+      "startedMs": 36584,
+      "endedMs": 43878,
+      "presses": [
+        {
+          "frame": {
+            "seq": 25,
+            "at": "2026-11-06T11:56:26.928Z",
+            "gapUs": 5344000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2448
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 615
+              },
+              {
+                "mark": false,
+                "us": 552
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 533
+              },
+              {
+                "mark": true,
+                "us": 635
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              }
+            ],
+            "number": "90f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 8,
+                "command": "VolumeUp",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 8,
+                "command": "VolumeUp",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 40043
+        },
+        {
+          "frame": {
+            "seq": 30,
+            "at": "2026-11-06T11:56:28.024Z",
+            "gapUs": 898000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2463
+              },
+              {
+                "mark": false,
+                "us": 512
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1257
+              },
+              {
+                "mark": false,
+                "us": 513
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1256
+              },
+              {
+                "mark": false,
+                "us": 515
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1255
+              }
+            ],
+            "number": "50f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 9,
+                "command": "VolumeDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 9,
+                "command": "VolumeDown",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 41139
+        },
+        {
+          "frame": {
+            "seq": 35,
+            "at": "2026-11-06T11:56:29.016Z",
+            "gapUs": 794000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2448
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1239
+              }
+            ],
+            "number": "d0f",
+            "bits": 12,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 10,
+                "command": "VolumeMute",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Test Projector",
+                "group": 7,
+                "code": 10,
+                "command": "VolumeMute",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 4,
+          "atMs": 42131
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "test projector · VolumeUp",
+          "ok": true,
+          "detail": "heard at 40.04 s"
+        },
+        {
+          "expected": "test projector · VolumeDown",
+          "ok": true,
+          "detail": "heard at 41.14 s"
+        },
+        {
+          "expected": "test projector · VolumeMute",
+          "ok": true,
+          "detail": "heard at 42.13 s"
+        }
+      ],
+      "reached": true
+    },
+    {
+      "instruction": "Screen: Devices → Screen: Blu-ray",
+      "expect": [],
+      "startedMs": 43878,
+      "endedMs": 57195,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Button: Up → Button: Down → Button: Left → Button: Right → Button: OK",
+      "expect": [
+        {
+          "device": "Blu-ray",
+          "command": "DirectionUp"
+        },
+        {
+          "device": "Blu-ray",
+          "command": "DirectionDown"
+        },
+        {
+          "device": "Blu-ray",
+          "command": "DirectionLeft"
+        },
+        {
+          "device": "Blu-ray",
+          "command": "DirectionRight"
+        },
+        {
+          "device": "Blu-ray",
+          "command": "Select"
+        }
+      ],
+      "startedMs": 57195,
+      "endedMs": 64921,
+      "presses": [
+        {
+          "frame": {
+            "seq": 40,
+            "at": "2026-11-06T11:56:46.952Z",
+            "gapUs": 17786000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2464
+              },
+              {
+                "mark": false,
+                "us": 514
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 653
+              },
+              {
+                "mark": false,
+                "us": 511
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1259
+              },
+              {
+                "mark": false,
+                "us": 511
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 652
+              },
+              {
+                "mark": false,
+                "us": 515
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 656
+              },
+              {
+                "mark": false,
+                "us": 511
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 651
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1254
+              },
+              {
+                "mark": false,
+                "us": 512
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "9cb47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 7,
+                "command": "DirectionUp",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 7,
+                "command": "DirectionUp",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 7,
+                "command": "DirectionUp",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 7,
+                "command": "DirectionUp",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 60067
+        },
+        {
+          "frame": {
+            "seq": 43,
+            "at": "2026-11-06T11:56:47.847Z",
+            "gapUs": 779000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2448
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "5cb47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 4,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 4,
+                "command": "DirectionDown",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 4,
+                "command": "DirectionDown",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 4,
+                "command": "DirectionDown",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 60962
+        },
+        {
+          "frame": {
+            "seq": 46,
+            "at": "2026-11-06T11:56:48.574Z",
+            "gapUs": 603000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2449
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1251
+              },
+              {
+                "mark": false,
+                "us": 515
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 652
+              },
+              {
+                "mark": false,
+                "us": 515
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1253
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1252
+              },
+              {
+                "mark": false,
+                "us": 519
+              },
+              {
+                "mark": true,
+                "us": 1239
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 653
+              },
+              {
+                "mark": false,
+                "us": 515
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 651
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1250
+              },
+              {
+                "mark": false,
+                "us": 516
+              },
+              {
+                "mark": true,
+                "us": 1218
+              }
+            ],
+            "number": "dcb47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 5,
+                "command": "DirectionLeft",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 5,
+                "command": "DirectionLeft",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 5,
+                "command": "DirectionLeft",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 5,
+                "command": "DirectionLeft",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 61689
+        },
+        {
+          "frame": {
+            "seq": 49,
+            "at": "2026-11-06T11:56:49.214Z",
+            "gapUs": 522000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2448
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "3cb47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 6,
+                "command": "DirectionRight",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 6,
+                "command": "DirectionRight",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 6,
+                "command": "DirectionRight",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 6,
+                "command": "DirectionRight",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 62329
+        },
+        {
+          "frame": {
+            "seq": 52,
+            "at": "2026-11-06T11:56:49.854Z",
+            "gapUs": 520000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2449
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1245
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 638
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1244
+              },
+              {
+                "mark": false,
+                "us": 527
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 530
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 637
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 642
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 641
+              },
+              {
+                "mark": false,
+                "us": 526
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              },
+              {
+                "mark": false,
+                "us": 531
+              },
+              {
+                "mark": true,
+                "us": 1240
+              }
+            ],
+            "number": "bcb47",
+            "bits": 20,
+            "matches": [
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 24,
+                "command": "Select",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/6.9-label-back/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 24,
+                "command": "Select",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 24,
+                "command": "Select",
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "work/touch-firmware/sets/8.1-device/set.json",
+                "device": "Blu-ray",
+                "group": 2,
+                "code": 24,
+                "command": "Select",
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false,
+            "unreadable": false
+          },
+          "repeats": 2,
+          "atMs": 62969
+        }
+      ],
+      "verdicts": [
+        {
+          "expected": "blu-ray · DirectionUp",
+          "ok": true,
+          "detail": "heard at 60.07 s"
+        },
+        {
+          "expected": "blu-ray · DirectionDown",
+          "ok": true,
+          "detail": "heard at 60.96 s"
+        },
+        {
+          "expected": "blu-ray · DirectionLeft",
+          "ok": true,
+          "detail": "heard at 61.69 s"
+        },
+        {
+          "expected": "blu-ray · DirectionRight",
+          "ok": true,
+          "detail": "heard at 62.33 s"
+        },
+        {
+          "expected": "blu-ray · Select",
+          "ok": true,
+          "detail": "heard at 62.97 s"
+        }
+      ],
+      "reached": true
+    }
+  ]
+}

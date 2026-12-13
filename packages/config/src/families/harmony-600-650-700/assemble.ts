@@ -69,7 +69,7 @@
  * and names no remote. The skin sets it gates on are the family's, `skins.ts`, and the state tables it builds are
  * the family's own facts, `FOUR_SLOT_STATE_TABLES`, where it asked the registry for them.
  */
-import { deviceNumbers, type Recipe, recipeTarget, recipeToBuild } from '../../recipe/recipe.ts';
+import { deviceNumbers, type Recipe, recipeTarget, recipeToBuild, showsNoActivityIcon } from '../../recipe/recipe.ts';
 import { AssemblyError, type AssembleOptions, type AssemblyStep, checkComposed, composeSetupParts } from '../../shared/setup.ts';
 import { sameBytes, u16 } from '../../support/bytes.ts';
 import { archSlot } from '../../container/gspm.ts';
@@ -107,6 +107,7 @@ import { fourSlotRecipeChoices } from './settings.ts';
 import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
 import { withFourSlotDelayMenu, withFourSlotDelaySaves } from './delayfixing.ts';
 import { withFourSlotRemoteAssistant } from './assistant.ts';
+import { withActivityMenuIcons } from './activityicons.ts';
 import {
   type BuiltHelpCounters,
   countingOf,
@@ -441,6 +442,19 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     const ours = buildOurPictures({ icons: choices.icons, colour: choices.iconColour, background: choices.iconBackground }, LOGITECH_REPLACED);
     c = layOutContainer(withPictures(layout, describePictures(layout), new Map([...buildPictures(), ...ours]))).container;
     note('our pictures', checkOurPictures(before, c, ours).join(', '));
+  }
+
+  // 15b. Each activity's own icon in front of its name on the activity menu, where the document states one: after every
+  //      text is placed and every background coloured, since the icon is a picture of the background under it and the
+  //      name moves for it; before the blending, which reads the colour under each text, `activityicons.ts`.
+  //      A model whose bench model has no place for one, `showsNoActivityIcon`, reads the icon by drawing nothing, as the
+  //      check tells a person: the Harmony 650's entry says so, by its reference's page of Logitech's pictures.
+  const icons = new Map(showsNoActivityIcon(setup.model) ? [] : setup.activities.flatMap((activity, k) => (activity.icon === undefined
+    ? []
+    : [[activityValues[k] as number, activity.icon] as const])));
+  if (icons.size > 0) {
+    c = withActivityMenuIcons(c, icons, choices.letterInks);
+    note('activity icons', `${icons.size} on the activity menu`);
   }
 
   // 16. Our letters blended into the colour under each text.

@@ -4,7 +4,7 @@
  * Three kinds of claim. The projection, the alignment and the side file's sparseness, on records made up here, which
  * need no lab and are not Logitech's data. The archive's statement that every action list is in `Order` sequence,
  * measured over the whole capture for the per input and per state lists too. And the derived files `make catalogue-raw`
- * writes: fresh against the lab's `SHA256SUMS` or failing loudly, a device fetched without a scan, and the fields the
+ * writes: fresh against the capture's `SHA256SUMS` or failing loudly, a device fetched without a scan, and the fields the
  * archive drops arriving through the one door on the inputs' calibration devices.
  *
  * **And what Logitech's service answers for a device, as the archive's record states it**, `serviceDriving`: the
@@ -33,7 +33,14 @@ import { createGunzip } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { IR_ARCHIVE_SAMPLE, imagePath, needing, skipWithoutIrArchiveSample, slow } from '@freeharmony-sdk/lab';
+import {
+  DEVICE_CATALOG_RAW,
+  IR_ARCHIVE_SAMPLE,
+  needing,
+  skipWithoutDeviceCatalogRaw,
+  skipWithoutIrArchiveSample,
+  slow,
+} from '@freeharmony-sdk/lab';
 import { deviceDriving } from '../../src/catalogue/driving.ts';
 import {
   RAW_BLOCKS_FILE,
@@ -167,20 +174,19 @@ test('derived files are absent without a manifest and stale when SHA256SUMS stat
   }
 });
 
-const featuresPath = imagePath('ir_archive_raw_features');
-const RAW_DIRECTORY = featuresPath === undefined ? undefined : dirname(featuresPath);
+const RAW_DIRECTORY = DEVICE_CATALOG_RAW === undefined ? undefined : dirname(DEVICE_CATALOG_RAW);
 
 /**
  * Skip when no derivation exists, and only then: a derivation that exists and is stale is a failure, so a
  * newer release downloaded and not derived is noticed rather than read through.
  */
 function skipWithoutDerived(): { skip: string | false } {
-  if (RAW_DIRECTORY === undefined) return { skip: 'no raw capture in the lab' };
+  if (RAW_DIRECTORY === undefined) return skipWithoutDeviceCatalogRaw();
   if (rawDerivedState(RAW_DIRECTORY).state === 'absent') return { skip: 'no derived raw files; run make catalogue-raw' };
   return { skip: false };
 }
 
-test('the derived raw files are fresh against the lab\'s SHA256SUMS', needing(skipWithoutDerived()), () => {
+test('the derived raw files are fresh against the capture\'s SHA256SUMS', needing(skipWithoutDerived()), () => {
   const state = rawDerivedState(RAW_DIRECTORY!);
   assert.equal(state.state, 'fresh', state.state === 'stale' ? state.reason : '');
   if (state.state !== 'fresh') return;
@@ -346,7 +352,7 @@ function skipUnlessSampleRelease(): { skip: string | false } {
   const generated = (JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, 'manifest.json'), 'utf8')) as { generated?: string }).generated;
 
   if (state.state !== 'fresh' || state.manifest.archive.generated !== generated) {
-    return { skip: `the raw capture in the lab is not of the archive build the sample was taken from, ${generated}` };
+    return { skip: `the raw capture given is not of the archive build the sample was taken from, ${generated}` };
   }
 
   return { skip: false };

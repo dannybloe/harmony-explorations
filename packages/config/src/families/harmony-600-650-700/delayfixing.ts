@@ -359,6 +359,15 @@ export interface BuiltDelaySaves {
 }
 
 /**
+ * **How many state variables the delay fixing adds for `devices` devices**: `withFourSlotDelaySaves`' two defaults a
+ * device and its temporary, and `withFourSlotDelayMenu`'s two working values where there is a device to fix. Asked by the
+ * count of the variables a build will use, `variablecount.ts`; the build's count is held to it on the reference setups.
+ */
+export function fourSlotDelayFixingVariables(devices: number): number {
+  return 2 * devices + 1 + (devices > 0 ? 2 : 0);
+}
+
+/**
  * **The save records, the defaults and the restore, built onto a configuration of ours**, as Logitech's compiler
  * builds them on the Harmony 600, 650 and 700, `fourSlotDelaySaves` and `fourSlotDelayRestore` reading them back:
  *

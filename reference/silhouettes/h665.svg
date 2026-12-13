@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 252.016 1004"
      role="img" aria-labelledby="title desc" class="silhouette silhouette-h665">
   <title id="title">Harmony 665, front face</title>
-  <desc id="desc">Outline drawing of the Harmony 665 front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 54 buttons, of which 41 carry a measured scan code. Its screen is not a touch surface: the keys flanking it are how its labels are reached. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
+  <desc id="desc">Outline drawing of the Harmony 665 front face, one shape per button. Its shapes are traced from the product documentation and its lettering and symbols are drawn from a photograph. 54 buttons, of which 52 carry a measured scan code. Its screen is not a touch surface: the keys flanking it are how its labels are reached. Every fill and stroke reads a custom property, so the interface decides the colours; nothing here is coloured in.</desc>
 
   <!--
     GENERATED FILE. Do not edit.
@@ -136,7 +136,7 @@
       <g class="layer-icons"><path class="mark mark-fill" d="M 181.747 686.333 L 181.747 694.586 L 187.059 690.343 Z M 181.747 686.333" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 186.402 686.333 L 186.402 694.586 L 191.714 690.343 Z M 186.402 686.333" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 192.472 686.333 L 191.368 686.333 L 191.368 694.586 L 192.472 694.586 Z M 192.472 686.333" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="187.306" y="709.194" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Skip</text>
     </g>
-    <g class="key-group" id="k-screen-select" data-name="ScreenSelect" data-kind="screen" data-src="printed" data-zone="5">
+    <g class="key-group" id="k-screen-select" data-name="ScreenSelect" data-kind="screen" data-src="printed" data-scan="25" data-zone="5">
       <path class="key" d="M 124.013 347.963 C 112.629 347.963 100.873 347.963 100.873 336.234 C 100.873 324.506 112.629 324.506 124.013 324.506 C 135.385 324.506 147.151 324.506 147.151 336.234 C 147.151 347.963 135.385 347.963 124.013 347.963" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 128.416 337.593 C 125.999 337.836 122.025 337.836 119.6 337.593 L 112.602 336.862 C 110.175 336.61 110.175 336.169 112.593 335.869 L 119.61 335.025 C 122.025 334.725 125.989 334.725 128.416 335.025 L 135.421 335.869 C 137.848 336.169 137.848 336.61 135.421 336.862 Z M 128.416 337.593" fill="#222" stroke="none" /></g>
     </g>
@@ -160,22 +160,22 @@
       <path class="key" d="M 124.013 557.28 C 112.235 557.28 108.518 556.558 108.518 541.401 C 108.518 526.29 112.499 525.513 124.013 525.513 C 135.488 525.513 139.508 526.815 139.508 541.401 C 139.508 556.052 135.721 557.28 124.013 557.28" fill="#fff" stroke="#666" stroke-width="1.4" />
       <text class="lbl layer-text" x="124.013" y="544.547" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">OK</text>
     </g>
-    <g class="key-group" id="k-watch-a-movie" data-name="WatchAMovie" data-kind="screen" data-src="printed">
+    <g class="key-group" id="k-watch-a-movie" data-name="WatchAMovie" data-kind="screen" data-src="printed" data-scan="1">
       <path class="key" d="M 156.669 88.987 C 145.297 88.987 133.529 88.987 133.529 78.766 C 133.529 68.545 145.297 68.545 156.669 68.545 C 168.051 68.545 179.816 68.545 179.816 78.766 C 179.816 88.987 168.051 88.987 156.669 88.987" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 153.352 83.179 L 162.391 83.179 L 162.391 79.685 L 153.352 79.685 Z M 151.76 84.397 L 151.76 77.857 L 163.497 77.857 L 163.497 84.397 Z M 151.76 84.397" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 153.465 72.536 L 153.717 72.639 L 154.168 74.26 L 153.072 73.838 Z M 160.763 75.327 L 161.895 75.759 L 162.401 77.399 L 161.23 76.948 Z M 156.885 75.291 L 155.77 74.869 L 155.319 73.248 L 156.434 73.68 Z M 158.036 74.289 L 159.161 74.711 L 159.619 76.339 L 158.494 75.91 Z M 152.772 70.991 L 151.666 74.589 L 163.348 79.047 L 163.525 78.466 L 164.454 75.44 Z M 152.772 70.991" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="156.673" y="97.187" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Watch a Movie</text>
     </g>
-    <g class="key-group" id="k-watch-tv" data-name="WatchTV" data-kind="screen" data-src="printed">
+    <g class="key-group" id="k-watch-tv" data-name="WatchTV" data-kind="screen" data-src="printed" data-scan="5">
       <path class="key" d="M 91.345 88.987 C 79.972 88.987 68.207 88.987 68.207 78.766 C 68.207 68.545 79.972 68.545 91.345 68.545 C 102.729 68.545 114.485 68.545 114.485 78.766 C 114.485 88.987 102.729 88.987 91.345 88.987" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 85.987 81.1 L 95.467 81.1 L 95.467 74.814 L 85.987 74.814 Z M 83.992 73.596 L 97.462 73.596 L 97.462 82.316 L 83.992 82.316 Z M 83.992 73.596" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 91.683 84.697 L 89.21 84.697 L 89.21 81.661 L 91.683 81.661 Z M 91.683 84.697" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 92.798 85.306 L 88.095 85.306 L 88.095 83.788 L 92.798 83.788 Z M 92.798 85.306" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="91.346" y="97.187" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Watch TV</text>
     </g>
-    <g class="key-group" id="k-more-activities" data-name="MoreActivities" data-kind="screen" data-src="printed">
+    <g class="key-group" id="k-more-activities" data-name="MoreActivities" data-kind="screen" data-src="printed" data-scan="4">
       <path class="key" d="M 188.042 123.049 C 176.67 123.049 164.902 123.049 164.902 112.828 C 164.902 102.616 176.67 102.616 188.042 102.616 C 199.424 102.616 211.189 102.616 211.189 112.828 C 211.189 123.049 199.424 123.049 188.042 123.049" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 186.289 105.839 L 185.831 106.365 L 189.251 109.962 L 191.901 109.511 L 190.776 111.993 L 192.436 114.485 L 189.277 113.362 L 186.553 116.576 L 186.853 112.49 L 183.478 111.142 L 186.486 109.859 L 186.946 105.933 L 186.289 105.839 L 185.831 106.365 L 186.289 105.839 L 185.634 105.746 L 185.27 108.808 L 179.694 111.18 L 185.447 113.485 L 184.922 120.651 L 189.671 115.039 L 195.93 117.26 L 192.323 111.844 L 194.244 107.638 L 189.699 108.405 L 185.802 104.312 L 185.634 105.746 Z M 186.289 105.839" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="188.046" y="131.249" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">More Activities</text>
     </g>
-    <g class="key-group" id="k-listen-to-music" data-name="ListenToMusic" data-kind="screen" data-src="printed">
+    <g class="key-group" id="k-listen-to-music" data-name="ListenToMusic" data-kind="screen" data-src="printed" data-scan="7">
       <path class="key" d="M 59.972 123.049 C 48.599 123.049 36.834 123.049 36.834 112.828 C 36.834 102.616 48.599 102.616 59.972 102.616 C 71.356 102.616 83.112 102.616 83.112 112.828 C 83.112 123.049 71.356 123.049 59.972 123.049" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 55.916 107.206 L 64.497 107.206 L 64.497 116.483 L 63.111 116.631 L 63.111 110.7 L 57.302 110.7 L 57.302 115.264 L 55.916 115.574 Z M 55.916 107.206" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 57.331 115.526 C 57.331 114.468 56.3 113.614 55.026 113.614 C 53.763 113.614 52.731 114.468 52.731 115.526 C 52.731 116.583 53.763 117.437 55.026 117.437 C 56.3 117.437 57.331 116.583 57.331 115.526" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 64.497 116.483 C 64.497 115.423 63.466 114.571 62.192 114.571 C 60.928 114.571 59.897 115.423 59.897 116.483 C 59.897 117.54 60.928 118.391 62.192 118.391 C 63.466 118.391 64.497 117.54 64.497 116.483" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="59.973" y="131.249" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">Listen to Music</text>
@@ -248,19 +248,19 @@
       <path class="key" d="M 86.165 618.304 C 73.641 618.304 69.677 617.788 69.677 606.884 C 69.677 596.018 73.922 595.473 86.165 595.473 C 97.594 595.473 102.643 595.931 102.643 606.884 C 102.643 617.872 97.885 618.304 86.165 618.304" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 87.731 608.419 L 85.613 610.378 L 87.731 612.673 Z M 87.731 608.419" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 87.731 601.788 L 84.424 605.337 L 81.829 605.337 L 81.829 609.085 L 82.709 609.085 L 87.731 604.457 Z M 87.731 601.788" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 91.544 602.133 L 81.21 611.661 L 81.922 612.599 L 92.254 603.061 Z M 91.544 602.133" fill="#222" stroke="none" /></g>
     </g>
-    <g class="key-group" id="k-screen-lower-left" data-name="ScreenLowerLeft" data-kind="screen" data-src="printed" data-zone="3">
+    <g class="key-group" id="k-screen-lower-left" data-name="ScreenLowerLeft" data-kind="screen" data-src="printed" data-scan="9" data-zone="3">
       <path class="key" d="M 35.512 279.679 C 25.471 279.679 25.471 269.806 25.471 261.084 C 25.471 252.374 25.471 242.488 35.512 242.488 C 45.566 242.488 45.566 252.374 45.566 261.084 C 45.566 269.806 45.566 279.679 35.512 279.679" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 36.421 255.323 C 36.769 257.75 36.769 261.712 36.421 264.139 C 36.076 266.557 35.467 266.557 35.064 264.139 C 34.651 261.712 34.651 257.75 35.064 255.323 C 35.467 252.906 36.076 252.906 36.421 255.323" fill="#222" stroke="none" /></g>
     </g>
-    <g class="key-group" id="k-screen-upper-left" data-name="ScreenUpperLeft" data-kind="screen" data-src="printed" data-zone="1">
+    <g class="key-group" id="k-screen-upper-left" data-name="ScreenUpperLeft" data-kind="screen" data-src="printed" data-scan="8" data-zone="1">
       <path class="key" d="M 35.512 233.15 C 25.471 233.15 25.471 223.267 25.471 214.554 C 25.471 205.842 25.471 195.959 35.512 195.959 C 45.566 195.959 45.566 205.842 45.566 214.554 C 45.566 223.267 45.566 233.15 35.512 233.15" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 35.87 210.918 C 36.215 213.345 36.215 217.307 35.87 219.734 C 35.522 222.152 34.913 222.152 34.51 219.734 C 34.097 217.307 34.097 213.345 34.51 210.918 C 34.913 208.504 35.522 208.504 35.87 210.918" fill="#222" stroke="none" /></g>
     </g>
-    <g class="key-group" id="k-screen-lower-right" data-name="ScreenLowerRight" data-kind="screen" data-src="printed" data-zone="4">
+    <g class="key-group" id="k-screen-lower-right" data-name="ScreenLowerRight" data-kind="screen" data-src="printed" data-scan="34" data-zone="4">
       <path class="key" d="M 212.501 279.679 C 202.46 279.679 202.46 269.806 202.46 261.084 C 202.46 252.374 202.46 242.488 212.501 242.488 C 222.545 242.488 222.545 252.374 222.545 261.084 C 222.545 269.806 222.545 279.679 212.501 279.679" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 211.592 255.323 C 211.247 257.75 211.247 261.712 211.592 264.139 C 211.94 266.557 212.556 266.557 212.959 264.139 C 213.362 261.712 213.362 257.75 212.959 255.323 C 212.556 252.906 211.94 252.906 211.592 255.323" fill="#222" stroke="none" /></g>
     </g>
-    <g class="key-group" id="k-screen-upper-right" data-name="ScreenUpperRight" data-kind="screen" data-src="printed" data-zone="2">
+    <g class="key-group" id="k-screen-upper-right" data-name="ScreenUpperRight" data-kind="screen" data-src="printed" data-scan="2" data-zone="2">
       <path class="key" d="M 212.501 233.15 C 202.46 233.15 202.46 223.267 202.46 214.554 C 202.46 205.832 202.46 195.959 212.501 195.959 C 222.545 195.959 222.545 205.832 222.545 214.554 C 222.545 223.267 222.545 233.15 212.501 233.15" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 212.146 210.918 C 211.799 213.345 211.799 217.307 212.146 219.734 C 212.492 222.152 213.11 222.152 213.513 219.734 C 213.916 217.307 213.916 213.345 213.513 210.918 C 213.11 208.504 212.492 208.504 212.146 210.918" fill="#222" stroke="none" /></g>
     </g>
@@ -269,7 +269,7 @@
       <g class="layer-icons"><path class="mark mark-fill" d="M 80.488 899.688 L 80.488 897.017 L 78.035 897.017 L 78.035 895.173 L 80.488 895.173 L 80.488 892.511 L 82.119 892.511 L 82.119 895.173 L 84.572 895.173 L 84.572 897.017 L 82.119 897.017 L 82.119 899.688 Z M 80.488 899.688" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 76.394 896.194 C 76.394 894.957 75.485 893.954 74.37 893.954 C 73.248 893.954 72.339 894.957 72.339 896.194 C 72.339 897.42 73.248 898.422 74.37 898.422 C 75.485 898.422 76.394 897.42 76.394 896.194" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="78.433" y="917.64" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">clear</text>
     </g>
-    <g class="key-group" id="k-enter" data-name="Enter" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-enter" data-name="Enter" data-kind="keypad" data-src="printed" data-scan="54">
       <path class="key" d="M 169.586 909.44 C 159.741 909.44 156.295 908.315 156.295 895.679 C 156.295 883.04 159.741 881.915 169.586 881.915 C 179.471 881.915 182.888 882.582 182.888 895.679 C 182.888 908.811 179.694 909.44 169.586 909.44" fill="#fff" stroke="#666" stroke-width="1.4" />
       <text class="lbl layer-text" x="169.592" y="900.928" font-size="15" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">E</text>
       <text class="lbl layer-text" x="169.592" y="917.64" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">enter</text>
@@ -290,7 +290,7 @@
       <path class="key" d="M 55.158 468.108 C 47.055 468.108 38.68 468.108 38.68 459.311 C 38.68 450.515 47.055 450.515 55.158 450.515 C 63.262 450.515 71.646 450.515 71.646 459.311 C 71.646 468.108 63.262 468.108 55.158 468.108" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><g transform="translate(55.163 459.312) scale(12.088)" style="--accent: #d23c3c"><path class="mark mark-fill mark-accent" d="M -0.9 -0.34 H 0.9 V 0.34 H -0.9 Z" fill="#d23c3c" stroke="none" /></g></g>
     </g>
-    <g class="key-group" id="k-all-off" data-name="AllOff" data-kind="keypad" data-src="printed">
+    <g class="key-group" id="k-all-off" data-name="AllOff" data-kind="keypad" data-src="printed" data-scan="6">
       <path class="key" d="M 52.309 55.993 C 48.712 55.993 45.779 52.77 45.779 48.818 L 45.779 42.419 C 45.779 38.465 48.712 35.244 52.309 35.244 L 58.127 35.244 C 61.734 35.244 64.665 38.465 64.665 42.419 L 64.665 48.818 C 64.665 52.77 61.734 55.993 58.127 55.993 Z M 52.309 55.993" fill="#fff" stroke="#666" stroke-width="1.4" />
       <g class="layer-icons"><path class="mark mark-fill" d="M 56.367 41.52 L 56.367 42.793 C 57.94 43.338 59.082 44.93 59.082 46.832 C 59.082 49.182 57.35 51.093 55.214 51.093 C 53.077 51.093 51.336 49.182 51.336 46.832 C 51.336 44.93 52.487 43.338 54.062 42.793 L 54.062 41.52 C 51.87 42.1 50.23 44.254 50.23 46.832 C 50.23 49.856 52.47 52.312 55.214 52.312 C 57.959 52.312 60.197 49.856 60.197 46.832 C 60.197 44.254 58.559 42.1 56.367 41.52" fill="#222" stroke="none" /><path class="mark mark-fill" d="M 55.758 39.421 L 54.672 39.421 L 54.672 45.659 L 55.758 45.659 Z M 55.758 39.421" fill="#222" stroke="none" /></g>
       <text class="lbl layer-text" x="55.222" y="64.193" font-size="9" text-anchor="middle" fill="#222" font-family="system-ui, sans-serif">All Off</text>

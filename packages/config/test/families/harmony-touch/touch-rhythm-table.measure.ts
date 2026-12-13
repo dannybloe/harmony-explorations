@@ -2,7 +2,7 @@
  * Measurements over the whole infrared archive that belong with `touch-rhythm-table.test.ts`, run on request by
  * `make archive-measure` and never by the test suite.
  *
- * A test reads the lab's sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
+ * A test reads the sample of the archive, a fixed copy of the few files it needs, which `@freeharmony-sdk/lab`
  * locates. What stands here walks the archive itself and states what it counted, which is a statement about
  * one release of a third party's repository and not about this project's code:
  * how many of the catalogue's codes the Touch's description and the measured rows reproduce.

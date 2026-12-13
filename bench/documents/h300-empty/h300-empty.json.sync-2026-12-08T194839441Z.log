@@ -1,0 +1,10 @@
+# packages/remote/bin/file-family-sync.ts --adopted h300 --document ../lab/work/h300-empty/h300-empty.json
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1297 bytes for skin 79, stamped 2026-12-08T20:48:39
+Harmony 300, unit record adopted: writing 1297 bytes to /cfg/usercfg, checksum 0x37e6, in 1 chunks of 21 data packets
+sync: backup
+the remote states architecture 0x10, skin 0x4E, firmware 1.2.0, and serves /cfg/usercfg as 1293 bytes
+sync: refused, the remote as-before: the remote states skin 0x4e, and a Harmony 300 states 0x4f: this is not the unit adopted names
+journal: work/h300-empty/h300-empty.json.sync-2026-12-08T194839441Z.log

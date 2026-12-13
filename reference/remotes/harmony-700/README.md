@@ -66,4 +66,3 @@ The architecture folder: [harmony-600-650-700](../../architectures/harmony-600-6
   states the number the remote reports, [the SDK guide](../../sdk/guide.md).
 * Which device limit the remote or Logitech's software enforces: a 700 runs seven devices, and an eighth is not
   tried.
-* The hardware version a 700 reports.

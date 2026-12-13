@@ -67,7 +67,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertFileFamilyContainer } from '@freeharmony-sdk/usb/rails';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, IR_ARCHIVE_SAMPLE, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import { ComposeError, type Container, metadataArchive, parse, type Recipe } from '../../../src/index.ts';
 import { composeNoScreenSetup, type ComposedNoScreenSetup, devicePlaces, withoutNoScreenDevice } from '../../../src/build.ts';
@@ -80,7 +80,7 @@ const needs = needing(skipWithoutLab(), skipWithoutIrArchiveSample());
 const FIRST = 'work/setups/h350-test/first-compile/compile-Result.EzHex';
 const SECOND = 'work/setups/h350-test/compile-Result.EzHex';
 /** The file the bench unit is given, written by `bin/compose-no-screen-setup.ts`. */
-const COMPOSED = 'work/setups/h350-test/composed-4.5.bin';
+const COMPOSED = 'bench/documents/setups/h350-test/composed-4.5.bin';
 /** The devices taken out of the first compile, in the order the removal allows: a long press before its key's short. */
 const TAKEN_OUT = ['Knoll', 'Kodi', 'Switch', 'Sony HT', 'Plasma'];
 const KEPT = ['LG TV', 'Denon', 'KPN'];
@@ -100,9 +100,9 @@ const KEYS = {
 } as const;
 
 function labFile(path: string): Container {
-  const at = join(LAB!, path);
-  // The lab is there, so a missing file fails rather than skips: the claim is about these files.
-  assert.ok(existsSync(at), `${path} is in the lab`);
+  const at = filePath(path);
+  // Once the test runs, a missing file fails rather than skips: the claim is about these files.
+  assert.ok(at !== undefined, `${path} is there`);
   return parse(new Uint8Array(readFileSync(at)));
 }
 
@@ -203,8 +203,8 @@ test('what differs from Logitech\'s second compile is placement and numbering: t
 
 test('the file in the lab for the bench unit is this composition byte for byte, and passes the writer\'s container checks', needs, () => {
   const { out } = composed();
-  const at = join(LAB!, COMPOSED);
-  assert.ok(existsSync(at), `${COMPOSED} is in the lab, written by bin/compose-no-screen-setup.ts`);
+  const at = filePath(COMPOSED);
+  assert.ok(at !== undefined, `${COMPOSED} is there, written by bin/compose-no-screen-setup.ts`);
   const file = new Uint8Array(readFileSync(at));
   assert.deepEqual(file, out.bytes);
   // GSPM and PTYY, the end marker, end_addr at it and the trailer checksum, as write-file-config.ts checks them.

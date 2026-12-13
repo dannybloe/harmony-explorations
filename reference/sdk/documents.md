@@ -56,7 +56,7 @@ interface Recipe {
    * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
    * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
    * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
-   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * `startupAssistant`, `activityAssistant`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
    * 650, 665 or 700's three, `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;

@@ -34,8 +34,8 @@
  *   the lab file `touch-nothing-set.ts --describe-account` writes: Context's seven fields, the tuning device's
  *   favourites address and key, and the six documents' addresses, which the build and the set take and which never
  *   enter the repository, so **the document has to be inside the lab too**: what is kept beside it, the journal and
- *   the set built, carries the account's values. The archive is `--archive`, `HARMONY_IR_ARCHIVE` or the checkout
- *   beside this repository, and a recipe that carries every device's definition builds without one. The events a
+ *   the set built, carries the account's values. The archive is `--archive` or the checkout
+ *   `DEVICE_CATALOG_PATH` names, and a recipe that carries every device's definition builds without one. The events a
  *   screen would show are printed beside the account of the run; the journal goes beside the document, and so does
  *   the set built, `<document>.built-set.json`, kept before the remote is opened. **No rerun rule applies**, unlike
  *   the Harmony One's: a Touch's documents take no stamp from the moment of the build and their tags are digests of

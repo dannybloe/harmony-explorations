@@ -1,7 +1,7 @@
 {
   "name": "Harmony 650, Logitech's compile of the test setup taken over",
   "summary": "One sync through the record of the test setup's compile, taken over with the setup's devices chosen",
-  "description": "On the Harmony 650. The remote holds lab work/takeover-650/h650-takeover.json, built by this project and synced through the unit's adoption record: Logitech's own compile of the test setup, lab h650_test_config (seven devices, five activities), taken over the way an application takes one over, each device chosen as the setup's catalogue device and each activity given the setup's type, as the repository's takeover test of that compile chooses them. packages/bench/test/takeover/takeover650.test.ts derives every expectation below from a build of that document, walked press by press with the takeover's own reading of the file (packages/bench/test/takeover/takeovermodel.ts), and walks Logitech's compile the same way: every step sends the codes Logitech's compile sends for the same presses, by the numbers the codes spell, and steps 6 and 10 send them in another order, chosen to show where ours differs: All Off switches the devices off in the order of the document's devices (Plasma, KPN, Denon, Kodi, Sony HT, LG TV, Switch), where Logitech's compile goes LG TV, Plasma, Denon, KPN, Kodi, Switch, Sony HT. The codes are the catalogue's for each device chosen, not the ones the remote stored, so each is expected as the monitor names it from the preview build beside the document, lab work/takeover-650/h650-takeover.preview.bin, which holds the same codes as the file the sync builds and is on the bench's list; a code the catalogue does not name, or names for two codes of the device, by its number there. The activity list of this build is in the document's order: page 1 Kodi kijken and Film kijken, page 2 Plasma kijken and Muziek, page 3 TV kijken; Watch TV starts TV kijken, Watch a Movie Film kijken, Listen to Music Muziek, as on Logitech's compile. After All Off the remote shows the activity list at page 1. Predicted per step, from everything off after the restart. 2 TV kijken: the LG's power on, the KPN box's power and the Denon's power on, then the Denon's CBL/SAT about 2.5 s later and the LG's HDMI 1 about 10.5 s later, held back by the LG's own power on delay. 3 the Denon's VolumeUp, the KPN box's ChannelUp and Info. 4 the Denon's own page, beside the lower left key on the device list: its VolumeUp and Info. 5 the switch to Film kijken: the Plasma's power on and Kodi's power, the Denon to Media Player, then the Plasma's HDMI 2 after the Plasma's power on delay; the LG's power off is sent and not judged; the KPN box is kept on between activities and is sent nothing. 6 Kodi's Play, the Denon's VolumeUp, then All Off: the Plasma's power off, the KPN box's power, the Denon's power off and Kodi's power, in that order (Logitech's: Plasma, Denon, KPN, Kodi). 7 Muziek: Kodi's and the Sony's power, then the Sony's Function three times about a second apart, Tuner to Audio 2. 8 Kodi's Play, the Sony's VolumeUp, All Off: Kodi's and the Sony's power. 9 Kodi kijken: the LG's power on and Kodi's power, the Switch's power on a second later, behind its longer delay between devices and its Input 2, then the LG's HDMI 3 after its power on delay. 10 Kodi's Play, the LG's VolumeUp, All Off: Kodi's power, the LG's power off, the Switch's power off (Logitech's: LG, Kodi, Switch). 11 Plasma kijken: the Plasma's power on and the KPN box's power, then the Plasma's HDMI 1 after its power on delay. 12 the KPN box's ChannelUp, the Plasma's VolumeUp, All Off: the Plasma's power off and the KPN box's power. Every code a step is held to is ordered by when its device is free, a device's own delays holding back that device alone, and in a start and All Off each code waits the device's delay between devices first. A code heard in a step beyond those listed is a finding, but for the power offs of a switch.",
+  "description": "On the Harmony 650. The remote holds lab bench/documents/takeover-650/h650-takeover.json, built by this project and synced through the unit's adoption record: Logitech's own compile of the test setup, lab h650_test_config (seven devices, five activities), taken over the way an application takes one over, each device chosen as the setup's catalogue device and each activity given the setup's type, as the repository's takeover test of that compile chooses them. packages/bench/test/takeover/takeover650.test.ts derives every expectation below from a build of that document, walked press by press with the takeover's own reading of the file (packages/bench/test/takeover/takeovermodel.ts), and walks Logitech's compile the same way: every step sends the codes Logitech's compile sends for the same presses, by the numbers the codes spell, and steps 6 and 10 send them in another order, chosen to show where ours differs: All Off switches the devices off in the order of the document's devices (Plasma, KPN, Denon, Kodi, Sony HT, LG TV, Switch), where Logitech's compile goes LG TV, Plasma, Denon, KPN, Kodi, Switch, Sony HT. The codes are the catalogue's for each device chosen, not the ones the remote stored, so each is expected as the monitor names it from the preview build beside the document, lab bench/documents/takeover-650/h650-takeover.preview.bin, which holds the same codes as the file the sync builds and is on the bench's list; a code the catalogue does not name, or names for two codes of the device, by its number there. The activity list of this build is in the document's order: page 1 Kodi kijken and Film kijken, page 2 Plasma kijken and Muziek, page 3 TV kijken; Watch TV starts TV kijken, Watch a Movie Film kijken, Listen to Music Muziek, as on Logitech's compile. After All Off the remote shows the activity list at page 1. Predicted per step, from everything off after the restart. 2 TV kijken: the LG's power on, the KPN box's power and the Denon's power on, then the Denon's CBL/SAT about 2.5 s later and the LG's HDMI 1 about 10.5 s later, held back by the LG's own power on delay. 3 the Denon's VolumeUp, the KPN box's ChannelUp and Info. 4 the Denon's own page, beside the lower left key on the device list: its VolumeUp and Info. 5 the switch to Film kijken: the Plasma's power on and Kodi's power, the Denon to Media Player, then the Plasma's HDMI 2 after the Plasma's power on delay; the LG's power off is sent and not judged; the KPN box is kept on between activities and is sent nothing. 6 Kodi's Play, the Denon's VolumeUp, then All Off: the Plasma's power off, the KPN box's power, the Denon's power off and Kodi's power, in that order (Logitech's: Plasma, Denon, KPN, Kodi). 7 Muziek: Kodi's and the Sony's power, then the Sony's Function three times about a second apart, Tuner to Audio 2. 8 Kodi's Play, the Sony's VolumeUp, All Off: Kodi's and the Sony's power. 9 Kodi kijken: the LG's power on and Kodi's power, the Switch's power on a second later, behind its longer delay between devices and its Input 2, then the LG's HDMI 3 after its power on delay. 10 Kodi's Play, the LG's VolumeUp, All Off: Kodi's power, the LG's power off, the Switch's power off (Logitech's: LG, Kodi, Switch). 11 Plasma kijken: the Plasma's power on and the KPN box's power, then the Plasma's HDMI 1 after its power on delay. 12 the KPN box's ChannelUp, the Plasma's VolumeUp, All Off: the Plasma's power off and the KPN box's power. Every code a step is held to is ordered by when its device is free, a device's own delays holding back that device alone, and in a start and All Off each code waits the device's delay between devices first. A code heard in a step beyond those listed is a finding, but for the power offs of a switch.",
   "steps": [
     {
       "instruction": "Off the cable, point at the Flirc"
@@ -12,17 +12,17 @@
         {
           "device": "LG_TV",
           "code": 64,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Denon",
           "code": 118,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Denon",
@@ -44,7 +44,7 @@
         {
           "device": "KPN",
           "code": 14,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "KPN",
@@ -71,12 +71,12 @@
         {
           "device": "Plasma",
           "code": 63,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Denon",
@@ -102,22 +102,22 @@
         {
           "device": "Plasma",
           "code": 64,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Denon",
           "code": 119,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         }
       ]
     },
@@ -127,12 +127,12 @@
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Sony_HT",
           "code": 56,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Sony_HT",
@@ -162,12 +162,12 @@
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Sony_HT",
           "code": 56,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         }
       ]
     },
@@ -177,22 +177,22 @@
         {
           "device": "LG_TV",
           "code": 64,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Switch",
           "code": 10,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Switch",
           "code": 4,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "LG_TV",
@@ -214,17 +214,17 @@
         {
           "device": "Kodi",
           "code": 59,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "LG_TV",
           "code": 65,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Switch",
           "code": 11,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         }
       ]
     },
@@ -234,12 +234,12 @@
         {
           "device": "Plasma",
           "code": 63,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Plasma",
@@ -253,7 +253,7 @@
         {
           "device": "KPN",
           "code": 14,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "Plasma",
@@ -262,12 +262,12 @@
         {
           "device": "Plasma",
           "code": 64,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         },
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/takeover-650/h650-takeover.preview.bin"
+          "config": "bench/documents/takeover-650/h650-takeover.preview.bin"
         }
       ]
     }

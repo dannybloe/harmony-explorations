@@ -11,7 +11,7 @@
  *
  * **What is claimed.** That the functions an application is given fit each other with nothing in between: each step
  * takes the previous step's result as it is, and the only imports are the entries an application has, the codec's
- * Node entry and the corpus's write subpath, beside the lab's sample and the references' invented account a test
+ * Node entry and the corpus's write subpath, beside the sample and the references' invented account a test
  * supplies. That `keys` answers every place of the model for each owner, the chosen presses marked chosen with what
  * was chosen and every other marked default, with exact counts, `key` agreeing with `keys` place by place, and `screen`
  * and `settings` answering. That the check lists no error and one note, that no activity is marked to show the
@@ -51,7 +51,7 @@
  * television's delay, which nobody set, is the catalogue's. The document states no setting until the timeout is set,
  * and builds as it is; the brightness and the lock screen, which nobody set, read back as the family's defaults.
  *
- * **Over what.** The lab's sample of the infrared archive: the Sony KDL-32W705B found by what a person
+ * **Over what.** The sample of the infrared archive: the Sony KDL-32W705B found by what a person
  * types, the Denon AVR-1912 by a result an application kept, as the One's path test does, and the Sony BDP-S6500 found
  * by what a person types in the second round. **Scope**: built and synced to a pretend Harmony Touch, on no real
  * remote; whether the remote does what the documents say is the bench's, and nothing built here has been sent to one.

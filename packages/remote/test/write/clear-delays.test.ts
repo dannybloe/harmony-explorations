@@ -11,7 +11,10 @@
  * * **the whole plan is judged before anything is sent**: a store without room for every record, a slot the build's
  *   write may not name, a build whose tables nobody read and a remote of another platform are refused with nothing
  *   sent, and so is a unit that is not the record's;
- * * **a dry run sends nothing**, and with the flags shut the rail refuses the first run itself.
+ * * **a dry run sends nothing**, and with the flags shut the rail refuses the first run itself;
+ * * **a person's own remote is cleared through its adoption record** as a bench unit is, and a record of a model not
+ *   on the list, of a build whose settings write nobody read or with an identity of filler opens nothing, while a
+ *   remote on the cable that is not the record's unit is refused with nothing sent.
  *
  * The runs that commit take a process of their own with the two settings flags, since the rail reads them once as
  * `rails.ts` loads, and refuse `node-hid` there, `clear-delays-run.ts`; the rest run here with the flags shut.
@@ -21,7 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { SAVED_DELAYS_CLEAR_UNITS } from '../../src/write.ts';
+import { SAVED_DELAYS_CLEAR_MODELS, SAVED_DELAYS_CLEAR_UNITS } from '../../src/write.ts';
 import {
   runClear,
   type ClearRun,
@@ -274,6 +277,93 @@ describe('with the flags shut, as the library ships', () => {
 
   it('the units are the Harmony 600, 650, 665 and 700 and no others', () => {
     assert.deepEqual([...SAVED_DELAYS_CLEAR_UNITS], ['h600', 'h650', 'h665', 'h700']);
+  });
+
+});
+
+describe('the saved delays cleared through an adoption record', () => {
+
+  it('clears a person\'s own Harmony 700 as it clears the bench unit, checked against the record\'s identity', () => {
+
+    const run = withFlags({
+      saved: THREE,
+      adopted: { model: 'Harmony 700', firmware: '2.8' },
+    });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'cleared');
+    assert.deepEqual(run.left, []);
+    assert.equal(run.keptAsFound, true);
+    assert.ok(run.lines.includes('unit: the remote is the adopted Harmony 700, by its identity block'));
+
+  });
+
+  it('clears a person\'s own Harmony 600 on 0.2, in the shape of its six slot tables', () => {
+
+    const run = withFlags({
+      firmware: 0x02,
+      saved: [{
+        table: 'power on',
+        slot: 1,
+        key: 4,
+        value: 45,
+      }],
+      adopted: { model: 'Harmony 600', firmware: '0.2' },
+    });
+
+    assert.equal(run.result?.outcome, 'cleared');
+    assert.deepEqual(writes(run), ['writeSettings 4']);
+
+  });
+
+  it('names the Harmony 600, 650, 665 and 700', () => {
+    assert.deepEqual([...SAVED_DELAYS_CLEAR_MODELS], ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700']);
+  });
+
+  it('refuses before anything is opened a model not on the list, a build nobody read and an identity of filler', () => {
+
+    const model = withFlags({ adopted: { model: 'Harmony One', firmware: '3.4' } });
+    // The Harmony 700's 2.5, whose settings write is not read.
+    const build = withFlags({ adopted: { model: 'Harmony 700', firmware: '2.5' } });
+    const filler = withFlags({ adopted: { model: 'Harmony 650', firmware: '0.4', unit: 0 } });
+
+    assert.match(model.outcome, /^refused: a Harmony One is not a model whose saved delays this clears/);
+    assert.match(build.outcome, /^refused: the record says the Harmony 700 runs firmware 2\.5, and the settings write is read on/);
+    assert.match(filler.outcome, /^refused: the record's unit identity carries no per unit value/);
+
+    for (const run of [model, build, filler]) assert.deepEqual(run.calls, []);
+
+  });
+
+  it('refuses a remote on the cable that is not the record\'s unit, with nothing sent', () => {
+
+    const run = withFlags({
+      saved: THREE,
+      adopted: {
+        model: 'Harmony 700',
+        firmware: '2.8',
+        unit: 2,
+      },
+    });
+
+    assert.match(run.outcome, /^refused: .*not the unit/);
+    assert.deepEqual(writes(run), []);
+    assert.equal(run.calls.includes('readSettingsStore'), false);
+
+  });
+
+  it('a dry run through the record lists what is saved and sends nothing, the flags shut', async () => {
+
+    const run = await runClear({
+      saved: THREE,
+      commit: false,
+      adopted: { model: 'Harmony 665', firmware: '0.5' },
+    });
+
+    assert.equal(run.result?.outcome, 'dry run');
+    assert.equal(run.result?.found.length, 3);
+    assert.deepEqual(writes(run), []);
+
   });
 
 });

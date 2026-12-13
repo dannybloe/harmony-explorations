@@ -334,7 +334,7 @@ compiler lays one out.
 700 and by exactly one on the Harmony 880 and 885, the Harmony 525 and the Harmony One, in 15 of 15 user
 configurations read. Both of a Harmony 600's pair are presses of different keys on the same page, so the
 second is not the first key's release. Which physical keys the four scan codes involved are is on
-[the Harmony 600's keys page](../remotes/harmony-600/keys.md#what-the-drawing-does-not-yet-carry).
+[the Harmony 600's keys page](../remotes/harmony-600/keys.md#the-keys-seen-in-runs).
 
 **An activity menu may be several pages.** 5 of the fifteen user configurations read spread their activities
 over more than one page and 10 use one, with three pages the most any of them uses. On the

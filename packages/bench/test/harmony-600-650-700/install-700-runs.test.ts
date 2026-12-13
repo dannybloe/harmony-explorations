@@ -64,9 +64,13 @@ const TO_28 = 'h700_install_to_28_journal';
 const CONFIGURATION = 'h700_install_configuration_journal';
 const RESET = 'h700_reset_journal';
 
-/** A firmware file of the lab's, by its name less `.zip`, unpacked to its application image. */
+// The firmware files these runs are compared with, from the folder FIRMWARE_PATH names or the cache `make firmware`
+// fills; the run journals still come from the lab.
+const FILES = lab.skipUnlessFirmwareFile('harmony-700-2.5-e6e95e5b', 'harmony-700-2.8-ae341df2');
+
+/** A firmware file by its name less `.zip`, unpacked to its application image. */
 function image(name: string): Uint8Array {
-  return unpackFirmware(new Uint8Array(readFileSync(join(lab.LAB!, 'firmware', 'files', `${name}.zip`)))).image;
+  return unpackFirmware(new Uint8Array(readFileSync(lab.firmwareFilePath(name)!))).image;
 }
 
 /** A journal's lines with the time `install-firmware.ts` puts before each one taken off. */
@@ -76,7 +80,7 @@ function linesOf(name: string): string[] {
     .map((line) => line.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z /, ''));
 }
 
-test('the first leg took the Harmony 700 from 2.8 to the lab\'s 2.5', lab.skipUnless(TO_25), () => {
+test('the first leg took the Harmony 700 from 2.8 to the lab\'s 2.5', lab.needing(lab.skipUnless(TO_25), FILES), () => {
 
   const lines = linesOf(TO_25);
   const the25 = image('harmony-700-2.5-e6e95e5b');
@@ -89,7 +93,7 @@ test('the first leg took the Harmony 700 from 2.8 to the lab\'s 2.5', lab.skipUn
 });
 
 test('the second leg installed the 2.8 file and read it back out of the processor byte for byte',
-  lab.skipUnless(TO_28), () => {
+  lab.needing(lab.skipUnless(TO_28), FILES), () => {
 
     const lines = linesOf(TO_28);
     const the25 = image('harmony-700-2.5-e6e95e5b');
@@ -123,7 +127,7 @@ test('the configuration was written through the record after the install', lab.s
 });
 
 test('a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty document written, the store read',
-  lab.skipUnless(RESET), () => {
+  lab.needing(lab.skipUnless(RESET), FILES), () => {
 
     const lines = linesOf(RESET);
     const the28 = image('harmony-700-2.8-ae341df2');
@@ -150,7 +154,7 @@ test('a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty documen
 
   });
 
-test('the 2.8 dumped off the Harmony 700 is Logitech\'s byte for byte', lab.skipUnless('h700_dump_28'), () => {
+test('the 2.8 dumped off the Harmony 700 is Logitech\'s byte for byte', lab.needing(lab.skipUnless('h700_dump_28'), FILES), () => {
 
   const dumped = lab.require_('h700_dump_28');
   const the28 = image('harmony-700-2.8-ae341df2');
@@ -161,7 +165,7 @@ test('the 2.8 dumped off the Harmony 700 is Logitech\'s byte for byte', lab.skip
 });
 
 test('a repair through the record had the Harmony 700\'s safe mode put its staged 2.8 back, held to its record before and after, the configuration kept',
-  lab.skipUnless('h700_repair_journal'), () => {
+  lab.needing(lab.skipUnless('h700_repair_journal'), FILES), () => {
 
     const lines = linesOf('h700_repair_journal');
     const holds = 'configuration: holds: the remote holds what its record says';

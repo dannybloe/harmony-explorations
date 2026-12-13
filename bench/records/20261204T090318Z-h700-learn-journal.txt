@@ -1,0 +1,21 @@
+commit: a learn of two presses that agree on h700
+firmware 2.8, skin 66
+the unit on the cable is the recorded h700
+a learn sends a3 0a 07 00 and reads f0 a0, then sends 70, reads the reports until a key is pressed at the receiver and a moment after, then sends 80 and reads until f0 70, then sends a3 0a 08 00 and reads until f0 a0; nothing else is sent while the session is open
+session 1, for press 1: Press 1 of 2.
+session: start learn
+report at 253 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: start learn answered
+session: started
+the person is told to wait
+the person is told to press now, 3015 ms after the session opened
+session: stopping
+report at 73162 ms: f0 70 00 00 00 00 00 00 ... last byte 0
+session: stopped
+session: stop learn
+report at 73351 ms: f0 a0 00 00 00 00 00 00 ... last byte 0
+session: stop learn answered
+session ended: nothing heard, 0 learn reports, 0 other reports, stopped early
+stop learn answered
+session 1 filed as reads/20261204T090318Z-h700-learn-1.json
+the run filed as reads/20261204T090318Z-h700-learn-run.json

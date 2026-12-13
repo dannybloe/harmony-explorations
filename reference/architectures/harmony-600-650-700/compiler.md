@@ -195,8 +195,8 @@ carried rather than built:
 None of the three is off in any Logitech compile, and MyHarmony's client offers only the Assistant
 among them as a setting; what a configuration without each looks like is described in
 `WiringSettings` in `families/harmony-600-650-700/wiring.ts`, and is not the compiler's. Scan 6 is read as All Off
-from that list, not pressed on a remote, and All Off's scan is not measured, [the Harmony 650's
-keys](../../remotes/harmony-650/keys.md). A configuration the SDK builds holds its own `allOff` when it makes All
+from that list, and All Off is scan 6 on a bench Harmony 650 in a run on a build of ours, [the Harmony 600's
+keys](../../remotes/harmony-600/keys.md#the-keys-seen-in-runs). A configuration the SDK builds holds its own `allOff` when it makes All
 Off's offer, [All Off's offer, built](#all-offs-offer-built).
 
 ## The device list and device mode pages on arch 14

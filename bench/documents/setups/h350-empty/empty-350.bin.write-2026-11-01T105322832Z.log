@@ -1,0 +1,18 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/setups/h350-empty/empty-350.bin --backup ../lab/work/setups/h350-test/composed-4.5-node-deflate.bin --commit
+Harmony 350, unit record h350: writing 1101 bytes to /cfg/usercfg, checksum 0x8c63, in 1 chunks of 18 data packets
+the remote states architecture 0x10, skin 0x68, firmware 1.4.0, and serves /cfg/usercfg as 118503 bytes
+/sys/guid matches units/h350.txt
+the remote holds the backup
+read: architecture 0x10, skin 0x68, firmware 1.4.0, /cfg/usercfg 118503 bytes
+the unit matches its record, and the container is 1101 bytes with checksum 0x8c63
+the remote holds the backup, so nothing the lab cannot restore is erased
+file system reset: answered
+opening /cfg/usercfg for writing: the remote erases its configuration before it answers
+opened: handle 5
+chunk 1 of 1: 18 packets, 1101 of 1101 bytes, answered 0xfe
+check: answered "m", the stored checksum arrived
+flush: answered
+closed
+read back 1097 bytes: identical to what was sent, less the end marker the remote does not serve
+reboot sent
+verified: 1097 bytes read back identical, check answered m, reboot sent

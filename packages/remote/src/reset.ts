@@ -54,19 +54,22 @@
  *
  * **Which remotes**: all three steps on the Harmony 600, 650, 665 and 700, the firmware and the configuration on the
  * Harmony One, which saves nothing outside its configuration, each run on a bench unit; a person's own remote through
- * its adoption record. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
+ * its adoption record, every step's door the record's: the firmware step's `AdoptedFirmwareInstall`, of a model and
+ * build `ADOPTED_FIRMWARE_MODELS` names, and the saved delays step's `AdoptedSavedDelaysClear`. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
  * reset is the configuration step alone, which `syncDocument` writes to them through their record.
  *
  */
 import {
   FirmwareInstallStopped,
   installFirmware,
+  type AdoptedFirmwareInstall,
   type FirmwareInstall,
   type FirmwareInstallResult,
   type FirmwareInstallStep,
 } from './firmwareinstall.ts';
 import {
   clearSavedDelays,
+  type AdoptedSavedDelaysClear,
   type DelaysClearer,
   type SavedDelaysClear,
   type SavedDelaysCleared,
@@ -81,8 +84,41 @@ import { holdsWhatItsRecordSays, type RecordHeld } from './recordheld.ts';
 import { pretendRemote } from './syncpretend.ts';
 import type { AdoptionRecord } from './adoption.ts';
 import type { Recipe } from '@freeharmony-sdk/config/node';
-import { listHarmony, type FoundRemote } from '@freeharmony-sdk/usb';
+import { listHarmony, sameUnit, type FoundRemote } from '@freeharmony-sdk/usb';
 import { SOFTWARE_TYPE_SAFE_MODE } from '@freeharmony-sdk/usb/protocol';
+
+/** The firmware step a reset or a repair is handed: either door of `installFirmware`, without what the reset supplies. */
+export type FirmwareStep =
+  | Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>
+  | Omit<AdoptedFirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
+
+/** The saved delays step a reset is handed: either door of `clearSavedDelays`, without what the reset supplies. */
+export type SavedDelaysStep =
+  | Omit<SavedDelaysClear, 'commit' | 'line'>
+  | Omit<AdoptedSavedDelaysClear, 'commit' | 'line'>;
+
+/**
+ * Whether two steps name the same remote: two bench labels that are one, or two adoption records of one model whose
+ * identities are one unit's. A bench label and a record are never taken for the same remote, since nothing but the
+ * cable could say so.
+ */
+function sameRemote(firmware: FirmwareStep, savedDelays: SavedDelaysStep): boolean {
+
+  if ('adopted' in firmware && 'adopted' in savedDelays) {
+    return firmware.adopted.model === savedDelays.adopted.model
+      && sameUnit(firmware.adopted.identity, savedDelays.adopted.identity);
+  }
+
+  if ('unit' in firmware && 'unit' in savedDelays) return firmware.unit === savedDelays.unit;
+
+  return false;
+
+}
+
+/** What a step is called in a refusal: its bench label, or the adopted model. */
+function nameOf(one: FirmwareStep | SavedDelaysStep): string {
+  return 'adopted' in one ? `the adopted ${one.adopted.model}` : one.unit;
+}
 
 /** What a reset is asked to do, and with what. */
 export interface RemoteReset {
@@ -100,11 +136,14 @@ export interface RemoteReset {
   readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal' | 'stop'>;
   /**
    * The firmware step, where one is taken: `installFirmware`'s request without `commit`, `line`, `stop` and `onStep`,
-   * which the reset supplies.
+   * which the reset supplies; a bench unit's by its label, or a person's own remote's through its adoption record.
    */
-  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
-  /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
-  readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
+  readonly firmware?: FirmwareStep;
+  /**
+   * The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`, through
+   * the same door as the firmware step where both are taken.
+   */
+  readonly savedDelays?: SavedDelaysStep;
   /** The journal: every line of every step, in order, each with its step's name in front. */
   readonly line: (text: string) => void;
   /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
@@ -522,9 +561,23 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   };
 
-  if (firmware !== undefined && savedDelays !== undefined && firmware.unit !== savedDelays.unit) {
-    throw new RangeError(`the firmware step names ${firmware.unit} and the saved delays step ${savedDelays.unit}`);
+  // An identity that tells no unit apart makes `sameUnit` throw; the steps' own doors refuse such a record by name, so
+  // it is taken here for a remote that is not shown to be the same.
+  const same = (one: FirmwareStep, other: SavedDelaysStep): boolean => {
+    try {
+      return sameRemote(one, other);
+    } catch {
+      return false;
+    }
+  };
+
+  if (firmware !== undefined && savedDelays !== undefined && !same(firmware, savedDelays)) {
+    throw new RangeError(`the firmware step names ${nameOf(firmware)} and the saved delays step ${nameOf(savedDelays)}`);
   }
+
+  // The saved delays step through an adoption record states the build its record does, which a firmware install moves,
+  // as it moves the configuration step's record below.
+  let delaysStep = savedDelays;
 
   const journal = (name: string) => (text: string) => line(`${name}: ${text}`);
 
@@ -652,6 +705,16 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
     sync = syncOnFirmware(sync, after.firmware);
 
+    if (delaysStep !== undefined && 'adopted' in delaysStep) {
+      delaysStep = {
+        ...delaysStep,
+        adopted: {
+          ...delaysStep.adopted,
+          firmware: after.firmware,
+        },
+      };
+    }
+
     // The restart moved the remote on the bus, so the one on the cable is found again before it is written.
     step({ step: 'finding-again' });
 
@@ -728,9 +791,9 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
   // Past the configuration nothing is thrown: a caller that lost the configuration's outcome would lose its record,
   // which says what the remote now holds. So the step's refusal or failure is an outcome, the record kept with it.
   try {
-    cleared = savedDelays === undefined ? undefined : await clearSavedDelays({
-      ...savedDelays,
-      ...(written.result === 'written' ? { open: openOnceBack(savedDelays.open, wait) } : {}),
+    cleared = delaysStep === undefined ? undefined : await clearSavedDelays({
+      ...delaysStep,
+      ...(written.result === 'written' ? { open: openOnceBack(delaysStep.open, wait) } : {}),
       commit: true,
       line: journal('saved delays'),
     });

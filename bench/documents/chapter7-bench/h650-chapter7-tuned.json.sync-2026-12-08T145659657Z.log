@@ -1,0 +1,24 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/chapter7-bench/h650-chapter7-tuned.json --adopted h650 --fast
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1157928 bytes for skin 72, stamped 2026-12-08T15:56:59
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 1157928 bytes, trailer checksum 0x82bb, which recomputes
+deepest action list: 20 of 40 queue slots, at list 1
+firmware 0.4, flash id 15:1C, architecture 14, skin 72
+unit identity 7ad856f5..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 650
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+battery: 2707 mV
+sync: battery 2707 mV, fine, low at or below 2200 mV, cut off below 1900 mV
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1156 bytes, so it holds the configuration the record says: no block of it is read to compare
+12 byte(s) differ from the adoption record's copy of what the remote holds, in 3 block(s): 0x40000, 0x70000, 0x140000
+reading 0x14ab28 to 0x150000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 3 erase(s), 3252 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 3 blocks would be written

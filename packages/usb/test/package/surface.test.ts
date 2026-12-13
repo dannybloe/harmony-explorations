@@ -22,19 +22,19 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry: the names that exist at run time. */
 const VALUES = [
-  'COMPARABLE_FIELDS', 'CompatibilityError', 'HarmonyRemote', 'LOGITECH_VENDOR', 'ProtocolError', 'RailError',
-  'RemoteError', 'TOUCH_POWER_SOURCES', 'TransportError', 'UnitIdentityError', 'VERSION_FIELD_NAMES', 'architectureFromVersion',
+  'CHECKSUM_GATE_READ_ON', 'COMPARABLE_FIELDS', 'CompatibilityError', 'HarmonyRemote', 'LOGITECH_VENDOR', 'ProtocolError', 'RailError',
+  'RemoteError', 'SavedSettingsRefusal', 'TOUCH_POWER_SOURCES', 'TransportError', 'UnitIdentityError', 'VERSION_FIELD_NAMES', 'architectureFromVersion',
   'compareIntendedVersion', 'compareIntendedVersionAgainstBlock', 'delaySlots', 'delayTablesOf', 'firmwareState', 'firmwareStateOfIdentity', 'firmwareStateOfProduct', 'identifiesAUnit',
   'isFileBasedRemote', 'isHarmony', 'isMicrochipBootloader', 'isTunnelledRemote', 'latestSettings',
   'listFileBasedRemotes', 'listHarmony', 'listMicrochipBootloaders', 'listTunnelledRemotes', 'openFileBasedRemote',
-  'openHarmony', 'parseSysInfo', 'readFile', 'readSysInfo', 'readTouchPowerSource', 'readVersion', 'sameUnit', 'skinId',
+  'openHarmony', 'parseSysInfo', 'readFile', 'readSavedSettings', 'readSysInfo', 'readTouchPowerSource', 'readVersion', 'sameUnit', 'skinId',
   'unitIdentityFromSerial', 'unitIdentityFromText', 'unitIdentityText',
 ];
 
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
-  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FileReadOptions', 'FirmwareState', 'FoundRemote',
-  'RemoteOptions', 'RemoteSelector', 'StatedVersion', 'TouchPowerSource', 'Transport', 'VersionReading',
+  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FileReadOptions', 'FirmwareState', 'FoundRemote', 'OtherSetting',
+  'RemoteOptions', 'RemoteSelector', 'SavedDelay', 'SavedSettings', 'SavedSettingsOptions', 'SavedSettingsReader', 'StatedVersion', 'TouchPowerSource', 'Transport', 'VersionReading',
 ];
 
 /**
@@ -48,12 +48,13 @@ const TYPES = [
  * of a document takes the file write through. The learning names are the session over the command protocol, the
  * dialects that say which bytes carry it on the command protocol and on the file protocol, its
  * reader and the run an application and a bench script call, with its events and outcome in the shape a sync's have,
- * `LEARN_UNITS` the units it may run on, what a capture holds, its first frame, whether it is a code and whether two
+ * `LEARN_UNITS` the units it may run on, `ADOPTED_LEARN_MODELS` the models a person's own remote learns on through
+ * its adoption record, what a capture holds, its first frame, whether it is a code and whether two
  * agree, and the learn of two agreeing presses with the limits it gives up at and the wait before the key is asked
  * for; none of them authorises a report.
  */
 const WRITE_VALUES = [
-  'ADOPTED_FILE_WRITE_MODELS', 'AGREE_CARRIER_SHARE', 'AGREE_SHARE', 'AGREE_US', 'BlockWriteError',
+  'ADOPTED_FILE_WRITE_MODELS', 'ADOPTED_LEARN_MODELS', 'AGREE_CARRIER_SHARE', 'AGREE_SHARE', 'AGREE_US', 'BlockWriteError',
   'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE', 'FILE_FAMILY_UNITS', 'FILE_LEARN_WAITS',
   'FILE_RECORD_READ_ON',
   'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_FILE_PATH', 'LEARN_FILE_STOP', 'LEARN_MOST_PRESSES',
@@ -71,7 +72,7 @@ const WRITE_VALUES = [
 
 /** The write subpath, `./write`: the types and interfaces, which only the source shows; the three `FileFamily` ones with the whole file write. */
 const WRITE_TYPES = [
-  'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'AgreedLearnEvent', 'AgreedLearnOutcome', 'AgreedLearnResult',
+  'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'AdoptedLearnModel', 'AdoptedLearner', 'AgreedLearnEvent', 'AgreedLearnOutcome', 'AgreedLearnResult',
   'AgreedLearnRun', 'AgreedLearnRunResult', 'AgreedLearnSession', 'Agreement', 'BlockWrite', 'CaptureOptions',
   'CurrentContent',
   'FileConfigWrite', 'FileFamilyUnit', 'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult',

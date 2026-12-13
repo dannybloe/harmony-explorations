@@ -126,13 +126,19 @@ const EXPECTED: Readonly<Record<string, {
   },
   /**
    * 36 codes from the button maps, the four arrow keys from the devices' own maps, and Help from every
-   * activity Logitech compiles for the Harmony 600, 650 and 700. Not yet carried, though measured: the
-   * screen corners and the centre key, and the activity keys.
+   * activity Logitech compiles for the Harmony 600, 650 and 700; ten keys seen in runs on the bench 650, 665 and
+   * 700, the screen corners, the centre key, the activity keys, More Activities and All Off; and Enter, the one
+   * code of its column on the 665 no other key carries. The two arrows below the screen carry none.
    */
   h600: {
     buttons: 54,
-    scans: { 133: 36, 323: 4, 333: 1 },
-    decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
+    scans: { 133: 36, 323: 4, 333: 1, 't-600-family-runs-u': 10, 't-665-columns-u': 1 },
+    decided: {
+      26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help',
+      // Seen in runs on the bench 650, 665 and 700, and Enter by its column on the 665.
+      8: 'ScreenUpperLeft', 2: 'ScreenUpperRight', 9: 'ScreenLowerLeft', 34: 'ScreenLowerRight', 25: 'ScreenSelect',
+      5: 'WatchTV', 1: 'WatchAMovie', 7: 'ListenToMusic', 4: 'MoreActivities', 6: 'AllOff', 54: 'Enter',
+    },
     why: 'six bits of a key event byte, a bench census of 14 14 13 13 per column, counting the '
       + "photograph, and Logitech's own manual listing 54 buttons in its own table",
   },
@@ -140,14 +146,24 @@ const EXPECTED: Readonly<Record<string, {
   // `h700.ts` take every shape and scan code from `H600`, so the counts and their grounds are the 600's.
   h650: {
     buttons: 54,
-    scans: { 133: 36, 323: 4, 333: 1 },
-    decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
+    scans: { 133: 36, 323: 4, 333: 1, 't-600-family-runs-u': 10, 't-665-columns-u': 1 },
+    decided: {
+      26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help',
+      // Seen in runs on the bench 650, 665 and 700, and Enter by its column on the 665.
+      8: 'ScreenUpperLeft', 2: 'ScreenUpperRight', 9: 'ScreenLowerLeft', 34: 'ScreenLowerRight', 25: 'ScreenSelect',
+      5: 'WatchTV', 1: 'WatchAMovie', 7: 'ListenToMusic', 4: 'MoreActivities', 6: 'AllOff', 54: 'Enter',
+    },
     why: "the Harmony 600's drawing and measurements, the same face per a statement made holding both",
   },
   h700: {
     buttons: 54,
-    scans: { 133: 36, 323: 4, 333: 1 },
-    decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
+    scans: { 133: 36, 323: 4, 333: 1, 't-600-family-runs-u': 10, 't-665-columns-u': 1 },
+    decided: {
+      26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help',
+      // Seen in runs on the bench 650, 665 and 700, and Enter by its column on the 665.
+      8: 'ScreenUpperLeft', 2: 'ScreenUpperRight', 9: 'ScreenLowerLeft', 34: 'ScreenLowerRight', 25: 'ScreenSelect',
+      5: 'WatchTV', 1: 'WatchAMovie', 7: 'ListenToMusic', 4: 'MoreActivities', 6: 'AllOff', 54: 'Enter',
+    },
     why: "the Harmony 600's drawing and measurements, the same face per a statement made holding both",
   },
   // The 700's face with another model number, per a person's comparison of the two; `h665.ts` takes `H700`
@@ -156,8 +172,13 @@ const EXPECTED: Readonly<Record<string, {
   // key, `tests/harmony_600_650_700/test_keypad.py`.
   h665: {
     buttons: 54,
-    scans: { 133: 36, 323: 4, 333: 1 },
-    decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
+    scans: { 133: 36, 323: 4, 333: 1, 't-600-family-runs-u': 10, 't-665-columns-u': 1 },
+    decided: {
+      26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help',
+      // Seen in runs on the bench 650, 665 and 700, and Enter by its column on the 665.
+      8: 'ScreenUpperLeft', 2: 'ScreenUpperRight', 9: 'ScreenLowerLeft', 34: 'ScreenLowerRight', 25: 'ScreenSelect',
+      5: 'WatchTV', 1: 'WatchAMovie', 7: 'ListenToMusic', 4: 'MoreActivities', 6: 'AllOff', 54: 'Enter',
+    },
     why: "the Harmony 700's drawing, so the 600's, the same face per a person's comparison, and a bench census "
       + 'on the 665 of 14 14 13 13 per column, button for button the 600\'s',
   },

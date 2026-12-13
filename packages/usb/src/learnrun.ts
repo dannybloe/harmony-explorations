@@ -42,7 +42,11 @@ import {
 } from './filelearn.ts';
 import { openingPingWasResent } from './filepipe.ts';
 import { readVersion } from './protocol.ts';
+import { BENCH_MODELS } from '@freeharmony-sdk/base/models';
+
+import { identifiesAUnit } from './identity.ts';
 import {
+  LEARN_READ_ON,
   RailError,
   assertUnitIsPermitted,
   touchUnitIdentity,
@@ -100,6 +104,42 @@ export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
   h350: { model: 'Harmony 350', skin: 104, architecture: 16, protocol: 'file' },
   touch: { model: 'Harmony Touch', skin: 99, architecture: 17, protocol: 'touch' },
 };
+
+/**
+ * **The models a person's own remote learns on, through its adoption record**, the second door beside `LEARN_UNITS`:
+ * `LearnRun.adopted`. Each is a model a bench unit of which learned a code off an original remote through this run,
+ * whose builds the session was read in are the learn rail's, `LEARN_READ_ON`, and whose skins are the model table's,
+ * `BENCH_MODELS`, so a remote of either printing of a model is held to it. The architecture is the one it is opened as,
+ * and the protocol the one its session goes over, as a unit's are.
+ *
+ * @privateRemarks
+ * The Harmony 600, 650, 665 and 700, whose bench units learned the KPN box's Channel Up off its own remote. The Harmony
+ * One, 300, 350 and Touch learned on their bench units too, and are not here: the decision that opened this door named
+ * the four of this platform. A model added here is a line beside the decision that permits it.
+ */
+export const ADOPTED_LEARN_MODELS: Readonly<Record<string, AdoptedLearnModel>> = {
+  'Harmony 600': { architecture: 14, protocol: 'command' },
+  'Harmony 650': { architecture: 14, protocol: 'command' },
+  'Harmony 665': { architecture: 14, protocol: 'command' },
+  'Harmony 700': { architecture: 14, protocol: 'command' },
+};
+
+/** What the learn needs to know of a model a person's own remote learns on: what it is opened as and spoken to over. */
+export interface AdoptedLearnModel {
+  readonly architecture: number;
+  readonly protocol: 'command';
+}
+
+/**
+ * **A person's own remote as its adoption record states it**, for `LearnRun.adopted`: the model and the firmware build
+ * the record says it runs. Its identity is `LearnRun.permittedUnit`, which the remote on the cable has to match.
+ */
+export interface AdoptedLearner {
+  /** The model, one of `ADOPTED_LEARN_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /** The build the record states, refused before anything is opened unless the session was read in it. */
+  readonly firmware: string;
+}
 
 /**
  * What a learn is doing, in the order it does it: the remote read and judged, the remote asked to show "Ready to
@@ -204,9 +244,20 @@ export interface LearnOutcome {
 
 /** What a caller has for one learn. */
 export interface LearnRun {
-  /** The name of the unit's record; refused unless it is a key of `LEARN_UNITS`. */
-  readonly unit: string;
-  /** The unit's identity block as recorded. */
+  /**
+   * The name of the unit's record; refused unless it is a key of `LEARN_UNITS`. Exactly one of this and `adopted` is
+   * given.
+   */
+  readonly unit?: string;
+  /**
+   * **A person's own remote, through its adoption record**, in place of a unit of `LEARN_UNITS`: its model has to be one
+   * of `ADOPTED_LEARN_MODELS`, the build its record states one the session was read in, and `permittedUnit` the record's
+   * identity, one that tells a unit apart, each refused before anything is opened. On the cable it is judged as a unit
+   * of the list is, by its skin against every skin of the model and its identity block against the record's, and every
+   * session meets the same rail.
+   */
+  readonly adopted?: AdoptedLearner;
+  /** The unit's identity block as recorded, or the adoption record's identity. */
   readonly permittedUnit: Uint8Array;
   /**
    * Opens the remote; called once, after the label has passed. For a unit whose protocol is the command protocol, the
@@ -280,8 +331,8 @@ const MESSAGES: Readonly<Record<Exclude<LearnResult, OwnWords>, string>> = {
 };
 
 /**
- * One learn on the unit `run.unit` names. Throws `LearnRunRefused` for a label outside `LEARN_UNITS`, before
- * anything opens, and for a remote that is not that unit or not that model, before anything but a read is sent; the
+ * One learn on the unit `run.unit` names, or the adopted remote `run.adopted` states. Throws `LearnRunRefused` for a
+ * label outside `LEARN_UNITS`, and for an adoption record the door refuses, before anything opens, and for a remote that is not that unit or not that model, before anything but a read is sent; the
  * outcome `refused` is told to `onEvent` first, and `failed` before any other error is thrown on, so a screen hears
  * every end.
  */
@@ -316,7 +367,7 @@ async function learnUnobserved(
   emit: (event: LearnEvent) => void,
 ): Promise<LearnRunResult> {
 
-  const unit = unitOf(run.unit);
+  const unit = targetOf(run);
 
   emit({ kind: 'phase', phase: 'identify' });
 
@@ -358,6 +409,22 @@ interface LearnUnit {
 }
 
 /**
+ * **The remote a run is for, whichever door it came through**: its model, every skin that model may state, what it is
+ * opened as and spoken to over, and what the journal calls it. A unit of the list states one skin; a person's own
+ * remote any of its model's printings.
+ */
+interface LearnTarget {
+  readonly model: string;
+  readonly skins: readonly number[];
+  readonly architecture: number;
+  readonly protocol: LearnUnit['protocol'];
+  /** The unit's label, or "the adopted Harmony 650". */
+  readonly name: string;
+  /** The line that says the remote on the cable is it. */
+  readonly matched: string;
+}
+
+/**
  * A remote opened for a learn, whichever protocol it speaks: judged once, then one session after another, then closed.
  * **The run around the sessions is one program**, so the two protocols differ here and nowhere else: how the remote
  * is read and judged, and which session runs.
@@ -368,8 +435,8 @@ interface Learner {
    * throws `LearnRunRefused` for a remote that is not that unit or not that model.
    */
   judge(
-    run: Pick<LearnRun, 'unit' | 'permittedUnit' | 'line' | 'session'>,
-    unit: LearnUnit,
+    run: Pick<LearnRun, 'permittedUnit' | 'line' | 'session'>,
+    unit: LearnTarget,
   ): Promise<LearnVersion>;
   /** One session, judged by the protocol's rail report by report. A refusal of its first report is thrown as it came. */
   session(permittedUnit: Uint8Array, options: LearnOptions): Promise<LearnSession>;
@@ -377,7 +444,7 @@ interface Learner {
 }
 
 /** The learner for a unit's protocol, over the transport its open returned. */
-function learnerOf(unit: LearnUnit, transport: Transport): Learner {
+function learnerOf(unit: LearnTarget, transport: Transport): Learner {
   if (unit.protocol === 'file') return fileLearner(transport);
   if (unit.protocol === 'touch') return touchLearner(transport);
 
@@ -385,7 +452,7 @@ function learnerOf(unit: LearnUnit, transport: Transport): Learner {
 }
 
 /** A remote of the command protocol: a `HarmonyRemote`, its version block and identity block, and `learnCode`. */
-function commandLearner(transport: Transport, unit: LearnUnit): Learner {
+function commandLearner(transport: Transport, unit: LearnTarget): Learner {
 
   const remote = new HarmonyRemote(transport, { architecture: unit.architecture });
 
@@ -417,10 +484,10 @@ function fileLearner(transport: Transport): Learner {
       const skin = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
       run.line(`firmware ${firmware}, skin ${Number.isNaN(skin) ? 'unknown' : skin}`);
 
-      if (skin !== unit.skin) {
+      if (!unit.skins.includes(skin)) {
         throw new LearnRunRefused(
-          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${run.unit} is a ${unit.model}, `
-            + `skin ${unit.skin}`,
+          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${unit.name} is a ${unit.model}, `
+            + `skin ${unit.skins.join(' or ')}`,
         );
       }
 
@@ -430,7 +497,7 @@ function fileLearner(transport: Transport): Learner {
         throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
       }
 
-      run.line(`the unit on the cable is the recorded ${run.unit}`);
+      run.line(unit.matched);
 
       // Whether the remote dropped the first report of this connection, which its USB layer does after it starts:
       // the one thing a run that works on the first click cannot otherwise show.
@@ -480,10 +547,10 @@ function touchLearner(transport: Transport): Learner {
       const skin = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
       run.line(`firmware ${firmware}, skin ${Number.isNaN(skin) ? 'unknown' : skin}`);
 
-      if (skin !== unit.skin) {
+      if (!unit.skins.includes(skin)) {
         throw new LearnRunRefused(
-          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${run.unit} is a ${unit.model}, `
-            + `skin ${unit.skin}`,
+          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${unit.name} is a ${unit.model}, `
+            + `skin ${unit.skins.join(' or ')}`,
         );
       }
 
@@ -494,7 +561,7 @@ function touchLearner(transport: Transport): Learner {
         throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
       }
 
-      run.line(`the unit on the cable is the recorded ${run.unit}`);
+      run.line(unit.matched);
       run.line(openingPingWasResent(transport)
         ? 'the first opening ping met silence and the second was answered'
         : 'the opening ping was answered at the first try');
@@ -528,7 +595,7 @@ interface LearnVersion {
 }
 
 /** The unit a label names in `LEARN_UNITS`; throws `LearnRunRefused` for any other, before anything opens. */
-function unitOf(label: string): LearnUnit {
+function unitOf(label: string): LearnTarget {
 
   const unit = Object.hasOwn(LEARN_UNITS, label) ? LEARN_UNITS[label] : undefined;
 
@@ -538,7 +605,67 @@ function unitOf(label: string): LearnUnit {
     );
   }
 
-  return unit;
+  return {
+    model: unit.model,
+    skins: [unit.skin],
+    architecture: unit.architecture,
+    protocol: unit.protocol,
+    name: label,
+    matched: `the unit on the cable is the recorded ${label}`,
+  };
+
+}
+
+/**
+ * The adopted remote a record states, after every check that needs no remote, each refused with `LearnRunRefused`
+ * before anything opens: a model not on `ADOPTED_LEARN_MODELS`, a build the session was not read in, and an identity
+ * that tells no unit apart, which would match every remote of the model.
+ */
+function adoptedOf(adopted: AdoptedLearner, permittedUnit: Uint8Array): LearnTarget {
+
+  const { model, firmware } = adopted;
+  const facts = Object.hasOwn(ADOPTED_LEARN_MODELS, model) ? ADOPTED_LEARN_MODELS[model] : undefined;
+
+  if (facts === undefined) {
+    throw new LearnRunRefused(`a ${model} is not a model a person's own remote learns on: those are `
+      + `${Object.keys(ADOPTED_LEARN_MODELS).join(', ')}`);
+  }
+
+  const builds = LEARN_READ_ON[facts.architecture] ?? [];
+
+  if (!builds.includes(firmware)) {
+    throw new LearnRunRefused(`the record says the ${model} runs firmware ${firmware}, and the learn session is read on `
+      + `${builds.join(', ')} only`);
+  }
+
+  if (!identifiesAUnit(permittedUnit)) {
+    throw new LearnRunRefused('the record\'s unit identity carries no per unit value, so nothing can say whether the '
+      + 'remote on the cable is that unit');
+  }
+
+  // Every printing of the model, so a person's European remote is held to its own skin as surely as an American one.
+  const skins = BENCH_MODELS.find((one) => one.name === model)?.skins ?? [];
+
+  return {
+    model,
+    skins,
+    architecture: facts.architecture,
+    protocol: facts.protocol,
+    name: `the adopted ${model}`,
+    matched: `the unit on the cable is the adopted ${model}, by its identity block`,
+  };
+
+}
+
+/** The remote a run is for, through the door it names: exactly one of a unit's label and an adoption record. */
+function targetOf(run: Pick<LearnRun, 'unit' | 'adopted' | 'permittedUnit'>): LearnTarget {
+
+  if ((run.unit === undefined) === (run.adopted === undefined)) {
+    throw new LearnRunRefused('a learn names one remote: a unit of the library\'s list or an adoption record, not both '
+      + 'and not neither');
+  }
+
+  return run.adopted === undefined ? unitOf(run.unit!) : adoptedOf(run.adopted, run.permittedUnit);
 
 }
 
@@ -549,16 +676,16 @@ function unitOf(label: string): LearnUnit {
  */
 async function judged(
   remote: HarmonyRemote,
-  run: Pick<LearnRun, 'unit' | 'permittedUnit' | 'line' | 'session'>,
-  unit: LearnUnit,
+  run: Pick<LearnRun, 'permittedUnit' | 'line' | 'session'>,
+  unit: LearnTarget,
 ): Promise<LearnVersion> {
 
   const version = readVersion(await remote.getVersion());
   run.line(`firmware ${version.firmware}, skin ${version.skin}`);
 
-  if (version.skin !== unit.skin) {
+  if (!unit.skins.includes(version.skin)) {
     throw new LearnRunRefused(
-      `the remote states skin ${version.skin}, and ${run.unit} is a ${unit.model}, skin ${unit.skin}`,
+      `the remote states skin ${version.skin}, and ${unit.name} is a ${unit.model}, skin ${unit.skins.join(' or ')}`,
     );
   }
 
@@ -570,7 +697,7 @@ async function judged(
     throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
   }
 
-  run.line(`the unit on the cable is the recorded ${run.unit}`);
+  run.line(unit.matched);
 
   // What the session will send, in the journal's words: the learn entries unless the caller turned them off.
   const entries = run.session?.learnEntries ?? true;
@@ -1019,9 +1146,9 @@ function comparedWords(press: number, agreesWith: readonly number[]): string {
 }
 
 /**
- * A code learned from two presses that agree, on the unit `run.unit` names: one session after another, each its own,
- * start learn, `0x70`, `0x80` and stop learn as `learnOneCode` runs it, until the captures of two presses agree,
- * `capturesAgree`.
+ * A code learned from two presses that agree, on the unit `run.unit` names or the adopted remote `run.adopted` states:
+ * one session after another, each its own, start learn, `0x70`, `0x80` and stop learn as `learnOneCode` runs it, until
+ * the captures of two presses agree, `capturesAgree`.
  *
  * * **A press is counted when it is heard as a code.** A session in which nothing was heard, whose capture holds no
  *   code, `notACode`, or whose reports made no capture is not counted, and the same press is asked for again.
@@ -1081,7 +1208,7 @@ async function agreeUnobserved(
   tally: { presses: number; sessions: number },
 ): Promise<AgreedLearnRunResult> {
 
-  const unit = unitOf(run.unit);
+  const unit = targetOf(run);
 
   // A session's events, each told with the session's number.
   const tell = (session: number) => (event: LearnEvent): void => emit({ kind: 'session', session, event });

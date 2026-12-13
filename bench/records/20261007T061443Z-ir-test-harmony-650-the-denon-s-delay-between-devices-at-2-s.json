@@ -1,0 +1,1118 @@
+{
+  "kind": "test",
+  "name": "Harmony 650, the Denon's delay between devices at 2 s",
+  "startedAt": "2026-10-07T06:14:43.939Z",
+  "endedAt": "2026-10-07T06:15:25.409Z",
+  "current": 2,
+  "steps": [
+    {
+      "instruction": "Start on the remote's ordinary screen. Press Watch TV and wait until the working screen 'Kijk TV' shows. Expect the KPN box's power toggle and then the Denon's PowerOn; the Flirc records the gap",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 26160,
+      "presses": [
+        {
+          "frame": {
+            "seq": 344,
+            "at": "2026-10-07T06:14:50.037Z",
+            "gapUs": 43315000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 476
+              },
+              {
+                "mark": false,
+                "us": 446
+              },
+              {
+                "mark": true,
+                "us": 746
+              },
+              {
+                "mark": false,
+                "us": 517
+              },
+              {
+                "mark": true,
+                "us": 447
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 764
+              },
+              {
+                "mark": false,
+                "us": 498
+              },
+              {
+                "mark": true,
+                "us": 769
+              },
+              {
+                "mark": false,
+                "us": 494
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 451
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 151
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 425
+              },
+              {
+                "mark": false,
+                "us": 196
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 469
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 790
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 790
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 450
+              },
+              {
+                "mark": false,
+                "us": 475
+              },
+              {
+                "mark": true,
+                "us": 452
+              }
+            ],
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "KPN",
+                "group": 4,
+                "code": 30,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 27,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "KPN",
+                "group": 2,
+                "code": 51,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h600_config",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 35,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "KPN",
+                "group": 1,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 1,
+          "atMs": 6098
+        },
+        {
+          "frame": {
+            "seq": 346,
+            "at": "2026-10-07T06:14:52.275Z",
+            "gapUs": 2126000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 309
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 1756
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 705
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 337
+              },
+              {
+                "mark": false,
+                "us": 680
+              },
+              {
+                "mark": true,
+                "us": 337
+              },
+              {
+                "mark": false,
+                "us": 1739
+              },
+              {
+                "mark": true,
+                "us": 338
+              },
+              {
+                "mark": false,
+                "us": 679
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 337
+              },
+              {
+                "mark": false,
+                "us": 1735
+              },
+              {
+                "mark": true,
+                "us": 342
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1765
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 285
+              },
+              {
+                "mark": false,
+                "us": 732
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 285
+              }
+            ],
+            "number": "2278",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 8,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 0,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 13,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 123,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 85,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 121,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 2,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 84,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 120,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 5,
+          "atMs": 8336
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Press All Off. Expect the KPN box's power toggle and then the Denon's PowerOff",
+      "expect": [],
+      "startedMs": 26160,
+      "endedMs": 41470,
+      "presses": [
+        {
+          "frame": {
+            "seq": 352,
+            "at": "2026-10-07T06:15:20.771Z",
+            "gapUs": 28241000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 2111
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 408
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 447
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 469
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 469
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 448
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 465
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 0,
+          "atMs": 36832
+        },
+        {
+          "frame": {
+            "seq": 353,
+            "at": "2026-10-07T06:15:20.869Z",
+            "gapUs": 86000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 674
+              },
+              {
+                "mark": false,
+                "us": 165
+              },
+              {
+                "mark": true,
+                "us": 870
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 447
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 791
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 473
+              },
+              {
+                "mark": true,
+                "us": 451
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 470
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 447
+              },
+              {
+                "mark": false,
+                "us": 156
+              },
+              {
+                "mark": true,
+                "us": 465
+              },
+              {
+                "mark": false,
+                "us": 157
+              },
+              {
+                "mark": true,
+                "us": 768
+              },
+              {
+                "mark": false,
+                "us": 495
+              },
+              {
+                "mark": true,
+                "us": 447
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 162
+              },
+              {
+                "mark": true,
+                "us": 780
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 786
+              },
+              {
+                "mark": false,
+                "us": 152
+              },
+              {
+                "mark": true,
+                "us": 452
+              },
+              {
+                "mark": false,
+                "us": 477
+              },
+              {
+                "mark": true,
+                "us": 465
+              }
+            ],
+            "matches": [],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 0,
+          "atMs": 36930
+        },
+        {
+          "frame": {
+            "seq": 354,
+            "at": "2026-10-07T06:15:23.003Z",
+            "gapUs": 2118000,
+            "pulses": [
+              {
+                "mark": true,
+                "us": 340
+              },
+              {
+                "mark": false,
+                "us": 679
+              },
+              {
+                "mark": true,
+                "us": 338
+              },
+              {
+                "mark": false,
+                "us": 1734
+              },
+              {
+                "mark": true,
+                "us": 316
+              },
+              {
+                "mark": false,
+                "us": 705
+              },
+              {
+                "mark": true,
+                "us": 312
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 710
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 1761
+              },
+              {
+                "mark": true,
+                "us": 315
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 338
+              },
+              {
+                "mark": false,
+                "us": 1735
+              },
+              {
+                "mark": true,
+                "us": 342
+              },
+              {
+                "mark": false,
+                "us": 1760
+              },
+              {
+                "mark": true,
+                "us": 289
+              },
+              {
+                "mark": false,
+                "us": 1787
+              },
+              {
+                "mark": true,
+                "us": 289
+              },
+              {
+                "mark": false,
+                "us": 1787
+              },
+              {
+                "mark": true,
+                "us": 342
+              },
+              {
+                "mark": false,
+                "us": 679
+              },
+              {
+                "mark": true,
+                "us": 311
+              },
+              {
+                "mark": false,
+                "us": 706
+              },
+              {
+                "mark": true,
+                "us": 289
+              },
+              {
+                "mark": false,
+                "us": 732
+              },
+              {
+                "mark": true,
+                "us": 285
+              }
+            ],
+            "number": "2178",
+            "bits": 14,
+            "matches": [
+              {
+                "config": "one_config",
+                "device": "Denon",
+                "group": 0,
+                "code": 48,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 57,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 80,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "one_spare_page4_base",
+                "device": "Denon",
+                "group": 0,
+                "code": 106,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 22,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 67,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h650_devicelist_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 74,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 21,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 66,
+                "repeat": true,
+                "opening": false,
+                "stored": []
+              },
+              {
+                "config": "h700_28_config_region",
+                "device": "Denon",
+                "group": 3,
+                "code": 73,
+                "repeat": false,
+                "opening": true,
+                "stored": []
+              }
+            ],
+            "guesses": [],
+            "bare": false
+          },
+          "repeats": 5,
+          "atMs": 39064
+        }
+      ],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

@@ -5909,7 +5909,6 @@
   "GlowTime": 10,
   "activityAssistant": false,
   "startupAssistant": false,
-  "welcomeTour": false,
   "screenSounds": true,
   "screenSensitivity": 0,
   "TwelveHourClock": true

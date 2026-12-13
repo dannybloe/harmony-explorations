@@ -1,0 +1,29 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-600/h600-activity-keys.json --adopted h600
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 692985 bytes for skin 71, stamped 2026-11-26T13:35:53
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 600: 692985 bytes, trailer checksum 0xf2cc, which recomputes
+deepest action list: 13 of 40 queue slots, at list 3030
+firmware 0.2, flash id 15:1C, architecture 14, skin 71
+unit identity 4b303f25..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 600
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+reading 0x40000 off the remote to compare, a block this write leaves as it is
+sync: backup
+reading 0x50000 off the remote to compare, a block this write leaves as it is
+285524 byte(s) differ from the adoption record's copy of what the remote holds, in 9 block(s): 0x30000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000
+reading 0x30000 off the remote to compare
+reading 0x60000 off the remote to compare
+reading 0x70000 off the remote to compare
+reading 0x80000 off the remote to compare
+reading 0x90000 off the remote to compare
+reading 0xa0000 off the remote to compare
+reading 0xb0000 off the remote to compare
+reading 0xc0000 off the remote to compare
+reading 0xd0000 off the remote to compare
+every block matches the adoption record's copy of what the remote holds byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 9 erase(s), 9756 reports in total
+dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+sync: dry-run, the remote as-before: everything up to the write was done, and 9 blocks would be written

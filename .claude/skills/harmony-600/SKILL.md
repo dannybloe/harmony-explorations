@@ -65,12 +65,17 @@ and the `writing-a-config` skill; this is the procedure on top of those, the sam
 5. **A change to a delay may not be heard** if the remote holds a saved value for that device. Read the
    store first:
 
-       node packages/usb/bin/read-settings.ts --product 0xc122
+       node packages/usb/bin/read-settings.ts --unit h600
 
-   and clear a saved slot, read only without `--commit`:
+   which prints every saved delay per device key, whether the checksum is checked at start and the store's room,
+   through `readSavedSettings`, the read an application makes; `--unit` holds it to the unit's identity. Clear a saved
+   slot, read only without `--commit`:
 
        HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \
          node packages/usb/bin/write-settings.ts --unit h600 --table 'power on' --key <key> --commit
+
+   Every saved slot at once is `clear-saved-delays.ts --unit h600`, or `--adopted h600` through the adoption record,
+   the route an application takes, `clearSavedDelays`; the same flags.
 
    This has been sent to the 600 on its build 0.2 and to the 700 on 2.8; the same script takes the 650, 665 and 700 and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
    is `reference/architectures/harmony-600-650-700/memory.md`.

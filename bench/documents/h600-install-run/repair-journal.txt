@@ -1,0 +1,25 @@
+2026-12-08T19:35:53.371Z reset-remote: unit h600, the empty document, a repair from the copy the remote keeps, commit
+2026-12-08T19:35:53.410Z firmware: remote: firmware 0.2, safe mode, architecture 14, skin 71
+2026-12-08T19:35:53.417Z firmware: unit: the remote is h600, by its identity block
+2026-12-08T19:35:56.304Z firmware: staged: application 0.2, 70336 bytes, verifies
+2026-12-08T19:35:56.309Z firmware: update status: 0
+2026-12-08T19:35:56.310Z firmware: plan: status byte 2 and restart, and the remote installs the 0.2 it holds staged
+2026-12-08T19:35:56.311Z firmware: dry run: nothing was sent that changes the remote
+2026-12-08T19:35:56.313Z repair: the copy the remote keeps is 0.2, the version its record says it ran, so its configuration is kept
+2026-12-08T19:35:56.363Z configuration: the remote reports architecture 14, skin 71, firmware 0.2
+2026-12-08T19:35:56.369Z configuration: the unit is the record's
+2026-12-08T19:35:56.424Z configuration: its header, stamp, checksum, record are the record's
+2026-12-08T19:35:56.425Z configuration: holds: the remote holds what its record says
+2026-12-08T19:35:56.466Z firmware: remote: firmware 0.2, safe mode, architecture 14, skin 71
+2026-12-08T19:35:56.476Z firmware: unit: the remote is h600, by its identity block
+2026-12-08T19:35:59.375Z firmware: staged: application 0.2, 70336 bytes, verifies
+2026-12-08T19:35:59.379Z firmware: update status: 0
+2026-12-08T19:35:59.381Z firmware: plan: status byte 2 and restart, and the remote installs the 0.2 it holds staged
+2026-12-08T19:36:02.293Z firmware: install: status byte 2 and the restart sent
+2026-12-08T19:36:25.427Z firmware: after: firmware 0.2, software type 0, skin 71
+2026-12-08T19:36:27.761Z firmware: after: the firmware read back is 0.2, 70336 bytes, the image installed byte for byte
+2026-12-08T19:36:27.812Z configuration: the remote reports architecture 14, skin 71, firmware 0.2
+2026-12-08T19:36:27.818Z configuration: the unit is the record's
+2026-12-08T19:36:27.869Z configuration: its header, stamp, checksum, record are the record's
+2026-12-08T19:36:27.869Z configuration: holds: the remote holds what its record says
+2026-12-08T19:36:27.870Z outcome: repaired, the copy 0.2, the record 0.2, configuration kept

@@ -67,6 +67,16 @@ export type { FileReadOptions, TouchPowerSource } from './filepipe.ts';
 // in the tables of the firmware build the remote runs.
 export { delaySlots, delayTablesOf, latestSettings } from './settings.ts';
 export type { DelaySlot, DelayTables } from './settings.ts';
+// And everything a remote saved of its own settings in plain fields, read only, of any remote of the platform or of
+// the one unit an adoption record names.
+export { CHECKSUM_GATE_READ_ON, SavedSettingsRefusal, readSavedSettings } from './savedsettings.ts';
+export type {
+  OtherSetting,
+  SavedDelay,
+  SavedSettings,
+  SavedSettingsOptions,
+  SavedSettingsReader,
+} from './savedsettings.ts';
 
 // Before a write: whether a configuration was compiled for this remote, over the six fields a configuration
 // states.

@@ -10,13 +10,15 @@
  * architecture as the family's other modules do rather than asking the registry, which a family never imports.
  */
 import { DEFERRED, STATE_WRITE_BASE } from '../../container/actions.ts';
-import type { ActivityStart, ListBody } from '../family.ts';
+import type { ActivityStart, ActivityStartScreen, ListBody } from '../family.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
-  ACTIVITY_STATE_NAME, activityBindings, ENTER_MODE, firmwareStateVariableMax, handlerSetRoles, MAP_VALUE_OPCODE,
+  ACTIVITY_STATE_NAME, activityBindings, caseQueued, ENTER_MODE, firmwareStateVariableMax, handlerSetRoles, MAP_VALUE_OPCODE,
   stateVariables,
 } from '../../inventory/inventory.ts';
+import { valueMaps } from '../../container/valuemap.ts';
+import { activityKeyedMaps } from '../../shared/activities.ts';
 import { ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, taggedList } from '../../container/sections.ts';
 import { assertGeneratedRecord, ComposeError, HANDLER_TAG_RESUME, STATE_WRITE_LIMIT } from '../../shared/core.ts';
 import { type StateVariableSpec } from '../../assembly/statetables.ts';
@@ -38,9 +40,17 @@ export interface Arch14Starts {
   /**
    * Per activity value: the working screen its start sequence ends on, the last `0x7E` of the deferred
    * list or of the Remote Assistant's branch below it; absent where neither reads, which
-   * `checkActivityScreens` refuses.
+   * `checkActivityScreens` refuses. For an activity in `opensOn` it is the mode the working screen record's case for
+   * it enters, since its start shows another screen first.
    */
   endsOn: Map<number, number>;
+  /**
+   * Per activity value, where its start shows another screen than its working screen: the instruction that shows it,
+   * the deferred list's second, `0x72` on the activity counter, `fourSlotOpeningInstruction`. No compile of Logitech's
+   * holds one, so it is empty on every one; nor does a configuration of ours with the Remote Assistant on, whose build
+   * refuses an activity opening elsewhere, `openingScreenRefusals`.
+   */
+  opensOn: Map<number, Instruction>;
 }
 
 /** The variable a state write names, if it is a write of `value`. */
@@ -155,6 +165,7 @@ export function arch14Starts(c: Container): Arch14Starts {
   const startup = new Map<number, number>();
   const setOf = new Map<number, number>();
   const endsOn = new Map<number, number>();
+  const opensOn = new Map<number, Instruction>();
   for (const binding of activityBindings(c)) {
     if (startup.has(binding.activity)) continue;
     const address = sets.addresses[binding.set];
@@ -179,13 +190,33 @@ export function arch14Starts(c: Container): Arch14Starts {
     // Assistant's branch, `[1F FB00, 7F b]` with `b` ending `7E assistant, 7E working`.
     const branch = deferred[1]?.opcode === ACTION_LIST_INDEX_OPCODE ? lists[deferred[1].operand] ?? [] : [];
     const inner = lists[branch.find((one) => one.opcode === ACTION_LIST_INDEX_OPCODE)?.operand ?? -1] ?? [];
-    const working = deferred[1]?.opcode === ENTER_MODE ? deferred[1].operand
-      : inner.filter((one) => one.opcode === ENTER_MODE).at(-1)?.operand;
-    if (working !== undefined) endsOn.set(binding.activity, working);
+    // A start of ours that opens on another screen shows it where the off form enters the working screen: `0x72` on
+    // the activity counter.
+    const shown = deferred[1];
+    if (shown?.opcode === MAP_VALUE_OPCODE && (shown.operand & 0xff) === counter) {
+      opensOn.set(binding.activity, shown);
+    } else {
+      const working = deferred[1]?.opcode === ENTER_MODE ? deferred[1].operand
+        : inner.filter((one) => one.opcode === ENTER_MODE).at(-1)?.operand;
+      if (working !== undefined) endsOn.set(binding.activity, working);
+    }
     setOf.set(binding.activity, binding.set);
   }
+  // An activity that opens on another screen still has its working screen, the one its key under the screen leads back
+  // to: the mode the working screen record's case for it enters, the record told apart from the others by its keys and
+  // cases alone, `activityKeyedMaps`. Read only where one does, so no compile of Logitech's is read any differently.
+  if (opensOn.size > 0) {
+    const activities = [...startup.keys()];
+    const working = activityKeyedMaps(c, counter, counterVariable.record.first, activities, setOf).working;
+    const record = valueMaps(c)?.[working];
+    for (const value of opensOn.keys()) {
+      const target = record?.entries.find(([key]) => key === value)?.[1];
+      const queued = target === undefined ? undefined : caseQueued(c, target);
+      if (queued?.opcode === ENTER_MODE) endsOn.set(value, queued.operand);
+    }
+  }
   return {
-    counter, idle: counterVariable.record.first, startVariable, flagVariable, startup, sets: setOf, endsOn,
+    counter, idle: counterVariable.record.first, startVariable, flagVariable, startup, sets: setOf, endsOn, opensOn,
   };
 }
 
@@ -202,10 +233,21 @@ export function arch14Starts(c: Container): Arch14Starts {
 const write = (variable: number, value: number): readonly [number, number] => [value, STATE_WRITE_BASE + variable];
 
 /**
+ * The screen a start shows once its devices are on: the working screen, entered by its mode, or the screen the document
+ * opens the activity on, `ComposedActivityScreen.opening`, by the instruction its screen composer gives,
+ * `fourSlotOpeningInstruction`.
+ */
+function shownFirst(screen: ActivityStartScreen): readonly [number, number] {
+  return screen.opening === undefined ? [screen.workingMode, ENTER_MODE] : [screen.opening.operand, screen.opening.opcode];
+}
+
+/**
  * The Harmony 600, 650 and 700's start, measured on the 43 activities of the thirteen compiles.
  * The enter list `[7E startup, S:=1, ..., counter:=activity, F:=1, 7F deferred, S:=0]`, the deferred
  * list `[3F D000, 7E working]` entering the working screen itself, `h600_config`'s form, and tag 5's own list
  * where a caller names none: `S := 1`, the input writes, `F := 1`, the working screen entered directly, `S := 0`.
+ * Where a document opens the activity on another screen, the deferred list shows that one in place of the working
+ * screen, `shownFirst`, and tag 5 still enters the working screen.
  */
 export const FOUR_SLOT_START: ActivityStart = {
   checkScreen(c: Container, screen, at): void {
@@ -228,7 +270,7 @@ export const FOUR_SLOT_START: ActivityStart = {
       [screen.startupMode, ENTER_MODE], write(start, 1), ...writes,
       write(screen.flagVariable as number, 1), [deferList, ACTION_LIST_INDEX_OPCODE], write(start, 0),
     ];
-    return { enter, after: [[[DEFERRED.operand, DEFERRED.opcode], [screen.workingMode, ENTER_MODE]]] };
+    return { enter, after: [[[DEFERRED.operand, DEFERRED.opcode], shownFirst(screen)]] };
   },
   // Tag 5, picking the running activity again. What it leaves out is the point: the start up
   // screen, which tag 1 enters first and would show again to somebody who only picked the activity a second
@@ -236,6 +278,9 @@ export const FOUR_SLOT_START: ActivityStart = {
   // The inputs stay because Logitech keeps them, written inline in the targets' own order, as tag 1 writes them.
   resume(screen, inputs) {
     const start = screen.startVariable as number;
+    // The working screen, also where the document opens the activity on another: picking the running activity again
+    // returns to its commands, and this is the list an activity's chain names its working screen in where its start
+    // shows another, which the inventory's reader of activity names walks, `activityNames`.
     return [
       write(start, 1), ...inputs, write(screen.flagVariable as number, 1), [screen.workingMode, ENTER_MODE],
       write(start, 0),

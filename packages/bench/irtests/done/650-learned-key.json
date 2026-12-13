@@ -1,7 +1,7 @@
 {
   "name": "Harmony 650, a learned Channel Up on its usual keys by the KPN's role",
   "summary": "TV kijken's Channel Up put back to its default, the KPN's learned ChannelUp, and a SkipForward added to the KPN with the same learned code, pressed at the box in TV kijken and in the KPN's device mode.",
-  "description": "On the bench Harmony 650 holding the lab's work/learned-650/h650-learned-key.json: the document it holds now, h650-learned-channel-up.json, with two changes made through the toolkit. TV kijken's Channel Up, which held the sequence Twice Mute, is put back to its default, which by the KPN's channel changing role in TV kijken is the KPN's ChannelUp, the code the 650 learned off the KPN box's own remote, 56291 Hz, kept by the learn run reads/20261201T122219Z-h650-learn-run.json. And the KPN gets a SkipForward, a name its definition lacks, with that same learned code, which the build lays on the Skip key in the KPN's device mode and, by the same role, in TV kijken. Nobody mapped either key: both come from the command's name and the KPN's role. In the build that is one class 1 record more in the KPN's group, its code 38, the same words as its code 14, and the LG TV's copy of Mute that only Twice Mute sent left out; every other infrared record is the build the unit holds. Before this write TV kijken's Channel Up sent the LG TV's Mute twice and Skip sent nothing in TV kijken or in device mode, so a channel change on either comes from the learned code. The box is on and showing a channel before Watch TV; the start sends the KPN definition's PowerToggle, a 38 kHz code of the kind the box ignored at Channel Down before. Predicted: Watch TV sends its start as before, the LG TV's PowerOn, the KPN's PowerToggle, the Denon's PowerOn and InputCbl/Sat, the LG TV's InputHdmi1; each press of Channel Up and of Skip sends four frames about 86 ms apart, which the monitor names as the KPN's code 14 or 38 of the preview build, both the same code, and the box goes one channel up per press, eight channels up in all; All Off sends the LG TV's PowerOff, the Denon's PowerOff and the KPN's PowerToggle. The Flirc heard the 650's 56 kHz frames broken in the runs before, so the monitor's verdict may fail where the box obeys; the box is the judge here, and how many channels it went up is what to report.",
+  "description": "On the bench Harmony 650 holding the lab's bench/documents/learned-650/h650-learned-key.json: the document it holds now, h650-learned-channel-up.json, with two changes made through the toolkit. TV kijken's Channel Up, which held the sequence Twice Mute, is put back to its default, which by the KPN's channel changing role in TV kijken is the KPN's ChannelUp, the code the 650 learned off the KPN box's own remote, 56291 Hz, kept by the learn run reads/20261201T122219Z-h650-learn-run.json. And the KPN gets a SkipForward, a name its definition lacks, with that same learned code, which the build lays on the Skip key in the KPN's device mode and, by the same role, in TV kijken. Nobody mapped either key: both come from the command's name and the KPN's role. In the build that is one class 1 record more in the KPN's group, its code 38, the same words as its code 14, and the LG TV's copy of Mute that only Twice Mute sent left out; every other infrared record is the build the unit holds. Before this write TV kijken's Channel Up sent the LG TV's Mute twice and Skip sent nothing in TV kijken or in device mode, so a channel change on either comes from the learned code. The box is on and showing a channel before Watch TV; the start sends the KPN definition's PowerToggle, a 38 kHz code of the kind the box ignored at Channel Down before. Predicted: Watch TV sends its start as before, the LG TV's PowerOn, the KPN's PowerToggle, the Denon's PowerOn and InputCbl/Sat, the LG TV's InputHdmi1; each press of Channel Up and of Skip sends four frames about 86 ms apart, which the monitor names as the KPN's code 14 or 38 of the preview build, both the same code, and the box goes one channel up per press, eight channels up in all; All Off sends the LG TV's PowerOff, the Denon's PowerOff and the KPN's PowerToggle. The Flirc heard the 650's 56 kHz frames broken in the runs before, so the monitor's verdict may fail where the box obeys; the box is the judge here, and how many channels it went up is what to report.",
   "steps": [
     {
       "instruction": "Off the cable, point at the KPN box"
@@ -20,7 +20,7 @@
         {
           "device": "Denon",
           "code": 118,
-          "config": "work/learned-650/h650-learned-key.preview.bin"
+          "config": "bench/documents/learned-650/h650-learned-key.preview.bin"
         },
         {
           "device": "Denon",
@@ -38,7 +38,7 @@
         {
           "device": "KPN",
           "code": 14,
-          "config": "work/learned-650/h650-learned-key.preview.bin",
+          "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
           "times": 3
         }
       ]
@@ -49,7 +49,7 @@
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/learned-650/h650-learned-key.preview.bin",
+          "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
           "times": 3
         }
       ]
@@ -60,7 +60,7 @@
         {
           "device": "KPN",
           "code": 38,
-          "config": "work/learned-650/h650-learned-key.preview.bin",
+          "config": "bench/documents/learned-650/h650-learned-key.preview.bin",
           "times": 2
         }
       ]
@@ -75,7 +75,7 @@
         {
           "device": "Denon",
           "code": 119,
-          "config": "work/learned-650/h650-learned-key.preview.bin"
+          "config": "bench/documents/learned-650/h650-learned-key.preview.bin"
         },
         {
           "device": "KPN",

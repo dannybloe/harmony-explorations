@@ -1,0 +1,52 @@
+{
+  "unit": "h700",
+  "firmware": "2.8",
+  "skin": 66,
+  "result": "stopped",
+  "message": "Stopped before two presses agreed, so no code was kept.",
+  "presses": 1,
+  "sessions": [
+    {
+      "session": 1,
+      "record": "20261204T085510Z-h700-learn-1.json",
+      "result": "captured",
+      "press": 1,
+      "agreesWith": []
+    },
+    {
+      "session": 2,
+      "record": "20261204T085510Z-h700-learn-2.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 3,
+      "record": "20261204T085510Z-h700-learn-3.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 4,
+      "record": "20261204T085510Z-h700-learn-4.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 5,
+      "record": "20261204T085510Z-h700-learn-5.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 6,
+      "record": "20261204T085510Z-h700-learn-6.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 7,
+      "record": "20261204T085510Z-h700-learn-7.json",
+      "result": "not-captured"
+    },
+    {
+      "session": 8,
+      "record": "20261204T085510Z-h700-learn-8.json",
+      "result": "stopped"
+    }
+  ]
+}

@@ -24,11 +24,11 @@
  *   colour at the stated contrast and refuse it below, a contrast the stated colour does not give is refused in the
  *   colour's words, and the contrast is written into no document of the remote's.
  * * **The same holds for the Harmony One and the Harmony 650**, whose families state their settings too: the One's
- *   screen light, Remote Assistant at start and after an activity starts, and tour, and the 600, 650 and 700's glow
- *   time, tilt sensor and Remote Assistant, each over the empty configuration's reference, where a switch the empty
- *   configuration of ours cannot hold, the One's tour, is not built with its requirement in all three; the One's two
- *   Remote Assistant switches and the 600, 650 and 700's on build, as the off form where the document holds no device.
- *   `settings` answers each family's settings, the One's eight and the 650's three, the reference's stated values as the
+ *   screen light, Remote Assistant at start and after an activity starts, sounds, sensitivity and clock, and the 600,
+ *   650 and 700's glow time, tilt sensor and Remote Assistant, each over the empty configuration's reference; the One's
+ *   two Remote Assistant switches and the 600, 650 and 700's on build, as the off form where the document holds no
+ *   device. Neither family has a tour setting: the SDK offers the tour on no remote.
+ *   `settings` answers each family's settings, the One's seven and the 650's three, the reference's stated values as the
  *   person's. How an interface shows each, its
  *   label and unit, is `toolkitsettingsshown.test.ts`'s.
  * * **A setting stated among the choices is refused, by the check and the build in the same words**, on the Harmony
@@ -194,10 +194,6 @@ test('a colour too light for white text is refused by the change in words that s
     assert.equal(taken, carriesWhiteText(colour, stated.leastContrast), colour);
   }
 
-  // A model whose family states no colour has no such setting: the Harmony 650's, where the Harmony One's is its
-  // screens' background, `onebackground.test.ts`.
-  assert.throws(() => recipe.setSetting(referenceWith('h650-empty', undefined), 'BackgroundColour', '#102040'), /has no setting BackgroundColour/);
-
 });
 
 test('a document states the least contrast its background colour is judged at, from 1 to 21, which the change, the check, the question and the build all take, and which is written nowhere', () => {
@@ -288,16 +284,17 @@ test('settings answers every row the build writes, the default where none is sta
   assert.deepEqual(recipe.settings(touchWith(undefined))[0]!.takes, { kind: 'yes or no', choices: [true, false] });
 });
 
-test('the Harmony One and the Harmony 650 answer their families\' settings, eight and three, a reference\'s stated values as the person\'s', () => {
+test('the Harmony One and the Harmony 650 answer their families\' settings, seven and four, a reference\'s stated values as the person\'s', () => {
   const answered = (name: string) => recipe.settings(recipe.open(reference(name))).map((one) => [one.name, one.value, one.isDefault, one.default]);
-  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['activityAssistant', false, false, false], ['welcomeTour', false, false, false], ['screenSounds', true, false, true], ['screenSensitivity', 0, false, 0], ['TwelveHourClock', true, false, true], ['BackgroundColour', undefined, true, undefined]]);
+  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['activityAssistant', false, false, false], ['screenSounds', true, false, true], ['screenSensitivity', 0, false, 0], ['TwelveHourClock', true, false, true], ['BackgroundColour', undefined, true, undefined]]);
   assert.deepEqual(answered('h650-test'), [
     ['GlowTime', 20, false, 20],
     ['TiltSensor', true, false, true],
     ['RemoteAssistant', false, false, false],
+    ['BackgroundColour', undefined, true, undefined],
   ]);
   // The control: with nothing stated each is its family's default, so the stated answers above could differ.
-  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true, true, true, true, true, true]);
+  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true, true, true, true, true]);
   const ranges = recipe.settings(referenceWith('h650-empty', undefined)).map((one) => one.takes);
   assert.deepEqual(ranges[0], { kind: 'whole number', min: 0, max: 65535 });
   assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined))[0]!.takes, { kind: 'whole number', min: 1, max: 65535 });
@@ -428,16 +425,17 @@ test('the change, the check and the build agree on every setting of the Harmony 
   const one = disagreements(ONE_SETTINGS, (settings) => referenceWith('one-empty', settings));
   assert.deepEqual(one.differing, []);
   // The light of two values taken and six refused, its text among them since a configuration holds a number; the
-  // Remote Assistant at start and after an activity starts both ways, and four refused each; the tour off taken, on not
-  // built, and four other values refused; the screen's sounds both ways, and four refused; the
+  // Remote Assistant at start and after an activity starts both ways, and four refused each; the screen's sounds both
+  // ways, and four refused; the
   // sensitivity at both ends of 0 to 5 taken, and six refused as the light's are; the clock's twelve hours and twenty
   // four both taken, and four refused; the background's colour with two taken and four refused, as the Touch's; three
   // names the One does not have.
-  assert.deepEqual(one.counted, { ok: 15, invalid: 36, 'not built': 1, 'not-on-this-model': 3 });
+  assert.deepEqual(one.counted, { ok: 14, invalid: 32, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
-  // The glow time from 0; the tilt sensor and the Assistant both ways; every value of each built.
-  assert.deepEqual(four.counted, { ok: 6, invalid: 14, 'not-on-this-model': 3 });
+  // The glow time from 0; the tilt sensor and the Assistant both ways; the background's colour with two taken and four
+  // refused, as the One's; every value of each built.
+  assert.deepEqual(four.counted, { ok: 8, invalid: 18, 'not-on-this-model': 3 });
 });
 
 /**
@@ -466,7 +464,6 @@ test('a setting stated among the choices is refused by the check and the build a
   const one: Record<string, unknown> = {
     screenLightSeconds: 10,
     startupAssistant: false,
-    welcomeTour: false,
     screenSounds: true,
     screenSensitivity: 0,
     twelveHourClock: true,
@@ -483,6 +480,32 @@ test('a setting stated among the choices is refused by the check and the build a
   // The references as they are: nothing said, and built.
   assert.deepEqual(choicesVerdicts('one-empty', () => {}), { check: [], build: 'built' });
   assert.deepEqual(choicesVerdicts('h650-empty', () => {}), { check: [], build: 'built' });
+});
+
+test('the tour stated in a document is refused, on or off, on the Harmony 650 and the Harmony One, so every build leaves it off', () => {
+  // The SDK offers the tour on no remote: the 650's choices' settings have no member for it, and the form a compile
+  // of Logitech's shows is only read, `WiringSettings.tourShown`; the One has no such setting and no such choice.
+  for (const value of [true, false]) {
+
+    const one = referenceWith('one-empty', { welcomeTour: value });
+    assert.throws(() => buildFromRecipe(one, SOURCES), (error: unknown) => (
+      error instanceof ComposeError && /a Harmony One has no setting welcomeTour/.test(error.message)
+    ), String(value));
+
+    const chosen = 'the Harmony One makes no choice called welcomeTour';
+    const oneVerdicts = choicesVerdicts('one-empty', (choices) => {
+      choices.welcomeTour = value;
+    });
+
+    assert.deepEqual(oneVerdicts, { check: [`invalid: ${chosen}`], build: chosen }, String(value));
+
+    const said = 'settings has no tourShown';
+    const verdicts = choicesVerdicts('h650-empty', (choices) => {
+      choices.settings.tourShown = value;
+    });
+
+    assert.deepEqual(verdicts, { check: [`invalid: ${said}`], build: said }, String(value));
+  }
 });
 
 test('the control: a check that does not ask the family\'s reader of the choices is seen to pass what the build refuses', () => {

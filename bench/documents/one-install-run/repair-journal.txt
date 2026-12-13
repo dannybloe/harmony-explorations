@@ -1,0 +1,25 @@
+2026-12-08T19:06:35.512Z reset-remote: unit one_spare, the empty document, a repair from the copy the remote keeps, commit
+2026-12-08T19:06:35.528Z firmware: remote: firmware 3.4, safe mode, architecture 12, skin 54
+2026-12-08T19:06:35.534Z firmware: unit: the remote is one_spare, by its identity block
+2026-12-08T19:06:39.778Z firmware: staged: application 3.4, 60050 bytes, verifies
+2026-12-08T19:06:39.781Z firmware: update status: 0
+2026-12-08T19:06:39.782Z firmware: plan: status byte 2 and restart, and the remote installs the 3.4 it holds staged
+2026-12-08T19:06:39.782Z firmware: dry run: nothing was sent that changes the remote
+2026-12-08T19:06:39.783Z repair: the copy the remote keeps is 3.4, the version its record says it ran, so its configuration is kept
+2026-12-08T19:06:39.843Z configuration: the remote reports architecture 12, skin 54, firmware 3.4
+2026-12-08T19:06:39.848Z configuration: the unit is the record's
+2026-12-08T19:06:39.914Z configuration: its header, stamp, checksum, record are the record's
+2026-12-08T19:06:39.915Z configuration: holds: the remote holds what its record says
+2026-12-08T19:06:39.933Z firmware: remote: firmware 3.4, safe mode, architecture 12, skin 54
+2026-12-08T19:06:39.939Z firmware: unit: the remote is one_spare, by its identity block
+2026-12-08T19:06:44.183Z firmware: staged: application 3.4, 60050 bytes, verifies
+2026-12-08T19:06:44.186Z firmware: update status: 0
+2026-12-08T19:06:44.187Z firmware: plan: status byte 2 and restart, and the remote installs the 3.4 it holds staged
+2026-12-08T19:06:48.441Z firmware: install: status byte 2 and the restart sent
+2026-12-08T19:07:15.575Z firmware: after: firmware 3.4, software type 0, skin 54
+2026-12-08T19:07:17.563Z firmware: after: the firmware read back is 3.4, 60050 bytes, the image installed byte for byte
+2026-12-08T19:07:17.627Z configuration: the remote reports architecture 12, skin 54, firmware 3.4
+2026-12-08T19:07:17.633Z configuration: the unit is the record's
+2026-12-08T19:07:17.700Z configuration: its header, stamp, checksum, record are the record's
+2026-12-08T19:07:17.701Z configuration: holds: the remote holds what its record says
+2026-12-08T19:07:17.702Z outcome: repaired, the copy 3.4, the record 3.4, configuration kept

@@ -25,9 +25,10 @@ import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { skipWithoutLab } from '@freeharmony-sdk/lab';
+import { skipUnlessFirmwareFile } from '@freeharmony-sdk/lab';
 
 import {
+  FILE_ONE_34,
   runOne,
   type OneRun,
   type OneScenario,
@@ -53,11 +54,12 @@ function withFlags(scenario: OneScenario): OneRun {
 
 }
 
-const LAB = skipWithoutLab();
+// The Harmony One's 3.4 file the runs install, from the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+const FILES = skipUnlessFirmwareFile(FILE_ONE_34);
 
 describe('the 3.4 installed on a Harmony One from its firmware file', () => {
 
-  it('keeps the stored copy as found, stages the 3.4 over it and reads the 3.4 back from the application', LAB, () => {
+  it('keeps the stored copy as found, stages the 3.4 over it and reads the 3.4 back from the application', FILES, () => {
 
     const run = withFlags({});
 
@@ -86,7 +88,7 @@ describe('the 3.4 installed on a Harmony One from its firmware file', () => {
 
   });
 
-  it('replaces an application that does not verify, from safe mode', LAB, () => {
+  it('replaces an application that does not verify, from safe mode', FILES, () => {
 
     const run = withFlags({
       softwareType: 4,
@@ -101,7 +103,7 @@ describe('the 3.4 installed on a Harmony One from its firmware file', () => {
 
   });
 
-  it('refuses the Harmony One\'s 3.3, whose status byte nobody read, at the rail with nothing sent', LAB, () => {
+  it('refuses the Harmony One\'s 3.3, whose status byte nobody read, at the rail with nothing sent', FILES, () => {
 
     const run = withFlags({ firmware: 0x33 });
 
@@ -116,7 +118,7 @@ describe('the 3.4 installed on a Harmony One from its firmware file', () => {
 
 describe('a Harmony One brought back from the copy it keeps', () => {
 
-  it('copies the stored 3.4 over an application that does not verify, with no file and no erase of the copy', LAB, () => {
+  it('copies the stored 3.4 over an application that does not verify, with no file and no erase of the copy', FILES, () => {
 
     const run = withFlags({
       file: false,
@@ -133,7 +135,7 @@ describe('a Harmony One brought back from the copy it keeps', () => {
 
   });
 
-  it('refuses a stored copy that does not verify, which the One would copy unchecked, before anything is sent', LAB, () => {
+  it('refuses a stored copy that does not verify, which the One would copy unchecked, before anything is sent', FILES, () => {
 
     const run = withFlags({
       file: false,
@@ -152,7 +154,7 @@ describe('a Harmony One brought back from the copy it keeps', () => {
 
 describe('a Harmony One with the flags shut, as the library ships', () => {
 
-  it('a dry run reads the One and sends nothing that changes it', LAB, async () => {
+  it('a dry run reads the One and sends nothing that changes it', FILES, async () => {
 
     const run = await runOne({ commit: false });
 
@@ -162,7 +164,7 @@ describe('a Harmony One with the flags shut, as the library ships', () => {
 
   });
 
-  it('a commit is refused by the staging rail, with nothing erased', LAB, async () => {
+  it('a commit is refused by the staging rail, with nothing erased', FILES, async () => {
 
     const run = await runOne({});
 

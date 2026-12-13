@@ -1,7 +1,7 @@
 {
   "name": "Harmony 650, the same two presses with the setting off",
   "summary": "Watch a Movie pressed twice on the plain test setup: the second press sends no Plasma input.",
-  "description": "The control for 'a device's input sent on every start': the bench Harmony 650 holding the test setup with the setting off (work/always-send-650/h650-plain.json). Predicted: the second press of Watch a Movie sends the Denon's Media Player and nothing for the Plasma, whose input state did not change. If the Plasma's HDMI 2 is heard here too, the earlier run showed nothing about the setting.",
+  "description": "The control for 'a device's input sent on every start': the bench Harmony 650 holding the test setup with the setting off (bench/documents/always-send-650/h650-plain.json). Predicted: the second press of Watch a Movie sends the Denon's Media Player and nothing for the Plasma, whose input state did not change. If the Plasma's HDMI 2 is heard here too, the earlier run showed nothing about the setting.",
   "steps": [
     {
       "instruction": "Off the cable, point at the Flirc"

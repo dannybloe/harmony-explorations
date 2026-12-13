@@ -1,11 +1,12 @@
 /**
- * Install a firmware file on a bench Harmony 600, 650, 665 or 700, or bring one in safe mode back from the image it
- * holds staged. The file is a zip as `read-firmware.ts` keeps a dump, the lab's `firmware/files/` holds one per image
+ * Install a firmware file on a Harmony One, 600, 650, 665 or 700, a bench unit by its label or a remote through its
+ * adoption record, or bring one in safe mode back from the image it holds staged. The file is a zip as `read-firmware.ts` keeps a dump, the lab's `firmware/files/` holds one per image
  * known, and only the firmware the libraries support on the remote's model is installed. A thin script over `installFirmware`, `@freeharmony-sdk/remote/write`.
  *
  *   node packages/remote/bin/install-firmware.ts --unit h700 --file <firmware.zip>
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \
  *     node packages/remote/bin/install-firmware.ts --unit h700 --file <firmware.zip> --commit
+ *   node packages/remote/bin/install-firmware.ts --adopted h650 --file <firmware.zip>
  *
  * An install is always followed by a configuration written: the remote's own read in before, or the reset's.
  * This script does not write one; `write-config.ts` does, after it.
@@ -19,21 +20,24 @@
  * That file is the way back: the image in it goes back through the bench's `packages/usb/bin/reinstall-firmware.ts`,
  * which stages a raw image with `--image` and `--backup`.
  *
- * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt`; the list of
- * labels is the library's, `FIRMWARE_INSTALL_UNITS`. The rails, the flags and the remote's own checks are
- * `installFirmware`'s and `HarmonyRemote`'s, and nothing here relaxes one.
+ * `--unit` names a bench unit, compared by its identity block with the lab's `units/<label>.txt`; the list of labels is
+ * the library's, `FIRMWARE_INSTALL_UNITS`. `--adopted` names a unit's adoption record, the lab's
+ * `adopted/<label>.json`, whose model, build and identity the install judges as it would a person's own remote's,
+ * `ADOPTED_FIRMWARE_MODELS`. The rails, the flags and the remote's own checks are `installFirmware`'s and
+ * `HarmonyRemote`'s, and nothing here relaxes one.
  *
  * **Ctrl-C asks the install to stop**, which the library honours only before the first command that changes the
  * remote, `FirmwareInstall.stop`, and not after it, since the staging region is blank between its erase and its write;
  * a second Ctrl-C ends the process at once and says what the remote may then hold.
  */
-import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { HarmonyRemote, RailError, listHarmony, openHarmony, unitIdentityFromText } from '@freeharmony-sdk/usb';
 
+import { readAdoptionRecord } from '../src/adopt.ts';
 import {
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
@@ -45,26 +49,57 @@ import {
 
 const cli = commandLine({
   usage: [
-    'usage: node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>]',
+    'usage: node packages/remote/bin/install-firmware.ts --unit <label> | --adopted <label> [--file <firmware.zip>]',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \\',
-    '         node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] --commit',
+    '         node packages/remote/bin/install-firmware.ts --unit <label> | --adopted <label> [--file <firmware.zip>] --commit',
   ].join('\n'),
-  values: ['unit', 'file'],
+  values: ['unit', 'adopted', 'file'],
   flags: ['commit'],
 });
 
 const unit = cli.value('unit');
+const adoptedUnit = cli.value('adopted');
 const filePath = cli.value('file');
 const commit = cli.flag('commit');
 
-if (unit === undefined) fail(`--unit names the unit, one of ${FIRMWARE_INSTALL_UNITS.join(', ')}`);
+if ((unit === undefined) === (adoptedUnit === undefined)) {
+  fail(`give one of --unit, a bench unit of ${FIRMWARE_INSTALL_UNITS.join(', ')}, and --adopted, a unit's adoption record`);
+}
+
 if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
 
-const recorded = unitIdentity(unit);
-if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+// The one of the two the command line named, so the run's folder and its first line say which.
+const label = (unit ?? adoptedUnit)!;
+
+/** The bench unit's identity from its record in the lab, or the adoption record's unit as the install judges it. */
+function door(): { readonly unit: string; readonly permittedUnit: Uint8Array } | { readonly adopted: { readonly model: string; readonly identity: Uint8Array; readonly firmware: string } } {
+
+  if (unit !== undefined) {
+    const recorded = unitIdentity(unit);
+    if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+
+    return { unit, permittedUnit: unitIdentityFromText(recorded) };
+  }
+
+  const recordPath = join(LAB!, 'adopted', `${label}.json`);
+  if (!existsSync(recordPath)) fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${label}`);
+
+  const record = readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8')));
+
+  return {
+    adopted: {
+      model: record.model,
+      identity: unitIdentityFromText(record.unit),
+      firmware: record.firmware,
+    },
+  };
+
+}
+
+const which = door();
 
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-const folder = join(LAB, 'reads', `${stamp}-${unit}-firmware-install`);
+const folder = join(LAB, 'reads', `${stamp}-${label}-firmware-install`);
 mkdirSync(folder, { recursive: true });
 
 const journal = join(folder, 'journal.txt');
@@ -118,7 +153,7 @@ async function keepBackup(region: Uint8Array): Promise<void> {
 
 }
 
-line(`install-firmware: unit ${unit}, ${filePath === undefined ? 'no file, a recovery' : `file ${filePath}`}`
+line(`install-firmware: ${unit !== undefined ? `unit ${unit}` : `adopted ${adoptedUnit}`}, ${filePath === undefined ? 'no file, a recovery' : `file ${filePath}`}`
   + `${commit ? ', commit' : ', dry run'}`);
 
 // The first Ctrl-C asks the install to stop, honoured before the first command that changes the remote; the second
@@ -157,8 +192,7 @@ function onStep(at: FirmwareInstallStep): void {
 try {
 
   const result = await installFirmware({
-    unit,
-    permittedUnit: unitIdentityFromText(recorded),
+    ...which,
     ...(filePath === undefined ? {} : { firmwareFile: new Uint8Array(readFileSync(filePath)) }),
     open,
     keepBackup,

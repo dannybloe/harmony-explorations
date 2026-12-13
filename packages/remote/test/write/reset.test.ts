@@ -21,21 +21,27 @@
  *   with the firmware before it is not honoured there.
  * * **The steps a screen is told arrive in the reset's order**, the configuration step's being the events its own
  *   `onEvent` is called with, the same ones and not a second account; and an `onStep` that throws changes nothing sent.
+ * * **A person's own remote is reset through its adoption record in every step**: the firmware and saved delays steps
+ *   take the record's door, the saved delays step judged on the build the install moved the record to, and two steps
+ *   through different doors are refused before anything is opened.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { skipWithoutLab } from '@freeharmony-sdk/lab';
+import { skipUnlessFirmwareFile } from '@freeharmony-sdk/lab';
 
 import { foundAgain } from '../../src/reset.ts';
+import { FILE_700_25, FILE_700_28 } from './firmware-install-run.ts';
 import { runReset, type ResetRun, type ResetScenario } from './reset-run.ts';
 import { FIRMWARE_FLAGS, SETTINGS_FLAGS, standInEnvironment } from './no-hardware.ts';
 import type { SavedDelay } from './clear-delays-run.ts';
 
 /** The firmware step installs the lab's firmware file of the Harmony 700's 2.8. */
-const LAB = skipWithoutLab();
+// Its 2.5 is what the pretend remote runs before; both files from
+// the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+const FILES = skipUnlessFirmwareFile(FILE_700_28, FILE_700_25);
 
 /** One run in a process of its own with the firmware and settings flags set; every remote is a pretend one. */
 function withFlags(scenario: ResetScenario): ResetRun {
@@ -74,7 +80,7 @@ const changes = (run: ResetRun): string[] => [
 ];
 
 test('a dry run runs every step as its own dry run, sends nothing and keeps nothing, each line named by its step',
-  LAB, async () => {
+  FILES, async () => {
 
     const run = await runReset({ firmware: true, delays: TWO, commit: false });
 
@@ -92,7 +98,7 @@ test('a dry run runs every step as its own dry run, sends nothing and keeps noth
   });
 
 test('a reset with every step installs the firmware, writes the configuration with the record on the new build, and clears the delays, in that order',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO });
 
@@ -121,7 +127,7 @@ test('a reset with every step installs the firmware, writes the configuration wi
   });
 
 test('a Harmony One resets with the configuration step alone, its empty document written through its record and nothing else opened',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ one: true });
 
@@ -139,7 +145,7 @@ test('a Harmony One resets with the configuration step alone, its empty document
   });
 
 test('a document the sync refuses stops the reset before anything changes the remote: the firmware step only read, the store not opened, nothing kept',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, otherModel: true });
 
@@ -155,7 +161,7 @@ test('a document the sync refuses stops the reset before anything changes the re
   });
 
 test('a remote in safe mode is reset: held to its record and the document built before the install, then written on the new build and its delays cleared',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, safeMode: true });
 
@@ -178,7 +184,7 @@ test('a remote in safe mode is reset: held to its record and the document built 
   });
 
 test('a dry run of a remote in safe mode leaves its saved delays unread, saying they are read once it runs the application',
-  LAB, async () => {
+  FILES, async () => {
 
     const run = await runReset({ firmware: true, delays: TWO, safeMode: true, commit: false });
 
@@ -192,7 +198,7 @@ test('a dry run of a remote in safe mode leaves its saved delays unread, saying 
   });
 
 test('a remote in safe mode that does not hold what its record says stops the reset before anything changes it',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, safeMode: true, differs: true });
 
@@ -210,7 +216,7 @@ test('a remote in safe mode that does not hold what its record says stops the re
   });
 
 test('a remote that does not come back from its install stops the reset with no configuration written and the delays left',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, notBack: true });
 
@@ -224,7 +230,7 @@ test('a remote that does not come back from its install stops the reset with no 
   });
 
 test('the delays are cleared once the remote answers again after the configuration\'s restart',
-  LAB, () => {
+  FILES, () => {
 
     // The bench Harmony 700's store was opened while it left the bus and its first read timed out.
     const run = withFlags({ firmware: true, delays: TWO, delaysAway: 3 });
@@ -237,7 +243,7 @@ test('the delays are cleared once the remote answers again after the configurati
   });
 
 test('a store that never answers after the restart stops the reset with the configuration and its record kept',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, delaysAway: 1000 });
 
@@ -251,7 +257,7 @@ test('a store that never answers after the restart stops the reset with the conf
   });
 
 test('a stop asked before the reset sends nothing: no firmware staged, no configuration written, no store opened',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, stop: 'before' });
 
@@ -267,7 +273,7 @@ test('a stop asked before the reset sends nothing: no firmware staged, no config
   });
 
 test('a stop asked during the firmware\'s stage is not honoured until the configuration is written after it',
-  LAB, () => {
+  FILES, () => {
 
     // With no saved delays step, nothing is left to spare: the reset runs to its end.
     const plain = withFlags({ firmware: true, stop: 'after-erase' });
@@ -292,7 +298,7 @@ test('a stop asked during the firmware\'s stage is not honoured until the config
   });
 
 test('with no firmware, a stop asked as the configuration step begins is honoured before it writes; after a firmware it is not',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ delays: TWO, stop: 'in-configuration' });
 
@@ -314,7 +320,7 @@ test('with no firmware, a stop asked as the configuration step begins is honoure
   });
 
 test('a stop asked once the configuration is written leaves the saved delays, with the record kept',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ delays: TWO, stop: 'after-configuration' });
 
@@ -329,7 +335,7 @@ test('a stop asked once the configuration is written leaves the saved delays, wi
   });
 
 test('the steps arrive in the reset\'s order, the configuration\'s being the events its own onEvent is called with',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO });
 
@@ -366,7 +372,7 @@ test('the steps arrive in the reset\'s order, the configuration\'s being the eve
   });
 
 test('an onStep that throws on every step stops nothing: the same calls go out and the reset completes',
-  LAB, () => {
+  FILES, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, stepThrows: true });
     const plain = withFlags({ firmware: true, delays: TWO });
@@ -397,3 +403,38 @@ test('after the install\'s restart the remote is found again by its product id, 
   assert.match(foundAgain(at('before'), [at('a', 0xc11f)]) as string, /^no remote/);
 
 });
+
+test('a person\'s own remote is reset through its adoption record in every step, the saved delays on the new build',
+  FILES, () => {
+
+    // The record states 2.5, on which the settings write is not read; the install moves it to 2.8 before the clear.
+    const run = withFlags({
+      firmware: true,
+      delays: TWO,
+      byRecord: true,
+    });
+
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.equal(run.result?.firmware?.after?.firmware, '2.8');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.8');
+    assert.equal(run.result?.savedDelays?.outcome, 'cleared');
+    assert.deepEqual(run.left, []);
+    assert.ok(run.lines.includes('firmware: unit: the remote is the adopted Harmony 700, by its identity block'));
+    assert.ok(run.lines.includes('saved delays: unit: the remote is the adopted Harmony 700, by its identity block'));
+
+  });
+
+test('a reset whose firmware step goes through the record and whose saved delays step names a label is refused before anything opens',
+  FILES, async () => {
+
+    const run = await runReset({
+      firmware: true,
+      delays: TWO,
+      byRecord: 'mixed',
+    });
+
+    assert.match(run.outcome, /^range: the firmware step names the adopted Harmony 700 and the saved delays step h700/);
+    assert.deepEqual(run.firmwareCalls, []);
+    assert.deepEqual(run.delaysCalls, []);
+
+  });

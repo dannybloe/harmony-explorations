@@ -6346,7 +6346,6 @@
   },
   "settings": {
    "bootStep": false,
-   "tourShown": false,
    "delayRestore": false,
    "help": false
   },

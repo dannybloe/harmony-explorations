@@ -1450,7 +1450,7 @@ function channelReadBy(model: RecipeModel, asked: (family: AnyFamily) => boolean
 /**
  * **Who reads the screen an activity opens on**: every document family's build, the Harmony Touch's, and the build of a
  * model whose compiled family names the screens an activity of it opens on, `FamilyMaps.openingScreens`, the Harmony
- * One's, unless the word is one of the screens its build does not open one on yet, `FamilyMaps.unbuiltOpeningScreens`,
+ * One's and the Harmony 600, 650, 665 and 700's, unless the word is one of the screens its build does not open one on yet, `FamilyMaps.unbuiltOpeningScreens`,
  * which stops it as not built. A word the model has no screen of is the family's build's to refuse and the check's to
  * list as not on this model, not the guard's. Only the document families where no family serves the model.
  */
@@ -2618,7 +2618,7 @@ export interface Recipe {
    * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
    * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
    * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
-   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * `startupAssistant`, `activityAssistant`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
    * 650, 665 or 700's three, `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;

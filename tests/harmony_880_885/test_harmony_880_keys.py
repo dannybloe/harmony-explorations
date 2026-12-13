@@ -400,7 +400,7 @@ NODE_PROBE = r'''
 import { readFileSync, existsSync } from 'node:fs';
 const [codecDir, labDir, pinsPath, ...rest] = process.argv.slice(1);
 const { IR_ARCHIVE_SAMPLE } = await import(labDir + '/index.ts');
-if (IR_ARCHIVE_SAMPLE === undefined || !existsSync(IR_ARCHIVE_SAMPLE)) { console.log(JSON.stringify({ skip: 'no sample of the infrared archive in the lab' })); process.exit(0); }
+if (IR_ARCHIVE_SAMPLE === undefined || !existsSync(IR_ARCHIVE_SAMPLE)) { console.log(JSON.stringify({ skip: 'no sample of the infrared catalogue; make device-catalog fetches it' })); process.exit(0); }
 // Reading a character map can draw our own letters to recognise them, from the font files the codec's Node
 // resources supply.
 await import(codecDir + '/support/resources.node.ts');

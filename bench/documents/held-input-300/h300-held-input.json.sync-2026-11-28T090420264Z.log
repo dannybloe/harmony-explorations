@@ -1,0 +1,8 @@
+# packages/remote/bin/file-family-sync.ts --document ../lab/work/held-input-300/h300-held-input.json --adopted h300
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 149419 bytes for skin 79, stamped 2026-11-28T10:04:20
+Harmony 300, unit record adopted: writing 149419 bytes to /cfg/usercfg, checksum 0x1aae, in 49 chunks of 2410 data packets
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no reply to command 0x0 within 5000 ms
+journal: work/held-input-300/h300-held-input.json.sync-2026-11-28T090420264Z.log

@@ -112,7 +112,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertFileFamilyContainer } from '@freeharmony-sdk/usb/rails';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import {
+  filePath,
+  IR_ARCHIVE_SAMPLE,
+  LAB,
+  needing,
+  skipWithoutIrArchiveSample,
+  skipWithoutLab,
+} from '@freeharmony-sdk/lab';
 
 import { ComposeError, type Container, irGroups, metadataArchive, parse, type Recipe } from '../../../src/index.ts';
 import {
@@ -142,7 +149,7 @@ const FIRST = 'work/setups/h350-test/first-compile/compile-Result.EzHex';
  * with event `0xFF` bound, for the Harmony 350 and the Harmony 300 alike. The lab's earlier files without the entry
  * are not this build's.
  */
-const FROM_NOTHING = 'work/setups/h350-test/from-nothing-5.4.bin';
+const FROM_NOTHING = 'bench/documents/setups/h350-test/from-nothing-5.4.bin';
 /** A moment for the builds that are not the lab's file, which is rebuilt from its own. */
 const MOMENT = '2026-11-01T12:00:00';
 
@@ -162,9 +169,9 @@ const EVENT_FF = 0xff;
 const EVENT_30 = 0x30;
 
 function labFile(path: string): Container {
-  const at = join(LAB!, path);
-  // The lab is there, so a missing file fails rather than skips: the claim is about these files.
-  assert.ok(existsSync(at), `${path} is in the lab`);
+  const at = filePath(path);
+  // Once the test runs, a missing file fails rather than skips: the claim is about these files.
+  assert.ok(at !== undefined, `${path} is there`);
   return parse(new Uint8Array(readFileSync(at)));
 }
 
@@ -377,9 +384,9 @@ test('the comparison bites: against Logitech\'s first compile, without the favou
   assert.deepEqual(startUp(ours), startUp(first));
 });
 
-test('the file in the lab for the bench unit is this build from its own stamp, byte for byte, and passes the writer\'s checks', needs, () => {
-  const at = join(LAB!, FROM_NOTHING);
-  assert.ok(existsSync(at), `${FROM_NOTHING} is in the lab, written by bin/compose-no-screen-setup.ts --from-nothing`);
+test('the file the bench unit was given is this build from its own stamp, byte for byte, and passes the writer\'s checks', needsArchive, () => {
+  const at = filePath(FROM_NOTHING);
+  assert.ok(at !== undefined, `${FROM_NOTHING} is there, written by bin/compose-no-screen-setup.ts --from-nothing`);
   const file = new Uint8Array(readFileSync(at));
   const stamp = parse(file).builtAt!;
   const again = buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: RECIPE, keys: KEYS, builtAt: stamp });
@@ -404,8 +411,8 @@ interface ModeMap { Key: { Value: number }; Value: { ButtonMapId: { Value: numbe
 interface UserMap { ButtonMapId: { Value: number } | null; Buttons: { __type: string; ButtonKey?: string }[] }
 
 const json = <T>(path: string): T => {
-  const at = join(LAB!, path);
-  assert.ok(existsSync(at), `${path} is in the lab`);
+  const at = filePath(path);
+  assert.ok(at !== undefined, `${path} is there`);
   return JSON.parse(readFileSync(at, 'utf8')) as T;
 };
 

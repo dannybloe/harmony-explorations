@@ -47,8 +47,7 @@ const cli = commandLine({
 const detail = cli.flag('detail');
 
 if (IR_ARCHIVE === undefined) {
-  console.error('no infrared archive: clone logitech-harmony-ir-archive beside this repository, '
-    + 'or set HARMONY_IR_ARCHIVE');
+  console.error('no infrared archive: DEVICE_CATALOG_PATH names a checkout of it');
   process.exit(1);
 }
 let manufacturers: ReturnType<typeof catalogueManufacturers>;

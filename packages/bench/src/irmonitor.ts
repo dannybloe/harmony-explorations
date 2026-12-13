@@ -94,51 +94,52 @@ export const DEFAULT_IRTOOLS = '/Applications/Flirc.app/Contents/Resources/irtoo
  * The configurations whose devices a capture is named against: the latest read of every remote on the
  * bench, which is what "the devices in our remotes" means. A hand list, because which read is the
  * current one per unit is a fact about the bench and not something the lab states; a name missing from
- * the lab is skipped rather than refused.
+ * the lab is skipped rather than refused. A path under `bench/` is a file this repository holds, any
+ * other path one in the lab.
  */
 export const BENCH_CONFIGS: readonly string[] = [
   // The Harmony 600's since it holds the six device file, which is the five device test setup plus the Switch; Logitech's own compile it held before named none of those devices.
   'one_config', 'one_spare_page4_base', 'h600_setup6_on', 'h650_devicelist_region',
   'h700_28_config_region', 'h525_config_2',
-  // The bench Harmony 350's, by its path in the lab rather than a lab name, since it is a working copy
+  // The bench Harmony 350's, by its path rather than a lab name, since it is a working copy
   // and no lab table names it; the bench test of the 350's power on delay ran on it. `bin/bench.ts` loads a path.
-  'work/350-delay/before.bin',
+  'bench/documents/350-delay/before.bin',
   // What it held next, Logitech's compile of the test setup, by path for the same reason and because every
   // compile in `work/setups/` carries this file name; the 350's first full bench test ran on it.
   'work/setups/h350-test/compile-Result.EzHex',
   // The test setup built from nothing, which the bench Harmony 350 holds for its bench test of that setup: the
   // compile names every code it shares with it, and this the KPN's codes the compile does not store.
-  'work/setups/h350-test/from-nothing-5.1.6.bin',
+  'bench/documents/setups/h350-test/from-nothing-5.1.6.bin',
   // The same setup with firmware event 0xFF bound, which both the bench Harmony 350 and the bench Harmony 300 are
   // given for the family's final bench tests, one per remote: every code the tests expect is named from this file.
-  'work/setups/h350-test/from-nothing-5.4.bin',
+  'bench/documents/setups/h350-test/from-nothing-5.4.bin',
   // The bench Harmony 300's own configuration, the four devices Logitech's service put on it, written back
   // unchanged over the file protocol, and the bench test of that write.
   'h300_programmed_config',
   // The test setup built as a Harmony 300, four favourite keys, which the bench Harmony 300 holds since its sync
   // through its adoption record: by path, since it is the built file beside its document and no lab table names it.
-  'work/adoption-300/h300-test.json.built.bin',
+  'bench/documents/adoption-300/h300-test.json.built.bin',
   // Logitech's compile of the test setup for the Harmony 650 taken over with the setup's catalogue devices chosen, which
   // the bench Harmony 650 is given through its adoption record: by path, the preview build its script writes beside
   // the document, which holds the same codes as the file a sync builds there and exists before the sync does. Its
   // codes are the catalogue's, which no compile on this list stores, so they are named from this file.
-  'work/takeover-650/h650-takeover.preview.bin',
+  'bench/documents/takeover-650/h650-takeover.preview.bin',
   // The bench Harmony 650's three runs setup with the KPN's Mute given the code the 650 learned off the KPN box's own
   // remote, which the 650 is given through its adoption record: by path, the preview build beside the document, which
   // holds the same codes as the file a sync builds there and exists before the sync does. Its learned Mute is the
   // capture word for word, a record no other file on this list holds, so it is named from this file.
-  'work/learned-650/h650-learned.preview.bin',
+  'bench/documents/learned-650/h650-learned.preview.bin',
   // The same with the KPN's Channel Up given the code the 650 learned off the KPN box's own remote as well, its device
   // mode key put back to it: the capture word for word, a record no other file on this list holds.
-  'work/learned-650/h650-learned-channel-up.preview.bin',
+  'bench/documents/learned-650/h650-learned-channel-up.preview.bin',
   // The same with TV kijken's Channel Up put back to its default, the KPN's learned ChannelUp by the KPN's channel
   // changing role, and a SkipForward the KPN's definition lacks added with that learned code: its Skip key's record is
   // the capture word for word as well, at a place no other file on this list holds it.
-  'work/learned-650/h650-learned-key.preview.bin',
+  'bench/documents/learned-650/h650-learned-key.preview.bin',
   // The same with its learned Channel Up given a held run, and one device added that the catalogue does not know, made
   // of three codes the 650 learned off original remotes: its codes are captures word for word under a device no other
   // file on this list holds, so they are named from this file by device and code number.
-  'work/learned-650/h650-learned-device.preview.bin',
+  'bench/documents/learned-650/h650-learned-device.preview.bin',
 ];
 
 /**

@@ -318,7 +318,7 @@ function capturesOf(run: FiledRun): Map<number, LearnCapture> {
 for (const expected of RUNS) {
 
   test(`the ${expected.model}'s learn of the KPN's Channel Up: each session's result, reason, capture and count of `
-    + 'learn reports come out of its reports as filed and as the journal counted them', lab.skipWithoutLab(), () => {
+    + 'learn reports come out of its reports as filed and as the journal counted them', () => {
 
     const run = runNamed(expected.lab);
     const sessions = sessionsOf(run);
@@ -350,7 +350,7 @@ for (const expected of RUNS) {
   });
 
   test(`the ${expected.model}'s learn of the KPN's Channel Up: the run and every session name the unit, firmware `
-    + 'and skin the journal wrote when the run opened the remote', lab.skipWithoutLab(), () => {
+    + 'and skin the journal wrote when the run opened the remote', () => {
 
     const run = runNamed(expected.lab);
     const journal = journalOf(expected);
@@ -374,7 +374,7 @@ for (const expected of RUNS) {
 
   test(`the ${expected.model}'s learn of the KPN's Channel Up: the two presses the run names agree, each press `
     + 'agrees with the earlier presses the run filed, and the press kept is keptOf the two, the run\'s capture',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     const run = runNamed(expected.lab);
     const captures = capturesOf(run);
@@ -413,7 +413,7 @@ for (const expected of RUNS) {
   });
 
   test(`the ${expected.model}'s learn of the KPN's Channel Up: the kept capture agrees with the 650's kept capture of `
-    + `the same key, first frames within ${expected.apartFrom650Us} microseconds`, lab.skipWithoutLab(), () => {
+    + `the same key, first frames within ${expected.apartFrom650Us} microseconds`, () => {
 
     const kept = runNamed(expected.lab).capture!;
     const reference = runNamed(REFERENCE).capture!;
@@ -429,7 +429,7 @@ for (const expected of RUNS) {
 }
 
 test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses, did not agree with press 1, and the '
-  + 'person was asked once more', lab.skipWithoutLab(), () => {
+  + 'person was asked once more', () => {
 
   const expected = RUNS[0]!;
   const captures = capturesOf(runNamed(expected.lab));
@@ -468,7 +468,7 @@ test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses,
 
 test('the control of the file protocol\'s numbering: each session of the Harmony 300\'s and the 350\'s learns starts its '
   + 'learn reports at 9, from the reply to the read that started it, and the same reports counted from 0 are refused',
-lab.skipWithoutLab(), () => {
+() => {
 
   const files = RUNS.filter((expected) => expected.protocol === 'file');
 
@@ -516,7 +516,7 @@ lab.skipWithoutLab(), () => {
 });
 
 test('the control: the seven kept Channel Ups agree with each other, and with no kept capture of another key nor the 600\'s one frame press',
-  lab.skipWithoutLab(), () => {
+  () => {
 
     const channelUps = [...RUNS.map((expected) => expected.lab), REFERENCE].map((name) => runNamed(name).capture!);
     const others = OTHER_KEYS.map((other) => ({

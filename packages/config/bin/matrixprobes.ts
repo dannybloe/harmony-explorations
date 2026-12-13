@@ -1679,11 +1679,9 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
-  // The background: the setting where the model's settings list one, else the toolkit's change of the look, `setLook`,
-  // still, an exception to the rule of the module's header: no member of the look of the other models states a
-  // background a person chose, a picture, so there is no member to state directly, and the stub's refusal stands as
-  // the answer. Whether the state colours of the Harmony 600, 650, 665 and 700 are that background is a question about
-  // what the line means, not one this probe settles.
+  // The background: the setting `BackgroundColour` where the model's settings list one, the Harmony One and the
+  // Harmony 600, 650, 665 and 700; else the toolkit's change of the look, `setLook`, whose refusal is the answer on a
+  // model that states no background of its own.
   'a-background-of-the-person-s-choice-shows': {
     state(base) {
 
@@ -1798,7 +1796,7 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
   'the-remote-s-own-words-show-in-more-languages':
     'each language is a word list of its own, held by its family\'s words tests; the language line\'s probe states one',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':
-    'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
+    'a limit is a number of devices, not a member a document states; it is held by the device limit tests of the Harmony One and the Harmony 600 family',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':
     'a step names its device the same way inside the activity and outside it, so the bytes tell the two apart only by the device; the tests of sequences and steps on the Harmony One and the Harmony 650 hold it',
 };

@@ -433,6 +433,67 @@ function shadesOf(colours: readonly number[]): Set<number> {
 
 }
 
+/**
+ * **How far a state's colour may move from a background stated as one colour**, in steps of the blue channel's 32, the
+ * channel weighing least in how light a colour looks. On the colours tried, one to three steps where subscreens nest at
+ * most two deep, and up to eight only where they nest deeper.
+ */
+const BACKGROUND_STEPS = 8;
+
+/** `colour` and its shades, `subscreenShade`, `depth` of them at most, as deep as subscreens nest. */
+function shadesTo(colour: number, depth: number): number[] {
+
+  const out: number[] = [];
+
+  for (let k = 0; k <= depth && !out.includes(colour); k += 1) {
+    out.push(colour);
+    colour = subscreenShade(colour);
+  }
+
+  return out;
+
+}
+
+/**
+ * **The three state colours a background of the person's choice is drawn in**, on a model whose states each have a
+ * look of their own, the Harmony 650, 665 and 700: the colour itself, and for the other two states the nearest colours
+ * by their blue alone, RGB565, `BACKGROUND_STEPS` either way at most. **One colour cannot be three looks**: each
+ * state's look is found again by its colour, `stateLookOf`, and three alike are refused, `recolouredStates`, so the
+ * screens show the person's colour three times over a step of blue apart, as a subscreen's own colour is moved off a
+ * state's shades, `subscreenColours`. Each is chosen so that none of its shades as deep as `depth`, how deep the
+ * document's subscreens nest, meets another's or a colour of `avoid`, the firmware screens' fill, since one look would
+ * otherwise have to become two. The states take the colour in the order `SCREEN_STATES` gives them, the device state
+ * the colour itself. Refused where no such three lie that near.
+ */
+export function backgroundStateColours(colour: number, avoid: readonly number[] = [], depth = 0): BackgroundColours {
+
+  const taken = new Set<number>(avoid);
+  const [red, green, blue] = [colour >> 11, (colour >> 5) & 0x3f, colour & 0x1f];
+  const steps = [0, ...Array.from({ length: BACKGROUND_STEPS }, (_, k) => [k + 1, -(k + 1)]).flat()];
+  const chosen: number[] = [];
+
+  for (const state of SCREEN_STATES) {
+
+    const near = steps
+      .filter((step) => blue + step >= 0 && blue + step <= 0x1f)
+      .map((step) => (red << 11) | (green << 5) | (blue + step))
+      .find((one) => shadesTo(one, depth).every((shade) => !taken.has(shade)));
+    if (near === undefined) {
+      throw new ComposeError(`no colour near ${colour.toString(16)} gives the ${state} state a look of its own with `
+        + `subscreens ${depth} deep`);
+    }
+
+    shadesTo(near, depth).forEach((shade) => taken.add(shade));
+    chosen.push(near);
+
+  }
+
+  const [device, activity, idle] = chosen as [number, number, number];
+
+  return { device, activity, idle };
+
+}
+
 /** `colour`, or the nearest colour to it by its blue alone that `shades` does not hold. */
 function offShades(colour: number, shades: ReadonlySet<number>): number {
 

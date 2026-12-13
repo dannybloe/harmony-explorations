@@ -992,7 +992,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * the configuration does not say.
    *
    * `choices` is the family's: what a configuration of ours holds that Logitech's
-   * do not, the Harmony One's welcome tour and Remote Assistant left out unless chosen, is the builders' to make.
+   * do not, the Harmony One's welcome tour and Remote Assistant left out, is the builders' to make.
    */
   composedBuilders?(
     c: Container, composed: readonly ComposedDeviceNote[], choices: Choices, options?: ComposedBuildersOptions,

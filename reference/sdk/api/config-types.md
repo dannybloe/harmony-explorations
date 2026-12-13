@@ -532,8 +532,9 @@ interface ComposeActivity {
     /** Harmony One: the list every activity's enter list calls to say one is running. */
     readonly activeList?: number | undefined;
     /**
-     * Harmony One: the instruction that shows the screen the activity opens on, where it is not its working screen,
-     * `ComposedActivityScreen.opening`. Absent, the start shows the working screen.
+     * The Harmony One and the Harmony 600, 650, 665 and 700: the instruction that shows the screen the activity opens
+     * on, where it is not its working screen, `ComposedActivityScreen.opening`. Absent, the start shows the working
+     * screen.
      */
     readonly opening?: { readonly operand: number; readonly opcode: number } | undefined;
     /**
@@ -617,8 +618,8 @@ interface ComposeActivityScreenOptions {
   icon?: string;
   /**
    * **The screen the activity opens on**, by the word a document states it in, `RecipeActivity.opensOn`, one of the
-   * family's `FamilyMaps.openingScreens`. Absent is the working screen. **Harmony One only**, which answers with
-   * `ComposedActivityScreen.opening`; the Harmony 600, 650 and 700 name no screens to open on and refuse it.
+   * family's `FamilyMaps.openingScreens`. Absent is the working screen. The Harmony One's and the Harmony 600, 650, 665
+   * and 700's composers answer with `ComposedActivityScreen.opening`.
    */
   opensOn?: string;
 }
@@ -825,7 +826,8 @@ interface ComposedActivityScreen {
   devicesList?: number;
   /**
    * The instruction that shows the screen the activity opens on, `ComposeActivityScreenOptions.opensOn`, where it is
-   * not the working screen, for the start to run in its place, `ComposeActivity.screen.opening`. Harmony One only.
+   * not the working screen, for the start to run in its place, `ComposeActivity.screen.opening`. The Harmony One and the
+   * Harmony 600, 650, 665 and 700.
    */
   opening?: { readonly operand: number; readonly opcode: number };
   /** The scan codes the pads answer to, in row order. Empty on the Harmony 600, 650 and 700, whose pads are the corners. */
@@ -1982,7 +1984,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * the configuration does not say.
    *
    * `choices` is the family's: what a configuration of ours holds that Logitech's
-   * do not, the Harmony One's welcome tour and Remote Assistant left out unless chosen, is the builders' to make.
+   * do not, the Harmony One's welcome tour and Remote Assistant left out, is the builders' to make.
    */
   composedBuilders?(
     c: Container, composed: readonly ComposedDeviceNote[], choices: Choices, options?: ComposedBuildersOptions,
@@ -2209,12 +2211,6 @@ interface FamilySettings {
    * it would no longer take.
    */
   refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
-  /**
-   * Whether the build writes the row `name` but not yet this value of it, such as a Remote Assistant switched on where
-   * every build leaves the Assistant out; false where the build writes the value. Asked only of a value
-   * `refusedValue` takes. Absent where every value a row takes is built.
-   */
-  unbuiltValue?(name: string, value: RecipeSetting): boolean;
   /**
    * **The members of the family's own choices that its settings set**, by name, where its builders read a setting among
    * their choices: a document states the setting in `settings` and never these in `choices`, so `unstatedChoices` asks

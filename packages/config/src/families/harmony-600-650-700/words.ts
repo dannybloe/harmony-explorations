@@ -4,12 +4,13 @@
  * Help held's delay fixing menu and the firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
  * catalogue's and are not here.
  *
- * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and so far the
- * only one, and a second is another file of the same keys, entered in `FOUR_SLOT_LANGUAGES`, which lists it for a
- * document to state. The English file holds every key; another may hold some, and a word it lacks is drawn in English
- * and reported, `shared/language.ts`. The words a screen draws in lines at fixed places are tuples, so a translation
- * has to say the same thing in as many lines as the screen has places for. Words are taken in Latin letters only, and
- * never copied from Logitech's translations of these screens, which are theirs.
+ * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and `dutch.ts`
+ * the second, and another is a file of the same keys, entered in `FOUR_SLOT_LANGUAGES`, which lists it for a document
+ * to state. The English file holds every key; another may hold some, and a word it lacks is drawn in English and
+ * reported, `shared/language.ts`. The words a screen draws in lines at fixed places are tuples, so a translation has to
+ * say the same thing in as many lines as the screen has places for. Words are taken in Latin letters only. A language
+ * Logitech compiled these remotes in takes those compiles' words, as the English file takes their English compiles',
+ * since they are what a person who owns such a remote knows.
  *
  * **The builders take their words from `FOUR_SLOT_WORDS`**, which answers each word in the language the build speaks
  * at the moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so
@@ -17,6 +18,7 @@
  * `test/families/harmony-600-650-700/words.test.ts` holds the file to the keys the builders ask, both ways.
  */
 import { spokenWords } from '../../shared/language.ts';
+import { FOUR_SLOT_DUTCH } from './dutch.ts';
 import { FOUR_SLOT_ENGLISH } from './english.ts';
 
 /** The words of one language, by what each is on the remote's screens. */
@@ -131,7 +133,10 @@ export interface FourSlotWords {
  * Every language this family's words are written in, by the code a document states it by, English first and complete;
  * the family lists these for a document to state, `fourSlotLanguages`.
  */
-export const FOUR_SLOT_LANGUAGES: Readonly<Record<string, Partial<FourSlotWords>>> = { en: FOUR_SLOT_ENGLISH };
+export const FOUR_SLOT_LANGUAGES: Readonly<Record<string, Partial<FourSlotWords>>> = {
+  en: FOUR_SLOT_ENGLISH,
+  nl: FOUR_SLOT_DUTCH,
+};
 
 /** The codes of the languages this family has words in, English first: the languages a document of it may state. */
 export function fourSlotLanguages(): readonly string[] {

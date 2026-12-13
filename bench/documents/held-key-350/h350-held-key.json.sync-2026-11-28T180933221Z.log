@@ -1,0 +1,8 @@
+# packages/remote/bin/file-family-sync.ts --document ../lab/work/held-key-350/h350-held-key.json --adopted h350
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 125162 bytes for skin 104, stamped 2026-11-28T19:09:33
+Harmony 350, unit record adopted: writing 125162 bytes to /cfg/usercfg, checksum 0x3ae7, in 41 chunks of 2019 data packets
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no reply to command 0x0 within 5000 ms
+journal: work/held-key-350/h350-held-key.json.sync-2026-11-28T180933221Z.log

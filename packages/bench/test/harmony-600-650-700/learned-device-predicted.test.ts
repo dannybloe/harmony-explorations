@@ -3,7 +3,7 @@
  * made of learned codes", `irtests/done/learned-device-650.json`, held against the infrared monitor's naming before the run:
  * whether a press of each of its three codes can meet its step's expectation at all.
  *
- * **What the files are.** The lab's `work/learned-650/h650-learned-device.json` is the 650's held Channel Up document
+ * **What the files are.** The lab's `bench/documents/learned-650/h650-learned-device.json` is the 650's held Channel Up document
  * with one device added by `recipe.learnedDevice` and `recipe.addDevice`, Old TV, a television powered by one toggle,
  * its three codes the 650's own filed learns made into codes by `recipe.codeOfCapture`: Power Toggle the KPN box's Mute,
  * Mute the LG television's, Volume Up the Denon receiver's, the three the learned device test of the codec pins,
@@ -38,13 +38,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LAB, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath } from '@freeharmony-sdk/lab';
 
 import { BENCH_CONFIGS, CodeBook, IrMonitor, type HeardFrame, type LineSource } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type RunPress } from '../../src/irsession.ts';
 
-const PREVIEW = 'work/learned-650/h650-learned-device.preview.bin';
-const BEFORE = 'work/learned-650/h650-learned-channel-up.preview.bin';
+const PREVIEW = 'bench/documents/learned-650/h650-learned-device.preview.bin';
+const BEFORE = 'bench/documents/learned-650/h650-learned-channel-up.preview.bin';
 const DEFINITION = 'learned-device-650';
 
 /** One press as the listener prints it: each frame a line, a flash positive and a pause negative, in microseconds. */
@@ -116,12 +116,12 @@ const PRESSES = [LG_MUTE, DENON_MUTE, KPN_MUTE];
 /** The silence the listener prints between two presses. */
 const BETWEEN_PRESSES = '+1000000';
 
-/** A lab file by its path, as the bench loads one. */
+/** A file by its path, as the bench loads one: a `bench/` path from this repository, any other from the lab. */
 const load = (name: string): Uint8Array | undefined => {
 
-  const path = join(LAB ?? '', name);
+  const path = filePath(name);
 
-  return existsSync(path) ? new Uint8Array(readFileSync(path)) : undefined;
+  return path === undefined ? undefined : new Uint8Array(readFileSync(path));
 
 };
 
@@ -175,7 +175,7 @@ function oldTvCodes(frame: HeardFrame): number[] {
   return [...new Set(frame.matches.filter((match) => match.device === 'Old_TV').map((match) => match.code))].sort((a, b) => a - b);
 }
 
-test('each original remote\'s Mute, named from the preview build, is Old TV\'s code for it, and meets its step\'s expectation as the test file states it', skipWithoutLab(), () => {
+test('each original remote\'s Mute, named from the preview build, is Old TV\'s code for it, and meets its step\'s expectation as the test file states it', () => {
 
   assert.ok(BENCH_CONFIGS.includes(PREVIEW), 'the preview build is on the bench\'s list, so the monitor names its codes');
 
@@ -208,7 +208,7 @@ test('each original remote\'s Mute, named from the preview build, is Old TV\'s c
 
 });
 
-test('the control: the build before Old TV was added names none of the three presses as Old TV\'s', skipWithoutLab(), () => {
+test('the control: the build before Old TV was added names none of the three presses as Old TV\'s', () => {
 
   for (const press of PRESSES) {
     const frames = heard([BEFORE], press);

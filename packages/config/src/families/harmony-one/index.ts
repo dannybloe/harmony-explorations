@@ -144,7 +144,7 @@ export const ONE: Family<OneChoices> = {
   activityDeviceList: withOneActivityDeviceList,
   composedLook: { letterDonor: letterOneDonor, look: withOneLook, donorOfOurs: oneDonorFaces },
   // The parts the donor carried that a builder of the family's makes from a description,
-  // after the welcome tour and the Remote Assistant are left out unless chosen.
+  // after the welcome tour and the Remote Assistant are left out.
   composedBuilders: withOneComposedBuilders,
   composedSkins: new Set([54]),
   // The configuration a recipe describes, from nothing. In the document's language, which the family's words answer
@@ -156,16 +156,11 @@ export const ONE: Family<OneChoices> = {
   // The steps the build from a document refuses by, every refusal of each in the build's order, so the first a build
   // throws is the first the check lists, `ONE_REFUSAL_STEPS`.
   buildRefusals: inTheDocumentsLanguage(listedRefusals(ONE_REFUSAL_STEPS)),
-  // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
-  // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.
-  readChoices: (recipe) => oneRecipeChoices(
-    recipe,
-    'composeSetup',
-    { everyValue: true },
-  ),
+  // The document's choices with the members its settings set.
+  readChoices: (recipe) => oneRecipeChoices(recipe, 'composeSetup'),
   // The document's choices judged by the reader the build reads them by, so the check lists what the build refuses.
   choicesRefusal: oneChoicesRefusal,
-  // The remote's own settings a document states: the screen light, the Assistant at start and the tour.
+  // The remote's own settings a document states: the screen light, the Assistant, the sounds, the panel and the clock.
   settings: ONE_SETTINGS,
   // The same settings read back off a configuration, which a takeover states where they differ from the defaults.
   readSettings: oneConfigurationSettings,

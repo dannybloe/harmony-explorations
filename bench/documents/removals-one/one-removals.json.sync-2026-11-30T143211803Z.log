@@ -1,0 +1,4 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/removals-one/one-removals.json --adopted one_spare --fast
+sync: identify
+sync: check
+sync: refused, the remote as-before: the document states the device Denon's interDeviceDelay, which the Harmony One's build does not read yet

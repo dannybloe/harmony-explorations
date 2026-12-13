@@ -42,6 +42,15 @@ export interface SavedDelay {
   readonly value: number;
 }
 
+/** A person's own remote as its adoption record states it, for the door beside the bench list. */
+export interface AdoptedScenario {
+  readonly model: string;
+  /** The firmware build the record states, `2.8` and the like. */
+  readonly firmware: string;
+  /** The record's unit by seed, 1 when absent, the unit `onCable` puts there by default; 0 is an identity of filler. */
+  readonly unit?: number;
+}
+
 /** What a test asks for. Every field absent is the plain case: a 700 on 2.8 holding nothing, a commit. */
 export interface ClearScenario {
   /** The firmware it runs, as two nibbles; `0x28` when absent. */
@@ -54,8 +63,10 @@ export interface ClearScenario {
   readonly filler?: number;
   /** Which unit is on the cable, by seed; 1, the recorded one, when absent. */
   readonly onCable?: number;
-  /** The unit's label the clear is given; `h700` when absent. */
+  /** The unit's label the clear is given; `h700` when absent. Ignored where `adopted` is given. */
   readonly unit?: string;
+  /** Cleared through an adoption record instead of a bench label. */
+  readonly adopted?: AdoptedScenario;
   readonly commit?: boolean;
   readonly noKeeper?: boolean;
   readonly keeperFails?: boolean;
@@ -200,17 +211,31 @@ export async function runClear(scenario: ClearScenario): Promise<ClearRun> {
   let result: SavedDelaysCleared | undefined;
 
   try {
-    result = await clearSavedDelays({
-      unit: scenario.unit ?? 'h700',
-      permittedUnit: identityFor(1),
+    const common = {
       open: async () => {
         calls.push('open');
         return remote;
       },
       ...(scenario.noKeeper ? {} : { keepBackup }),
-      line: (text) => lines.push(text),
+      line: (text: string) => lines.push(text),
       commit: scenario.commit ?? true,
-    });
+    };
+    const { adopted } = scenario;
+
+    result = adopted === undefined
+      ? await clearSavedDelays({
+        ...common,
+        unit: scenario.unit ?? 'h700',
+        permittedUnit: identityFor(1),
+      })
+      : await clearSavedDelays({
+        ...common,
+        adopted: {
+          model: adopted.model,
+          identity: adopted.unit === 0 ? new Uint8Array(identity.length).fill(0xee) : identityFor(adopted.unit ?? 1),
+          firmware: adopted.firmware,
+        },
+      });
   } catch (error) {
     if (error instanceof SavedDelaysClearRefusal) outcome = `refused: ${error.message}`;
     else if (error instanceof SavedDelaysClearStopped) outcome = `stopped: ${error.message}`;

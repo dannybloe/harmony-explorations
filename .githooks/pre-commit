@@ -38,6 +38,11 @@ touched=$(git diff --cached --name-only --diff-filter=ACMRD)
 #    the same commit that adds the file.
 for f in $staged; do
 	case "$f" in
+	# The bench's own configurations, built by this code from its documents or read off a bench remote's
+	# settings store, are test material the tests read and are allowed; a dump of the whole remote is not.
+	bench/*-safe.bin)
+		note "$f is a dump file and cannot be committed" ;;
+	bench/*.bin) ;;
 	*.bin | *.hfw | *.EZHex | *.EZUp | *.EzHex | *.EzUpgrade | *.gpr | *-info.txt | *-safe.bin)
 		note "$f is a firmware, config or dump file and cannot be committed" ;;
 	# Third party binaries and anything extracted from one. Nothing in this project builds

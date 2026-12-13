@@ -160,18 +160,18 @@ const documentByWord = (): Recipe => {
     if (owner.keys !== undefined) owner.keys = (owner.keys as Json[]).map(({ scan, ...rest }) => ({ key: wordOf(scan as number), ...rest }));
   }
 
-  // The record predates the settings field, so its screen light, Assistant at start and tour stand among the choices;
-  // stated where a document states them today, in `settings` of version 2, with the values on file. It also predates
+  // The record predates the settings field, so its screen light and Assistant at start stand among the choices;
+  // stated where a document states them today, in `settings` of version 2, with the values on file. Its tour, off,
+  // was taken out of the file when the tour stopped being a setting, every build leaving it out. It also predates
   // the screen entry's look, so it states the look of every colour key at once, `colourButtonLabels`,
   // which no family makes now; `documentAsSynced` states the same per entry.
-  const { screenLightSeconds, startupAssistant, welcomeTour, colourButtonLabels, ...look } = json.choices as Json;
+  const { screenLightSeconds, startupAssistant, colourButtonLabels, ...look } = json.choices as Json;
   assert.equal(colourButtonLabels, false, 'the colour keys drawn as their circles alone, with no word');
   json.version = 2;
   json.choices = look;
   json.settings = {
     GlowTime: screenLightSeconds,
     startupAssistant,
-    welcomeTour,
   };
 
   // The record also writes a sequence out on the activity screen entry that runs it, each step a device's key by its

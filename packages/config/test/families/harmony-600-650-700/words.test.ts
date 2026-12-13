@@ -13,8 +13,8 @@
  * 2. **English holds every key and every other language the family lists only keys of English**: a second language
  *    is a file of the same shape, whole or in part, and a word it lacks is drawn in English and reported,
  *    `test/families/language.test.ts`.
- * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
- *    builders ask are English.
+ * 3. **The languages listed are the files held**, English and Dutch, and outside every build the words the builders
+ *    ask are English.
  * 4. **Every word is in Latin letters**, the only languages a build takes, with the control that a word in
  *    another script is caught.
  *
@@ -64,7 +64,7 @@ test('English holds every key, every other language the family lists only keys o
   }
 
   // The languages listed for a document to state, English first; and the words, outside every build, English.
-  assert.deepEqual(fourSlotLanguages(), ['en']);
+  assert.deepEqual(fourSlotLanguages(), ['en', 'nl']);
   assert.deepEqual(keys.filter((key) => FOUR_SLOT_WORDS[key as keyof FourSlotWords] !== FOUR_SLOT_ENGLISH[key as keyof FourSlotWords]), []);
   assert.notEqual(FOUR_SLOT_WORDS, FOUR_SLOT_ENGLISH);
 

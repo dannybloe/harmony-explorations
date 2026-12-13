@@ -18,7 +18,7 @@
  *   What it fetches is a device a document carries: added to a fresh document through the toolkit, the document
  *   checks clean, with no note about a missing definition.
  *
- * **Over what.** The archive half reads the lab's sample of the archive, which holds five
+ * **Over what.** The archive half reads the sample of the archive, which holds five
  * manufacturers' indexes whole; the counts below are that sample's and move only when it is taken again.
  *
  * **What is not claimed.** That the ranking is the best one: it is three rules chosen here, and no person's searches

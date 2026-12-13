@@ -1,0 +1,72 @@
+{
+  "kind": "test",
+  "name": "Harmony 350, the empty configuration built from nothing",
+  "startedAt": "2026-11-01T12:41:00.426Z",
+  "endedAt": "2026-11-01T12:41:45.827Z",
+  "current": 7,
+  "steps": [
+    {
+      "instruction": "TV/Media → Cable/PC → AVR/Game → DVD/Music",
+      "expect": [],
+      "startedMs": 0,
+      "endedMs": 13719,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [],
+      "startedMs": 13719,
+      "endedMs": 19616,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Power",
+      "expect": [],
+      "startedMs": 19616,
+      "endedMs": 22350,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Volume Up → Volume Down → Mute",
+      "expect": [],
+      "startedMs": 22350,
+      "endedMs": 29772,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Up → Down → Left → Right → OK",
+      "expect": [],
+      "startedMs": 29772,
+      "endedMs": 36147,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "1 → 2 → 3",
+      "expect": [],
+      "startedMs": 36147,
+      "endedMs": 40152,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    },
+    {
+      "instruction": "Long press TV/Media",
+      "expect": [],
+      "startedMs": 40152,
+      "endedMs": 45401,
+      "presses": [],
+      "verdicts": [],
+      "reached": true
+    }
+  ]
+}

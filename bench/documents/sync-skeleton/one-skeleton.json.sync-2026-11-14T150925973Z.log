@@ -1,0 +1,106 @@
+# packages/corpus/bin/write-config.ts --document ../lab/work/sync-skeleton/one-skeleton.json --dump one_spare_sync_base --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 905173 bytes for skin 54, stamped 2026-11-14T16:09:25
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 905173 bytes, trailer checksum 0xcb1d, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the recorded one_spare
+sync: the remote on the cable is the spare Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+22 byte(s) differ from one_spare_sync_base, in 3 block(s): 0x40000, 0x70000, 0x110000
+reading 0x40000 off the remote to compare
+sync: backup
+reading 0x70000 off the remote to compare
+reading 0x110000 off the remote to compare
+every block matches one_spare_sync_base byte for byte, so what the erase would destroy is known
+plan: per block, read the neighbours, erase 0x10000 bytes, check the neighbours again, write it back and read it back. 3 erase(s), 3252 reports in total
+sync: write
+dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+reading neighbour 0x30000 as a baseline
+reading neighbour 0x50000 as a baseline
+erasing 0x40000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x40000
+writing 3150 bytes at 0x40c4e
+writing 3150 bytes at 0x4189c
+writing 3150 bytes at 0x424ea
+writing 3150 bytes at 0x43138
+writing 3150 bytes at 0x43d86
+writing 3150 bytes at 0x449d4
+writing 3150 bytes at 0x45622
+writing 3150 bytes at 0x46270
+writing 3150 bytes at 0x46ebe
+writing 3150 bytes at 0x47b0c
+writing 3150 bytes at 0x4875a
+writing 3150 bytes at 0x493a8
+writing 3150 bytes at 0x49ff6
+writing 3150 bytes at 0x4ac44
+writing 3150 bytes at 0x4b892
+writing 3150 bytes at 0x4c4e0
+writing 3150 bytes at 0x4d12e
+writing 3150 bytes at 0x4dd7c
+writing 3150 bytes at 0x4e9ca
+writing 2536 bytes at 0x4f618
+reading neighbour 0x60000 as a baseline
+reading neighbour 0x80000 as a baseline
+erasing 0x70000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x70000
+writing 3150 bytes at 0x70c4e
+writing 3150 bytes at 0x7189c
+writing 3150 bytes at 0x724ea
+writing 3150 bytes at 0x73138
+writing 3150 bytes at 0x73d86
+writing 3150 bytes at 0x749d4
+writing 3150 bytes at 0x75622
+writing 3150 bytes at 0x76270
+writing 3150 bytes at 0x76ebe
+writing 3150 bytes at 0x77b0c
+writing 3150 bytes at 0x7875a
+writing 3150 bytes at 0x793a8
+writing 3150 bytes at 0x79ff6
+writing 3150 bytes at 0x7ac44
+writing 3150 bytes at 0x7b892
+writing 3150 bytes at 0x7c4e0
+writing 3150 bytes at 0x7d12e
+writing 3150 bytes at 0x7dd7c
+writing 3150 bytes at 0x7e9ca
+writing 2536 bytes at 0x7f618
+reading neighbour 0x100000 as a baseline
+reading neighbour 0x120000 as a baseline
+erasing 0x110000
+erased, and the block reads back as all ones
+the erase stayed inside its own block, measured on both sides
+writing 3150 bytes at 0x110000
+writing 3150 bytes at 0x110c4e
+writing 3150 bytes at 0x11189c
+writing 3150 bytes at 0x1124ea
+writing 3150 bytes at 0x113138
+writing 3150 bytes at 0x113d86
+writing 3150 bytes at 0x1149d4
+writing 3150 bytes at 0x115622
+writing 3150 bytes at 0x116270
+writing 3150 bytes at 0x116ebe
+writing 3150 bytes at 0x117b0c
+writing 3150 bytes at 0x11875a
+writing 3150 bytes at 0x1193a8
+writing 3150 bytes at 0x119ff6
+writing 3150 bytes at 0x11ac44
+writing 3150 bytes at 0x11b892
+writing 3150 bytes at 0x11c4e0
+writing 3150 bytes at 0x11d12e
+writing 3150 bytes at 0x11dd7c
+writing 3150 bytes at 0x11e9ca
+writing 2536 bytes at 0x11f618
+sync: verify
+reading the configuration back to compare with the file
+the whole configuration reads back byte for byte identical to the file. A config we produced is on the remote.
+sync: restart
+restarting the remote, which is what a battery pull was doing by hand
+the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+sync: written, the remote new-configuration

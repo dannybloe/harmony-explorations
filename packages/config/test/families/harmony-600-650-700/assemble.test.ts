@@ -233,7 +233,7 @@ function tenTwoTwo(): Container {
   c = parse(layOutContainer(withScreenTexts(layout, buildScreenTexts(texts.spec, c), texts.place)).bytes);
   layout = takeApart(c);
   const read = describeWiring(layout);
-  const settings = { ...read.settings, remoteAssistant: false, delayRestore: false, help: false, tourShown: false };
+  const settings = { ...read.settings, remoteAssistant: false, delayRestore: false, help: false };
   return parse(layOutContainer(withWiring(layout, buildWiring({ ...read, settings }))).bytes);
 }
 
@@ -368,11 +368,12 @@ test('a generator lays 148256 bytes of the test setup assembled on the clean com
 
 test('the track settings are the ones the 10.2.2 file was built with, with the screen lit 20 seconds',
      skipUnless('h650_7_1_base'), () => {
-  // `tenTwoTwo` takes the 6.2.13 file's settings and turns the Assistant, the restore, Help and the tour off.
+  // `tenTwoTwo` takes the 6.2.13 file's settings and turns the Assistant, the restore and Help off; the file skips the
+  // tour, so its description states no tour form, as the choices hold none.
   const read = describeWiring(takeApart(containerOf('h650_7_1_base'))).settings;
-  assert.deepEqual(FOUR_SLOT_CHOICES.settings, { ...read, remoteAssistant: false, delayRestore: false, help: false, tourShown: false });
+  assert.deepEqual(FOUR_SLOT_CHOICES.settings, { ...read, remoteAssistant: false, delayRestore: false, help: false });
   assert.deepEqual(FOUR_SLOT_CHOICES.settings, {
-    glowTime: 20, tiltSensor: true, remoteAssistant: false, bootStep: false, tourShown: false,
+    glowTime: 20, tiltSensor: true, remoteAssistant: false, bootStep: false,
     delayRestore: false, help: false,
   });
 });
@@ -716,10 +717,14 @@ test('a device the donor lacks is composed from the catalogue with an activity o
   assert.deepEqual(out.composed, { devices: ['Pana'], activities: ['Kijk twee'] });
   assert.equal(out.bytes.length, 1068094);
   assert.ok(devices(out.container).some((one) => one.name === 'Pana'));
-  // A device past the model's count is refused rather than composed: the Harmony 650 holds eight, which
-  // its definition states and the recipe does not.
+  // A ninth device, which the Harmony 650 takes, sixteen being its count, is refused on this compile of Logitech's
+  // before anything moves: an activity's device list grows a page of one place, and Logitech's look of 2026 holds no
+  // background for one. The count itself is held in `devicelimit.test.ts`.
   const ninth = { ...setup, devices: [...setup.devices, { name: 'Pana 2', device: 'Panasonic/TX-P42GT30E' }] };
-  assert.throws(() => assembleSetup(ninth, { donor: require_('h650_start_config'), ...composing() }), /this model holds 8/);
+  assert.throws(
+    () => assembleSetup(ninth, { donor: require_('h650_start_config'), ...composing() }),
+    /no picture here is the background a activity device list page of one place draws in the colour look of 2026/,
+  );
   // A name the corner cannot hold is cut short on the device's row rather than refused: Plasma 2, 61
   // pixels, is drawn as the longest start of it a corner of 59 holds with `..` after it, and the name tree keeps it
   // whole. In our letters, which draw every character; Logitech's label font on this compile holds only the glyphs its

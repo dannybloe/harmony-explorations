@@ -32,7 +32,7 @@ export const IDENTIFIED: Readonly<Record<string, Readonly<Record<string, readonl
   },
   issue37: {
     'LG TV': ['LG', '60PV250N-ZA', 2], 'Humax DVR': ['Humax', 'HDR_FOX_T2', 1], 'LG DVD': ['LG', 'bp520', 0],
-    'Qnap Media Player': ['QNAP', 'HS-251', 0], 'Thomson SAT': ['Thomson', 'DSL4206', 0],
+    'Qnap Media Player': ['Qnap', 'HS-251', 0], 'Thomson SAT': ['Thomson', 'DSL4206', 0],
   },
   programmed: { PS: ['Sony', 'Playstation_3', 0], KPN: ['KPN', 'VIP1853', 0], TV: ['Panasonic', 'TX-P42GT30E', 0] },
   three: { KPN: ['KPN', 'VIP1853', 0], TV: ['Panasonic', 'TX-P42GT30E', 0] },

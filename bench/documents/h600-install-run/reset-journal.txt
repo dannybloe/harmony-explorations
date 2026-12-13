@@ -1,0 +1,214 @@
+2026-12-08T19:37:52.525Z reset-remote: unit h600, the empty document, firmware ../lab/firmware/files/harmony-600-0.2-8cf8422a.zip, commit
+2026-12-08T19:37:52.529Z firmware: file: harmony-600-0.2-8cf8422a, application 0.2, 70336 bytes, verifies
+2026-12-08T19:37:52.569Z firmware: remote: firmware 0.2, safe mode, architecture 14, skin 71
+2026-12-08T19:37:52.576Z firmware: unit: the remote is h600, by its identity block
+2026-12-08T19:37:55.463Z firmware: staged: application 0.2, 70336 bytes, verifies
+2026-12-08T19:37:55.467Z firmware: update status: 0
+2026-12-08T19:37:55.468Z firmware: judged: Harmony 600 0.2, the firmware the libraries support on it
+2026-12-08T19:38:03.964Z firmware: backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:38:03.965Z firmware: plan: status byte 0, erase the staging region, write 70336 bytes, read it back, status byte 2 and restart
+2026-12-08T19:38:03.965Z firmware: dry run: nothing was sent that changes the remote
+2026-12-08T19:38:03.967Z configuration: the remote is in safe mode, so the write is not asked: the remote is held to its record and the document built
+2026-12-08T19:38:04.014Z configuration: the remote reports architecture 14, skin 71, firmware 0.2
+2026-12-08T19:38:04.020Z configuration: the unit is the record's
+2026-12-08T19:38:04.074Z configuration: its header, stamp, checksum, record are the record's
+2026-12-08T19:38:04.075Z configuration: holds: the remote holds what its record says
+2026-12-08T19:38:04.077Z configuration: pretend Harmony 600: identify
+2026-12-08T19:38:04.077Z configuration: pretend Harmony 600: check
+2026-12-08T19:38:04.081Z configuration: pretend Harmony 600: build
+2026-12-08T19:38:04.789Z configuration: pretend Harmony 600: built a configuration of 380270 bytes for skin 71, stamped 2026-12-08T20:37:52
+2026-12-08T19:38:04.790Z configuration: pretend Harmony 600: the remote on the cable is a pretend Harmony 600
+2026-12-08T19:38:04.797Z configuration: pretend Harmony 600: saved on the remote: nothing that differs from the document
+2026-12-08T19:38:04.798Z configuration: pretend Harmony 600: backup
+2026-12-08T19:38:04.798Z configuration: pretend Harmony 600: dry-run, the remote as-before: everything up to the write was done, and 6 blocks would be written
+2026-12-08T19:38:04.803Z firmware: file: harmony-600-0.2-8cf8422a, application 0.2, 70336 bytes, verifies
+2026-12-08T19:38:04.841Z firmware: remote: firmware 0.2, safe mode, architecture 14, skin 71
+2026-12-08T19:38:04.847Z firmware: unit: the remote is h600, by its identity block
+2026-12-08T19:38:07.734Z firmware: staged: application 0.2, 70336 bytes, verifies
+2026-12-08T19:38:07.738Z firmware: update status: 0
+2026-12-08T19:38:07.740Z firmware: judged: Harmony 600 0.2, the firmware the libraries support on it
+2026-12-08T19:38:16.230Z firmware: backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:38:16.235Z firmware: plan: status byte 0, erase the staging region, write 70336 bytes, read it back, status byte 2 and restart
+2026-12-08T19:38:16.240Z backup: reads/20261208T193752Z-h600-reset/staging-region-as-found.bin
+2026-12-08T19:38:16.241Z firmware: backup: kept
+2026-12-08T19:38:28.215Z firmware: staged: 0.2, read back identical
+2026-12-08T19:38:31.135Z firmware: install: status byte 2 and the restart sent
+2026-12-08T19:38:56.280Z firmware: after: firmware 0.2, software type 0, skin 71
+2026-12-08T19:38:58.614Z firmware: after: the firmware read back is 0.2, 70336 bytes, the image installed byte for byte
+2026-12-08T19:38:58.645Z configuration: sync: identify
+2026-12-08T19:38:58.646Z configuration: sync: check
+2026-12-08T19:38:58.647Z configuration: sync: build
+2026-12-08T19:38:58.803Z configuration: sync: built a configuration of 380270 bytes for skin 71, stamped 2026-12-08T20:37:52
+2026-12-08T19:38:58.818Z configuration: --as-is: the file is written with its own stamp
+2026-12-08T19:38:58.819Z configuration: the configuration built for Harmony 600: 380270 bytes, trailer checksum 0x6317, which recomputes
+2026-12-08T19:38:58.820Z configuration: deepest action list: 10 of 40 queue slots, at list 1
+2026-12-08T19:39:04.848Z configuration: firmware 0.2, flash id 15:1C, architecture 14, skin 71
+2026-12-08T19:39:04.854Z configuration: unit identity 4b303f25..., which matches the adoption record
+2026-12-08T19:39:04.856Z configuration: sync: the remote on the cable is the adopted Harmony 600
+2026-12-08T19:39:05.168Z configuration: saved delays: power on key 2 50 tenths, inter device key 2 5 tenths
+2026-12-08T19:39:05.177Z configuration: sync: saved on the remote: A power on delay of 5.0 s saved on the remote under key 2, which no device of this setup reads, and which stays saved on the remote: a later setup with a device under key 2 uses it again; a delay between devices of 0.5 s saved on the remote under key 2, which no device of this setup reads, and which stays saved on the remote: a later setup with a device under key 2 uses it again.
+2026-12-08T19:39:05.191Z configuration: battery: 2622 mV
+2026-12-08T19:39:05.192Z configuration: sync: battery 2622 mV, fine, low at or below 2200 mV, cut off below 1900 mV
+2026-12-08T19:39:05.193Z configuration: compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+2026-12-08T19:39:05.201Z configuration: sync: backup
+2026-12-08T19:39:05.239Z configuration: the configuration's header, stamp, checksum, record read off the remote are the record's, 902 bytes, so it holds the configuration the record says: no block of it is read to compare
+2026-12-08T19:39:05.317Z configuration: 367714 byte(s) differ from the adoption record's copy of what the remote holds, in 6 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000
+2026-12-08T19:39:05.321Z configuration: the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+2026-12-08T19:39:05.321Z configuration: plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so no neighbour is read. 6 erase(s), 6504 reports in total
+2026-12-08T19:39:05.322Z configuration: sync: write
+2026-12-08T19:39:05.322Z configuration: dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+2026-12-08T19:39:05.322Z configuration: arch 14: the first erase is the configuration's first block, so the remote will also look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282
+2026-12-08T19:39:05.325Z configuration: erasing 0x30000
+2026-12-08T19:39:05.680Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:05.681Z configuration: writing 3150 bytes at 0x30000
+2026-12-08T19:39:05.803Z configuration: writing 3150 bytes at 0x30c4e
+2026-12-08T19:39:05.929Z configuration: writing 3150 bytes at 0x3189c
+2026-12-08T19:39:06.050Z configuration: writing 3150 bytes at 0x324ea
+2026-12-08T19:39:06.180Z configuration: writing 3150 bytes at 0x33138
+2026-12-08T19:39:06.299Z configuration: writing 3150 bytes at 0x33d86
+2026-12-08T19:39:06.415Z configuration: writing 3150 bytes at 0x349d4
+2026-12-08T19:39:06.532Z configuration: writing 3150 bytes at 0x35622
+2026-12-08T19:39:06.648Z configuration: writing 3150 bytes at 0x36270
+2026-12-08T19:39:06.773Z configuration: writing 3150 bytes at 0x36ebe
+2026-12-08T19:39:06.901Z configuration: writing 3150 bytes at 0x37b0c
+2026-12-08T19:39:07.032Z configuration: writing 3150 bytes at 0x3875a
+2026-12-08T19:39:07.158Z configuration: writing 3150 bytes at 0x393a8
+2026-12-08T19:39:07.287Z configuration: writing 3150 bytes at 0x39ff6
+2026-12-08T19:39:07.416Z configuration: writing 3150 bytes at 0x3ac44
+2026-12-08T19:39:07.539Z configuration: writing 3150 bytes at 0x3b892
+2026-12-08T19:39:07.662Z configuration: writing 3150 bytes at 0x3c4e0
+2026-12-08T19:39:07.787Z configuration: writing 3150 bytes at 0x3d12e
+2026-12-08T19:39:07.911Z configuration: writing 3150 bytes at 0x3dd7c
+2026-12-08T19:39:08.038Z configuration: writing 3150 bytes at 0x3e9ca
+2026-12-08T19:39:08.168Z configuration: writing 2536 bytes at 0x3f618
+2026-12-08T19:39:10.473Z configuration: erasing 0x40000
+2026-12-08T19:39:10.861Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:10.862Z configuration: writing 3150 bytes at 0x40000
+2026-12-08T19:39:10.998Z configuration: writing 3150 bytes at 0x40c4e
+2026-12-08T19:39:11.118Z configuration: writing 3150 bytes at 0x4189c
+2026-12-08T19:39:11.243Z configuration: writing 3150 bytes at 0x424ea
+2026-12-08T19:39:11.368Z configuration: writing 3150 bytes at 0x43138
+2026-12-08T19:39:11.504Z configuration: writing 3150 bytes at 0x43d86
+2026-12-08T19:39:11.625Z configuration: writing 3150 bytes at 0x449d4
+2026-12-08T19:39:11.747Z configuration: writing 3150 bytes at 0x45622
+2026-12-08T19:39:11.876Z configuration: writing 3150 bytes at 0x46270
+2026-12-08T19:39:12.006Z configuration: writing 3150 bytes at 0x46ebe
+2026-12-08T19:39:12.128Z configuration: writing 3150 bytes at 0x47b0c
+2026-12-08T19:39:12.251Z configuration: writing 3150 bytes at 0x4875a
+2026-12-08T19:39:12.369Z configuration: writing 3150 bytes at 0x493a8
+2026-12-08T19:39:12.485Z configuration: writing 3150 bytes at 0x49ff6
+2026-12-08T19:39:12.602Z configuration: writing 3150 bytes at 0x4ac44
+2026-12-08T19:39:12.723Z configuration: writing 3150 bytes at 0x4b892
+2026-12-08T19:39:12.842Z configuration: writing 3150 bytes at 0x4c4e0
+2026-12-08T19:39:12.961Z configuration: writing 3150 bytes at 0x4d12e
+2026-12-08T19:39:13.087Z configuration: writing 3150 bytes at 0x4dd7c
+2026-12-08T19:39:13.215Z configuration: writing 3150 bytes at 0x4e9ca
+2026-12-08T19:39:13.348Z configuration: writing 2536 bytes at 0x4f618
+2026-12-08T19:39:15.648Z configuration: erasing 0x50000
+2026-12-08T19:39:16.047Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:16.048Z configuration: writing 3150 bytes at 0x50000
+2026-12-08T19:39:16.169Z configuration: writing 3150 bytes at 0x50c4e
+2026-12-08T19:39:16.295Z configuration: writing 3150 bytes at 0x5189c
+2026-12-08T19:39:16.429Z configuration: writing 3150 bytes at 0x524ea
+2026-12-08T19:39:16.549Z configuration: writing 3150 bytes at 0x53138
+2026-12-08T19:39:16.667Z configuration: writing 3150 bytes at 0x53d86
+2026-12-08T19:39:16.785Z configuration: writing 3150 bytes at 0x549d4
+2026-12-08T19:39:16.912Z configuration: writing 3150 bytes at 0x55622
+2026-12-08T19:39:17.031Z configuration: writing 3150 bytes at 0x56270
+2026-12-08T19:39:17.160Z configuration: writing 3150 bytes at 0x56ebe
+2026-12-08T19:39:17.282Z configuration: writing 3150 bytes at 0x57b0c
+2026-12-08T19:39:17.407Z configuration: writing 3150 bytes at 0x5875a
+2026-12-08T19:39:17.535Z configuration: writing 3150 bytes at 0x593a8
+2026-12-08T19:39:17.667Z configuration: writing 3150 bytes at 0x59ff6
+2026-12-08T19:39:17.804Z configuration: writing 3150 bytes at 0x5ac44
+2026-12-08T19:39:17.939Z configuration: writing 3150 bytes at 0x5b892
+2026-12-08T19:39:18.060Z configuration: writing 3150 bytes at 0x5c4e0
+2026-12-08T19:39:18.184Z configuration: writing 3150 bytes at 0x5d12e
+2026-12-08T19:39:18.312Z configuration: writing 3150 bytes at 0x5dd7c
+2026-12-08T19:39:18.431Z configuration: writing 3150 bytes at 0x5e9ca
+2026-12-08T19:39:18.548Z configuration: writing 2536 bytes at 0x5f618
+2026-12-08T19:39:20.844Z configuration: erasing 0x60000
+2026-12-08T19:39:21.224Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:21.224Z configuration: writing 3150 bytes at 0x60000
+2026-12-08T19:39:21.342Z configuration: writing 3150 bytes at 0x60c4e
+2026-12-08T19:39:21.458Z configuration: writing 3150 bytes at 0x6189c
+2026-12-08T19:39:21.577Z configuration: writing 3150 bytes at 0x624ea
+2026-12-08T19:39:21.694Z configuration: writing 3150 bytes at 0x63138
+2026-12-08T19:39:21.817Z configuration: writing 3150 bytes at 0x63d86
+2026-12-08T19:39:21.948Z configuration: writing 3150 bytes at 0x649d4
+2026-12-08T19:39:22.074Z configuration: writing 3150 bytes at 0x65622
+2026-12-08T19:39:22.204Z configuration: writing 3150 bytes at 0x66270
+2026-12-08T19:39:22.327Z configuration: writing 3150 bytes at 0x66ebe
+2026-12-08T19:39:22.458Z configuration: writing 3150 bytes at 0x67b0c
+2026-12-08T19:39:22.586Z configuration: writing 3150 bytes at 0x6875a
+2026-12-08T19:39:22.709Z configuration: writing 3150 bytes at 0x693a8
+2026-12-08T19:39:22.832Z configuration: writing 3150 bytes at 0x69ff6
+2026-12-08T19:39:22.960Z configuration: writing 3150 bytes at 0x6ac44
+2026-12-08T19:39:23.086Z configuration: writing 3150 bytes at 0x6b892
+2026-12-08T19:39:23.210Z configuration: writing 3150 bytes at 0x6c4e0
+2026-12-08T19:39:23.334Z configuration: writing 3150 bytes at 0x6d12e
+2026-12-08T19:39:23.457Z configuration: writing 3150 bytes at 0x6dd7c
+2026-12-08T19:39:23.588Z configuration: writing 3150 bytes at 0x6e9ca
+2026-12-08T19:39:23.717Z configuration: writing 2536 bytes at 0x6f618
+2026-12-08T19:39:26.021Z configuration: erasing 0x70000
+2026-12-08T19:39:26.376Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:26.380Z configuration: writing 3150 bytes at 0x70000
+2026-12-08T19:39:26.516Z configuration: writing 3150 bytes at 0x70c4e
+2026-12-08T19:39:26.639Z configuration: writing 3150 bytes at 0x7189c
+2026-12-08T19:39:26.764Z configuration: writing 3150 bytes at 0x724ea
+2026-12-08T19:39:26.900Z configuration: writing 3150 bytes at 0x73138
+2026-12-08T19:39:27.021Z configuration: writing 3150 bytes at 0x73d86
+2026-12-08T19:39:27.139Z configuration: writing 3150 bytes at 0x749d4
+2026-12-08T19:39:27.263Z configuration: writing 3150 bytes at 0x75622
+2026-12-08T19:39:27.379Z configuration: writing 3150 bytes at 0x76270
+2026-12-08T19:39:27.495Z configuration: writing 3150 bytes at 0x76ebe
+2026-12-08T19:39:27.618Z configuration: writing 3150 bytes at 0x77b0c
+2026-12-08T19:39:27.737Z configuration: writing 3150 bytes at 0x7875a
+2026-12-08T19:39:27.859Z configuration: writing 3150 bytes at 0x793a8
+2026-12-08T19:39:27.992Z configuration: writing 3150 bytes at 0x79ff6
+2026-12-08T19:39:28.118Z configuration: writing 3150 bytes at 0x7ac44
+2026-12-08T19:39:28.251Z configuration: writing 3150 bytes at 0x7b892
+2026-12-08T19:39:28.376Z configuration: writing 3150 bytes at 0x7c4e0
+2026-12-08T19:39:28.508Z configuration: writing 3150 bytes at 0x7d12e
+2026-12-08T19:39:28.631Z configuration: writing 3150 bytes at 0x7dd7c
+2026-12-08T19:39:28.753Z configuration: writing 3150 bytes at 0x7e9ca
+2026-12-08T19:39:28.881Z configuration: writing 2536 bytes at 0x7f618
+2026-12-08T19:39:31.189Z configuration: erasing 0x80000
+2026-12-08T19:39:31.557Z configuration: erased: an erase stays inside its block on the Harmony 600 on firmware 0.2 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:39:31.559Z configuration: writing 3150 bytes at 0x80000
+2026-12-08T19:39:31.685Z configuration: writing 3150 bytes at 0x80c4e
+2026-12-08T19:39:31.812Z configuration: writing 3150 bytes at 0x8189c
+2026-12-08T19:39:31.940Z configuration: writing 3150 bytes at 0x824ea
+2026-12-08T19:39:32.075Z configuration: writing 3150 bytes at 0x83138
+2026-12-08T19:39:32.203Z configuration: writing 3150 bytes at 0x83d86
+2026-12-08T19:39:32.324Z configuration: writing 3150 bytes at 0x849d4
+2026-12-08T19:39:32.455Z configuration: writing 3150 bytes at 0x85622
+2026-12-08T19:39:32.582Z configuration: writing 3150 bytes at 0x86270
+2026-12-08T19:39:32.709Z configuration: writing 3150 bytes at 0x86ebe
+2026-12-08T19:39:32.835Z configuration: writing 3150 bytes at 0x87b0c
+2026-12-08T19:39:32.956Z configuration: writing 3150 bytes at 0x8875a
+2026-12-08T19:39:33.074Z configuration: writing 3150 bytes at 0x893a8
+2026-12-08T19:39:33.196Z configuration: writing 3150 bytes at 0x89ff6
+2026-12-08T19:39:33.330Z configuration: writing 3150 bytes at 0x8ac44
+2026-12-08T19:39:33.453Z configuration: writing 3150 bytes at 0x8b892
+2026-12-08T19:39:33.569Z configuration: writing 3150 bytes at 0x8c4e0
+2026-12-08T19:39:33.686Z configuration: writing 3150 bytes at 0x8d12e
+2026-12-08T19:39:33.804Z configuration: writing 3150 bytes at 0x8dd7c
+2026-12-08T19:39:33.926Z configuration: writing 3150 bytes at 0x8e9ca
+2026-12-08T19:39:34.054Z configuration: writing 2536 bytes at 0x8f618
+2026-12-08T19:39:36.355Z configuration: sync: verify
+2026-12-08T19:39:36.356Z configuration: every block written read back byte for byte as written, so the configuration is not read back whole
+2026-12-08T19:39:36.366Z configuration: sync: restart
+2026-12-08T19:39:36.376Z configuration: restarting the remote, which is what a battery pull was doing by hand
+2026-12-08T19:39:36.378Z configuration: the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+2026-12-08T19:39:36.380Z configuration: sync: written, the remote new-configuration
+2026-12-08T19:39:51.468Z saved delays: remote: firmware 0.2, architecture 14, skin 71
+2026-12-08T19:39:51.474Z saved delays: unit: the remote is h600, by its identity block
+2026-12-08T19:39:51.547Z saved delays: saved: power on slot 0, key 2, 5 s
+2026-12-08T19:39:51.548Z saved delays: saved: inter device slot 0, key 2, 0.5 s
+2026-12-08T19:39:51.549Z saved delays: plan: 8 records in 1 runs, 434 free in the store
+2026-12-08T19:39:51.554Z backup: reads/20261208T193752Z-h600-reset/settings-store-as-found.bin
+2026-12-08T19:39:51.555Z saved delays: backup: kept
+2026-12-08T19:39:51.761Z saved delays: cleared: run 1 of 1, 8 writes, read back as predicted
+2026-12-08T19:39:51.832Z saved delays: cleared: the store holds no delay
+2026-12-08T19:39:51.849Z outcome: reset

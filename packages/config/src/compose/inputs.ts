@@ -185,6 +185,25 @@ export function inputDelayRefusal(timing: Pick<DeviceDriving['timing'], 'inputDe
 
 }
 
+/**
+ * **Why a device's inputs cannot be planned because they both step and state commands**, or undefined where they do
+ * not: inputs the device moves through with one command, `DeviceInputs.next`, of which one or more also states a
+ * command of its own, as a person's list over a catalogue entry that steps gives one when an input is given a command
+ * taught off the original remote. No compile shows the two together, so `inputPlan` refuses it, and the check asks this
+ * one rule before a build does, `steppedInputRefusals` in `shared/setup.ts`, so a document it passes is one the plan
+ * takes.
+ */
+export function steppedInputsRefusal(driving: Pick<DeviceDriving, 'inputs'>): string | undefined {
+
+  const inputs = driving.inputs;
+
+  if (inputs?.next === undefined) return undefined;
+  if (!(inputs.list ?? []).some((one) => one.commands !== undefined)) return undefined;
+
+  return 'the inputs both step and state commands, which no compile shows';
+
+}
+
 /** What a caller of `inputPlan` asks beyond the rules every family shares. */
 export interface InputPlanOptions {
   /**
@@ -350,7 +369,8 @@ export function inputPlan(driving: DeviceDriving, options: InputPlanOptions = {}
   let transitions: PlannedTransition[];
   if (inputs.next !== undefined) {
     // Stepping through the inputs themselves, a Panasonic television of 2006 on the Harmony 650.
-    if (commanded.length > 0) throw new ComposeError('the inputs both step and state commands, which no compile shows');
+    const mixed = steppedInputsRefusal(driving);
+    if (mixed !== undefined) throw new ComposeError(mixed);
     transitions = stepping(names.length, steps(inputs.next, inputAmount, 'the inputs\' next'));
   } else {
     // An input with no commands gets the null instruction, three inputs on the Harmony 700's

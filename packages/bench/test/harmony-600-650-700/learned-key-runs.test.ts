@@ -4,7 +4,7 @@
  * SkipForward the KPN's definition lacks, sent by the bench unit from Channel Up and Skip in TV kijken and from Skip in
  * the KPN's device mode, with nobody mapping either key by hand.
  *
- * **What was run.** The lab's `work/learned-650/h650-learned-key.json` is the document the unit held before,
+ * **What was run.** The lab's `bench/documents/learned-650/h650-learned-key.json` is the document the unit held before,
  * `h650-learned-channel-up.json`, with two changes made through the toolkit: TV kijken's Channel Up, which stated the
  * sequence Twice Mute, put back to its default, which by the KPN's channel changing role in TV kijken is the KPN's
  * ChannelUp, the learned code; and the KPN given a SkipForward with that same learned code. Each build is kept beside its
@@ -104,7 +104,7 @@ const RUN = 'h650_learned_key_run';
 const LOG = 'h650_learned_key_monitor_log';
 
 /** The build before the sync, which the bench's list holds and the run's expectation names. */
-const PREVIEW = 'work/learned-650/h650-learned-key.preview.bin';
+const PREVIEW = 'bench/documents/learned-650/h650-learned-key.preview.bin';
 
 /** The groups of these builds, as the build stores them: the LG TV's, the Denon's and the KPN's. */
 const LG_GROUP = 0;
@@ -191,11 +191,11 @@ interface Document {
   }[];
 }
 
-/** A file of the lab by its path, failing rather than skipping once the lab is there. */
+/** A file by its path, a `bench/` path from this repository, failing rather than skipping where it is missing. */
 function labFile(path: string): Uint8Array {
 
-  const full = `${lab.LAB ?? ''}/${path}`;
-  assert.ok(existsSync(full), `${path} is in the lab`);
+  const full = lab.filePath(path);
+  assert.ok(full !== undefined, `${path} is there`);
 
   return new Uint8Array(readFileSync(full));
 

@@ -1,0 +1,18 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/fast-sync-one/one-test.json --adopted one_spare --fast --commit
+one-test.json.sync-2026-11-30T062833909Z.log erased flash and never read the configuration back, so this is its rerun, built at 2026-11-30T07:28:33 as that run was
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 960405 bytes for skin 54, stamped 2026-11-30T07:28:33
+--as-is: the file is written with its own stamp
+the configuration built for Harmony One: 960405 bytes, trailer checksum 0xe009, which recomputes
+deepest action list: 22 of 40 queue slots, at list 347
+firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+unit identity 66c3ad17..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony One
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1166 bytes, so it holds the configuration the record says: no block of it is read to compare
+the config is byte identical to the dump: there is nothing to write
+sync: nothing-to-write, the remote as-before: the remote already holds this configuration
+the adoption record after this run is kept in adopted/one_spare.json

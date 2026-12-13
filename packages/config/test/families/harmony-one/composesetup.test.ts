@@ -225,11 +225,9 @@ test('the firmware screens, the fixed screens, the status screens, the clock hea
   // pickers' tag `0x29` handlers name a state variable the composed path renumbered (`0x29` on the donor, `0x37`
   // here), so they match no donor list and are not carried.
   //
-  // The tour's eleven screens and the Remote Assistant's five are left out on the composed path by default, so their
+  // The tour's eleven screens and the Remote Assistant's five are left out on the composed path, so their
   // part builds nothing: Options is on one page without the Remote Assistant's row and the Tutorial's, entered
-  // without the page keys' on list. With the tour kept the composed setup breaks the texts' form rule ("pages" drawn
-  // inline where the rule draws it by reference), and without it the setup keeps it, `checkOneScreenTexts`, the test
-  // below. The wiring's start ladder is in the form of Logitech's compile without the Remote Assistant.
+  // without the page keys' on list. The setup keeps the texts' form rule, `checkOneScreenTexts`, the test below. The wiring's start ladder is in the form of Logitech's compile without the Remote Assistant.
   //
   // The activity screens' 2898 are the five activities' start up and
   // working screens built whole, each of one page: their own key maps, entries, chromes and pages, the page lists and
@@ -302,25 +300,6 @@ test('the composed setup holds no tour and no Remote Assistant, every list call,
   // pads the device pages hold draw their words.
   const texts = checkOneScreenTexts(c);
   assert.deepEqual([texts.inline, texts.references], [475, 1032]);
-});
-
-test('with the tour kept the composed setup does not keep the texts\' form rule, "pages" at 35, 18 drawn inline where the rule draws it by reference',
-     slow(NEEDS), () => {
-  // The other half: the path with the tour kept. It composes a second time,
-  // with the family's choice flipped for the length of the composition and put back whatever happens.
-  const choices = ONE_CHOICES as { welcomeTour: boolean };
-  choices.welcomeTour = true;
-  let kept: Container;
-  try {
-    kept = composeSetup(recipe(), { donor: require_('harvest_one_two_devices'), archive: archiveAt(IR_ARCHIVE_SAMPLE!), builtAt: '2026-10-15T12:00:00' }).container;
-  } finally {
-    choices.welcomeTour = false;
-  }
-  assert.equal(oneTourScreenModes(kept).modes.length, 16);
-  // The program's address is where the placer leaves it: the background's fills before it are a byte longer a draw
-  // each, and the body holds no infrared record of the donor's, so every composed one goes at the body's end, after
-  // the program.
-  assert.throws(() => checkOneScreenTexts(kept), /the program at 0x42987's text 'pages' at 35, 18 is drawn inline where it is built by reference/);
 });
 
 test('the composed setup\'s power off help asks about its seven devices, the donor\'s two and then the five composed in the order composed, each discrete one sent unasked and each toggle not',

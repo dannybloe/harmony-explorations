@@ -1,0 +1,15 @@
+product 0xc122 at DevSrvsID:4299614166
+firmware 2.8, software type 0, architecture 14, skin 66
+unit identity ca06b160..., which matches the recorded h700
+staged image at external 0x000000: version 2.8, 76672 bytes, verifies
+installed image at internal 0x9000: version 2.8, verifies; 0 KiB page(s) differ from the staged one
+update status byte: 0
+image to stage: version 2.5, 71552 bytes of 71552, verifies
+backup ../lab/reads/20261208T1416Z-h700-staging-before-25-region.bin: equals the staging region on the remote; its image is 2.8, verifying
+plan: status byte 0, erase 0x000000 and 0x010000, write 71552 bytes, read 128 KiB back and compare, status byte 2, restart
+staging the image
+staged and read back identical
+sending the update status 2 and the restart
+waiting for the remote to come back on the bus
+product 0xc122 at DevSrvsID:4299614424
+after: firmware 2.5, software type 0

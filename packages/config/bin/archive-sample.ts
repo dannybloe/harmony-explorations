@@ -1,38 +1,38 @@
 /**
- * Check the lab's sample of the infrared archive against its list, or take the sample out of a checkout.
+ * Check the cached sample of the infrared archive against its list, or take the sample out of a checkout.
  *
  * ```
- * node packages/config/bin/archive-sample.ts            check the lab's sample against the list
- * node packages/config/bin/archive-sample.ts --take     copy what the list names out of the checkout, into the lab
+ * node packages/config/bin/archive-sample.ts            check the cached sample against the list
+ * node packages/config/bin/archive-sample.ts --take     copy what the list names out of the checkout, into the cache
  * node packages/config/bin/archive-sample.ts --take --repin   the same, at the checkout's release whatever the list states
  * ```
  *
  * **Why there is a sample.** The tests read a fixed copy of the few hundred archive files they need and never the
  * checkout, which is a third party's living repository and moves with every pull, `IR_ARCHIVE_SAMPLE` in
- * `@freeharmony-sdk/lab`. The copy is in the lab, since the files are Logitech's, and this repository holds its list, every
- * path with the SHA-256 it was copied at.
+ * `@freeharmony-sdk/lab`. The copy is in a cache outside the tracked tree, since the files are Logitech's, the one
+ * `make device-catalog` fills from GitHub, and this repository holds its list, every path with its SHA-256.
  *
- * **Taking it.** Each listed file is copied from the checkout into the lab, and its bytes must be the listed
- * checksum's. A file the lab already holds at its checksum is left alone, so a checkout that has moved on does no
- * harm to a sample already taken. A file the lab lacks and the checkout holds at other bytes is refused, by name:
+ * **Taking it.** Each listed file is copied from the checkout `DEVICE_CATALOG_PATH` names into the cache, and its
+ * bytes must be the listed checksum's. A file the cache already holds at its checksum is left alone, so a checkout that has moved on does no
+ * harm to a sample already taken. A file the cache lacks and the checkout holds at other bytes is refused, by name:
  * the checkout is at another release than the list was pinned at, and mixing two releases in one sample is how a
  * device would come to name a codeset that is no longer its own. `--repin` is the deliberate way through: every
  * file is taken from the checkout as it is and the list rewritten with what was copied, which moves the whole sample
  * to that release, and the tests that hold its contents are then run and repinned where they differ.
  *
  * **Adding a file** a test needs: add its line to the list with `-` for the checksum and take the sample; the
- * checksum is written in. Files in the lab's copy that the list no longer names are removed.
+ * checksum is written in. Files in the cache that the list no longer names are removed.
  *
- * Beside the copies it writes one note of ours, when the sample was taken, which release the checkout stated and the
- * checkout's commit authors, which `tools/reference_guards.py` keeps out of the reference without this repository
- * naming them. Reads the checkout, writes the lab and the list; no network, no remote.
+ * Beside the copies it writes one note of ours, which release the checkout stated, the list it is complete against
+ * and the checkout's commit authors, which `tools/reference_guards.py` keeps out of the reference without this
+ * repository naming them. Reads the checkout, writes the cache and the list; no network, no remote.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
-  formatSampleList, IR_ARCHIVE, IR_ARCHIVE_SAMPLE_LIST, IR_ARCHIVE_SAMPLE_NOTE, irArchiveSampleIn, LAB, parseSampleList,
-  sampleFaults, sha256OfFile, type SampleEntry,
+  deviceCatalogCache, formatSampleList, IR_ARCHIVE, IR_ARCHIVE_SAMPLE_LIST, IR_ARCHIVE_SAMPLE_NOTE, parseSampleList,
+  sampleFaults, sampleListDigest, sha256OfFile, type SampleEntry,
 } from '@freeharmony-sdk/lab';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
@@ -89,12 +89,11 @@ function main(): void {
     usage: 'usage: node packages/config/bin/archive-sample.ts [--take [--repin]]',
     flags: ['take', 'repin'],
   });
-  if (LAB === undefined) { console.error('no lab: the sample is kept there'); process.exit(1); }
-  const sample = irArchiveSampleIn(LAB);
+  const sample = deviceCatalogCache();
   let entries = parseSampleList(readFileSync(IR_ARCHIVE_SAMPLE_LIST, 'utf8'));
 
   if (cli.flag('take')) {
-    if (IR_ARCHIVE === undefined || !existsSync(IR_ARCHIVE)) { console.error('no checkout of the infrared archive to take the sample from'); process.exit(1); }
+    if (IR_ARCHIVE === undefined || !existsSync(IR_ARCHIVE)) { console.error('no checkout of the infrared archive to take the sample from; DEVICE_CATALOG_PATH names one'); process.exit(1); }
     mkdirSync(sample, { recursive: true });
     const taken = take(IR_ARCHIVE, sample, entries, cli.flag('repin'));
     for (const problem of taken.problems) console.error(problem);
@@ -103,7 +102,7 @@ function main(): void {
       process.exit(1);
     }
     entries = taken.entries;
-    // What the list no longer names leaves the lab's copy, so the folder is the list and nothing more.
+    // What the list no longer names leaves the cache, so the folder is the list and nothing more.
     const listed = new Set(entries.map((one) => one.path));
     let removed = 0;
     for (const path of filesUnder(sample)) {
@@ -115,7 +114,7 @@ function main(): void {
     const listChanged = list !== readFileSync(IR_ARCHIVE_SAMPLE_LIST, 'utf8');
     if (listChanged) writeFileSync(IR_ARCHIVE_SAMPLE_LIST, list);
     const note = join(sample, IR_ARCHIVE_SAMPLE_NOTE);
-    if (taken.copied > 0 || removed > 0 || !existsSync(note)) {
+    if (taken.copied > 0 || removed > 0 || listChanged || !existsSync(note)) {
       const manifest = join(sample, 'manifest.json');
       const release = existsSync(manifest) ? (JSON.parse(readFileSync(manifest, 'utf8')) as { generated?: unknown }).generated : undefined;
       const people = [
@@ -124,9 +123,11 @@ function main(): void {
       ];
       writeFileSync(note, `${JSON.stringify({
         what: 'A sample of the infrared archive for this project\'s tests; the list is packages/lab/ir-archive-sample.sha256 in the repository.',
-        taken: new Date().toISOString().slice(0, 10),
         release: typeof release === 'string' ? release : null,
         files: entries.length,
+        // The list it is complete against, which is what makes the cache a sample for the tests.
+        list: sampleListDigest(),
+        from: 'a checkout given',
         people: [...new Set(people)],
       }, null, 2)}\n`);
     }
@@ -136,10 +137,10 @@ function main(): void {
   const faults = sampleFaults(sample, entries, [IR_ARCHIVE_SAMPLE_NOTE]);
   for (const fault of faults) console.error(fault);
   if (faults.length > 0) {
-    console.error(`the lab's sample differs from the list in ${faults.length} place(s)`);
+    console.error(`the cached sample differs from the list in ${faults.length} place(s)`);
     process.exit(1);
   }
-  console.log(`the lab's sample of the infrared archive is its list: ${entries.length} files`);
+  console.log(`the cached sample of the infrared archive is its list: ${entries.length} files`);
 }
 
 if (import.meta.main) main();

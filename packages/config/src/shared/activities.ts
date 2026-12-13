@@ -145,8 +145,9 @@ export interface ComposeActivity {
     /** Harmony One: the list every activity's enter list calls to say one is running. */
     readonly activeList?: number | undefined;
     /**
-     * Harmony One: the instruction that shows the screen the activity opens on, where it is not its working screen,
-     * `ComposedActivityScreen.opening`. Absent, the start shows the working screen.
+     * The Harmony One and the Harmony 600, 650, 665 and 700: the instruction that shows the screen the activity opens
+     * on, where it is not its working screen, `ComposedActivityScreen.opening`. Absent, the start shows the working
+     * screen.
      */
     readonly opening?: { readonly operand: number; readonly opcode: number } | undefined;
     /**

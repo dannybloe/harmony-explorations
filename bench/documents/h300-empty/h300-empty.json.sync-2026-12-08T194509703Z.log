@@ -1,0 +1,31 @@
+# packages/remote/bin/file-family-sync.ts --adopted h300 --document ../lab/work/h300-empty/h300-empty.json --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1297 bytes for skin 79, stamped 2026-12-08T20:45:09
+Harmony 300, unit record adopted: writing 1297 bytes to /cfg/usercfg, checksum 0xc514, in 1 chunks of 21 data packets
+sync: backup
+the remote states architecture 0x10, skin 0x4F, firmware 1.4.0, and serves /cfg/usercfg as 150099 bytes
+/sys/guid matches the adoption record
+sync: the remote on the cable is the adopted Harmony 300
+the remote holds what its record says
+sync: the remote holds what its record says
+read: architecture 0x10, skin 0x4F, firmware 1.4.0, /cfg/usercfg 150099 bytes
+the unit matches its record, and the container is 1297 bytes with checksum 0xc514
+the remote holds what its record says, so nothing the lab cannot restore is erased
+file system reset: answered
+sync: write
+opening /cfg/usercfg for writing: the remote erases its configuration before it answers
+opened: handle 5
+chunk 1 of 1: 21 packets, 1297 of 1297 bytes, answered 0xfe
+check: answered "m", the stored checksum arrived
+flush: answered
+closed
+sync: verify
+read back 1293 bytes: identical to what was sent, less the end marker the remote does not serve
+sync: restart
+reboot sent
+verified: 1293 bytes read back identical, check answered m, reboot sent
+sync: written, the remote new-configuration
+the adoption record after this run is kept in adopted/h300.json
+journal: work/h300-empty/h300-empty.json.sync-2026-12-08T194509703Z.log

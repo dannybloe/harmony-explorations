@@ -288,11 +288,9 @@ test('Logitech\'s compile of a Harmony One with two devices and no activity kept
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 47, 0], ['none-chosen', 109, 0],
   ]);
-  // Left, only the tour the compile keeps, which a build from a document does not write; its Assistant at start is
-  // stated, which one does.
-  assert.deepEqual(finished.left, [
-    { left: 'setting-not-stated', setting: 'welcomeTour' },
-  ]);
+  // Nothing left: its Assistant at start is stated, which a build from a document writes, and its tour, which no build
+  // keeps, is no setting and is not reported.
+  assert.deepEqual(finished.left, []);
 
   const { devices, keys, differ } = compared(before, after);
   assert.deepEqual(devices.map((one) => one[1]), [true, true]);
@@ -748,7 +746,7 @@ test('Logitech\'s compile of a Harmony 600 taken over: each device kept on its o
 
 });
 
-/** A device of the lab's sample of the infrared archive, by its entry, as a person would choose it. */
+/** A device of the sample of the infrared archive, by its entry, as a person would choose it. */
 async function sampleDevice(entry: string): Promise<CarriedDevice> {
   const [manufacturer, model] = entry.split('/') as [string, string];
   return fetchDevice([archiveSourceAt(IR_ARCHIVE_SAMPLE as string)], { source: 'archive', entry, manufacturer, model, match: 1 });

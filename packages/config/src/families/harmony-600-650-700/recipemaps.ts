@@ -146,6 +146,23 @@ export function fourSlotScreenEntryDraws(entry: { readonly command: string; read
   return (entry.label ?? entry.command) === name;
 }
 
+/**
+ * **The screens an activity of the Harmony 600, 650, 665 and 700 opens on**, by the words a document states them in,
+ * `RecipeActivity.opensOn`, `FamilyMaps.openingScreens`: its working screen, "Commands", the default and the word
+ * Logitech's favourites page draws on its way back to it, and its own device list, "Devices", the word the working
+ * screen draws over the centre key below it, which opens that list, `reference/architectures/harmony-600-650-700/
+ * compiler.md`, "The working screen". The words are the Harmony One's, so a document keeps its meaning across the two
+ * families. The start shows each, `fourSlotOpeningInstruction` in `activityscreen.ts`.
+ */
+export const FOUR_SLOT_OPENING_SCREENS = ['Commands', 'Devices'] as const;
+
+/**
+ * **The screen an activity of these remotes has that the build opens none on yet**, `FamilyMaps.unbuiltOpeningScreens`:
+ * the favourites page, "Favorites", which Logitech's compiles of a Harmony 650 draw behind an entry of the working screen
+ * of an activity showing favourite channels, and which this family's build draws as a page of the person's own instead.
+ */
+export const FOUR_SLOT_UNBUILT_OPENING_SCREENS = ['Favorites'] as const;
+
 export const FOUR_SLOT_MAPS: FamilyMaps = {
   places: () => FOUR_SLOT_PLACES,
   // The device's catalogue entry as the build reads it, through what every compiled family's maps share.
@@ -164,4 +181,6 @@ export const FOUR_SLOT_MAPS: FamilyMaps = {
     fourSlotActivityKeyWords(),
     fourSlotScreenEntryDraws,
   ),
+  openingScreens: FOUR_SLOT_OPENING_SCREENS,
+  unbuiltOpeningScreens: FOUR_SLOT_UNBUILT_OPENING_SCREENS,
 };

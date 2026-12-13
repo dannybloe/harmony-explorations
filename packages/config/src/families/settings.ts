@@ -11,8 +11,7 @@
  * interface shows it**, a label, the unit its value counts in and what is not known of it, `SettingShown`; the **rows
  * the remote has that its build does not write yet**, so a document naming one
  * is told "not built" rather than "no such setting"; **its own judgement of a value**, the one its build refuses with,
- * so the change, the check and the build never disagree about a value; where a row is written for some of its values
- * and not yet for others, **which values those are**, so that value is not built rather than refused;
+ * so the change, the check and the build never disagree about a value;
  * and where the family's builders read a setting among their own choices, **which of those choices the settings set**,
  * so a document never states one there. Any other name is a setting the model does not have.
  *
@@ -128,12 +127,6 @@ export interface FamilySettings {
    */
   refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
   /**
-   * Whether the build writes the row `name` but not yet this value of it, such as a Remote Assistant switched on where
-   * every build leaves the Assistant out; false where the build writes the value. Asked only of a value
-   * `refusedValue` takes. Absent where every value a row takes is built.
-   */
-  unbuiltValue?(name: string, value: RecipeSetting): boolean;
-  /**
    * **The members of the family's own choices that its settings set**, by name, where its builders read a setting among
    * their choices: a document states the setting in `settings` and never these in `choices`, so `unstatedChoices` asks
    * for none of them and the family's reader of a document's choices refuses each as a choice the family does not make.
@@ -165,8 +158,8 @@ export function yesOrNoRefusal(name: string, value: RecipeSetting): string | und
  * **What a family says of one setting a document states**, the one judgement the toolkit's `setSetting` and `check`
  * and every build that reads settings take, so none of them passes what another refuses: nothing where the build writes
  * the row and takes the value; `invalid` for a value the build refuses, in the build's own words, `refusedValue`; not
- * built, with what waits, for a row the remote has and the build does not write yet, or for a value
- * of a row the build writes that it does not write yet, `unbuiltValue`; and not on this model for any other name,
+ * built, with what waits, for a row the remote has and the build does not write yet; and not on this model for any
+ * other name,
  * naming the ones a document states. `stated` is every setting the document states with this one, which a colour and
  * a limit are judged with; the setting alone where not given.
  */
@@ -184,19 +177,11 @@ export function settingVerdict(
 
   if (family.rows.some((one) => one.name === name)) {
     const why = family.refusedValue(name, value, stated);
-    if (why !== undefined) {
-      return {
-        reason: 'invalid',
-        message: why,
-      };
-    }
-
-    // A value of a row the build writes, which it does not write yet: said with the value, since the row itself is.
-    if (family.unbuiltValue?.(name, value) !== true) return undefined;
+    if (why === undefined) return undefined;
 
     return {
-      notBuilt: true,
-      what: `setting ${name} at ${JSON.stringify(value)}`,
+      reason: 'invalid',
+      message: why,
     };
   }
 
@@ -229,22 +214,12 @@ export function settingVerdict(
 
 }
 
-/** What `statedSettings` is told about the route that builds. */
-export interface StatedSettingsOptions {
-  /**
-   * Whether the route builds every value a row takes, so `unbuiltValue` is not asked: true for a setup composed onto
-   * one of Logitech's compiles, which carries what a build from nothing does not make, the welcome tour or the Remote
-   * Assistant, and keeps it where the setting says so. A build from a document leaves it out and is judged by it.
-   */
-  readonly everyValue?: boolean;
-}
-
 /**
  * **The settings a compiled family's build writes**, every row the family states, each with the document's value where
  * it states one and the family's default where it does not, each through the judgement every other reader takes,
  * `settingVerdict`. Refuses, before anything is built: a value the build refuses and a name the model does not have, as
  * `ComposeError`, the class an application catches from every family's build, in the words the check lists them with;
- * a row or a value not built yet, as `NotBuiltError`, `route` naming the build. So a build never writes a configuration
+ * a row not built yet, as `NotBuiltError`, `route` naming the build. So a build never writes a configuration
  * without a setting the document asked for, and never writes one the check would have said something of.
  */
 export function statedSettings(
@@ -252,10 +227,8 @@ export function statedSettings(
   model: string,
   stated: Readonly<Record<string, RecipeSetting>> | undefined,
   route: string,
-  options: StatedSettingsOptions = {},
 ): Record<string, boolean | number> {
 
-  const { everyValue = false } = options;
   const given: Readonly<Record<string, RecipeSetting>> = stated ?? {};
 
   for (const [name, value] of Object.entries(given)) {
@@ -270,9 +243,7 @@ export function statedSettings(
 
     if (!('notBuilt' in verdict)) throw new ComposeError(verdict.message);
 
-    // A value of a row the route builds whole is passed; a row the build does not write at all never is.
-    const ofValue = family.rows.some((one) => one.name === name);
-    if (!(everyValue && ofValue)) notBuilt(`${route} for the ${model}'s ${verdict.what}`);
+    notBuilt(`${route} for the ${model}'s ${verdict.what}`);
   }
 
   const out: Record<string, boolean | number> = {};

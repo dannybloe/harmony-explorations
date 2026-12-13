@@ -27,9 +27,12 @@ interface RemoteRepair {
   readonly sync: RemoteReset['sync'];
   /**
    * The firmware step: `installFirmware`'s request without a file, `commit`, `line`, `stop` and `onStep`, so the copy
-   * kept is put back; the repair supplies the four.
+   * kept is put back; the repair supplies the four. A bench unit's by its label, or a person's own remote's through its
+   * adoption record, `AdoptedFirmwareInstall`, the record the configuration step goes through.
    */
-  readonly firmware: Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>;
+  readonly firmware:
+    | Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>
+    | Omit<AdoptedFirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>;
   /**
    * The document written where the copy is another version than the record's: the person's own, or the model's empty
    * one. Kept until the repair ends, for the reason `RemoteReset.document` gives.
@@ -65,7 +68,7 @@ interface RemoteRepair {
 
 What a repair is asked to do, and with what.
 
-Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall), [`RemoteRepairStep`](#remoterepairstep).
+Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall), [`AdoptedFirmwareInstall`](#adoptedfirmwareinstall), [`RemoteRepairStep`](#remoterepairstep).
 
 ### `RemoteRepairResult`
 
@@ -137,6 +140,18 @@ Uses [`RemoteRepair`](#remoterepair), [`RemoteRepairResult`](#remoterepairresult
 
 The configuration checked first, then the firmware where one is given, the configuration written and the saved delays cleared, in that order.
 
+### `FirmwareStep`
+
+```ts
+type FirmwareStep =
+  | Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>
+  | Omit<AdoptedFirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
+```
+
+The firmware step a reset or a repair is handed: either door of [`installFirmware`](#installfirmware), without what the reset supplies.
+
+Uses [`FirmwareInstall`](#firmwareinstall), [`AdoptedFirmwareInstall`](#adoptedfirmwareinstall).
+
 ### `RemoteReset`
 
 ```ts
@@ -155,11 +170,14 @@ interface RemoteReset {
   readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal' | 'stop'>;
   /**
    * The firmware step, where one is taken: `installFirmware`'s request without `commit`, `line`, `stop` and `onStep`,
-   * which the reset supplies.
+   * which the reset supplies; a bench unit's by its label, or a person's own remote's through its adoption record.
    */
-  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
-  /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
-  readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
+  readonly firmware?: FirmwareStep;
+  /**
+   * The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`, through
+   * the same door as the firmware step where both are taken.
+   */
+  readonly savedDelays?: SavedDelaysStep;
   /** The journal: every line of every step, in order, each with its step's name in front. */
   readonly line: (text: string) => void;
   /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
@@ -192,7 +210,7 @@ interface RemoteReset {
 
 What a reset is asked to do, and with what.
 
-Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareInstall`](#firmwareinstall), [`SavedDelaysClear`](#saveddelaysclear), [`RemoteResetStep`](#remoteresetstep).
+Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareStep`](#firmwarestep), [`SavedDelaysStep`](#saveddelaysstep), [`RemoteResetStep`](#remoteresetstep).
 
 ### `RemoteResetResult`
 
@@ -280,6 +298,18 @@ written nothing is thrown**: the saved delays step's refusal or failure is `stop
 outcome and the record in it reach the caller, who keeps the record as the one the remote now holds.
 
 Uses [`RemoteReset`](#remotereset), [`RemoteResetResult`](#remoteresetresult).
+
+### `SavedDelaysStep`
+
+```ts
+type SavedDelaysStep =
+  | Omit<SavedDelaysClear, 'commit' | 'line'>
+  | Omit<AdoptedSavedDelaysClear, 'commit' | 'line'>;
+```
+
+The saved delays step a reset is handed: either door of [`clearSavedDelays`](#clearsaveddelays), without what the reset supplies.
+
+Uses [`SavedDelaysClear`](#saveddelaysclear), [`AdoptedSavedDelaysClear`](#adoptedsaveddelaysclear).
 
 ## Adopting a user's own Harmony Touch
 
@@ -575,9 +605,25 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 ## Learning a code, beside the sync
 
-One call for a remote on the cable and for a pretend one, the remote opened as its model is learned on, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a screen variable, so it is here and not on `./read`.
+One call for a remote on the cable and for a pretend one, the remote opened as its model is learned on, a unit of the library's list or a person's own Harmony 600, 650, 665 or 700 through its adoption record, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a screen variable, so it is here and not on `./read`.
 
 What a sync found changed on a Harmony One's Options, [`SyncOutcome.liveSettings`](#syncoutcome).
+
+### `AdoptedAttachedLearner`
+
+```ts
+interface AdoptedAttachedLearner extends Omit<AttachedLearner, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+```
+
+**A person's own remote on the cable to learn with, through its adoption record**: what a unit of the list is given
+but the unit and its record, and the adoption record's unit in their place. The model has to be one of
+`ADOPTED_LEARN_MODELS`, the build the record states one the learn session was read in, and the record's identity one
+that tells a unit apart, each refused before anything is opened; on the cable the remote's skin has to be one of its
+model's and its identity block the record's.
+
+Uses [`AttachedLearner`](#attachedlearner), [`AdoptedUnit`](#adoptedunit).
 
 ### `AdoptedDocumentKeeper`
 
@@ -964,12 +1010,13 @@ Uses [`AgreedLearnOutcome`](usb-types.md#agreedlearnoutcome), [`LearnCapture`](u
 ```ts
 type LearnRemote =
   | AttachedLearner
+  | AdoptedAttachedLearner
   | PretendRemote;
 ```
 
-The remote a learn is asked of: one on the cable, or a pretend one, [`pretendRemote`](#pretendremote).
+The remote a learn is asked of: one on the cable, a unit of the list or a person's own, or a pretend one.
 
-Uses [`AttachedLearner`](#attachedlearner), [`PretendRemote`](#pretendremote-type).
+Uses [`AttachedLearner`](#attachedlearner), [`AdoptedAttachedLearner`](#adoptedattachedlearner), [`PretendRemote`](#pretendremote-type).
 
 ### `LearnRequest`
 
@@ -2177,9 +2224,9 @@ Uses [`RecipeModel`](config.md#recipemodel).
 
 To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 
-Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged.
+Installing Logitech's own firmware on a Harmony One, 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged: a bench unit by its label or a person's own by its adoption record.
 
-Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
+Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit of [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units) by its label or a person's own by its adoption record.
 
 Setting a running remote's clock to the computer's time and reading it back, through the write of one byte of its data memory: a Harmony One or a Harmony 600, 650, 665 or 700, a bench unit of [`CLOCK_UNITS`](#clock_units) by its label or a person's own by its adoption record, each write behind the rail that says which architectures it may reach.
 
@@ -2196,6 +2243,25 @@ second door beside [`CONFIG_WRITE_UNITS`](#config_write_units): [`AdoptedConfigW
 drop to the restart, was demonstrated on a unit of that model, and whose write end is read in the builds
 [`CONFIG_WRITE_MODELS`](#config_write_models) lists. A Harmony Touch is written through its record too, by an answered sync rather than
 into flash, so it is not here: every model a sync writes through a record is [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
+
+### `ADOPTED_FIRMWARE_MODELS`
+
+```ts
+const ADOPTED_FIRMWARE_MODELS = {
+  'Harmony One': ['3.4'],
+  'Harmony 600': ['0.2'],
+  'Harmony 650': ['0.2', '0.4'],
+  'Harmony 665': ['0.5'],
+  'Harmony 700': ['2.5', '2.8'],
+} as const satisfies Readonly<Record<string, readonly string[]>>
+```
+
+**The models and builds firmware is put on through a person's own adoption record**, the second door beside
+[`FIRMWARE_INSTALL_UNITS`](#firmware_install_units): [`AdoptedFirmwareInstall`](#adoptedfirmwareinstall), and through it a repair and a reset. Each model with the builds
+its record may state, the build the remote ran when it was adopted or last written, each one a bench unit's record
+stated when a run of an install, a repair or a reset through this function passed on it. A record of any other model
+or build is refused before anything is opened; on the cable the rails judge the build the remote reports, as they do
+for a bench unit.
 
 ### `AdoptedClockSet`
 
@@ -2299,6 +2365,47 @@ A model whose configuration is written into a user's own remote, one of [`ADOPTE
 
 Uses [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models).
 
+### `AdoptedFirmwareInstall`
+
+```ts
+interface AdoptedFirmwareInstall extends Omit<FirmwareInstall, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+```
+
+**What an install on a person's own remote is given**: what a bench unit's is given but the unit and its record, and
+the adoption record's unit in their place. The model and the build the record states have to be ones
+[`ADOPTED_FIRMWARE_MODELS`](#adopted_firmware_models) names, and the record's identity one that tells a unit apart, each refused before anything
+is opened; on the cable the remote's identity block has to match the record's, the comparison a bench unit's takes,
+and every rail of the install holds as it does for a bench unit.
+
+Uses [`FirmwareInstall`](#firmwareinstall), [`AdoptedUnit`](#adoptedunit).
+
+### `AdoptedFirmwareModelName`
+
+```ts
+type AdoptedFirmwareModelName = keyof typeof ADOPTED_FIRMWARE_MODELS;
+```
+
+A model firmware is put on through its adoption record, by its name in [`ADOPTED_FIRMWARE_MODELS`](#adopted_firmware_models).
+
+Uses [`ADOPTED_FIRMWARE_MODELS`](#adopted_firmware_models).
+
+### `AdoptedSavedDelaysClear`
+
+```ts
+interface AdoptedSavedDelaysClear extends Omit<SavedDelaysClear, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedUnit;
+}
+```
+
+**What a clear of a person's own remote is given**: what a bench unit's is given but the unit and its record, and the
+adoption record's unit in their place. The model has to be one of [`SAVED_DELAYS_CLEAR_MODELS`](#saved_delays_clear_models), the build the record
+states one whose settings write is read, and the record's identity one that tells a unit apart, each refused before
+anything is opened; on the cable the remote is judged as a bench unit is, its identity block against the record's.
+
+Uses [`SavedDelaysClear`](#saveddelaysclear), [`AdoptedUnit`](#adoptedunit).
+
 ### `AdoptedUnit`
 
 ```ts
@@ -2328,7 +2435,9 @@ record's backup or what the last write through the record left, which every bloc
 ### `clearSavedDelays`
 
 ```ts
-async function clearSavedDelays(request: SavedDelaysClear): Promise<SavedDelaysCleared>
+async function clearSavedDelays(
+  request: SavedDelaysClear | AdoptedSavedDelaysClear,
+): Promise<SavedDelaysCleared>
 ```
 
 **Empty every slot of the remote's saved delays.** Read first, the same in a dry run and a commit: the remote's
@@ -2337,10 +2446,11 @@ record; the store, and in it every slot that holds a delay; and the whole plan a
 commit: the store handed to `keepBackup`, the writes sent two slots at a time, each run's store read back and
 compared with the prediction, and the store read again at the end, which must hold no delay.
 
-Refused with [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws,
+A person's own remote goes through its adoption record, [`AdoptedSavedDelaysClear`](#adoptedsaveddelaysclear), judged on the cable as a bench
+unit is. Refused with [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws,
 before its run is sent; a store read back otherwise than predicted stops the clear with [`SavedDelaysClearStopped`](#saveddelaysclearstopped).
 
-Uses [`SavedDelaysClear`](#saveddelaysclear), [`SavedDelaysCleared`](#saveddelayscleared).
+Uses [`SavedDelaysClear`](#saveddelaysclear), [`AdoptedSavedDelaysClear`](#adoptedsaveddelaysclear), [`SavedDelaysCleared`](#saveddelayscleared).
 
 ### `CLOCK_MODELS`
 
@@ -3038,7 +3148,9 @@ A remote's version as the install reports it, before and after.
 ### `installFirmware`
 
 ```ts
-async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstallResult>
+async function installFirmware(
+  request: FirmwareInstall | AdoptedFirmwareInstall,
+): Promise<FirmwareInstallResult>
 ```
 
 **Install the firmware a file carries, or bring a remote in safe mode back from what it holds staged.** Read
@@ -3048,11 +3160,12 @@ on the remote's model, and the staging region twice. Then, on a commit: the regi
 `stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
 again once it answers and its version read.
 
-Refused with [`FirmwareInstallRefusal`](#firmwareinstallrefusal) before anything that changes the remote is sent; a rail's refusal comes as
+A person's own remote goes through its adoption record, [`AdoptedFirmwareInstall`](#adoptedfirmwareinstall), judged on the cable as a bench
+unit is. Refused with [`FirmwareInstallRefusal`](#firmwareinstallrefusal) before anything that changes the remote is sent; a rail's refusal comes as
 the [`RailError`](usb.md#railerror) it throws, also before anything is sent; a stop honoured comes as [`FirmwareInstallStopped`](#firmwareinstallstopped), only
 before anything is sent, [`FirmwareInstall.stop`](#firmwareinstall) says where. Where the install is goes to `onStep` as it goes.
 
-Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
+Uses [`FirmwareInstall`](#firmwareinstall), [`AdoptedFirmwareInstall`](#adoptedfirmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
 
 ### `RemoteDiffers`
 
@@ -3066,6 +3179,16 @@ a caller that handles every refusal handles this one; a class of its own, so a c
 choice to write anyway can tell it apart.
 
 Uses [`ConfigWriteRefusal`](#configwriterefusal).
+
+### `SAVED_DELAYS_CLEAR_MODELS`
+
+```ts
+const SAVED_DELAYS_CLEAR_MODELS = ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700'] as const
+```
+
+**The models whose saved delays are cleared on a person's own remote, through its adoption record**, the second door
+beside [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units): [`AdoptedSavedDelaysClear`](#adoptedsaveddelaysclear). The four models a clear has run on a bench unit of, or
+whose build's settings write is read as the same path; which builds is the rail's, `SETTINGS_WRITE_READ_ON`.
 
 ### `SAVED_DELAYS_CLEAR_UNITS`
 
@@ -3119,6 +3242,16 @@ interface SavedDelaysCleared {
 What a clear did.
 
 Uses [`DelaySlot`](usb.md#delayslot).
+
+### `SavedDelaysClearModelName`
+
+```ts
+type SavedDelaysClearModelName = (typeof SAVED_DELAYS_CLEAR_MODELS)[number];
+```
+
+A model whose saved delays are cleared through its adoption record, one of [`SAVED_DELAYS_CLEAR_MODELS`](#saved_delays_clear_models).
+
+Uses [`SAVED_DELAYS_CLEAR_MODELS`](#saved_delays_clear_models).
 
 ### `SavedDelaysClearRefusal`
 

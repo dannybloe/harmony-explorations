@@ -54,10 +54,17 @@ import {
 import {
   cataloguePowerRefusal, cataloguePressRefusal, catalogueSendingRefusal, type CommandSending, drivingStated, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
   type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, learnedCodesOf,
-  type CatalogueScreenEntry, type StatedDriving,
+  type CatalogueDeviceRequest, type CatalogueScreenEntry, type StatedDriving,
 } from '../compose/composecatalogue.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
-import { inputDelayRefusal, inputPlan, inputPlanWaits, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
+import {
+  inputDelayRefusal,
+  inputPlan,
+  inputPlanWaits,
+  inputTarget,
+  steppedInputsRefusal,
+  type ComposedInputs,
+} from '../compose/inputs.ts';
 import { alwaysSendRefusals } from '../compose/alwayssend.ts';
 import type { DeviceDriving } from '../catalogue/driving.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
@@ -140,6 +147,47 @@ export interface SetupParts {
    * since its pinned results are composed onto Logitech's compiles of the same devices as they are.
    */
   readonly donorInfraredFromCatalogue?: boolean;
+}
+
+/**
+ * **What the build asks the shared catalogue composer for one document device**, `composeCatalogueDevices`: the device
+ * whole, its inputs included, with the person's tuning, codes held as pulses, own screen, stated driving, commands taken
+ * away and always on, under its number in the document, `deviceNumbers`. `composeSetupParts` composes each device it
+ * lacks from this, and the Harmony 600, 650, 665 and 700's count of the variables a build will use plans each from it,
+ * `families/harmony-600-650-700/variablecount.ts`, so the two cannot ask for different devices.
+ */
+export function catalogueDeviceRequestOf(one: RecipeDevice, number: number): CatalogueDeviceRequest {
+
+  const [manufacturer, model] = one.device.split('/');
+  if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
+  // A person's tuning of its commands, which the composer puts on every record built from each.
+  const sending = commandSendingOf(one);
+  // Its codes held as pulses, each the record of its command wherever it is sent.
+  const learned = learnedCodesOf(one);
+  // Its own screen as the person stated it, each entry a command of its own: one of another device's is
+  // refused before anything is built, `VERSION_TWO`.
+  // An entry opening a subscreen, carries the subscreen's entries, laid out alike.
+  const screen = one.screen === undefined ? undefined : catalogueScreenOf(one, one.screen);
+  // How the person states it is switched and moved between its inputs and states, over the catalogue's.
+  const stated = statedDrivingOf(one);
+  // The commands of its definition the person took away, which the composer leaves out whole.
+  const removed = [...removedCommands(one)];
+  return {
+    manufacturer,
+    model,
+    label: one.name,
+    number,
+    full: true,
+    inputs: true,
+    ...(sending === undefined ? {} : { sending }),
+    ...(learned === undefined ? {} : { learned }),
+    ...(screen === undefined ? {} : { screen }),
+    ...(stated === undefined ? {} : { stated }),
+    ...(removed.length === 0 ? {} : { removed }),
+    // A device the person keeps always on starts on and joins no list that switches devices off.
+    ...(one.power?.alwaysOn === true ? { alwaysOn: true } : {}),
+  };
+
 }
 
 /**
@@ -320,37 +368,7 @@ export function composeSetupParts(
     // by a number no later device inherits, `deviceNumbers`.
     const numbers = deviceNumbers(setup);
     const numberOf = new Map(setup.devices.map((one, k) => [one, numbers[k]!]));
-    const requests = missingDevices.map((one) => {
-      const [manufacturer, model] = one.device.split('/');
-      if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
-      // A person's tuning of its commands, which the composer puts on every record built from each.
-      const sending = commandSendingOf(one);
-      // Its codes held as pulses, each the record of its command wherever it is sent.
-      const learned = learnedCodesOf(one);
-      // Its own screen as the person stated it, each entry a command of its own: one of another device's is
-      // refused before anything is built, `VERSION_TWO`.
-      // An entry opening a subscreen, carries the subscreen's entries, laid out alike.
-      const screen = one.screen === undefined ? undefined : catalogueScreenOf(one, one.screen);
-      // How the person states it is switched and moved between its inputs and states, over the catalogue's.
-      const stated = statedDrivingOf(one);
-      // The commands of its definition the person took away, which the composer leaves out whole.
-      const removed = [...removedCommands(one)];
-      return {
-        manufacturer,
-        model,
-        label: one.name,
-        number: numberOf.get(one)!,
-        full: true,
-        inputs: true,
-        ...(sending === undefined ? {} : { sending }),
-        ...(learned === undefined ? {} : { learned }),
-        ...(screen === undefined ? {} : { screen }),
-        ...(stated === undefined ? {} : { stated }),
-        ...(removed.length === 0 ? {} : { removed }),
-        // A device the person keeps always on starts on and joins no list that switches devices off.
-        ...(one.power?.alwaysOn === true ? { alwaysOn: true } : {}),
-      };
-    });
+    const requests = missingDevices.map((one) => catalogueDeviceRequestOf(one, numberOf.get(one)!));
     let result;
     try {
       // The remote's own limit where its family states one, `Family.devicesAtMost`, and otherwise the model table's.
@@ -1334,21 +1352,54 @@ export function alwaysSentInputRefusals(recipe: Recipe, catalogue: CatalogueSour
 
   if (catalogue === undefined) return [];
 
-  const drivingOf = (device: RecipeDevice): DeviceDriving | undefined => {
+  return alwaysSendRefusals(recipe, (device) => statedCatalogueDriving(catalogue, device));
 
-    const at = device.device.indexOf('/');
-    if (at <= 0) return undefined;
+}
 
-    try {
-      return drivingStated(catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1)), statedDrivingOf(device));
-    } catch (error) {
-      if (error instanceof ArchiveError) return undefined;
-      throw error;
-    }
+/**
+ * **What a build from a document refuses about a device whose inputs both step and state commands**, one refusal per
+ * device, in the words the input plan refuses it with, `steppedInputsRefusal`: a catalogue entry whose inputs are moved
+ * through with one command, of which the person gave one input a command of its own, a code taught off the original
+ * remote among them. Judged as `alwaysSentInputRefusals` judges, on `catalogue`'s definition with the person's driving
+ * over it, and said nothing of a device it cannot read. The Harmony One's and the 600, 650 and 700's, whose builds plan
+ * every device's inputs through `inputPlan`, so a document refused here is one their build refuses, and `check` lists
+ * it where the person can settle it: the input's command taken away again, or the device's inputs stated as a list of
+ * commands with no stepping.
+ */
+export function steppedInputRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
-  };
+  if (catalogue === undefined) return [];
 
-  return alwaysSendRefusals(recipe, drivingOf);
+  return recipe.devices.flatMap((device): BuildRefusal[] => {
+
+    const driving = statedCatalogueDriving(catalogue, device);
+    const why = driving === undefined ? undefined : steppedInputsRefusal(driving);
+
+    return why === undefined ? [] : [{
+      owner: { device: device.name },
+      code: 'invalid',
+      message: `the device ${device.name}'s inputs cannot be built: ${why}`,
+    }];
+
+  });
+
+}
+
+/**
+ * A device's definition in `catalogue` with the person's power, inputs and states over it, as the composer reads it,
+ * or undefined where the catalogue cannot read it, which the build refuses on the missing source first.
+ */
+function statedCatalogueDriving(catalogue: CatalogueSource, device: RecipeDevice): DeviceDriving | undefined {
+
+  const at = device.device.indexOf('/');
+  if (at <= 0) return undefined;
+
+  try {
+    return drivingStated(catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1)), statedDrivingOf(device));
+  } catch (error) {
+    if (error instanceof ArchiveError) return undefined;
+    throw error;
+  }
 
 }
 

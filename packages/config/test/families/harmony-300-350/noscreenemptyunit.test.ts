@@ -8,7 +8,7 @@
  * (`packages/bench/irtests/done/350-5-1-5-empty.json`): the remote takes the file, no key sends anything, since
  * the key table binds no press, release or hold, and nothing hangs, since nothing is ever queued.
  *
- * **What was run.** The lab's `work/setups/h350-empty/empty-350.bin`, 1101 bytes, written to the bench Harmony 350
+ * **What was run.** The lab's `bench/documents/setups/h350-empty/empty-350.bin`, 1101 bytes, written to the bench Harmony 350
  * by `write-file-config.ts`, read back identical and the remote restarted. Then `h350_empty_ir`, the bench test's
  * seven steps: the four device keys, Watch TV, Power, the volume keys and Mute, the arrows and OK, three digits, and
  * a long press of the TV/Media key. The person at the bench reported that nothing happened.
@@ -39,16 +39,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LAB, needing, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, needing, require_, skipUnless } from '@freeharmony-sdk/lab';
 
 import { irGroups, parse } from '../../../src/index.ts';
 import { taggedList } from '../../../src/internal.ts';
 
 /** The file the bench Harmony 350 was written with, by its path in the lab. */
-const FILE = 'work/setups/h350-empty/empty-350.bin';
+const FILE = 'bench/documents/setups/h350-empty/empty-350.bin';
 const RUN = 'h350_empty_ir';
 const MONITOR = 'h350_empty_monitor';
-const NEEDS = needing(skipWithoutLab(), skipUnless(RUN, MONITOR));
+const NEEDS = needing(skipUnless(RUN, MONITOR));
 
 /** The raw slot that holds the key maps on this family, and the bits of a tag that make it a key's event. */
 const KEY_MAPS = 6;
@@ -59,10 +59,10 @@ interface Run { readonly startedAt: string; readonly endedAt: string; readonly s
 
 test('the empty configuration the bench Harmony 350 was given holds no code and binds no key, and its seven steps sent nothing, by the run and by the monitor', NEEDS, () => {
 
-  const at = join(LAB!, FILE);
+  const at = filePath(FILE);
 
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(at), `${FILE} is in the lab`);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(at !== undefined, `${FILE} is there`);
 
   const file = new Uint8Array(readFileSync(at));
   const c = parse(file);

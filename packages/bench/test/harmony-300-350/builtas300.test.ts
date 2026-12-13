@@ -1,6 +1,6 @@
 /**
  * The bench test of the first configuration built as a Harmony 300, `irtests/300-built-as-300.json`, held against
- * the file the bench unit holds: the lab's `work/adoption-300/h300-test.json.built.bin`, the Harmony 350's test setup
+ * the file the bench unit holds: `bench/documents/adoption-300/h300-test.json.built.bin`, the Harmony 350's test setup
  * with its model set to the Harmony 300, skin 79, built from the document beside it.
  *
  * **Why a test of its own beside `final53.test.ts`.** That one holds the family's final test setup, a file built for
@@ -26,14 +26,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, IR_ARCHIVE_SAMPLE, needing, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
 import { type Expectation, type TestDefinition, testDefinitions } from '../../src/irsession.ts';
 import { Remote, type Action, type Key, type Send } from './filemodel.ts';
 
 /** The file the bench Harmony 300 holds, by its path in the lab. */
-const OURS = 'work/adoption-300/h300-test.json.built.bin';
+const OURS = 'bench/documents/adoption-300/h300-test.json.built.bin';
 const DEFINITION = '300-built-as-300';
 
 /**
@@ -97,9 +97,9 @@ function definition(): TestDefinition {
 }
 
 function container(): { c: Container; blob: Uint8Array } {
-  const path = join(LAB!, OURS);
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${OURS} is in the lab`);
+  const path = filePath(OURS);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${OURS} is there`);
   const blob = new Uint8Array(readFileSync(path));
   return { c: parse(blob), blob };
 }
@@ -124,7 +124,7 @@ test('the instructions name only the keys the model presses, in order, as the Eu
 });
 
 test('the four long press steps send from infrared groups 4 to 7, the four favourite keys send the KPN\'s digits, and Teletext sends nothing',
-  needing(skipWithoutLab()), () => {
+  () => {
     const { c } = container();
     const sends = derived(c);
     for (const [step, group] of LONG_PRESS_GROUPS) assert.equal(sends[step]!.at(-1)!.group, group, `step ${step + 1}`);
@@ -140,7 +140,7 @@ test('the four long press steps send from infrared groups 4 to 7, the four favou
   });
 
 test('every expectation in the file is what the monitor will name the code the file sends',
-  needing(skipWithoutLab(), skipWithoutIrArchiveSample()), () => {
+  needing(skipWithoutIrArchiveSample()), () => {
     const { c, blob } = container();
     assert.ok(BENCH_CONFIGS.includes(OURS), 'the file is on the bench\'s list, so the monitor names its codes');
     const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);

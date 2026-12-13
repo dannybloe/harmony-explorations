@@ -1,0 +1,111 @@
+{
+  "files": [
+    {
+      "name": "harmony-one-3.4-812350ea",
+      "url": "https://archive.org/download/harmony-one-3.4-812350ea/harmony-one-3.4-812350ea.zip",
+      "sha256": "12d08ef4f6c6b8ec2c4a0fbb46dea02ce8c61100dbe7795d432c4f37b0aef334"
+    },
+    {
+      "name": "harmony-300-1.4-d18c0f37",
+      "url": "https://archive.org/download/harmony-300-1.4-d18c0f37/harmony-300-1.4-d18c0f37.zip",
+      "sha256": "0f83d0a3171cd745cbbd76043836a20caa69e0831126de7aad5a5231833b170b"
+    },
+    {
+      "name": "harmony-350-1.4-7762d372",
+      "url": "https://archive.org/download/harmony-350-1.4-7762d372/harmony-350-1.4-7762d372.zip",
+      "sha256": "cc9a2b808f9f227a50912f4b72b73549c0a69c18fd7676e2718e79bd13e58f30"
+    },
+    {
+      "name": "harmony-600-0.2-8cf8422a",
+      "url": "https://archive.org/download/harmony-600-0.2-8cf8422a/harmony-600-0.2-8cf8422a.zip",
+      "sha256": "7d98492298d208a670ccc80522221a01f948b16db43d5056857564e0469734af"
+    },
+    {
+      "name": "harmony-650-0.2-2f898126",
+      "url": "https://archive.org/download/harmony-650-0.2-2f898126/harmony-650-0.2-2f898126.zip",
+      "sha256": "bd5bae5985c86b477add5925e242ec3b642a82feccfc97523d41523fa71a0654"
+    },
+    {
+      "name": "harmony-650-0.4-591df4b1",
+      "url": "https://archive.org/download/harmony-650-0.4-591df4b1/harmony-650-0.4-591df4b1.zip",
+      "sha256": "d01b66a1b7431997d5ee57cf7ff65ced37ed544107a3f2bfc78369476743d559"
+    },
+    {
+      "name": "harmony-665-0.5-35c1687e",
+      "url": "https://archive.org/download/harmony-665-0.5-35c1687e/harmony-665-0.5-35c1687e.zip",
+      "sha256": "5c8dd6aa16c390fde0cd9732ac29045132eee29fbb7893b7bd1e24d62fd51444"
+    },
+    {
+      "name": "harmony-700-2.5-e6e95e5b",
+      "url": "https://archive.org/download/harmony-700-2.5-e6e95e5b/harmony-700-2.5-e6e95e5b.zip",
+      "sha256": "4efdc6e276ecb01d12147768add00654e58357c9834d6de90c0ff5384a8d9931"
+    },
+    {
+      "name": "harmony-700-2.8-ae341df2",
+      "url": "https://archive.org/download/harmony-700-2.8-ae341df2/harmony-700-2.8-ae341df2.zip",
+      "sha256": "3da2b556bcbf1ac77bb21cb43cd0ba9fbe1a43562432e4c059e68dea2edfed53"
+    }
+  ],
+  "images": [
+    {
+      "image": "one34_code",
+      "file": "harmony-one-3.4-812350ea",
+      "bytes": 60050,
+      "sha256": "812350eacfd9ff244fa9ec0a9e96fc1bcb6d3cfa7e274158a0f754b96c35c0f6"
+    },
+    {
+      "image": "h300_code",
+      "file": "harmony-300-1.4-d18c0f37",
+      "bytes": 73464,
+      "sha256": "526408af7bf7c8bee671f22f57b4cc8dfd89051d6f14033cc52f06c2edb7bdf0"
+    },
+    {
+      "image": "h350_code",
+      "file": "harmony-350-1.4-7762d372",
+      "bytes": 73472,
+      "sha256": "7762d37273b8a22fcb58e733ddb064d77ec91c358a65d5e6062d325f0649c300"
+    },
+    {
+      "image": "h350_unit_code",
+      "file": "harmony-350-1.4-7762d372",
+      "bytes": 73464,
+      "sha256": "6b79e9317c4974704fbb7b529b277b95c1d278c03cb042c69cee4835bc389240"
+    },
+    {
+      "image": "h600_code",
+      "file": "harmony-600-0.2-8cf8422a",
+      "bytes": 65536,
+      "sha256": "3c923a93216fabdb4f0ba19f7b5123192054c7c84e878e88a9d99d276a5e4db1"
+    },
+    {
+      "image": "h600_code_complete",
+      "file": "harmony-600-0.2-8cf8422a",
+      "bytes": 70336,
+      "sha256": "8cf8422a3ec3ce6d8a313af72c4fb2eb3215884352fdedbb7ff060ed8f897841"
+    },
+    {
+      "image": "h650_bench_code",
+      "file": "harmony-650-0.2-2f898126",
+      "bytes": 70336,
+      "sha256": "2f898126daedc2be9a40155ded565d6d7c32e2014f55943859f18fd1f23c0234"
+    },
+    {
+      "image": "h650_code",
+      "file": "harmony-650-0.4-591df4b1",
+      "bytes": 75392,
+      "sha256": "591df4b1da4407deb59dbec7c6484a778366ba2ffcef60d5fda00703953b3a8f"
+    },
+    {
+      "image": "h665_code",
+      "file": "harmony-665-0.5-35c1687e",
+      "bytes": 75968,
+      "sha256": "35c1687e3ac026087362354f953b7c70bd281d4d213ffeebf5cd29f43cbaada3"
+    },
+    {
+      "image": "h700_code",
+      "file": "harmony-700-2.8-ae341df2",
+      "bytes": 76672,
+      "sha256": "ae341df2d4255743de46466dcfca9081bc01d93f10a8ba1072a1c1be341d1cc3"
+    }
+  ]
+}

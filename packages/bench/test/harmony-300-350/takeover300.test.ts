@@ -6,7 +6,7 @@
  * `h300_programmed_config`: four devices on the four device keys and four favourite channels on the KPN box. The
  * document is that configuration taken over as an application takes one over, `beginTakeover` and `finishTakeover`
  * with nothing chosen, so every device keeps the codes the remote stored, for the Harmony 300 at skin 79: the lab's
- * `work/takeover-300/h300-takeover.json`, made by `make-document.ts` beside it. The test builds that document as a
+ * `bench/documents/takeover-300/h300-takeover.json`, made by `make-document.ts` beside it. The test builds that document as a
  * sync does, so it holds what the remote will be given, whatever moment the sync stamps.
  *
  * **What this holds.** Every step is walked on both files with the family's model of the remote, `filemodel.ts`, and
@@ -40,8 +40,8 @@ import { buildFromRecipe, devices, irGroups, parse, type Container } from '@free
 import { readWatchTv } from '@freeharmony-sdk/config/build';
 import { irBlockWords, irHeaderPointers, taggedList } from '@freeharmony-sdk/config/internal';
 import {
+  filePath,
   IR_ARCHIVE_SAMPLE,
-  LAB,
   needing,
   require_,
   skipWithoutIrArchiveSample,
@@ -54,7 +54,7 @@ import { Remote, type Action, type Key, type Send } from './filemodel.ts';
 
 /** Logitech's compile, by its lab name, and the document taken over from it, by its path in the lab. */
 const COMPILE = 'h300_programmed_config';
-const DOCUMENT = 'work/takeover-300/h300-takeover.json';
+const DOCUMENT = 'bench/documents/takeover-300/h300-takeover.json';
 const DEFINITION = '300-takeover';
 
 /** The instruction of the step before the presses, which sends nothing. */
@@ -118,10 +118,10 @@ function definition(): TestDefinition {
 /** The document built as a sync builds it; the codes do not depend on the moment stamped. */
 function ours(): Container {
 
-  const path = join(LAB!, DOCUMENT);
+  const path = filePath(DOCUMENT);
 
-  // The lab is there, so a missing document fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${DOCUMENT} is in the lab`);
+  // Once the test runs, a missing document fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${DOCUMENT} is there`);
 
   const built = buildFromRecipe(JSON.parse(readFileSync(path, 'utf8')), { builtAt: '2026-11-26T16:00:00' });
   if (built.kind !== 'configuration') assert.fail(`a build of ${built.kind}`);
@@ -179,7 +179,7 @@ test('the instructions name only the keys the model presses, in order, as the Eu
 });
 
 test('the build binds firmware event 0xFF to the list event 0x30 runs, which a Harmony 300 needs to run a build for the 350',
-  needing(skipWithoutLab()), () => {
+  () => {
 
     const c = ours();
     const keyTable = taggedList(c, c.pointerArray(6)![0]!)!.entries;

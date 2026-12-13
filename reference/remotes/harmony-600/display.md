@@ -76,6 +76,11 @@ letters' edges blended into that grey. It is the 600's form of the SDK's one col
 panel the blended letters look better than the same screens unblended, which agrees with the panel
 showing shades between black and white.
 
+**A background of the person's choice is that one grey replaced**: a document's `BackgroundColour` becomes the colour
+every state is drawn on, and the panel shows it as a grey of its own, which grey not known, so on the 600 a person
+chooses how light or dark the screens are rather than a colour. It is held to the same rule as on the colour models,
+white text readable on it. Not yet seen on the remote.
+
 ## Not known
 
 * Whether the IR status indicator appears on a 600, and where.

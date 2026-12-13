@@ -1,0 +1,255 @@
+2026-12-08T19:41:09.308Z reset-remote: unit one_spare, the empty document, firmware ../lab/firmware/files/harmony-one-3.4-812350ea.zip, commit
+2026-12-08T19:41:09.312Z firmware: file: harmony-one-3.4-812350ea, application 3.4, 60050 bytes, verifies
+2026-12-08T19:41:09.329Z firmware: remote: firmware 3.4, application, architecture 12, skin 54
+2026-12-08T19:41:09.335Z firmware: unit: the remote is one_spare, by its identity block
+2026-12-08T19:41:13.578Z firmware: staged: application 3.4, 60050 bytes, verifies
+2026-12-08T19:41:13.581Z firmware: update status: 0
+2026-12-08T19:41:13.582Z firmware: judged: Harmony One 3.4, the firmware the libraries support on it
+2026-12-08T19:41:22.069Z firmware: backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:41:22.070Z firmware: plan: status byte 0, erase the staging region, write 60050 bytes, read it back, status byte 2 and restart
+2026-12-08T19:41:22.070Z firmware: dry run: nothing was sent that changes the remote
+2026-12-08T19:41:22.105Z configuration: sync: identify
+2026-12-08T19:41:22.106Z configuration: sync: check
+2026-12-08T19:41:22.112Z configuration: sync: build
+2026-12-08T19:41:23.102Z configuration: sync: built a configuration of 486652 bytes for skin 54, stamped 2026-12-08T20:41:09
+2026-12-08T19:41:23.112Z configuration: --as-is: the file is written with its own stamp
+2026-12-08T19:41:23.113Z configuration: the configuration built for Harmony One: 486652 bytes, trailer checksum 0xc98d, which recomputes
+2026-12-08T19:41:23.118Z configuration: deepest action list: 22 of 40 queue slots, at list 347
+2026-12-08T19:41:29.140Z configuration: firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+2026-12-08T19:41:29.146Z configuration: unit identity 66c3ad17..., which matches the adoption record
+2026-12-08T19:41:29.149Z configuration: sync: the remote on the cable is the adopted Harmony One
+2026-12-08T19:41:29.154Z configuration: battery: 4075 mV
+2026-12-08T19:41:29.156Z configuration: sync: battery 4075 mV, fine, low at or below 3674 mV, cut off below 3400 mV
+2026-12-08T19:41:29.161Z configuration: compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+2026-12-08T19:41:29.172Z configuration: sync: backup
+2026-12-08T19:41:29.220Z configuration: the configuration's header, stamp, checksum, record read off the remote are the record's, 1166 bytes, so it holds the configuration the record says: no block of it is read to compare
+2026-12-08T19:41:29.476Z configuration: 460860 byte(s) differ from the adoption record's copy of what the remote holds, in 8 block(s): 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000
+2026-12-08T19:41:29.478Z configuration: the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+2026-12-08T19:41:29.479Z configuration: plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so no neighbour is read. 8 erase(s), 8672 reports in total
+2026-12-08T19:41:29.479Z configuration: dry run: nothing was written. Add --commit, with HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it
+2026-12-08T19:41:29.480Z configuration: sync: dry-run, the remote as-before: everything up to the write was done, and 8 blocks would be written
+2026-12-08T19:41:29.486Z firmware: file: harmony-one-3.4-812350ea, application 3.4, 60050 bytes, verifies
+2026-12-08T19:41:29.517Z firmware: remote: firmware 3.4, application, architecture 12, skin 54
+2026-12-08T19:41:29.525Z firmware: unit: the remote is one_spare, by its identity block
+2026-12-08T19:41:33.771Z firmware: staged: application 3.4, 60050 bytes, verifies
+2026-12-08T19:41:33.775Z firmware: update status: 0
+2026-12-08T19:41:33.777Z firmware: judged: Harmony One 3.4, the firmware the libraries support on it
+2026-12-08T19:41:42.276Z firmware: backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:41:42.277Z firmware: plan: status byte 0, erase the staging region, write 60050 bytes, read it back, status byte 2 and restart
+2026-12-08T19:41:42.289Z backup: reads/20261208T194109Z-one_spare-reset/staging-region-as-found.bin
+2026-12-08T19:41:42.290Z firmware: backup: kept
+2026-12-08T19:41:59.823Z firmware: staged: 3.4, read back identical
+2026-12-08T19:42:04.080Z firmware: install: status byte 2 and the restart sent
+2026-12-08T19:42:33.221Z firmware: after: firmware 3.4, software type 0, skin 54
+2026-12-08T19:42:35.202Z firmware: after: the firmware read back is 3.4, 60050 bytes, the image installed byte for byte
+2026-12-08T19:42:35.255Z configuration: sync: identify
+2026-12-08T19:42:35.256Z configuration: sync: check
+2026-12-08T19:42:35.257Z configuration: sync: build
+2026-12-08T19:42:35.672Z configuration: sync: built a configuration of 486652 bytes for skin 54, stamped 2026-12-08T20:41:09
+2026-12-08T19:42:35.703Z configuration: --as-is: the file is written with its own stamp
+2026-12-08T19:42:35.704Z configuration: the configuration built for Harmony One: 486652 bytes, trailer checksum 0xc98d, which recomputes
+2026-12-08T19:42:35.708Z configuration: deepest action list: 22 of 40 queue slots, at list 347
+2026-12-08T19:42:41.731Z configuration: firmware 3.4, flash id 1F:C8, architecture 12, skin 54
+2026-12-08T19:42:41.738Z configuration: unit identity 66c3ad17..., which matches the adoption record
+2026-12-08T19:42:41.739Z configuration: sync: the remote on the cable is the adopted Harmony One
+2026-12-08T19:42:41.743Z configuration: battery: 4084 mV
+2026-12-08T19:42:41.746Z configuration: sync: battery 4084 mV, fine, low at or below 3674 mV, cut off below 3400 mV
+2026-12-08T19:42:41.747Z configuration: compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+2026-12-08T19:42:41.756Z configuration: sync: backup
+2026-12-08T19:42:41.803Z configuration: the configuration's header, stamp, checksum, record read off the remote are the record's, 1166 bytes, so it holds the configuration the record says: no block of it is read to compare
+2026-12-08T19:42:41.951Z configuration: 460860 byte(s) differ from the adoption record's copy of what the remote holds, in 8 block(s): 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000
+2026-12-08T19:42:41.952Z configuration: the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+2026-12-08T19:42:41.953Z configuration: plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so no neighbour is read. 8 erase(s), 8672 reports in total
+2026-12-08T19:42:41.953Z configuration: sync: write
+2026-12-08T19:42:41.953Z configuration: dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+2026-12-08T19:42:41.956Z configuration: erasing 0x40000
+2026-12-08T19:42:42.207Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:42:42.209Z configuration: writing 3150 bytes at 0x40000
+2026-12-08T19:42:42.420Z configuration: writing 3150 bytes at 0x40c4e
+2026-12-08T19:42:42.627Z configuration: writing 3150 bytes at 0x4189c
+2026-12-08T19:42:42.833Z configuration: writing 3150 bytes at 0x424ea
+2026-12-08T19:42:43.039Z configuration: writing 3150 bytes at 0x43138
+2026-12-08T19:42:43.243Z configuration: writing 3150 bytes at 0x43d86
+2026-12-08T19:42:43.451Z configuration: writing 3150 bytes at 0x449d4
+2026-12-08T19:42:43.645Z configuration: writing 3150 bytes at 0x45622
+2026-12-08T19:42:43.829Z configuration: writing 3150 bytes at 0x46270
+2026-12-08T19:42:44.012Z configuration: writing 3150 bytes at 0x46ebe
+2026-12-08T19:42:44.206Z configuration: writing 3150 bytes at 0x47b0c
+2026-12-08T19:42:44.399Z configuration: writing 3150 bytes at 0x4875a
+2026-12-08T19:42:44.589Z configuration: writing 3150 bytes at 0x493a8
+2026-12-08T19:42:44.775Z configuration: writing 3150 bytes at 0x49ff6
+2026-12-08T19:42:44.985Z configuration: writing 3150 bytes at 0x4ac44
+2026-12-08T19:42:45.191Z configuration: writing 3150 bytes at 0x4b892
+2026-12-08T19:42:45.401Z configuration: writing 3150 bytes at 0x4c4e0
+2026-12-08T19:42:45.607Z configuration: writing 3150 bytes at 0x4d12e
+2026-12-08T19:42:45.813Z configuration: writing 3150 bytes at 0x4dd7c
+2026-12-08T19:42:46.019Z configuration: writing 3150 bytes at 0x4e9ca
+2026-12-08T19:42:46.225Z configuration: writing 2536 bytes at 0x4f618
+2026-12-08T19:42:48.604Z configuration: erasing 0x50000
+2026-12-08T19:42:48.876Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:42:48.877Z configuration: writing 3150 bytes at 0x50000
+2026-12-08T19:42:49.085Z configuration: writing 3150 bytes at 0x50c4e
+2026-12-08T19:42:49.293Z configuration: writing 3150 bytes at 0x5189c
+2026-12-08T19:42:49.505Z configuration: writing 3150 bytes at 0x524ea
+2026-12-08T19:42:49.728Z configuration: writing 3150 bytes at 0x53138
+2026-12-08T19:42:49.942Z configuration: writing 3150 bytes at 0x53d86
+2026-12-08T19:42:50.148Z configuration: writing 3150 bytes at 0x549d4
+2026-12-08T19:42:50.360Z configuration: writing 3150 bytes at 0x55622
+2026-12-08T19:42:50.568Z configuration: writing 3150 bytes at 0x56270
+2026-12-08T19:42:50.760Z configuration: writing 3150 bytes at 0x56ebe
+2026-12-08T19:42:50.953Z configuration: writing 3150 bytes at 0x57b0c
+2026-12-08T19:42:51.157Z configuration: writing 3150 bytes at 0x5875a
+2026-12-08T19:42:51.365Z configuration: writing 3150 bytes at 0x593a8
+2026-12-08T19:42:51.573Z configuration: writing 3150 bytes at 0x59ff6
+2026-12-08T19:42:51.782Z configuration: writing 3150 bytes at 0x5ac44
+2026-12-08T19:42:51.964Z configuration: writing 3150 bytes at 0x5b892
+2026-12-08T19:42:52.145Z configuration: writing 3150 bytes at 0x5c4e0
+2026-12-08T19:42:52.323Z configuration: writing 3150 bytes at 0x5d12e
+2026-12-08T19:42:52.513Z configuration: writing 3150 bytes at 0x5dd7c
+2026-12-08T19:42:52.688Z configuration: writing 3150 bytes at 0x5e9ca
+2026-12-08T19:42:52.871Z configuration: writing 2536 bytes at 0x5f618
+2026-12-08T19:42:55.225Z configuration: erasing 0x60000
+2026-12-08T19:42:55.577Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:42:55.578Z configuration: writing 3150 bytes at 0x60000
+2026-12-08T19:42:55.776Z configuration: writing 3150 bytes at 0x60c4e
+2026-12-08T19:42:55.975Z configuration: writing 3150 bytes at 0x6189c
+2026-12-08T19:42:56.175Z configuration: writing 3150 bytes at 0x624ea
+2026-12-08T19:42:56.377Z configuration: writing 3150 bytes at 0x63138
+2026-12-08T19:42:56.560Z configuration: writing 3150 bytes at 0x63d86
+2026-12-08T19:42:56.791Z configuration: writing 3150 bytes at 0x649d4
+2026-12-08T19:42:56.976Z configuration: writing 3150 bytes at 0x65622
+2026-12-08T19:42:57.167Z configuration: writing 3150 bytes at 0x66270
+2026-12-08T19:42:57.377Z configuration: writing 3150 bytes at 0x66ebe
+2026-12-08T19:42:57.583Z configuration: writing 3150 bytes at 0x67b0c
+2026-12-08T19:42:57.792Z configuration: writing 3150 bytes at 0x6875a
+2026-12-08T19:42:57.998Z configuration: writing 3150 bytes at 0x693a8
+2026-12-08T19:42:58.202Z configuration: writing 3150 bytes at 0x69ff6
+2026-12-08T19:42:58.413Z configuration: writing 3150 bytes at 0x6ac44
+2026-12-08T19:42:58.625Z configuration: writing 3150 bytes at 0x6b892
+2026-12-08T19:42:58.835Z configuration: writing 3150 bytes at 0x6c4e0
+2026-12-08T19:42:59.042Z configuration: writing 3150 bytes at 0x6d12e
+2026-12-08T19:42:59.251Z configuration: writing 3150 bytes at 0x6dd7c
+2026-12-08T19:42:59.461Z configuration: writing 3150 bytes at 0x6e9ca
+2026-12-08T19:42:59.669Z configuration: writing 2536 bytes at 0x6f618
+2026-12-08T19:43:02.048Z configuration: erasing 0x70000
+2026-12-08T19:43:02.322Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:43:02.323Z configuration: writing 3150 bytes at 0x70000
+2026-12-08T19:43:02.534Z configuration: writing 3150 bytes at 0x70c4e
+2026-12-08T19:43:02.747Z configuration: writing 3150 bytes at 0x7189c
+2026-12-08T19:43:02.955Z configuration: writing 3150 bytes at 0x724ea
+2026-12-08T19:43:03.166Z configuration: writing 3150 bytes at 0x73138
+2026-12-08T19:43:03.373Z configuration: writing 3150 bytes at 0x73d86
+2026-12-08T19:43:03.585Z configuration: writing 3150 bytes at 0x749d4
+2026-12-08T19:43:03.796Z configuration: writing 3150 bytes at 0x75622
+2026-12-08T19:43:04.001Z configuration: writing 3150 bytes at 0x76270
+2026-12-08T19:43:04.205Z configuration: writing 3150 bytes at 0x76ebe
+2026-12-08T19:43:04.416Z configuration: writing 3150 bytes at 0x77b0c
+2026-12-08T19:43:04.630Z configuration: writing 3150 bytes at 0x7875a
+2026-12-08T19:43:04.839Z configuration: writing 3150 bytes at 0x793a8
+2026-12-08T19:43:05.046Z configuration: writing 3150 bytes at 0x79ff6
+2026-12-08T19:43:05.251Z configuration: writing 3150 bytes at 0x7ac44
+2026-12-08T19:43:05.469Z configuration: writing 3150 bytes at 0x7b892
+2026-12-08T19:43:05.676Z configuration: writing 3150 bytes at 0x7c4e0
+2026-12-08T19:43:05.888Z configuration: writing 3150 bytes at 0x7d12e
+2026-12-08T19:43:06.101Z configuration: writing 3150 bytes at 0x7dd7c
+2026-12-08T19:43:06.318Z configuration: writing 3150 bytes at 0x7e9ca
+2026-12-08T19:43:06.541Z configuration: writing 2536 bytes at 0x7f618
+2026-12-08T19:43:08.915Z configuration: erasing 0x80000
+2026-12-08T19:43:09.217Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:43:09.218Z configuration: writing 3150 bytes at 0x80000
+2026-12-08T19:43:09.429Z configuration: writing 3150 bytes at 0x80c4e
+2026-12-08T19:43:09.639Z configuration: writing 3150 bytes at 0x8189c
+2026-12-08T19:43:09.854Z configuration: writing 3150 bytes at 0x824ea
+2026-12-08T19:43:10.059Z configuration: writing 3150 bytes at 0x83138
+2026-12-08T19:43:10.264Z configuration: writing 3150 bytes at 0x83d86
+2026-12-08T19:43:10.474Z configuration: writing 3150 bytes at 0x849d4
+2026-12-08T19:43:10.687Z configuration: writing 3150 bytes at 0x85622
+2026-12-08T19:43:10.894Z configuration: writing 3150 bytes at 0x86270
+2026-12-08T19:43:11.100Z configuration: writing 3150 bytes at 0x86ebe
+2026-12-08T19:43:11.308Z configuration: writing 3150 bytes at 0x87b0c
+2026-12-08T19:43:11.513Z configuration: writing 3150 bytes at 0x8875a
+2026-12-08T19:43:11.722Z configuration: writing 3150 bytes at 0x893a8
+2026-12-08T19:43:11.933Z configuration: writing 3150 bytes at 0x89ff6
+2026-12-08T19:43:12.140Z configuration: writing 3150 bytes at 0x8ac44
+2026-12-08T19:43:12.351Z configuration: writing 3150 bytes at 0x8b892
+2026-12-08T19:43:12.560Z configuration: writing 3150 bytes at 0x8c4e0
+2026-12-08T19:43:12.769Z configuration: writing 3150 bytes at 0x8d12e
+2026-12-08T19:43:12.975Z configuration: writing 3150 bytes at 0x8dd7c
+2026-12-08T19:43:13.184Z configuration: writing 3150 bytes at 0x8e9ca
+2026-12-08T19:43:13.393Z configuration: writing 2536 bytes at 0x8f618
+2026-12-08T19:43:15.760Z configuration: erasing 0x90000
+2026-12-08T19:43:16.076Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:43:16.077Z configuration: writing 3150 bytes at 0x90000
+2026-12-08T19:43:16.282Z configuration: writing 3150 bytes at 0x90c4e
+2026-12-08T19:43:16.506Z configuration: writing 3150 bytes at 0x9189c
+2026-12-08T19:43:16.713Z configuration: writing 3150 bytes at 0x924ea
+2026-12-08T19:43:16.920Z configuration: writing 3150 bytes at 0x93138
+2026-12-08T19:43:17.126Z configuration: writing 3150 bytes at 0x93d86
+2026-12-08T19:43:17.333Z configuration: writing 3150 bytes at 0x949d4
+2026-12-08T19:43:17.536Z configuration: writing 3150 bytes at 0x95622
+2026-12-08T19:43:17.751Z configuration: writing 3150 bytes at 0x96270
+2026-12-08T19:43:17.958Z configuration: writing 3150 bytes at 0x96ebe
+2026-12-08T19:43:18.148Z configuration: writing 3150 bytes at 0x97b0c
+2026-12-08T19:43:18.350Z configuration: writing 3150 bytes at 0x9875a
+2026-12-08T19:43:18.553Z configuration: writing 3150 bytes at 0x993a8
+2026-12-08T19:43:18.746Z configuration: writing 3150 bytes at 0x99ff6
+2026-12-08T19:43:18.958Z configuration: writing 3150 bytes at 0x9ac44
+2026-12-08T19:43:19.164Z configuration: writing 3150 bytes at 0x9b892
+2026-12-08T19:43:19.371Z configuration: writing 3150 bytes at 0x9c4e0
+2026-12-08T19:43:19.579Z configuration: writing 3150 bytes at 0x9d12e
+2026-12-08T19:43:19.779Z configuration: writing 3150 bytes at 0x9dd7c
+2026-12-08T19:43:19.989Z configuration: writing 3150 bytes at 0x9e9ca
+2026-12-08T19:43:20.196Z configuration: writing 2536 bytes at 0x9f618
+2026-12-08T19:43:22.578Z configuration: erasing 0xa0000
+2026-12-08T19:43:22.880Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:43:22.882Z configuration: writing 3150 bytes at 0xa0000
+2026-12-08T19:43:23.091Z configuration: writing 3150 bytes at 0xa0c4e
+2026-12-08T19:43:23.299Z configuration: writing 3150 bytes at 0xa189c
+2026-12-08T19:43:23.505Z configuration: writing 3150 bytes at 0xa24ea
+2026-12-08T19:43:23.709Z configuration: writing 3150 bytes at 0xa3138
+2026-12-08T19:43:23.913Z configuration: writing 3150 bytes at 0xa3d86
+2026-12-08T19:43:24.125Z configuration: writing 3150 bytes at 0xa49d4
+2026-12-08T19:43:24.334Z configuration: writing 3150 bytes at 0xa5622
+2026-12-08T19:43:24.539Z configuration: writing 3150 bytes at 0xa6270
+2026-12-08T19:43:24.744Z configuration: writing 3150 bytes at 0xa6ebe
+2026-12-08T19:43:24.949Z configuration: writing 3150 bytes at 0xa7b0c
+2026-12-08T19:43:25.153Z configuration: writing 3150 bytes at 0xa875a
+2026-12-08T19:43:25.355Z configuration: writing 3150 bytes at 0xa93a8
+2026-12-08T19:43:25.554Z configuration: writing 3150 bytes at 0xa9ff6
+2026-12-08T19:43:25.745Z configuration: writing 3150 bytes at 0xaac44
+2026-12-08T19:43:25.941Z configuration: writing 3150 bytes at 0xab892
+2026-12-08T19:43:26.143Z configuration: writing 3150 bytes at 0xac4e0
+2026-12-08T19:43:26.335Z configuration: writing 3150 bytes at 0xad12e
+2026-12-08T19:43:26.539Z configuration: writing 3150 bytes at 0xadd7c
+2026-12-08T19:43:26.747Z configuration: writing 3150 bytes at 0xae9ca
+2026-12-08T19:43:26.958Z configuration: writing 2536 bytes at 0xaf618
+2026-12-08T19:43:29.329Z configuration: erasing 0xb0000
+2026-12-08T19:43:29.595Z configuration: erased: an erase stays inside its block on the Harmony One on firmware 3.4 with flash part 1F:C8, so neither the block nor its neighbours are read until the write is
+2026-12-08T19:43:29.596Z configuration: writing 3150 bytes at 0xb0000
+2026-12-08T19:43:29.802Z configuration: writing 3150 bytes at 0xb0c4e
+2026-12-08T19:43:30.011Z configuration: writing 3150 bytes at 0xb189c
+2026-12-08T19:43:30.223Z configuration: writing 3150 bytes at 0xb24ea
+2026-12-08T19:43:30.431Z configuration: writing 3150 bytes at 0xb3138
+2026-12-08T19:43:30.636Z configuration: writing 3150 bytes at 0xb3d86
+2026-12-08T19:43:30.844Z configuration: writing 3150 bytes at 0xb49d4
+2026-12-08T19:43:31.036Z configuration: writing 3150 bytes at 0xb5622
+2026-12-08T19:43:31.217Z configuration: writing 3150 bytes at 0xb6270
+2026-12-08T19:43:31.423Z configuration: writing 3150 bytes at 0xb6ebe
+2026-12-08T19:43:31.630Z configuration: writing 3150 bytes at 0xb7b0c
+2026-12-08T19:43:31.838Z configuration: writing 3150 bytes at 0xb875a
+2026-12-08T19:43:32.056Z configuration: writing 3150 bytes at 0xb93a8
+2026-12-08T19:43:32.265Z configuration: writing 3150 bytes at 0xb9ff6
+2026-12-08T19:43:32.474Z configuration: writing 3150 bytes at 0xbac44
+2026-12-08T19:43:32.682Z configuration: writing 3150 bytes at 0xbb892
+2026-12-08T19:43:32.890Z configuration: writing 3150 bytes at 0xbc4e0
+2026-12-08T19:43:33.096Z configuration: writing 3150 bytes at 0xbd12e
+2026-12-08T19:43:33.301Z configuration: writing 3150 bytes at 0xbdd7c
+2026-12-08T19:43:33.516Z configuration: writing 3150 bytes at 0xbe9ca
+2026-12-08T19:43:33.732Z configuration: writing 2536 bytes at 0xbf618
+2026-12-08T19:43:36.097Z configuration: sync: verify
+2026-12-08T19:43:36.098Z configuration: every block written read back byte for byte as written, so the configuration is not read back whole
+2026-12-08T19:43:36.116Z configuration: sync: restart
+2026-12-08T19:43:36.117Z configuration: restarting the remote, which is what a battery pull was doing by hand
+2026-12-08T19:43:36.119Z configuration: the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+2026-12-08T19:43:36.120Z configuration: sync: written, the remote new-configuration
+2026-12-08T19:43:36.157Z outcome: reset

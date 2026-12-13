@@ -5,7 +5,7 @@
  *
  *   node packages/config/bin/carry-codes.ts --setup <recipe.json> --out <recipe.json> [--archive <checkout>]
  *
- * The archive is `--archive`, or `HARMONY_IR_ARCHIVE`, or the checkout beside this repository.
+ * The archive is `--archive`, or the checkout `DEVICE_CATALOG_PATH` names.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { IR_ARCHIVE } from '@freeharmony-sdk/lab';
@@ -18,7 +18,7 @@ const cli = commandLine({
 });
 const setup = cli.value('setup') ?? fail('--setup is the recipe to carry codes into');
 const out = cli.value('out') ?? fail('--out is where the recipe with its codes goes');
-const archive = cli.value('archive') ?? IR_ARCHIVE ?? fail('no archive: pass --archive, set HARMONY_IR_ARCHIVE or clone it beside this repository');
+const archive = cli.value('archive') ?? IR_ARCHIVE ?? fail('no archive: pass --archive or set DEVICE_CATALOG_PATH');
 
 const carried = carryCodes(JSON.parse(readFileSync(setup, 'utf8')) as Record<string, unknown>, archive);
 writeFileSync(out, `${JSON.stringify(carried, null, 1)}\n`);

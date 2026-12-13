@@ -1,0 +1,444 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/chapter9-bench/h700-chapter9-b.json --adopted h700 --fast --commit
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 1168642 bytes for skin 66, stamped 2026-12-06T19:48:38
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 700: 1168642 bytes, trailer checksum 0x6284, which recomputes
+deepest action list: 20 of 40 queue slots, at list 2
+firmware 2.8, flash id 15:1C, architecture 14, skin 66
+unit identity ca06b160..., which matches the adoption record
+sync: the remote on the cable is the adopted Harmony 700
+saved delays: none
+sync: saved on the remote: nothing that differs from the document
+compatibility: 0 of 6 fields stated by the config, so there is nothing to compare: this container carries no wrapper
+sync: backup
+the configuration's header, stamp, checksum, record read off the remote are the record's, 1156 bytes, so it holds the configuration the record says: no block of it is read to compare
+606055 byte(s) differ from the adoption record's copy of what the remote holds, in 18 block(s): 0x30000, 0x40000, 0x50000, 0x60000, 0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000, 0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000, 0x110000, 0x120000, 0x130000, 0x140000
+reading 0x14d4e6 to 0x150000 off the remote to compare, the part of a block this write erases that lies past the configuration
+the configuration the adoption record's copy of what the remote holds holds is on the remote, by its identity, and so is every byte past it of a block this write erases, so what the erase would destroy is known
+plan: per block, erase 0x10000 bytes, write it back and read it back; an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so no neighbour is read. 18 erase(s), 19512 reports in total
+sync: write
+dropping the cached region descriptors, so nothing references the config while it changes, and so the remote re-checks what we write
+arch 14: the first erase is the configuration's first block, so the remote will also look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282
+erasing 0x30000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x30000
+writing 3150 bytes at 0x30c4e
+writing 3150 bytes at 0x3189c
+writing 3150 bytes at 0x324ea
+writing 3150 bytes at 0x33138
+writing 3150 bytes at 0x33d86
+writing 3150 bytes at 0x349d4
+writing 3150 bytes at 0x35622
+writing 3150 bytes at 0x36270
+writing 3150 bytes at 0x36ebe
+writing 3150 bytes at 0x37b0c
+writing 3150 bytes at 0x3875a
+writing 3150 bytes at 0x393a8
+writing 3150 bytes at 0x39ff6
+writing 3150 bytes at 0x3ac44
+writing 3150 bytes at 0x3b892
+writing 3150 bytes at 0x3c4e0
+writing 3150 bytes at 0x3d12e
+writing 3150 bytes at 0x3dd7c
+writing 3150 bytes at 0x3e9ca
+writing 2536 bytes at 0x3f618
+erasing 0x40000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x40000
+writing 3150 bytes at 0x40c4e
+writing 3150 bytes at 0x4189c
+writing 3150 bytes at 0x424ea
+writing 3150 bytes at 0x43138
+writing 3150 bytes at 0x43d86
+writing 3150 bytes at 0x449d4
+writing 3150 bytes at 0x45622
+writing 3150 bytes at 0x46270
+writing 3150 bytes at 0x46ebe
+writing 3150 bytes at 0x47b0c
+writing 3150 bytes at 0x4875a
+writing 3150 bytes at 0x493a8
+writing 3150 bytes at 0x49ff6
+writing 3150 bytes at 0x4ac44
+writing 3150 bytes at 0x4b892
+writing 3150 bytes at 0x4c4e0
+writing 3150 bytes at 0x4d12e
+writing 3150 bytes at 0x4dd7c
+writing 3150 bytes at 0x4e9ca
+writing 2536 bytes at 0x4f618
+erasing 0x50000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x50000
+writing 3150 bytes at 0x50c4e
+writing 3150 bytes at 0x5189c
+writing 3150 bytes at 0x524ea
+writing 3150 bytes at 0x53138
+writing 3150 bytes at 0x53d86
+writing 3150 bytes at 0x549d4
+writing 3150 bytes at 0x55622
+writing 3150 bytes at 0x56270
+writing 3150 bytes at 0x56ebe
+writing 3150 bytes at 0x57b0c
+writing 3150 bytes at 0x5875a
+writing 3150 bytes at 0x593a8
+writing 3150 bytes at 0x59ff6
+writing 3150 bytes at 0x5ac44
+writing 3150 bytes at 0x5b892
+writing 3150 bytes at 0x5c4e0
+writing 3150 bytes at 0x5d12e
+writing 3150 bytes at 0x5dd7c
+writing 3150 bytes at 0x5e9ca
+writing 2536 bytes at 0x5f618
+erasing 0x60000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x60000
+writing 3150 bytes at 0x60c4e
+writing 3150 bytes at 0x6189c
+writing 3150 bytes at 0x624ea
+writing 3150 bytes at 0x63138
+writing 3150 bytes at 0x63d86
+writing 3150 bytes at 0x649d4
+writing 3150 bytes at 0x65622
+writing 3150 bytes at 0x66270
+writing 3150 bytes at 0x66ebe
+writing 3150 bytes at 0x67b0c
+writing 3150 bytes at 0x6875a
+writing 3150 bytes at 0x693a8
+writing 3150 bytes at 0x69ff6
+writing 3150 bytes at 0x6ac44
+writing 3150 bytes at 0x6b892
+writing 3150 bytes at 0x6c4e0
+writing 3150 bytes at 0x6d12e
+writing 3150 bytes at 0x6dd7c
+writing 3150 bytes at 0x6e9ca
+writing 2536 bytes at 0x6f618
+erasing 0x70000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x70000
+writing 3150 bytes at 0x70c4e
+writing 3150 bytes at 0x7189c
+writing 3150 bytes at 0x724ea
+writing 3150 bytes at 0x73138
+writing 3150 bytes at 0x73d86
+writing 3150 bytes at 0x749d4
+writing 3150 bytes at 0x75622
+writing 3150 bytes at 0x76270
+writing 3150 bytes at 0x76ebe
+writing 3150 bytes at 0x77b0c
+writing 3150 bytes at 0x7875a
+writing 3150 bytes at 0x793a8
+writing 3150 bytes at 0x79ff6
+writing 3150 bytes at 0x7ac44
+writing 3150 bytes at 0x7b892
+writing 3150 bytes at 0x7c4e0
+writing 3150 bytes at 0x7d12e
+writing 3150 bytes at 0x7dd7c
+writing 3150 bytes at 0x7e9ca
+writing 2536 bytes at 0x7f618
+erasing 0x80000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x80000
+writing 3150 bytes at 0x80c4e
+writing 3150 bytes at 0x8189c
+writing 3150 bytes at 0x824ea
+writing 3150 bytes at 0x83138
+writing 3150 bytes at 0x83d86
+writing 3150 bytes at 0x849d4
+writing 3150 bytes at 0x85622
+writing 3150 bytes at 0x86270
+writing 3150 bytes at 0x86ebe
+writing 3150 bytes at 0x87b0c
+writing 3150 bytes at 0x8875a
+writing 3150 bytes at 0x893a8
+writing 3150 bytes at 0x89ff6
+writing 3150 bytes at 0x8ac44
+writing 3150 bytes at 0x8b892
+writing 3150 bytes at 0x8c4e0
+writing 3150 bytes at 0x8d12e
+writing 3150 bytes at 0x8dd7c
+writing 3150 bytes at 0x8e9ca
+writing 2536 bytes at 0x8f618
+erasing 0x90000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x90000
+writing 3150 bytes at 0x90c4e
+writing 3150 bytes at 0x9189c
+writing 3150 bytes at 0x924ea
+writing 3150 bytes at 0x93138
+writing 3150 bytes at 0x93d86
+writing 3150 bytes at 0x949d4
+writing 3150 bytes at 0x95622
+writing 3150 bytes at 0x96270
+writing 3150 bytes at 0x96ebe
+writing 3150 bytes at 0x97b0c
+writing 3150 bytes at 0x9875a
+writing 3150 bytes at 0x993a8
+writing 3150 bytes at 0x99ff6
+writing 3150 bytes at 0x9ac44
+writing 3150 bytes at 0x9b892
+writing 3150 bytes at 0x9c4e0
+writing 3150 bytes at 0x9d12e
+writing 3150 bytes at 0x9dd7c
+writing 3150 bytes at 0x9e9ca
+writing 2536 bytes at 0x9f618
+erasing 0xa0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xa0000
+writing 3150 bytes at 0xa0c4e
+writing 3150 bytes at 0xa189c
+writing 3150 bytes at 0xa24ea
+writing 3150 bytes at 0xa3138
+writing 3150 bytes at 0xa3d86
+writing 3150 bytes at 0xa49d4
+writing 3150 bytes at 0xa5622
+writing 3150 bytes at 0xa6270
+writing 3150 bytes at 0xa6ebe
+writing 3150 bytes at 0xa7b0c
+writing 3150 bytes at 0xa875a
+writing 3150 bytes at 0xa93a8
+writing 3150 bytes at 0xa9ff6
+writing 3150 bytes at 0xaac44
+writing 3150 bytes at 0xab892
+writing 3150 bytes at 0xac4e0
+writing 3150 bytes at 0xad12e
+writing 3150 bytes at 0xadd7c
+writing 3150 bytes at 0xae9ca
+writing 2536 bytes at 0xaf618
+erasing 0xb0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xb0000
+writing 3150 bytes at 0xb0c4e
+writing 3150 bytes at 0xb189c
+writing 3150 bytes at 0xb24ea
+writing 3150 bytes at 0xb3138
+writing 3150 bytes at 0xb3d86
+writing 3150 bytes at 0xb49d4
+writing 3150 bytes at 0xb5622
+writing 3150 bytes at 0xb6270
+writing 3150 bytes at 0xb6ebe
+writing 3150 bytes at 0xb7b0c
+writing 3150 bytes at 0xb875a
+writing 3150 bytes at 0xb93a8
+writing 3150 bytes at 0xb9ff6
+writing 3150 bytes at 0xbac44
+writing 3150 bytes at 0xbb892
+writing 3150 bytes at 0xbc4e0
+writing 3150 bytes at 0xbd12e
+writing 3150 bytes at 0xbdd7c
+writing 3150 bytes at 0xbe9ca
+writing 2536 bytes at 0xbf618
+erasing 0xc0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xc0000
+writing 3150 bytes at 0xc0c4e
+writing 3150 bytes at 0xc189c
+writing 3150 bytes at 0xc24ea
+writing 3150 bytes at 0xc3138
+writing 3150 bytes at 0xc3d86
+writing 3150 bytes at 0xc49d4
+writing 3150 bytes at 0xc5622
+writing 3150 bytes at 0xc6270
+writing 3150 bytes at 0xc6ebe
+writing 3150 bytes at 0xc7b0c
+writing 3150 bytes at 0xc875a
+writing 3150 bytes at 0xc93a8
+writing 3150 bytes at 0xc9ff6
+writing 3150 bytes at 0xcac44
+writing 3150 bytes at 0xcb892
+writing 3150 bytes at 0xcc4e0
+writing 3150 bytes at 0xcd12e
+writing 3150 bytes at 0xcdd7c
+writing 3150 bytes at 0xce9ca
+writing 2536 bytes at 0xcf618
+erasing 0xd0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xd0000
+writing 3150 bytes at 0xd0c4e
+writing 3150 bytes at 0xd189c
+writing 3150 bytes at 0xd24ea
+writing 3150 bytes at 0xd3138
+writing 3150 bytes at 0xd3d86
+writing 3150 bytes at 0xd49d4
+writing 3150 bytes at 0xd5622
+writing 3150 bytes at 0xd6270
+writing 3150 bytes at 0xd6ebe
+writing 3150 bytes at 0xd7b0c
+writing 3150 bytes at 0xd875a
+writing 3150 bytes at 0xd93a8
+writing 3150 bytes at 0xd9ff6
+writing 3150 bytes at 0xdac44
+writing 3150 bytes at 0xdb892
+writing 3150 bytes at 0xdc4e0
+writing 3150 bytes at 0xdd12e
+writing 3150 bytes at 0xddd7c
+writing 3150 bytes at 0xde9ca
+writing 2536 bytes at 0xdf618
+erasing 0xe0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xe0000
+writing 3150 bytes at 0xe0c4e
+writing 3150 bytes at 0xe189c
+writing 3150 bytes at 0xe24ea
+writing 3150 bytes at 0xe3138
+writing 3150 bytes at 0xe3d86
+writing 3150 bytes at 0xe49d4
+writing 3150 bytes at 0xe5622
+writing 3150 bytes at 0xe6270
+writing 3150 bytes at 0xe6ebe
+writing 3150 bytes at 0xe7b0c
+writing 3150 bytes at 0xe875a
+writing 3150 bytes at 0xe93a8
+writing 3150 bytes at 0xe9ff6
+writing 3150 bytes at 0xeac44
+writing 3150 bytes at 0xeb892
+writing 3150 bytes at 0xec4e0
+writing 3150 bytes at 0xed12e
+writing 3150 bytes at 0xedd7c
+writing 3150 bytes at 0xee9ca
+writing 2536 bytes at 0xef618
+erasing 0xf0000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0xf0000
+writing 3150 bytes at 0xf0c4e
+writing 3150 bytes at 0xf189c
+writing 3150 bytes at 0xf24ea
+writing 3150 bytes at 0xf3138
+writing 3150 bytes at 0xf3d86
+writing 3150 bytes at 0xf49d4
+writing 3150 bytes at 0xf5622
+writing 3150 bytes at 0xf6270
+writing 3150 bytes at 0xf6ebe
+writing 3150 bytes at 0xf7b0c
+writing 3150 bytes at 0xf875a
+writing 3150 bytes at 0xf93a8
+writing 3150 bytes at 0xf9ff6
+writing 3150 bytes at 0xfac44
+writing 3150 bytes at 0xfb892
+writing 3150 bytes at 0xfc4e0
+writing 3150 bytes at 0xfd12e
+writing 3150 bytes at 0xfdd7c
+writing 3150 bytes at 0xfe9ca
+writing 2536 bytes at 0xff618
+erasing 0x100000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x100000
+writing 3150 bytes at 0x100c4e
+writing 3150 bytes at 0x10189c
+writing 3150 bytes at 0x1024ea
+writing 3150 bytes at 0x103138
+writing 3150 bytes at 0x103d86
+writing 3150 bytes at 0x1049d4
+writing 3150 bytes at 0x105622
+writing 3150 bytes at 0x106270
+writing 3150 bytes at 0x106ebe
+writing 3150 bytes at 0x107b0c
+writing 3150 bytes at 0x10875a
+writing 3150 bytes at 0x1093a8
+writing 3150 bytes at 0x109ff6
+writing 3150 bytes at 0x10ac44
+writing 3150 bytes at 0x10b892
+writing 3150 bytes at 0x10c4e0
+writing 3150 bytes at 0x10d12e
+writing 3150 bytes at 0x10dd7c
+writing 3150 bytes at 0x10e9ca
+writing 2536 bytes at 0x10f618
+erasing 0x110000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x110000
+writing 3150 bytes at 0x110c4e
+writing 3150 bytes at 0x11189c
+writing 3150 bytes at 0x1124ea
+writing 3150 bytes at 0x113138
+writing 3150 bytes at 0x113d86
+writing 3150 bytes at 0x1149d4
+writing 3150 bytes at 0x115622
+writing 3150 bytes at 0x116270
+writing 3150 bytes at 0x116ebe
+writing 3150 bytes at 0x117b0c
+writing 3150 bytes at 0x11875a
+writing 3150 bytes at 0x1193a8
+writing 3150 bytes at 0x119ff6
+writing 3150 bytes at 0x11ac44
+writing 3150 bytes at 0x11b892
+writing 3150 bytes at 0x11c4e0
+writing 3150 bytes at 0x11d12e
+writing 3150 bytes at 0x11dd7c
+writing 3150 bytes at 0x11e9ca
+writing 2536 bytes at 0x11f618
+erasing 0x120000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x120000
+writing 3150 bytes at 0x120c4e
+writing 3150 bytes at 0x12189c
+writing 3150 bytes at 0x1224ea
+writing 3150 bytes at 0x123138
+writing 3150 bytes at 0x123d86
+writing 3150 bytes at 0x1249d4
+writing 3150 bytes at 0x125622
+writing 3150 bytes at 0x126270
+writing 3150 bytes at 0x126ebe
+writing 3150 bytes at 0x127b0c
+writing 3150 bytes at 0x12875a
+writing 3150 bytes at 0x1293a8
+writing 3150 bytes at 0x129ff6
+writing 3150 bytes at 0x12ac44
+writing 3150 bytes at 0x12b892
+writing 3150 bytes at 0x12c4e0
+writing 3150 bytes at 0x12d12e
+writing 3150 bytes at 0x12dd7c
+writing 3150 bytes at 0x12e9ca
+writing 2536 bytes at 0x12f618
+erasing 0x130000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x130000
+writing 3150 bytes at 0x130c4e
+writing 3150 bytes at 0x13189c
+writing 3150 bytes at 0x1324ea
+writing 3150 bytes at 0x133138
+writing 3150 bytes at 0x133d86
+writing 3150 bytes at 0x1349d4
+writing 3150 bytes at 0x135622
+writing 3150 bytes at 0x136270
+writing 3150 bytes at 0x136ebe
+writing 3150 bytes at 0x137b0c
+writing 3150 bytes at 0x13875a
+writing 3150 bytes at 0x1393a8
+writing 3150 bytes at 0x139ff6
+writing 3150 bytes at 0x13ac44
+writing 3150 bytes at 0x13b892
+writing 3150 bytes at 0x13c4e0
+writing 3150 bytes at 0x13d12e
+writing 3150 bytes at 0x13dd7c
+writing 3150 bytes at 0x13e9ca
+writing 2536 bytes at 0x13f618
+erasing 0x140000
+erased: an erase stays inside its block on the Harmony 700 on firmware 2.8 with flash part 15:1C, so neither the block nor its neighbours are read until the write is
+writing 3150 bytes at 0x140000
+writing 3150 bytes at 0x140c4e
+writing 3150 bytes at 0x14189c
+writing 3150 bytes at 0x1424ea
+writing 3150 bytes at 0x143138
+writing 3150 bytes at 0x143d86
+writing 3150 bytes at 0x1449d4
+writing 3150 bytes at 0x145622
+writing 3150 bytes at 0x146270
+writing 3150 bytes at 0x146ebe
+writing 3150 bytes at 0x147b0c
+writing 3150 bytes at 0x14875a
+writing 3150 bytes at 0x1493a8
+writing 3150 bytes at 0x149ff6
+writing 3150 bytes at 0x14ac44
+writing 3150 bytes at 0x14b892
+writing 3150 bytes at 0x14c4e0
+writing 3150 bytes at 0x14d12e
+writing 3150 bytes at 0x14dd7c
+writing 3150 bytes at 0x14e9ca
+writing 2536 bytes at 0x14f618
+sync: verify
+every block written read back byte for byte as written, so the configuration is not read back whole
+sync: restart
+restarting the remote, which is what a battery pull was doing by hand
+the restart is sent. The remote leaves the bus and comes back on its own; give it a few seconds before enumerating again
+sync: written, the remote new-configuration
+the adoption record after this run is kept in adopted/h700.json

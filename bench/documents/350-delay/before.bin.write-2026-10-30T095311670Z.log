@@ -1,0 +1,5 @@
+# packages/usb/bin/write-file-config.ts --unit h350 --config ../lab/work/350-delay/before.bin --backup ../lab/reads/20261027T1700Z-h350-backup/cfg_usercfg.bin --commit
+Harmony 350, unit record h350: writing 35591 bytes to /cfg/usercfg, checksum 0xe5ad, in 12 chunks of 575 data packets
+the remote states architecture 0x10, skin 0x68, firmware 1.4.0, and serves /cfg/usercfg as 35587 bytes
+/sys/guid matches units/h350.txt
+FAILED: refused: the remote holds a 35587 byte configuration that is neither the backup nor the one being written. Opening /cfg/usercfg for writing would erase it, and the lab has no copy: read it into the lab first and name that as the backup

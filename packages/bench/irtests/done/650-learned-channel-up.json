@@ -1,7 +1,7 @@
 {
   "name": "Harmony 650, the KPN's Channel Up learned off its own remote",
   "summary": "The KPN's Channel Up given the code the 650 learned off the KPN box's own remote, pressed at the box in the KPN's device mode.",
-  "description": "On the bench Harmony 650 holding the learned document with two changes, the lab's work/learned-650/h650-learned-channel-up.json: the KPN's ChannelUp is given the code the 650 learned off the KPN box's own remote, 56291 Hz, kept by the learn run reads/20261201T122219Z-h650-learn-run.json, and device mode's Channel Up key, which the document before gave nothing, is put back to its default, the KPN's ChannelUp. In the build that is one class 1 record, its one block the capture's 137 flashes and pauses and a closing pause of 50 ms; every other infrared record is the build the unit held before. Before this write the key sent nothing, so a channel change on the box comes from the learned code. Predicted: each press sends four frames about 86 ms apart, which the monitor names as the KPN's code 14 of the preview build and its repeats, and the box goes one channel up per press. The Flirc broke half the frames of the learned Mute the 650 sent, so the monitor's verdict may fail where the box obeys; the box is the judge here.",
+  "description": "On the bench Harmony 650 holding the learned document with two changes, the lab's bench/documents/learned-650/h650-learned-channel-up.json: the KPN's ChannelUp is given the code the 650 learned off the KPN box's own remote, 56291 Hz, kept by the learn run reads/20261201T122219Z-h650-learn-run.json, and device mode's Channel Up key, which the document before gave nothing, is put back to its default, the KPN's ChannelUp. In the build that is one class 1 record, its one block the capture's 137 flashes and pauses and a closing pause of 50 ms; every other infrared record is the build the unit held before. Before this write the key sent nothing, so a channel change on the box comes from the learned code. Predicted: each press sends four frames about 86 ms apart, which the monitor names as the KPN's code 14 of the preview build and its repeats, and the box goes one channel up per press. The Flirc broke half the frames of the learned Mute the 650 sent, so the monitor's verdict may fail where the box obeys; the box is the judge here.",
   "steps": [
     {
       "instruction": "Off the cable, point at the KPN box"
@@ -12,7 +12,7 @@
         {
           "device": "KPN",
           "code": 14,
-          "config": "work/learned-650/h650-learned-channel-up.preview.bin",
+          "config": "bench/documents/learned-650/h650-learned-channel-up.preview.bin",
           "times": 3
         }
       ]

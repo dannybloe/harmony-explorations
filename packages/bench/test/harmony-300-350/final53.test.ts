@@ -1,6 +1,6 @@
 /**
  * The file based family's final bench tests, one per remote, held against the file both are run on: the lab's
- * `work/setups/h350-test/from-nothing-5.4.bin`, the test setup built from nothing with firmware event `0xFF` bound.
+ * `bench/documents/setups/h350-test/from-nothing-5.4.bin`, the test setup built from nothing with firmware event `0xFF` bound.
  * `irtests/350-5-3-final.json` is for the bench Harmony 350 and `irtests/300-5-3-final.json` for the bench Harmony
  * 300, the European printing.
  *
@@ -42,8 +42,8 @@ import { fileURLToPath } from 'node:url';
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
 import { irBlockWords, irHeaderPointers, taggedList } from '@freeharmony-sdk/config/internal';
 import {
+  filePath,
   IR_ARCHIVE_SAMPLE,
-  LAB,
   needing,
   require_,
   skipUnless,
@@ -62,7 +62,7 @@ import {
 import { Remote, type Action, type Key, type Send } from './filemodel.ts';
 
 /** The file both remotes are given, and Logitech's compile it is compared with, by their paths in the lab. */
-const OURS = 'work/setups/h350-test/from-nothing-5.4.bin';
+const OURS = 'bench/documents/setups/h350-test/from-nothing-5.4.bin';
 const COMPILE = 'work/setups/h350-test/compile-Result.EzHex';
 const DEFINITIONS = { h350: '350-5-3-final', h300: '300-5-3-final' } as const;
 
@@ -129,9 +129,9 @@ function definition(id: string): TestDefinition {
 }
 
 function container(file: string): { c: Container; blob: Uint8Array } {
-  const path = join(LAB!, file);
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${file} is in the lab`);
+  const path = filePath(file);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${file} is there`);
   const blob = new Uint8Array(readFileSync(path));
   return { c: parse(blob), blob };
 }
@@ -169,7 +169,7 @@ test('both files\' instructions name only the keys the model presses, in order, 
 });
 
 test('the file binds event 0xFF to the 0x30 entry\'s list, and the four long press steps send from groups 4 to 7, which it is for',
-  needing(skipWithoutLab()), () => {
+  () => {
     const ours = container(OURS).c;
     const keyTable = taggedList(ours, ours.pointerArray(6)![0]!)!.entries;
     const [ff, thirty] = [keyTable.filter((one) => one.tag === 0xff), keyTable.find((one) => one.tag === 0x30)!];
@@ -199,7 +199,7 @@ test('every step but the KPN\'s fuller map sends what Logitech\'s second compile
   });
 
 test('every expectation in both files is what the monitor will name the code the file sends, the same in both',
-  needing(skipWithoutLab(), skipWithoutIrArchiveSample()), () => {
+  needing(skipWithoutIrArchiveSample()), () => {
     const { c: ours, blob } = container(OURS);
     assert.ok(BENCH_CONFIGS.includes(OURS), 'the file is on the bench\'s list, so the monitor names its codes');
     const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);
@@ -240,7 +240,7 @@ interface RunStep {
 }
 
 test('both runs carried the expectations the file gives and, matched again from their pulses, heard 33 of 33 on the Harmony 350 and on the Harmony 300',
-  needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless(RUNS.h350, RUNS.h300)), () => {
+  needing(skipWithoutIrArchiveSample(), skipUnless(RUNS.h350, RUNS.h300)), () => {
 
     const { blob } = container(OURS);
     const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);

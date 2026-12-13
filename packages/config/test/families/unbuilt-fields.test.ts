@@ -74,7 +74,6 @@ import { readRecipe, unbuiltFields, VERSION_TWO, versionTwoFields, type Recipe }
 import { composeSetup, composeSetupParts } from '../../src/shared/setup.ts';
 import { NotBuiltError } from '../../src/support/contract.ts';
 import * as recipe from '../../src/recipe/toolkit.ts';
-import { referenceCutTo } from '../references/shared.ts';
 
 type Json = Record<string, unknown>;
 
@@ -466,8 +465,8 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
-test('an activity\'s own icon is read by the build of a model whose family draws it, the Harmony One\'s and the Touch\'s, read as nothing by that of a model with no place for one, the 650\'s, 300\'s and 350\'s, and stops the build of one whose screen no page answers for, the 600\'s', () => {
-  for (const [model, readBy] of [[ONE, ['compiled']], [TOUCH, ['document']]] as const) {
+test('an activity\'s own icon is read by the build of a model whose family draws it, the Harmony One\'s, the 600\'s, 650\'s, 665\'s and 700\'s and the Touch\'s, read as nothing by that of a model with no place for one, the 300\'s and 350\'s, and is not read by one whose family draws none, the 885\'s', () => {
+  for (const [model, readBy] of [[ONE, ['compiled']], [H600, ['compiled']], [H650, ['compiled']], [H665, ['compiled']], [H700, ['compiled']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
     const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
     assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
@@ -476,9 +475,9 @@ test('an activity\'s own icon is read by the build of a model whose family draws
     const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes(ACTIVITY_ICON_PART));
     assert.deepEqual(listed, [], model.name);
   }
-  // The Harmony 650 draws no activity icon and the 300 and 350 have no screen, by the reference: their builds read the
-  // field by drawing nothing, so a document stays valid across models, and the check says so once, as a note.
-  for (const model of [H650, H300, H350]) {
+  // The Harmony 300 and 350 have no screen, by the reference: their builds read the field by drawing nothing, so a
+  // document stays valid across models, and the check says so once, as a note.
+  for (const model of [H300, H350]) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
     const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
     assert.deepEqual(part.map((one) => one.readBy), [['compiled']], model.name);
@@ -489,15 +488,14 @@ test('an activity\'s own icon is read by the build of a model whose family draws
       ['note', 'not-on-this-model', 'activity', `a ${model.name} shows no activity icon, so its build leaves out the icon the document states`],
     ], model.name);
   }
-  // The control: the Harmony 600's screen is not answered for by any page, so its build stops on the icon as not built
-  // and its check lists it, with no note.
-  const read = readRecipe(document(H600, ACTIVITY_ICON));
+  // The control: the Harmony 885's family draws no activity's icon, so the field is one its build does not read and its
+  // check lists it, with no note. Its build from a document is not built at all, so that is all there is to stop.
+  const read = readRecipe(document(H885, ACTIVITY_ICON));
   assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[ACTIVITY_ICON_PART, []]]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H600, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 'an activity\'s icon on the 600');
-  const listed = recipe.check(recipe.open(document(H600, ACTIVITY_ICON)));
+  const listed = recipe.check(recipe.open(document(H885, ACTIVITY_ICON)));
   assert.deepEqual(
     listed.filter((one) => one.message.includes('icon')).map((one) => [one.severity, one.message]),
-    [['error', `the document states ${ACTIVITY_ICON_PART}, which the Harmony 600 EMEA's build does not read yet`]],
+    [['error', `the document states ${ACTIVITY_ICON_PART}, which the Harmony 885's build does not read yet`]],
   );
 });
 
@@ -505,15 +503,14 @@ test('an activity\'s own icon is read by the build of a model whose family draws
  * Our record left out of both builds, since the record holds the document and so differs whenever the document does:
  * what is compared is everything the remote is given for the setup.
  */
-test('a Harmony 650\'s and a Harmony 350\'s test setup with an activity\'s own icon stated build byte for byte as without it, our record left out', slow(), () => {
+test('a Harmony 350\'s test setup with an activity\'s own icon stated builds byte for byte as without it, our record left out', slow(), () => {
   const references = new URL('../references/', import.meta.url);
   const recorded = JSON.parse(readFileSync(new URL('references.json', references), 'utf8')) as { name: string; builtAt: string }[];
-  for (const name of ['h650-test', 'h350-test']) {
-    // The Harmony 650's setup is cut to its first activity, the one given the icon, and the devices that uses: a field
-    // the build does not read moves nothing whatever else the document holds.
+  // The Harmony 350 has no screen, so a field its build reads by drawing nothing moves nothing. The Harmony 650 draws
+  // the icon, `harmony-600-650-700/activityicons.test.ts`.
+  for (const name of ['h350-test']) {
     const whole = JSON.parse(readFileSync(new URL(`${name}.json`, references), 'utf8')) as Recipe;
-    const cut = name === 'h650-test' ? referenceCutTo(whole, [whole.activities[0]!.name]) : whole;
-    const raw: Json = { ...cut as unknown as Json, version: 2 };
+    const raw: Json = { ...whole as unknown as Json, version: 2 };
     const activities = raw['activities'] as Json[];
     const withIcon = { ...raw, activities: activities.map((one, k) => (k === 0 ? { ...one, icon: 'television-play' } : one)) };
     const builtAt = recorded.find((one) => one.name === name)!.builtAt;

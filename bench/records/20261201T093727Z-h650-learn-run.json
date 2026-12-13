@@ -1,0 +1,129 @@
+{
+  "unit": "h650",
+  "firmware": "0.2",
+  "skin": 72,
+  "result": "agreed",
+  "message": "Presses 1 and 2 agree; the code of press 1 is kept.",
+  "presses": 2,
+  "sessions": [
+    {
+      "session": 1,
+      "record": "20261201T093727Z-h650-learn-1.json",
+      "result": "captured",
+      "press": 1,
+      "agreesWith": []
+    },
+    {
+      "session": 2,
+      "record": "20261201T093727Z-h650-learn-2.json",
+      "result": "not-a-code"
+    },
+    {
+      "session": 3,
+      "record": "20261201T093727Z-h650-learn-3.json",
+      "result": "captured",
+      "press": 2,
+      "agreesWith": [
+        1
+      ]
+    }
+  ],
+  "agreed": [
+    1,
+    2
+  ],
+  "kept": 1,
+  "keptRecord": "20261201T093727Z-h650-learn-1.json",
+  "capture": {
+    "carrierHz": 38096,
+    "periodUs": 26.24926686217009,
+    "edges": 342,
+    "durations": [
+      8960,
+      4506,
+      561,
+      568,
+      560,
+      569,
+      534,
+      1697,
+      534,
+      568,
+      561,
+      568,
+      561,
+      568,
+      560,
+      569,
+      534,
+      568,
+      561,
+      1670,
+      561,
+      1671,
+      560,
+      568,
+      561,
+      1671,
+      560,
+      1671,
+      560,
+      1671,
+      561,
+      1670,
+      561,
+      1671,
+      560,
+      1671,
+      560,
+      569,
+      534,
+      569,
+      560,
+      1671,
+      560,
+      569,
+      560,
+      569,
+      559,
+      570,
+      533,
+      569,
+      560,
+      569,
+      559,
+      1672,
+      560,
+      1672,
+      559,
+      569,
+      533,
+      1699,
+      533,
+      1698,
+      533,
+      1699,
+      532,
+      1699,
+      532
+    ],
+    "quietAfterUs": 916972,
+    "cutInAFlash": false
+  },
+  "monitor": {
+    "seq": 1,
+    "at": "2026-12-01T09:37:31.894Z",
+    "number": "20df906f",
+    "bits": 32,
+    "names": [
+      "TV Mute",
+      "LG Mute",
+      "LG_TV Mute",
+      "LG TV Mute"
+    ]
+  },
+  "captureNumbers": [
+    "20df906f"
+  ],
+  "agrees": true
+}

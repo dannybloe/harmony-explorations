@@ -1,0 +1,16 @@
+2026-12-08T19:03:03.585Z install-firmware: unit one_spare, file ../lab/firmware/files/harmony-one-3.4-812350ea.zip, commit
+2026-12-08T19:03:03.589Z file: harmony-one-3.4-812350ea, application 3.4, 60050 bytes, verifies
+2026-12-08T19:03:03.620Z remote: firmware 3.4, application, architecture 12, skin 54
+2026-12-08T19:03:03.626Z unit: the remote is one_spare, by its identity block
+2026-12-08T19:03:07.872Z staged: application 3.4, 60050 bytes, verifies
+2026-12-08T19:03:07.874Z update status: 0
+2026-12-08T19:03:07.879Z judged: Harmony One 3.4, the firmware the libraries support on it
+2026-12-08T19:03:16.370Z backup: the staging region, 131072 bytes, read twice and identical
+2026-12-08T19:03:16.370Z plan: status byte 0, erase the staging region, write 60050 bytes, read it back, status byte 2 and restart
+2026-12-08T19:03:16.379Z backup: reads/20261208T190303Z-one_spare-firmware-install/staging-region-as-found.bin
+2026-12-08T19:03:16.384Z backup: kept
+2026-12-08T19:03:33.825Z staged: 3.4, read back identical
+2026-12-08T19:03:38.079Z install: status byte 2 and the restart sent
+2026-12-08T19:04:05.219Z after: firmware 3.4, software type 0, skin 54
+2026-12-08T19:04:07.200Z after: the firmware read back is 3.4, 60050 bytes, the image installed byte for byte
+2026-12-08T19:04:07.202Z outcome: installed

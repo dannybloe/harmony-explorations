@@ -1,6 +1,7 @@
 /**
  * **The supported firmware fetched from archive.org**, `fetchSupportedFirmware`, with a pretend `fetch` serving the
- * lab's own firmware files, so no test reaches the network. What it has to hold, each a test below:
+ * firmware files from the folder `FIRMWARE_PATH` names or the cache `make firmware` fills, so no test reaches the
+ * network. What it has to hold, each a test below:
  *
  * * the address follows from the list alone, `firmwareAddress` of the file's name;
  * * nothing goes out without `download`, and the cache is looked in first, a download kept in it;
@@ -14,10 +15,9 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { LAB, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { firmwareFilePath, skipUnlessFirmwareFile } from '@freeharmony-sdk/lab';
 
 import {
   FirmwareFetchError,
@@ -26,12 +26,15 @@ import {
   type FirmwareCache,
 } from '../../src/index.ts';
 
-const LAB_ONLY = skipWithoutLab();
-
-/** A firmware file of the lab's, by its name less `.zip`. */
-const labFile = (name: string): Uint8Array => new Uint8Array(
-  readFileSync(join(LAB!, 'firmware', 'files', `${name}.zip`)),
+// The files the pretend archive.org serves, from the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+const LAB_ONLY = skipUnlessFirmwareFile(
+  'harmony-700-2.8-ae341df2',
+  'harmony-650-0.2-2f898126',
+  'harmony-600-0.2-8cf8422a',
 );
+
+/** A firmware file from the folder FIRMWARE_PATH names or the cache `make firmware` fills, by its name less `.zip`. */
+const labFile = (name: string): Uint8Array => new Uint8Array(readFileSync(firmwareFilePath(name)!));
 
 /** A pretend archive.org serving `files` by address, and the addresses asked for. */
 function pretendArchive(files: Readonly<Record<string, Uint8Array>>): {

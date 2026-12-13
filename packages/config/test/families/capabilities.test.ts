@@ -207,25 +207,26 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
     screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: ONE_SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [ONE_SAFE_MODE_PAGE],
   },
+  // The Harmony 600, 650, 665 and 700's 16 is their family's, the firmware's, where the model table holds Logitech's 5, 8
+  // and 10; the state variables decide below it, `harmony-600-650-700/devicelimit.test.ts`.
   'harmony-600': {
-    architecture: 14, maxDevices: 5, family: FOUR_SLOT, panel: 'monochrome', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'monochrome', screen: { width: 128, height: 128 },
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-650': {
-    architecture: 14, maxDevices: 8, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
-  // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
-    architecture: 14, maxDevices: 10, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-700': {
-    architecture: 14, maxDevices: 8, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
@@ -449,13 +450,15 @@ test('the control: the answer follows what a family states, and the gate is told
     activities: [],
   });
 
-  // The document holds a device, so the build asks the catalogue for it when it judges the device's power, before it
-  // reaches the held press; a catalogue that does not hold the device leaves that judgement to the composer.
+  // The document holds a device, so the build asks the catalogue for it when it judges the device's power and its
+  // inputs, before it reaches the held press; a catalogue that does not hold the device, its driving rules included,
+  // leaves those judgements to the composer.
   const withoutTheDevice: BuildSources = {
     ...EMPTY_SOURCES,
     archive: {
       ...EMPTY_SOURCES.archive!,
       device: () => { throw new ArchiveError('no such device'); },
+      driving: () => { throw new ArchiveError('no such device'); },
     },
   };
 

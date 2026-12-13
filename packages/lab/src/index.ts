@@ -14,6 +14,24 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  checkoutAtSampleRelease,
+  completeSample,
+  DEVICE_CATALOG_STEP,
+  deviceCatalogCache,
+  givenDeviceCatalog,
+  SAMPLE_LIST,
+  SAMPLE_NOTE,
+} from './devicecatalog.ts';
+import {
+  cachedImagePath,
+  FIRMWARE_STEP,
+  firmwareFileFound,
+  givenImagePath,
+  isArchivedFile,
+  isArchivedImage,
+} from './firmwarearchive.ts';
+
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = normalize(join(HERE, '..', '..', '..'));
 
@@ -249,28 +267,28 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_changed_confighash_3_after: 'reads/20261105T1505Z-touch-confighash/answer.txt',
   touch_changed_confighash_4_before: 'reads/20261105T1505Z-touch-confighash-2/answer.txt',
   touch_changed_confighash_4_after: 'reads/20261105T1506Z-touch-confighash/answer.txt',
-  touch_changed_ir_before: 'reads/20261105T145423Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
-  touch_changed_ir_delay: 'reads/20261105T150025Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
-  touch_changed_ir_back: 'reads/20261105T150311Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
+  touch_changed_ir_before: 'bench/records/20261105T145423Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
+  touch_changed_ir_delay: 'bench/records/20261105T150025Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
+  touch_changed_ir_back: 'bench/records/20261105T150311Z-ir-test-harmony-touch-the-test-sequence-s-delay.json',
   // The two infrared monitor runs of the bench checks that measured the Touch's keys, read again by
   // `packages/bench/test/touch71.test.ts` as the calibration of the full bench test's engine model and of the
   // monitor's Touch names.
-  touch_monitor_ir_checks: 'reads/20261103T070731Z-ir-test-harmony-touch-off-held-device-mode-left-by-home-and-a-long-press.json',
-  touch_monitor_ir_home: 'reads/20261103T072815Z-ir-test-harmony-touch-the-home-button-leaves-device-mode.json',
+  touch_monitor_ir_checks: 'bench/records/20261103T070731Z-ir-test-harmony-touch-off-held-device-mode-left-by-home-and-a-long-press.json',
+  touch_monitor_ir_home: 'bench/records/20261103T072815Z-ir-test-harmony-touch-the-home-button-leaves-device-mode.json',
   // The Touch's first full bench test: the ten complete runs, one per test, and the monitor's log
   // that holds them and the live retest of the three presses the runs missed, `packages/bench/test/touch71-runs.test.ts`.
   // Two abandoned starts of the same tests in `reads/` are not named here, since each reached one step.
-  touch_7_1_starts: 'reads/20261106T092337Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
-  touch_7_1_switches: 'reads/20261106T092617Z-ir-test-harmony-touch-7-1-switching-between-activities.json',
-  touch_7_1_favourites: 'reads/20261106T092913Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
-  touch_7_1_watch_tv_keys: 'reads/20261106T093034Z-ir-test-harmony-touch-7-1-the-keys-in-watch-tv.json',
-  touch_7_1_blu_ray_keys: 'reads/20261106T093236Z-ir-test-harmony-touch-7-1-the-keys-in-watch-a-blu-ray.json',
-  touch_7_1_music_keys: 'reads/20261106T093422Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
-  touch_7_1_switch_box_keys: 'reads/20261106T093610Z-ir-test-harmony-touch-7-1-the-keys-in-switch-box.json',
-  touch_7_1_game_keys: 'reads/20261106T093742Z-ir-test-harmony-touch-7-1-the-keys-in-play-a-game.json',
-  touch_7_1_device_mode_1: 'reads/20261106T093952Z-ir-test-harmony-touch-7-1-device-mode-1-of-2-lg-tv-denon-av-receiver-blu-ray.json',
-  touch_7_1_device_mode_2: 'reads/20261106T094316Z-ir-test-harmony-touch-7-1-device-mode-2-of-2-plex-kpn-xbox.json',
-  touch_7_1_monitor: 'reads/20261105T1728Z-ir-monitor.jsonl',
+  touch_7_1_starts: 'bench/records/20261106T092337Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
+  touch_7_1_switches: 'bench/records/20261106T092617Z-ir-test-harmony-touch-7-1-switching-between-activities.json',
+  touch_7_1_favourites: 'bench/records/20261106T092913Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_7_1_watch_tv_keys: 'bench/records/20261106T093034Z-ir-test-harmony-touch-7-1-the-keys-in-watch-tv.json',
+  touch_7_1_blu_ray_keys: 'bench/records/20261106T093236Z-ir-test-harmony-touch-7-1-the-keys-in-watch-a-blu-ray.json',
+  touch_7_1_music_keys: 'bench/records/20261106T093422Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
+  touch_7_1_switch_box_keys: 'bench/records/20261106T093610Z-ir-test-harmony-touch-7-1-the-keys-in-switch-box.json',
+  touch_7_1_game_keys: 'bench/records/20261106T093742Z-ir-test-harmony-touch-7-1-the-keys-in-play-a-game.json',
+  touch_7_1_device_mode_1: 'bench/records/20261106T093952Z-ir-test-harmony-touch-7-1-device-mode-1-of-2-lg-tv-denon-av-receiver-blu-ray.json',
+  touch_7_1_device_mode_2: 'bench/records/20261106T094316Z-ir-test-harmony-touch-7-1-device-mode-2-of-2-plex-kpn-xbox.json',
+  touch_7_1_monitor: 'bench/records/20261105T1728Z-ir-monitor.jsonl',
   touch_changed_sync_1_outcome: 'reads/20261105T1457Z-touch-sync-set/outcome.json',
   touch_changed_sync_1_handover_list: 'reads/20261105T1457Z-touch-sync-set/003-request-list-answer.txt',
   touch_changed_sync_1_handover_answers: 'reads/20261105T1457Z-touch-sync-set/004-answers-request.txt',
@@ -426,8 +444,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_device_unchanged_answers_5: 'reads/20261106T1208Z-touch-sync-unchanged/014-answers-request.txt',
   touch_device_unchanged_answers_7: 'reads/20261106T1208Z-touch-sync-unchanged/017-answers-request.txt',
   touch_device_unchanged_answers_8: 'reads/20261106T1208Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_8_1_run: 'reads/20261106T115546Z-ir-test-harmony-touch-8-1-test-projector-in-device-mode.json',
-  touch_8_1_monitor: 'reads/20261106T1155Z-ir-monitor.jsonl',
+  touch_8_1_run: 'bench/records/20261106T115546Z-ir-test-harmony-touch-8-1-test-projector-in-device-mode.json',
+  touch_8_1_monitor: 'bench/records/20261106T1155Z-ir-monitor.jsonl',
   // The first activity composed by us: the set with Test Cinema added to the activity list and the map list and the
   // set that takes it out again, the config hash read before the first sync, after it and after the put back, the two
   // syncs that delivered the sets, the closing `--unchanged` run, the bench run of the activity and the monitor log
@@ -491,8 +509,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_activity_unchanged_answers_5: 'reads/20261106T1255Z-touch-sync-unchanged/014-answers-request.txt',
   touch_activity_unchanged_answers_7: 'reads/20261106T1255Z-touch-sync-unchanged/017-answers-request.txt',
   touch_activity_unchanged_answers_8: 'reads/20261106T1255Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_8_2_run: 'reads/20261106T124813Z-ir-test-harmony-touch-8-2-test-cinema-an-activity-of-ours.json',
-  touch_8_2_monitor: 'reads/20261106T1237Z-ir-monitor.jsonl',
+  touch_8_2_run: 'bench/records/20261106T124813Z-ir-test-harmony-touch-8-2-test-cinema-an-activity-of-ours.json',
+  touch_8_2_monitor: 'bench/records/20261106T1237Z-ir-monitor.jsonl',
   // The favourites composed by us: the set with the user's favourites document of ours and a logo of ours
   // and the set that puts both back, the config hash read before the first sync, after it and after the put back,
   // the two syncs that delivered the sets with the replies to their two writes of content, the closing
@@ -559,11 +577,11 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_favourites_unchanged_answers_5: 'reads/20261106T1341Z-touch-sync-unchanged/014-answers-request.txt',
   touch_favourites_unchanged_answers_7: 'reads/20261106T1341Z-touch-sync-unchanged/017-answers-request.txt',
   touch_favourites_unchanged_answers_8: 'reads/20261106T1341Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_8_3_run: 'reads/20261106T133357Z-ir-test-harmony-touch-8-3-favourites-of-ours-and-a-logo-of-ours.json',
-  touch_8_3_monitor: 'reads/20261106T1328Z-ir-monitor.jsonl',
-  touch_8_3_favourites_rerun: 'reads/20261106T134514Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
-  touch_8_3_favourites_rerun_start_1: 'reads/20261106T134420Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
-  touch_8_3_favourites_rerun_start_2: 'reads/20261106T134453Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_8_3_run: 'bench/records/20261106T133357Z-ir-test-harmony-touch-8-3-favourites-of-ours-and-a-logo-of-ours.json',
+  touch_8_3_monitor: 'bench/records/20261106T1328Z-ir-monitor.jsonl',
+  touch_8_3_favourites_rerun: 'bench/records/20261106T134514Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_8_3_favourites_rerun_start_1: 'bench/records/20261106T134420Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_8_3_favourites_rerun_start_2: 'bench/records/20261106T134453Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
   // The settings composed by us: the set with a Settings of ours (screen brightness 20, timeout 30 seconds)
   // and a Context composed from a description and the set that puts both back, the config hash read before the first
   // sync, after it and after the put back, the two syncs that delivered the sets with the reply to their kept write,
@@ -702,8 +720,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_removal_unchanged_answers_5: 'reads/20261106T1503Z-touch-sync-unchanged/014-answers-request.txt',
   touch_removal_unchanged_answers_7: 'reads/20261106T1503Z-touch-sync-unchanged/017-answers-request.txt',
   touch_removal_unchanged_answers_8: 'reads/20261106T1503Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_8_5_run: 'reads/20261106T145719Z-ir-test-harmony-touch-8-5-listen-to-music-and-the-denon-av-receiver-taken-out.json',
-  touch_8_5_monitor: 'reads/20261106T1444Z-ir-monitor.jsonl',
+  touch_8_5_run: 'bench/records/20261106T145719Z-ir-test-harmony-touch-8-5-listen-to-music-and-the-denon-av-receiver-taken-out.json',
+  touch_8_5_monitor: 'bench/records/20261106T1444Z-ir-monitor.jsonl',
   // The whole test setup composed onto the recorded set: every device and activity of the set the bench Touch held composed
   // by us from a description, and the set that puts the remote's own back; the config hash read before the setup,
   // after it and after the put back; the two committed syncs with the reply to their kept write; the closing
@@ -769,20 +787,20 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_setup_unchanged_answers_5: 'reads/20261107T0934Z-touch-sync-unchanged/014-answers-request.txt',
   touch_setup_unchanged_answers_7: 'reads/20261107T0934Z-touch-sync-unchanged/017-answers-request.txt',
   touch_setup_unchanged_answers_8: 'reads/20261107T0934Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_8_6_starts: 'reads/20261107T091013Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
-  touch_8_6_switches: 'reads/20261107T091226Z-ir-test-harmony-touch-7-1-switching-between-activities.json',
-  touch_8_6_favourites: 'reads/20261107T091458Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
-  touch_8_6_watch_tv_keys: 'reads/20261107T091550Z-ir-test-harmony-touch-7-1-the-keys-in-watch-tv.json',
-  touch_8_6_blu_ray_keys: 'reads/20261107T091724Z-ir-test-harmony-touch-7-1-the-keys-in-watch-a-blu-ray.json',
-  touch_8_6_music_keys: 'reads/20261107T091930Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
-  touch_8_6_switch_box_keys: 'reads/20261107T092039Z-ir-test-harmony-touch-7-1-the-keys-in-switch-box.json',
-  touch_8_6_game_keys: 'reads/20261107T092211Z-ir-test-harmony-touch-7-1-the-keys-in-play-a-game.json',
-  touch_8_6_device_mode_1: 'reads/20261107T092336Z-ir-test-harmony-touch-7-1-device-mode-1-of-2-lg-tv-denon-av-receiver-blu-ray.json',
-  touch_8_6_device_mode_2: 'reads/20261107T092705Z-ir-test-harmony-touch-7-1-device-mode-2-of-2-plex-kpn-xbox.json',
-  touch_8_6_favourites_superseded: 'reads/20261107T091413Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
-  touch_8_6_music_keys_superseded_1: 'reads/20261107T091912Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
-  touch_8_6_music_keys_superseded_2: 'reads/20261107T091922Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
-  touch_8_6_monitor: 'reads/20261107T0904Z-ir-monitor.jsonl',
+  touch_8_6_starts: 'bench/records/20261107T091013Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
+  touch_8_6_switches: 'bench/records/20261107T091226Z-ir-test-harmony-touch-7-1-switching-between-activities.json',
+  touch_8_6_favourites: 'bench/records/20261107T091458Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_8_6_watch_tv_keys: 'bench/records/20261107T091550Z-ir-test-harmony-touch-7-1-the-keys-in-watch-tv.json',
+  touch_8_6_blu_ray_keys: 'bench/records/20261107T091724Z-ir-test-harmony-touch-7-1-the-keys-in-watch-a-blu-ray.json',
+  touch_8_6_music_keys: 'bench/records/20261107T091930Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
+  touch_8_6_switch_box_keys: 'bench/records/20261107T092039Z-ir-test-harmony-touch-7-1-the-keys-in-switch-box.json',
+  touch_8_6_game_keys: 'bench/records/20261107T092211Z-ir-test-harmony-touch-7-1-the-keys-in-play-a-game.json',
+  touch_8_6_device_mode_1: 'bench/records/20261107T092336Z-ir-test-harmony-touch-7-1-device-mode-1-of-2-lg-tv-denon-av-receiver-blu-ray.json',
+  touch_8_6_device_mode_2: 'bench/records/20261107T092705Z-ir-test-harmony-touch-7-1-device-mode-2-of-2-plex-kpn-xbox.json',
+  touch_8_6_favourites_superseded: 'bench/records/20261107T091413Z-ir-test-harmony-touch-7-1-the-favourite-channels-and-their-logos.json',
+  touch_8_6_music_keys_superseded_1: 'bench/records/20261107T091912Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
+  touch_8_6_music_keys_superseded_2: 'bench/records/20261107T091922Z-ir-test-harmony-touch-7-1-the-keys-in-listen-to-music.json',
+  touch_8_6_monitor: 'bench/records/20261107T0904Z-ir-monitor.jsonl',
   // The whole test setup built from nothing: every document built from `packages/remote/setups/touch-test.json`,
   // the archive of the catalogue and our rhythm table, with no Logitech document as input; the set that puts back what
   // the bench Touch holds, the composed setup's put back; and the description of the account the set takes Context's seven fields, the
@@ -852,8 +870,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_empty_unchanged_answers_5: 'reads/20261107T1138Z-touch-sync-unchanged/014-answers-request.txt',
   touch_empty_unchanged_answers_7: 'reads/20261107T1138Z-touch-sync-unchanged/017-answers-request.txt',
   touch_empty_unchanged_answers_8: 'reads/20261107T1138Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_9_2_favourites_photo: 'reads/20261107T1130Z-touch-9.2-empty-favourites-photo.png',
-  touch_9_2_monitor: 'reads/20261107T1124Z-ir-monitor.jsonl',
+  touch_9_2_favourites_photo: 'bench/records/20261107T1130Z-touch-9.2-empty-favourites-photo.png',
+  touch_9_2_monitor: 'bench/records/20261107T1124Z-ir-monitor.jsonl',
   // The set built from nothing delivered to the bench Touch: the config hash read before, after
   // `9.1-nothing` and after its put back; the two committed syncs of eight request lists each, with the reply to their
   // kept write and, for the forward run, to the write of our background and its twin; the closing `--unchanged` run; the
@@ -917,12 +935,12 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_nothing_unchanged_answers_5: 'reads/20261107T1336Z-touch-sync-unchanged/014-answers-request.txt',
   touch_nothing_unchanged_answers_7: 'reads/20261107T1336Z-touch-sync-unchanged/017-answers-request.txt',
   touch_nothing_unchanged_answers_8: 'reads/20261107T1336Z-touch-sync-unchanged/019-answers-request.txt',
-  touch_9_4_starts: 'reads/20261107T132641Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
-  touch_9_4_starts_superseded_1: 'reads/20261107T132514Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
-  touch_9_4_starts_superseded_2: 'reads/20261107T132537Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
-  touch_9_4_monitor: 'reads/20261107T1316Z-ir-monitor.jsonl',
-  touch_9_4_activities_photo: 'reads/20261107T1330Z-touch-9.4-activities-photo.png',
-  touch_9_4_powering_off_photo: 'reads/20261107T1330Z-touch-9.4-powering-off-photo.png',
+  touch_9_4_starts: 'bench/records/20261107T132641Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
+  touch_9_4_starts_superseded_1: 'bench/records/20261107T132514Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
+  touch_9_4_starts_superseded_2: 'bench/records/20261107T132537Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json',
+  touch_9_4_monitor: 'bench/records/20261107T1316Z-ir-monitor.jsonl',
+  touch_9_4_activities_photo: 'bench/records/20261107T1330Z-touch-9.4-activities-photo.png',
+  touch_9_4_powering_off_photo: 'bench/records/20261107T1330Z-touch-9.4-powering-off-photo.png',
   // The test setup's recipe synced to the bench Touch through `syncDocument`, the function an application calls: the
   // lab's copy of the recipe, the set its build kept beside it and the journals of the dry run and the commit; the
   // config hash read twice before and once after; and the committed sync of eight request lists with the reply to its
@@ -958,17 +976,17 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `packages/bench/test/harmony-touch/touch-always-send-runs.test.ts`.
   touch_always_send_off_document: 'work/always-send-touch/touch-on-a-change.json',
   touch_always_send_off_set: 'work/always-send-touch/touch-on-a-change.json.built-set.json',
-  touch_always_send_off_run: 'reads/20261128T084624Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-off.json',
+  touch_always_send_off_run: 'bench/records/20261128T084624Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-off.json',
   touch_always_send_on_document: 'work/always-send-touch/touch-always-send.json',
   touch_always_send_on_set: 'work/always-send-touch/touch-always-send.json.built-set.json',
-  touch_always_send_on_run: 'reads/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json',
+  touch_always_send_on_run: 'bench/records/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json',
   // Favourite channels stated in a document, an activity's own icon and a step running a sequence at an activity's
   // start, on the bench Touch: the document with three favourites, the set its build kept beside it and the bench run on
   // it; then the same document with the favourites stated as none and its set. Read by
   // `packages/bench/test/harmony-touch/touch-features-runs.test.ts`.
   touch_features_document: 'work/features-touch/touch-features.json',
   touch_features_set: 'work/features-touch/touch-features.json.built-set.json',
-  touch_features_run: 'reads/20261128T163231Z-ir-test-harmony-touch-favourites-an-activity-icon-and-a-sequence-at-a-start.json',
+  touch_features_run: 'bench/records/20261128T163231Z-ir-test-harmony-touch-favourites-an-activity-icon-and-a-sequence-at-a-start.json',
   touch_features_no_favourites_document: 'work/features-touch/touch-features-no-favourites.json',
   touch_features_no_favourites_set: 'work/features-touch/touch-features-no-favourites.json.built-set.json',
   // The six stored documents read back off the bench Touch: the set the last sync delivered, whose documents the six
@@ -1230,7 +1248,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // configuration the 650 ran the first and second bench runs on, every InterDeviceDelay at 5 and then
   // the KPN box's at 20; this is the file written for the third, the Denon's at 20 and the KPN box's
   // back at 5, which nothing read back off the remote afterwards. Then the three runs, in that order.
-  h650_denon_gap_config: 'h650-denon-gap-2s.bin',
+  h650_denon_gap_config: 'bench/documents/bench-3-5/h650-denon-gap-2s.bin',
   // The 650's region before the clock check, its container byte for byte
   // `h650_denon_gap_config`: the write puts the same configuration back with only the stamps changed.
   h650_clock_base: '20261008T0633Z-h650-clock-base-region.bin',
@@ -1342,17 +1360,17 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h350_held_input_config: '20261127T2153Z-h350-held-input-config.bin',
   // Our file of the whole test setup as written to the 650: the starting compile with the rest of the test setup composed on.
   h650_milestone_5_1_config: '20261009T1007Z-h650-milestone-5-1-config.bin',
-  h650_gap_ir_all5: '20261007T054551Z-ir-test-harmony-650-help-does-nothing-and-the-gap-between-devices.json',
-  h650_gap_ir_kpn20: '20261007T060756Z-ir-test-harmony-650-the-kpn-box-s-delay-between-devices-at-2-s.json',
-  h650_gap_ir_denon20: '20261007T061443Z-ir-test-harmony-650-the-denon-s-delay-between-devices-at-2-s.json',
+  h650_gap_ir_all5: 'bench/records/20261007T054551Z-ir-test-harmony-650-help-does-nothing-and-the-gap-between-devices.json',
+  h650_gap_ir_kpn20: 'bench/records/20261007T060756Z-ir-test-harmony-650-the-kpn-box-s-delay-between-devices-at-2-s.json',
+  h650_gap_ir_denon20: 'bench/records/20261007T061443Z-ir-test-harmony-650-the-denon-s-delay-between-devices-at-2-s.json',
   // A device's input sent on every start, on the bench Harmony 650, both ways: the test setup with the setting on for
   // the Plasma and the plain test setup, each synced through the adoption record, and the bench run on each. The two
   // builds are read beside the documents, by their path in the lab, since a build is a container and stays out of
   // every corpus population. Read by `packages/bench/test/harmony-600-650-700/always-send-input-runs.test.ts`.
-  h650_always_send_document: 'work/always-send-650/h650-always-send.json',
-  h650_always_send_plain_document: 'work/always-send-650/h650-plain.json',
-  h650_always_send_run: 'reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
-  h650_always_send_plain_run: 'reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
+  h650_always_send_document: 'bench/documents/always-send-650/h650-always-send.json',
+  h650_always_send_plain_document: 'bench/documents/always-send-650/h650-plain.json',
+  h650_always_send_run: 'bench/records/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
+  h650_always_send_plain_run: 'bench/records/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
   // An activity's Help, subscreens and three tuned commands, on the bench Harmony 650: the test setup built with every
   // activity's Help, and the test setup with subscreens on the Denon's screen and on TV kijken and three commands tuned,
   // each synced through the adoption record, and the bench run on each; the tuned commands' run with the monitor's log of
@@ -1360,129 +1378,129 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // Logitech's compile of the test setup taken over, with its run and that session's log, for Info sent untuned. The
   // builds are read beside the documents, by their path in the lab. Read by the runs tests in
   // `packages/bench/test/harmony-600-650-700/`.
-  h650_help_document: 'work/help-650/h650-help.json',
-  h650_help_run: 'reads/20261128T160426Z-ir-test-harmony-650-help-in-an-activity.json',
-  h650_subscreens_document: 'work/subscreens-650/h650-subscreens-tuned.json',
-  h650_subscreens_run: 'reads/20261128T162008Z-ir-test-harmony-650-subscreens.json',
-  h650_tuned_run: 'reads/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json',
-  h650_tuned_monitor_log: 'reads/20261128T1619Z-ir-monitor.jsonl',
-  h650_takeover_document: 'work/takeover-650/h650-takeover.json',
-  h650_takeover_run: 'reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json',
-  h650_takeover_monitor_log: 'reads/20261127T1129Z-ir-monitor.jsonl',
+  h650_help_document: 'bench/documents/help-650/h650-help.json',
+  h650_help_run: 'bench/records/20261128T160426Z-ir-test-harmony-650-help-in-an-activity.json',
+  h650_subscreens_document: 'bench/documents/subscreens-650/h650-subscreens-tuned.json',
+  h650_subscreens_run: 'bench/records/20261128T162008Z-ir-test-harmony-650-subscreens.json',
+  h650_tuned_run: 'bench/records/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json',
+  h650_tuned_monitor_log: 'bench/records/20261128T1619Z-ir-monitor.jsonl',
+  h650_takeover_document: 'bench/documents/takeover-650/h650-takeover.json',
+  h650_takeover_run: 'bench/records/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json',
+  h650_takeover_monitor_log: 'bench/records/20261127T1129Z-ir-monitor.jsonl',
   // A subscreen's way back on the key under the screen, on the bench Harmony 650: the test setup with the subscreens of
   // the earlier run built again with the way back there, synced through the adoption record, and the bench run on it.
   // The build is read beside the document. Read by `packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts`.
-  h650_way_back_document: 'work/subscreen-way-back-650/h650-way-back.json',
-  h650_way_back_run: 'reads/20261128T174821Z-ir-test-harmony-650-a-subscreen-s-way-back-on-the-key-under-the-screen.json',
+  h650_way_back_document: 'bench/documents/subscreen-way-back-650/h650-way-back.json',
+  h650_way_back_run: 'bench/records/20261128T174821Z-ir-test-harmony-650-a-subscreen-s-way-back-on-the-key-under-the-screen.json',
   // An activity's start and end steps, keys chosen, a repeat count, an activity switched off, a device and an activity
   // removed and two delays stated, on the bench Harmony 650: five documents, each synced through the adoption record,
   // and the bench run on each; three runs with the monitor's log of their session, for the frames of a press and the
   // steps that sent nothing. The builds are read beside the documents, by their path in the lab. Read by the runs tests
   // in `packages/bench/test/harmony-600-650-700/`.
-  h650_sequence_step_document: 'work/sequence-step-650/h650-sequence-step.json',
-  h650_sequence_step_run: 'reads/20261130T130907Z-ir-test-harmony-650-an-activity-s-start-and-end-run-a-sequence.json',
-  h650_sequence_pause_first_document: 'work/sequence-pause-first-650/h650-sequence-pause-first.json',
-  h650_sequence_pause_first_run: 'reads/20261130T132900Z-ir-test-harmony-650-a-start-s-sequence-that-opens-with-a-pause.json',
-  h650_combined_document: 'work/combined-650/h650-combined.json',
-  h650_combined_run: 'reads/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
-  h650_combined_monitor_log: 'reads/20261130T1336Z-ir-monitor.jsonl',
-  h650_repeat_count_document: 'work/repeat-count-650/h650-repeat-count.json',
-  h650_repeat_count_run: 'reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json',
-  h650_repeat_count_monitor_log: 'reads/20261130T1343Z-ir-monitor.jsonl',
-  h650_removals_document: 'work/removals-650/h650-removals.json',
-  h650_removals_run: 'reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
-  h650_removals_monitor_log: 'reads/20261130T1408Z-ir-monitor.jsonl',
+  h650_sequence_step_document: 'bench/documents/sequence-step-650/h650-sequence-step.json',
+  h650_sequence_step_run: 'bench/records/20261130T130907Z-ir-test-harmony-650-an-activity-s-start-and-end-run-a-sequence.json',
+  h650_sequence_pause_first_document: 'bench/documents/sequence-pause-first-650/h650-sequence-pause-first.json',
+  h650_sequence_pause_first_run: 'bench/records/20261130T132900Z-ir-test-harmony-650-a-start-s-sequence-that-opens-with-a-pause.json',
+  h650_combined_document: 'bench/documents/combined-650/h650-combined.json',
+  h650_combined_run: 'bench/records/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
+  h650_combined_monitor_log: 'bench/records/20261130T1336Z-ir-monitor.jsonl',
+  h650_repeat_count_document: 'bench/documents/repeat-count-650/h650-repeat-count.json',
+  h650_repeat_count_run: 'bench/records/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json',
+  h650_repeat_count_monitor_log: 'bench/records/20261130T1343Z-ir-monitor.jsonl',
+  h650_removals_document: 'bench/documents/removals-650/h650-removals.json',
+  h650_removals_run: 'bench/records/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
+  h650_removals_monitor_log: 'bench/records/20261130T1408Z-ir-monitor.jsonl',
   // The same session's three runs on the spare Harmony One: the test setup the three documents were made from, with its
   // build beside it; an activity's start and end running a sequence, its document, the run and the monitor's log of the
   // session, which also holds a first try stopped in its preamble; keys chosen, steps at a start and an end, a repeat
   // count and an activity switched off, its document, the run and the log; and the removals run and its log, whose
   // document is `one_spare_removals_document` and which started the switched off activity again. The builds and the sync journals
   // are read beside the documents. Read by `packages/bench/test/harmony-one/one-combined-runs.test.ts`.
-  one_spare_test_document: 'work/fast-sync-one/one-test.json',
-  one_spare_sequence_step_document: 'work/sequence-step-one/one-sequence-step.json',
-  one_spare_sequence_step_run: 'reads/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json',
-  one_spare_sequence_step_monitor_log: 'reads/20261130T1420Z-ir-monitor.jsonl',
-  one_spare_combined_document: 'work/combined-one/one-combined.json',
-  one_spare_combined_run: 'reads/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
-  one_spare_combined_monitor_log: 'reads/20261130T1424Z-ir-monitor.jsonl',
-  one_spare_removals_run: 'reads/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json',
-  one_spare_removals_monitor_log: 'reads/20261130T1432Z-ir-monitor.jsonl',
+  one_spare_test_document: 'bench/documents/fast-sync-one/one-test.json',
+  one_spare_sequence_step_document: 'bench/documents/sequence-step-one/one-sequence-step.json',
+  one_spare_sequence_step_run: 'bench/records/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json',
+  one_spare_sequence_step_monitor_log: 'bench/records/20261130T1420Z-ir-monitor.jsonl',
+  one_spare_combined_document: 'bench/documents/combined-one/one-combined.json',
+  one_spare_combined_run: 'bench/records/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
+  one_spare_combined_monitor_log: 'bench/records/20261130T1424Z-ir-monitor.jsonl',
+  one_spare_removals_run: 'bench/records/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json',
+  one_spare_removals_monitor_log: 'bench/records/20261130T1432Z-ir-monitor.jsonl',
   // The removals setup with a delay after an input change, a delay between commands, a key given a sequence and a device
   // key given nothing: the document, the bench run and the monitor's log it was filed from, which holds the learns before
   // it in the same session. The build is read beside the document. Read by
   // `packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts`.
-  h650_three_runs_document: 'work/three-runs-650/h650-three-runs.json',
-  h650_three_runs_run: 'reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json',
-  h650_three_runs_monitor_log: 'reads/20261130T1853Z-ir-monitor.jsonl',
+  h650_three_runs_document: 'bench/documents/three-runs-650/h650-three-runs.json',
+  h650_three_runs_run: 'bench/records/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json',
+  h650_three_runs_monitor_log: 'bench/records/20261130T1853Z-ir-monitor.jsonl',
   // A code the 650 learned off the KPN box's own remote, given to the KPN's Channel Up and sent by the unit: the document
   // the unit held before and its build beside it, the document with the learned code, the learn that kept the code, the
   // bench run and the monitor's log. Read by `packages/bench/test/harmony-600-650-700/learned-channel-up-runs.test.ts`.
-  h650_learned_document: 'work/learned-650/h650-learned.json',
-  h650_learned_channel_up_document: 'work/learned-650/h650-learned-channel-up.json',
-  h650_learn_kpn_channel_up_run: 'reads/20261201T122219Z-h650-learn-run.json',
-  h650_learned_channel_up_run: 'reads/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json',
-  h650_learned_channel_up_monitor_log: 'reads/20261201T1232Z-ir-monitor.jsonl',
+  h650_learned_document: 'bench/documents/learned-650/h650-learned.json',
+  h650_learned_channel_up_document: 'bench/documents/learned-650/h650-learned-channel-up.json',
+  h650_learn_kpn_channel_up_run: 'bench/records/20261201T122219Z-h650-learn-run.json',
+  h650_learned_channel_up_run: 'bench/records/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+  h650_learned_channel_up_monitor_log: 'bench/records/20261201T1232Z-ir-monitor.jsonl',
   // The same learned Channel Up on its usual keys by the KPN's role, TV kijken's Channel Up and Skip and the KPN's Skip
   // in device mode: the document, the bench run and the monitor's log it was filed from. Read by
   // `packages/bench/test/harmony-600-650-700/learned-key-runs.test.ts`.
-  h650_learned_key_document: 'work/learned-650/h650-learned-key.json',
-  h650_learned_key_run: 'reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
-  h650_learned_key_monitor_log: 'reads/20261201T1356Z-ir-monitor.jsonl',
+  h650_learned_key_document: 'bench/documents/learned-650/h650-learned-key.json',
+  h650_learned_key_run: 'bench/records/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
+  h650_learned_key_monitor_log: 'bench/records/20261201T1356Z-ir-monitor.jsonl',
   // The KPN's learned Channel Up given its held run, on the Harmony 650 and the Harmony 300, held down and pressed
   // briefly: each unit's document and its build beside it, the one bench run of both and the monitor's log. Read by
   // `packages/bench/test/learning/learned-held-runs.test.ts`.
-  h650_learned_held_document: 'work/learned-650/h650-learned-held.json',
-  h300_learned_held_document: 'work/learned-300/h300-learned-held.json',
-  learned_held_run: 'reads/20261204T092055Z-ir-test-harmony-650-and-300-a-learned-channel-up-held-down.json',
-  learned_held_monitor_log: 'reads/20261204T0657Z-ir-monitor.jsonl',
+  h650_learned_held_document: 'bench/documents/learned-650/h650-learned-held.json',
+  h300_learned_held_document: 'bench/documents/learned-300/h300-learned-held.json',
+  learned_held_run: 'bench/records/20261204T092055Z-ir-test-harmony-650-and-300-a-learned-channel-up-held-down.json',
+  learned_held_monitor_log: 'bench/records/20261204T0657Z-ir-monitor.jsonl',
   // A device made of codes the Harmony 650 learned, Old TV, sent from its device mode: the document and its build beside
   // it, the bench run and the monitor's log, the same file as the held run's. Read by
   // `packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts`.
-  h650_learned_device_document: 'work/learned-650/h650-learned-device.json',
-  h650_learned_device_run: 'reads/20261204T093451Z-ir-test-harmony-650-a-device-made-of-learned-codes.json',
-  h650_learned_device_monitor_log: 'reads/20261204T0657Z-ir-monitor.jsonl',
+  h650_learned_device_document: 'bench/documents/learned-650/h650-learned-device.json',
+  h650_learned_device_run: 'bench/records/20261204T093451Z-ir-test-harmony-650-a-device-made-of-learned-codes.json',
+  h650_learned_device_monitor_log: 'bench/records/20261204T0657Z-ir-monitor.jsonl',
   // The first learn on each of four more models, the KPN box's Channel Up off its own remote: the run of the bench
   // Harmony 600, the Harmony 700, the Harmony 665 and the spare Harmony One, each naming its session files beside it.
   // Read by `packages/bench/test/learning/first-learns-runs.test.ts`.
-  h600_learn_kpn_channel_up_run: 'reads/20261201T161528Z-h600-learn-run.json',
-  h700_learn_kpn_channel_up_run: 'reads/20261201T162012Z-h700-learn-run.json',
-  h665_learn_kpn_channel_up_run: 'reads/20261201T162246Z-h665-learn-run.json',
-  one_spare_learn_kpn_channel_up_run: 'reads/20261201T162709Z-one_spare-learn-run.json',
+  h600_learn_kpn_channel_up_run: 'bench/records/20261201T161528Z-h600-learn-run.json',
+  h700_learn_kpn_channel_up_run: 'bench/records/20261201T162012Z-h700-learn-run.json',
+  h665_learn_kpn_channel_up_run: 'bench/records/20261201T162246Z-h665-learn-run.json',
+  one_spare_learn_kpn_channel_up_run: 'bench/records/20261201T162709Z-one_spare-learn-run.json',
   // And the first learn on the Harmony 300 and on the Harmony 350, over the file protocol, the same key off the same
   // remote: each run, naming its two session files and its journal beside it. Read by the same test.
-  h300_learn_kpn_channel_up_run: 'reads/20261201T164724Z-h300-learn-run.json',
-  h350_learn_kpn_channel_up_run: 'reads/20261201T165016Z-h350-learn-run.json',
+  h300_learn_kpn_channel_up_run: 'bench/records/20261201T164724Z-h300-learn-run.json',
+  h350_learn_kpn_channel_up_run: 'bench/records/20261201T165016Z-h350-learn-run.json',
   // The code the Harmony 300 learned there, given to the KPN's Channel Up and sent by the unit: the document with the
   // learned code and its build beside it, the bench run and the monitor's log; the document before is
   // `h300_held_input_document`. And the KPN box's own remote as the same receiver heard it, during the Harmony 650's
   // learn test of that key: the test's run and the monitor's log. Read by
   // `packages/bench/test/harmony-300-350/learned-channel-up-runs.test.ts`.
-  h300_learned_channel_up_document: 'work/learned-300/h300-learned-channel-up.json',
-  h300_learned_channel_up_run: 'reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json',
-  h300_learned_channel_up_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
+  h300_learned_channel_up_document: 'bench/documents/learned-300/h300-learned-channel-up.json',
+  h300_learned_channel_up_run: 'bench/records/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+  h300_learned_channel_up_monitor_log: 'bench/records/20261203T1048Z-ir-monitor.jsonl',
   // The code the Harmony 350 learned there, the same change on its held key setup: the document with the learned code
   // and its build beside it, the bench run and the monitor's log, the same file as the 300's, whose session it shares;
   // the document before is `h350_held_key_document`. Read by the same test.
-  h350_learned_channel_up_document: 'work/learned-350/h350-learned-channel-up.json',
-  h350_learned_channel_up_run: 'reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json',
-  h350_learned_channel_up_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
+  h350_learned_channel_up_document: 'bench/documents/learned-350/h350-learned-channel-up.json',
+  h350_learned_channel_up_run: 'bench/records/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+  h350_learned_channel_up_monitor_log: 'bench/records/20261203T1048Z-ir-monitor.jsonl',
   // The code the Harmony 600, 665 and 700 and the spare Harmony One each learned there, given to the KPN's ChannelUp
   // of each unit's setup: each document with its build beside it, the documents before with theirs, and the one bench
   // run of all four with the monitor's log, the same file as the 300's, whose session it shares. Read by
   // `packages/bench/test/harmony-600-650-700/learned-channel-up-600-665-700-runs.test.ts` and
   // `packages/bench/test/harmony-one/one-learned-channel-up-runs.test.ts`.
-  h600_learned_channel_up_document: 'work/learned-600/h600-learned-channel-up.json',
-  h665_learned_channel_up_document: 'work/learned-665/h665-learned-channel-up.json',
-  h700_learned_channel_up_document: 'work/learned-700/h700-learned-channel-up.json',
-  one_spare_learned_channel_up_document: 'work/learned-one/one-learned-channel-up.json',
-  h600_activity_keys_document: 'work/activity-keys-600/h600-activity-keys.json',
-  h665_activity_keys_document: 'work/activity-keys-665/h665-activity-keys.json',
-  h700_activity_keys_document: 'work/activity-keys-700/h700-activity-keys.json',
-  one_spare_removals_document: 'work/removals-one/one-removals.json',
-  learned_channel_up_four_units_run: 'reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json',
-  learned_channel_up_four_units_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
-  kpn_channel_up_original_run: 'reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
-  kpn_channel_up_original_monitor_log: 'reads/20261201T1108Z-ir-monitor.jsonl',
+  h600_learned_channel_up_document: 'bench/documents/learned-600/h600-learned-channel-up.json',
+  h665_learned_channel_up_document: 'bench/documents/learned-665/h665-learned-channel-up.json',
+  h700_learned_channel_up_document: 'bench/documents/learned-700/h700-learned-channel-up.json',
+  one_spare_learned_channel_up_document: 'bench/documents/learned-one/one-learned-channel-up.json',
+  h600_activity_keys_document: 'bench/documents/activity-keys-600/h600-activity-keys.json',
+  h665_activity_keys_document: 'bench/documents/activity-keys-665/h665-activity-keys.json',
+  h700_activity_keys_document: 'bench/documents/activity-keys-700/h700-activity-keys.json',
+  one_spare_removals_document: 'bench/documents/removals-one/one-removals.json',
+  learned_channel_up_four_units_run: 'bench/records/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json',
+  learned_channel_up_four_units_monitor_log: 'bench/records/20261203T1048Z-ir-monitor.jsonl',
+  kpn_channel_up_original_run: 'bench/records/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
+  kpn_channel_up_original_monitor_log: 'bench/records/20261201T1108Z-ir-monitor.jsonl',
   // The bench Harmony 700 as it arrived, in safe mode: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two
@@ -1551,8 +1569,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // compile, so no frame was matched against it and seven steps failed. The second ran after a restart and
   // its stored verdicts pass; `packages/bench/test/harmony-300-350/setup350.test.ts` matches both runs' pulses again and
   // judges each step afresh. A run of the same name between the two reached only step 1 and is not named.
-  h350_logitech_setup_ir: '20261031T111033Z-ir-test-harmony-350-logitech-s-compile-of-the-test-setup.json',
-  h350_logitech_setup_ir_2: '20261031T112340Z-ir-test-harmony-350-logitech-s-compile-of-the-test-setup.json',
+  h350_logitech_setup_ir: 'bench/records/20261031T111033Z-ir-test-harmony-350-logitech-s-compile-of-the-test-setup.json',
+  h350_logitech_setup_ir_2: 'bench/records/20261031T112340Z-ir-test-harmony-350-logitech-s-compile-of-the-test-setup.json',
   // Every key of the bench Harmony 300 pressed on `work/300-every-key/every-key.bin`, its
   // own configuration with every key the TV's map left unbound sending Info. Then every key
   // pressed in the TV's and the KPN box's modes on its own configuration, `h300_programmed_config`. **Four
@@ -1560,8 +1578,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // printing and the unit is the European one, so the colour keys and the favourites were pressed in
   // another order. `packages/bench/test/harmony-300-350/keys300.test.ts` matches both runs' pulses again against the file each
   // unit held and holds every step to the presses the European printing implies.
-  h300_every_key_ir: '20261031T125339Z-ir-test-harmony-300-every-key-sends-something.json',
-  h300_keys_ir: '20261031T131916Z-ir-test-harmony-300-every-key-in-the-tv-s-and-the-kpn-s-modes.json',
+  h300_every_key_ir: 'bench/records/20261031T125339Z-ir-test-harmony-300-every-key-sends-something.json',
+  h300_keys_ir: 'bench/records/20261031T131916Z-ir-test-harmony-300-every-key-in-the-tv-s-and-the-kpn-s-modes.json',
   // Logitech's compile of the Harmony 350's test setup with firmware event 0xFF bound in key map
   // 0 (`work/300-event-ff/h350-compile-event-ff.bin`), on the bench Harmony 300. `h300_event_ff_ir` is the first run
   // of the 20 steps: groups 5 and 7 sent, while the long presses of the TV and DVD keys did not take, so the remote
@@ -1570,41 +1588,41 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // Switch's Input 1, group 6, at 08:57:25 to 08:57:35 UTC on 1 November 2026, are step 6 done live. **The monitor
   // log also holds three pulse fragments that match every code**: a test reads only frames of more than 20 pulses.
   // `packages/bench/test/harmony-300-350/eventff300.test.ts` matches the pulses again against the patched file.
-  h300_event_ff_ir: '20261101T083956Z-ir-test-harmony-300-logitech-s-compile-of-the-harmony-350-s-test-setup.json',
-  h300_event_ff_ir_redo: '20261101T085419Z-ir-test-harmony-300-logitech-s-compile-of-the-harmony-350-s-test-setup.json',
-  h300_event_ff_monitor: '20261031T1211Z-ir-monitor.jsonl',
+  h300_event_ff_ir: 'bench/records/20261101T083956Z-ir-test-harmony-300-logitech-s-compile-of-the-harmony-350-s-test-setup.json',
+  h300_event_ff_ir_redo: 'bench/records/20261101T085419Z-ir-test-harmony-300-logitech-s-compile-of-the-harmony-350-s-test-setup.json',
+  h300_event_ff_monitor: 'bench/records/20261031T1211Z-ir-monitor.jsonl',
   // The same file on the bench Harmony 350, a two step check (`packages/bench/irtests/done/350-event-ff-check.json`): the
   // entry is harmless on a build that never raises 0xFF. Read by `packages/bench/test/harmony-300-350/eventff300.test.ts`.
-  h350_event_ff_ir: '20261101T090605Z-ir-test-harmony-350-logitech-s-compile-with-event-0xff-bound.json',
+  h350_event_ff_ir: 'bench/records/20261101T090605Z-ir-test-harmony-350-logitech-s-compile-with-event-0xff-bound.json',
   // The empty configuration built from nothing (`work/setups/h350-empty/empty-350.bin`) on the
   // bench Harmony 350, its seven steps pressed (`packages/bench/irtests/done/350-5-1-5-empty.json`), and the monitor's
   // log covering the same window. Read by `packages/config/test/families/harmony-300-350/noscreenemptyunit.test.ts`.
-  h350_empty_ir: '20261101T124100Z-ir-test-harmony-350-the-empty-configuration-built-from-nothing.json',
-  h350_empty_monitor: '20261031T1211Z-ir-monitor.jsonl',
+  h350_empty_ir: 'bench/records/20261101T124100Z-ir-test-harmony-350-the-empty-configuration-built-from-nothing.json',
+  h350_empty_monitor: 'bench/records/20261031T1211Z-ir-monitor.jsonl',
   // The final build from nothing (`work/setups/h350-test/from-nothing-5.4.bin`, event 0xFF bound)
   // on the bench Harmony 350 and then on the bench Harmony 300, the same fifteen steps worded for each printing. Read by
   // `packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts`.
-  h350_final_ir: '20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json',
-  h300_final_ir: '20261102T064721Z-ir-test-harmony-300-the-final-test-setup-with-event-0xff-bound.json',
+  h350_final_ir: 'bench/records/20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json',
+  h300_final_ir: 'bench/records/20261102T064721Z-ir-test-harmony-300-the-final-test-setup-with-event-0xff-bound.json',
   // An input that holds a key and steps, on the bench Harmony 300: the test setup with a Philips television whose
   // Satellite input is Source, a pause, Up held, Down and OK, synced through the adoption record, and the bench run.
   // Its build is read beside the document, by its path in the lab. Read by
   // `packages/bench/test/harmony-300-350/heldinput300.test.ts`.
-  h300_held_input_document: 'work/held-input-300/h300-held-input.json',
-  h300_held_input_run: 'reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
+  h300_held_input_document: 'bench/documents/held-input-300/h300-held-input.json',
+  h300_held_input_run: 'bench/records/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
   // A held key's wait and pace tuned in a document, on the bench Harmony 350: the test setup with the Denon's VolumeUp
   // waiting 600 ms before it repeats and then repeating every 200 ms, synced through the adoption record, the bench
   // run on it and the monitor's log of that session. Its build is read beside the document. Read by
   // `packages/bench/test/harmony-300-350/heldkey350.test.ts`.
-  h350_held_key_document: 'work/held-key-350/h350-held-key.json',
-  h350_held_key_run: 'reads/20261128T181143Z-ir-test-harmony-350-a-held-key-s-wait-and-pace.json',
-  h350_held_key_monitor_log: 'reads/20261128T1809Z-ir-monitor.jsonl',
+  h350_held_key_document: 'bench/documents/held-key-350/h350-held-key.json',
+  h350_held_key_run: 'bench/records/20261128T181143Z-ir-test-harmony-350-a-held-key-s-wait-and-pace.json',
+  h350_held_key_monitor_log: 'bench/records/20261128T1809Z-ir-monitor.jsonl',
   h350_delay_ir_3s: '20261030T094935Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
   h350_delay_ir_10s: '20261030T095433Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
-  h600_delay_ir_before: '20261001T093603Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
-  h600_delay_ir_after: '20261001T100643Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
-  h600_delay_ir_monitor_before: '20261001T0934Z-ir-monitor.jsonl',
-  h600_delay_ir_monitor_after: '20261001T0940Z-ir-monitor.jsonl',
+  h600_delay_ir_before: 'bench/records/20261001T093603Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
+  h600_delay_ir_after: 'bench/records/20261001T100643Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',
+  h600_delay_ir_monitor_before: 'bench/records/20261001T0934Z-ir-monitor.jsonl',
+  h600_delay_ir_monitor_after: 'bench/records/20261001T0940Z-ir-monitor.jsonl',
   // The settings store read over USB: the first run, which refused the first reply on a
   // status byte this library had misread, and the run after the correction, 41 of 41 agreeing.
   h600_settings_read_refused: '20261001T1300Z-h600-settings-read.txt',
@@ -1612,8 +1630,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // The store's two blocks before and after the KPN box's saved delay was cleared over USB, and the
   // write's journal. The two names above sort after these and were read before them: their
   // stamps are labels, not the time of the read.
-  h600_settings_before_clear: '20261001T1306Z-h600-settings-before.bin',
-  h600_settings_after_clear: '20261001T1306Z-h600-settings-after.bin',
+  h600_settings_before_clear: 'bench/records/20261001T1306Z-h600-settings-before.bin',
+  h600_settings_after_clear: 'bench/records/20261001T1306Z-h600-settings-after.bin',
   h600_settings_clear_journal: '20261001T1306Z-h600-settings-journal.txt',
   // After the battery pull that followed the clear: the bench test, the variable bank and the store.
   // Its frames are in the monitor log of the second run that heard the saved delay override the
@@ -1635,11 +1653,6 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_panasonic_catalogue_features: 'CopyFeaturesFromGlobalDevice_219481.json',
   // And that catalogue entry's own timing record, read off the service the same day.
   h650_panasonic_catalogue_device: 'GlobalDeviceManager_GetGlobalDevices.json',
-  // The archive's raw capture of every catalogue device's features, a release asset of the archive and
-  // not in its checkout: what its projected action lists are checked against for order.
-  // Named by its path: `make catalogue-raw` keeps a superseded release's files in a `previous-` folder
-  // beside it under the same file name, and the capture in use is the one at this path.
-  ir_archive_raw_features: 'work/ir-archive-raw/device_features_raw.jsonl.gz',
   // Logitech's own compiles of the first test account's Harmony 700 and Harmony 650 records with five
   // catalogue devices added for the purpose, each holding a power press for a stated time.
   h700_power_hold_compile: '20261002-h700-power-hold-compile.EzHex',
@@ -1654,11 +1667,11 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_power_hold_compile_4: '20261002-h700-power-hold-4-compile.EzHex',
   // The Panasonic television's original remote, power taps and holds, as the bench infrared monitor heard
   // them, cut out of its running log so the window cannot grow.
-  panasonic_original_remote_power: '20261002T1148Z-panasonic-original-remote-power.jsonl',
+  panasonic_original_remote_power: 'bench/records/20261002T1148Z-panasonic-original-remote-power.jsonl',
   // A bench run timing how long the Panasonic's Power must be held to switch it on, from its own remote
   // and from the Harmony 650, and that run's slice of the monitor log.
-  panasonic_power_threshold_run: '20261002T115945Z-ir-test-panasonic-television-how-long-must-power-be-held-and-what-the-harmony-650-sends.json',
-  panasonic_power_threshold_frames: '20261002T1159Z-panasonic-power-threshold.jsonl',
+  panasonic_power_threshold_run: 'bench/records/20261002T115945Z-ir-test-panasonic-television-how-long-must-power-be-held-and-what-the-harmony-650-sends.json',
+  panasonic_power_threshold_frames: 'bench/records/20261002T1159Z-panasonic-power-threshold.jsonl',
   // The same region read after block 0x030000 was written back unchanged.
   h700_after_rehearsal_region: '20260929T1923Z-h700-after-rehearsal-config-region-region.bin',
   // And the rehearsal's own output for that write, which is the only record that it erased.
@@ -1956,15 +1969,15 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // And after it: the test setup with four keys chosen in a document, written by `syncDocument`.
   one_spare_sync_written: '20261114T1512Z-one-spare-sync-written-region.bin',
   // The document that sync wrote, the bench run on it and the monitor's log of that session.
-  one_key_choices_document: 'work/sync-skeleton/one-skeleton.json',
-  one_key_choices_run: 'reads/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json',
-  one_key_choices_monitor: 'reads/20261114T1513Z-ir-monitor.jsonl',
+  one_key_choices_document: 'bench/documents/sync-skeleton/one-skeleton.json',
+  one_key_choices_run: 'bench/records/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json',
+  one_key_choices_monitor: 'bench/records/20261114T1513Z-ir-monitor.jsonl',
   // Subscreens on a device's screen and an activity's, and an activity's own icon, on the spare Harmony One: the test
   // setup with the Denon's screen and TV kijken's given subscreens and Muziek its own icon, synced through the adoption
   // record, and the bench run on it. The build is read beside the document. Read by
   // `packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts`.
-  one_subscreens_icon_document: 'work/subscreens-one-spare/one-subscreens-icon.json',
-  one_subscreens_icon_run: 'reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json',
+  one_subscreens_icon_document: 'bench/documents/subscreens-one-spare/one-subscreens-icon.json',
+  one_subscreens_icon_run: 'bench/records/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json',
   // Two configs Logitech compiled to a specification we wrote: the corpus's only
   // known answer samples. Not in the corpus wide lists, on purpose; see tests/lab.py.
   calibration_one: 'calibration-one-spare.bin',
@@ -2135,30 +2148,30 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // the stamped file as written (the lab's work folder, with the writer's journals beside it), the
   // configuration read back, the region read once (a second read met a sequence break), and data memory
   // 0x100 to 0x10F read once after the restart, as text.
-  h885_b_written_1_4: 'h885-b-own.bin',
+  h885_b_written_1_4: 'bench/documents/legacy-remotes/writes/1.4-b/h885-b-own.bin',
   h885_b_after_1_4_config: '20261107T1111Z-h885-b-after-1-4-config.bin',
   h885_b_after_1_4_region: '20261107T111248Z-h885-b-after-1.4-region-region-0x20000-0x1d0000.bin',
   h885_b_clock_after_1_4: '20261107T1110Z-h885-b-clock-after-1-4.txt',
   // Unit B after the first composed device was written: unit A's configuration with the Sony HT composed onto it, as the
   // writer stamped and wrote it (the lab's work folder, journals beside it), and read back once.
-  h885_b_written_2_1: 'h885-a-plus-sony-ht-to-write.bin',
+  h885_b_written_2_1: 'bench/documents/legacy-remotes/writes/2.1/h885-a-plus-sony-ht-to-write.bin',
   h885_b_after_2_1_config: '20261107T1505Z-h885-b-after-2-1-config.bin',
   // B's region read before the recomposed device's write, the compare base for every write to B from then on.
   h885_b_after_2_1_region: '20261107T154934Z-h885-b-after-2.1-region-region-0x20000-0x1d0000.bin',
   // Unit B after the recomposed device was written: the composed file as the writer stamped and wrote it
   // (writes/2.3/, journals beside it), read back once, and data memory 0x100 to 0x10F read once after the restart,
   // as text.
-  h885_b_written_2_3: 'h885-a-plus-sony-ht-2-3-to-write.bin',
+  h885_b_written_2_3: 'bench/documents/legacy-remotes/writes/2.3/h885-a-plus-sony-ht-2-3-to-write.bin',
   h885_b_after_2_3_config: '20261107T1555Z-h885-b-after-2-3-config-config.bin',
   h885_b_clock_after_2_3: '20261107T1552Z-h885-b-clock-after-2-3.txt',
   // The first catalogue device composed onto unit A's configuration, the Sony DAV-C540 as
   // `Sony HT`, by `compose-device.ts` and stamped by it, in the lab's work folder. The file written is a copy of
   // it, since the writer stamps over its input. `packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts` composes it again.
-  h885_composed_2_1: 'h885-a-plus-sony-ht.bin',
+  h885_composed_2_1: 'bench/documents/legacy-remotes/writes/2.1/h885-a-plus-sony-ht.bin',
   // The same device composed again, its power step now opening with its delay
   // between devices and sent at a quantity of 1, by `compose-device.ts` and stamped by it, in the lab's work folder
   // `writes/2.3/` with a copy to write beside it. `sidekeysdevice.test.ts` composes it again.
-  h885_composed_2_3: 'h885-a-plus-sony-ht-2-3.bin',
+  h885_composed_2_3: 'bench/documents/legacy-remotes/writes/2.3/h885-a-plus-sony-ht-2-3.bin',
   // The keypad watched on both bench Harmony 885s, for which key sends which scan code: `watch-keys.ts` polling
   // data memory `0x295` (the key held) and `0x3A1` (the last key pressed) while keys were pressed by hand, as text.
   // Unit A before its key contacts were cleaned, A opened and pressed freely, A's run through every key in a set
@@ -2196,62 +2209,62 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h880_contributed_spare_bootloader: 'H880-Spare-4-Safemode.bin',
   // The same unit's keys pressed with the key page, its log as the page wrote it: 52 keys asked by name and Glow in
   // the free pressing. `tests/harmony_880_885/test_harmony_880_pressed_keys.py`.
-  h880_keys_keypage: '20261128T1710Z-h880-keys-keypage.txt',
+  h880_keys_keypage: 'bench/records/20261128T1710Z-h880-keys-keypage.txt',
   // Learns on the bench Harmony 650, each a session's reports as filed by the learn page: nine whole captures of the LG
   // TV's Mute, six of the KPN box's Mute and two of the Denon's, and the broken ones, a fading frame of each, one caught
   // part way, a single flash and two repeat frames alone, with two other codes whose first frames are as long, the LG
   // TV's VolumeUp and the KPN box's ChannelUp. `packages/usb/test/write/learncapture.test.ts`.
-  h650_learn_lg_mute_1: 'reads/20261130T180139Z-h650-learn.json',
+  h650_learn_lg_mute_1: 'bench/records/20261130T180139Z-h650-learn.json',
   h650_learn_lg_mute_2: 'reads/20261130T180800Z-h650-learn.json',
   h650_learn_lg_mute_3: 'reads/20261201T064007Z-h650-learn.json',
   h650_learn_lg_mute_4: 'reads/20261201T064031Z-h650-learn.json',
   h650_learn_lg_mute_5: 'reads/20261201T064205Z-h650-learn.json',
-  h650_learn_lg_mute_6: 'reads/20261201T064213Z-h650-learn.json',
-  h650_learn_lg_mute_7: 'reads/20261201T064225Z-h650-learn.json',
+  h650_learn_lg_mute_6: 'bench/records/20261201T064213Z-h650-learn.json',
+  h650_learn_lg_mute_7: 'bench/records/20261201T064225Z-h650-learn.json',
   h650_learn_lg_mute_8: 'reads/20261201T064232Z-h650-learn.json',
   h650_learn_lg_mute_9: 'reads/20261201T064237Z-h650-learn.json',
-  h650_learn_kpn_mute_1: 'reads/20261201T064057Z-h650-learn.json',
-  h650_learn_kpn_mute_2: 'reads/20261201T073937Z-h650-learn.json',
+  h650_learn_kpn_mute_1: 'bench/records/20261201T064057Z-h650-learn.json',
+  h650_learn_kpn_mute_2: 'bench/records/20261201T073937Z-h650-learn.json',
   h650_learn_kpn_mute_3: 'reads/20261201T073944Z-h650-learn.json',
   h650_learn_kpn_mute_4: 'reads/20261201T074002Z-h650-learn.json',
   h650_learn_kpn_mute_5: 'reads/20261201T074006Z-h650-learn.json',
   h650_learn_kpn_mute_6: 'reads/20261201T074014Z-h650-learn.json',
-  h650_learn_denon_mute_1: 'reads/20261130T180217Z-h650-learn.json',
-  h650_learn_denon_mute_2: 'reads/20261130T180240Z-h650-learn.json',
-  h650_learn_lg_mute_fading: 'reads/20261130T180021Z-h650-learn.json',
-  h650_learn_denon_mute_fading: 'reads/20261201T064048Z-h650-learn.json',
-  h650_learn_lg_mute_part: 'reads/20261130T180751Z-h650-learn.json',
-  h650_learn_lg_mute_one_flash: 'reads/20261201T064019Z-h650-learn.json',
-  h650_learn_lg_mute_repeat_alone: 'reads/20261130T170101Z-h650-learn.json',
-  h650_learn_lg_volumeup_repeat_alone: 'reads/20261130T180049Z-h650-learn.json',
-  h650_learn_lg_volumeup: 'reads/20261130T170135Z-h650-learn.json',
-  h650_learn_kpn_channelup: 'reads/20261130T180311Z-h650-learn.json',
+  h650_learn_denon_mute_1: 'bench/records/20261130T180217Z-h650-learn.json',
+  h650_learn_denon_mute_2: 'bench/records/20261130T180240Z-h650-learn.json',
+  h650_learn_lg_mute_fading: 'bench/records/20261130T180021Z-h650-learn.json',
+  h650_learn_denon_mute_fading: 'bench/records/20261201T064048Z-h650-learn.json',
+  h650_learn_lg_mute_part: 'bench/records/20261130T180751Z-h650-learn.json',
+  h650_learn_lg_mute_one_flash: 'bench/records/20261201T064019Z-h650-learn.json',
+  h650_learn_lg_mute_repeat_alone: 'bench/records/20261130T170101Z-h650-learn.json',
+  h650_learn_lg_volumeup_repeat_alone: 'bench/records/20261130T180049Z-h650-learn.json',
+  h650_learn_lg_volumeup: 'bench/records/20261130T170135Z-h650-learn.json',
+  h650_learn_kpn_channelup: 'bench/records/20261130T180311Z-h650-learn.json',
   // Two more learns, for what a held key repeats, `codeOfCapture`: the bench Harmony 650's Denon Mute whose middle frame
   // came back broken, frames of 99, 45, 13 and 99 flashes and pauses, and the Harmony Touch's KPN Channel Up stopped in
   // a flash, seven frames, the last unfinished. `packages/config/test/recipe/learning.test.ts`.
-  h650_learn_denon_mute_broken_middle: 'reads/20261201T094210Z-h650-learn-3.json',
-  touch_learn_kpn_channel_up_cut: 'reads/20261203T165741Z-touch-learn-4.json',
+  h650_learn_denon_mute_broken_middle: 'bench/records/20261201T094210Z-h650-learn-3.json',
+  touch_learn_kpn_channel_up_cut: 'bench/records/20261203T165741Z-touch-learn-4.json',
   // Every learning unit's learn of the KPN box's Channel Up once the session was brought in line with Logitech's
   // client: each unit's run, the Harmony 700's eight in order, the Harmony 300's attempt that went unanswered, and the
   // two records of the bench test. Read by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
-  touch_myharmony_learn_run: 'reads/20261204T084655Z-touch-learn-run.json',
-  h300_myharmony_learn_run: 'reads/20261204T084914Z-h300-learn-run.json',
-  h300_myharmony_learn_unanswered_journal: 'reads/20261204T084859Z-h300-learn-journal.txt',
-  h350_myharmony_learn_run: 'reads/20261204T085139Z-h350-learn-run.json',
-  h600_myharmony_learn_run: 'reads/20261204T085250Z-h600-learn-run.json',
-  h650_myharmony_learn_run: 'reads/20261204T085356Z-h650-learn-run.json',
-  h665_myharmony_learn_run: 'reads/20261204T085433Z-h665-learn-run.json',
-  one_spare_myharmony_learn_run: 'reads/20261204T085824Z-one_spare-learn-run.json',
-  h700_myharmony_learn_run_1: 'reads/20261204T085510Z-h700-learn-run.json',
-  h700_myharmony_learn_run_2: 'reads/20261204T085605Z-h700-learn-run.json',
-  h700_myharmony_learn_run_3: 'reads/20261204T085958Z-h700-learn-run.json',
-  h700_myharmony_learn_run_4: 'reads/20261204T090047Z-h700-learn-run.json',
-  h700_myharmony_learn_run_5: 'reads/20261204T090105Z-h700-learn-run.json',
-  h700_myharmony_learn_run_6: 'reads/20261204T090318Z-h700-learn-run.json',
-  h700_myharmony_learn_run_7: 'reads/20261204T090434Z-h700-learn-run.json',
-  h700_myharmony_learn_run_8: 'reads/20261204T090455Z-h700-learn-run.json',
-  myharmony_learns_test_run: 'reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
-  myharmony_learns_test_run_again: 'reads/20261204T085942Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
+  touch_myharmony_learn_run: 'bench/records/20261204T084655Z-touch-learn-run.json',
+  h300_myharmony_learn_run: 'bench/records/20261204T084914Z-h300-learn-run.json',
+  h300_myharmony_learn_unanswered_journal: 'bench/records/20261204T084859Z-h300-learn-journal.txt',
+  h350_myharmony_learn_run: 'bench/records/20261204T085139Z-h350-learn-run.json',
+  h600_myharmony_learn_run: 'bench/records/20261204T085250Z-h600-learn-run.json',
+  h650_myharmony_learn_run: 'bench/records/20261204T085356Z-h650-learn-run.json',
+  h665_myharmony_learn_run: 'bench/records/20261204T085433Z-h665-learn-run.json',
+  one_spare_myharmony_learn_run: 'bench/records/20261204T085824Z-one_spare-learn-run.json',
+  h700_myharmony_learn_run_1: 'bench/records/20261204T085510Z-h700-learn-run.json',
+  h700_myharmony_learn_run_2: 'bench/records/20261204T085605Z-h700-learn-run.json',
+  h700_myharmony_learn_run_3: 'bench/records/20261204T085958Z-h700-learn-run.json',
+  h700_myharmony_learn_run_4: 'bench/records/20261204T090047Z-h700-learn-run.json',
+  h700_myharmony_learn_run_5: 'bench/records/20261204T090105Z-h700-learn-run.json',
+  h700_myharmony_learn_run_6: 'bench/records/20261204T090318Z-h700-learn-run.json',
+  h700_myharmony_learn_run_7: 'bench/records/20261204T090434Z-h700-learn-run.json',
+  h700_myharmony_learn_run_8: 'bench/records/20261204T090455Z-h700-learn-run.json',
+  myharmony_learns_test_run: 'bench/records/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
+  myharmony_learns_test_run_again: 'bench/records/20261204T085942Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
   // The bench Harmony Touch synced in Dutch through its adoption record: the document stating the language nl, the set
   // its build kept, the dry run's and the commit's journals, the record the sync went through, and the run's folder.
   // Read by `packages/remote/test/touch/touch-language-runs.test.ts`.
@@ -2283,16 +2296,16 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // document, the set its build kept, the commit's journal, the first request list and write of answers of its sync and
   // the run's outcome; and the one bench run of both with the monitor's log. Read by
   // `packages/bench/test/learning/learned-held-runs.test.ts` and `learned-held-touch-runs.test.ts` beside it.
-  h665_learned_held_document: 'work/learned-665/h665-learned-held.json',
-  touch_learn_kpn_channel_up_run: 'reads/20261203T165741Z-touch-learn-run.json',
+  h665_learned_held_document: 'bench/documents/learned-665/h665-learned-held.json',
+  touch_learn_kpn_channel_up_run: 'bench/records/20261203T165741Z-touch-learn-run.json',
   touch_learned_held_document: 'work/learned-touch/touch-learned-held.json',
   touch_learned_held_set: 'work/learned-touch/touch-learned-held.json.built-set.json',
   touch_learned_held_journal: 'work/learned-touch/touch-learned-held.json.sync-2026-12-04T103306339Z.log',
   touch_learned_held_sync_outcome: 'reads/20261204T1033Z-touch-sync-document/outcome.json',
   touch_learned_held_sync_list_1: 'reads/20261204T1033Z-touch-sync-document/006-request-list-answer.txt',
   touch_learned_held_sync_answers_1: 'reads/20261204T1033Z-touch-sync-document/007-answers-request.txt',
-  learned_held_665_touch_run: 'reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json',
-  learned_held_665_touch_monitor_log: 'reads/20261204T0942Z-ir-monitor.jsonl',
+  learned_held_665_touch_run: 'bench/records/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json',
+  learned_held_665_touch_monitor_log: 'bench/records/20261204T0942Z-ir-monitor.jsonl',
   // Commands tuned in a document, on the bench Harmony 600, 665 and 700, the spare Harmony One and the Harmony 300: the
   // KPN box's Info sent as a count of three (the Philips television's on the 300), the Denon's held Volume Up waiting
   // 600 ms and repeating every 200 ms, Kodi's Play held a second (the Denon's Mute on the One) and the Plasma's input
@@ -2301,21 +2314,21 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`,
   // `packages/bench/test/harmony-300-350/tuned-commands-300-runs.test.ts`,
   // `packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts` and `one-activity-help-runs.test.ts` beside it.
-  h600_tuned_document: 'work/tuned-bench/h600-tuned.json',
-  h665_tuned_document: 'work/tuned-bench/h665-tuned.json',
-  h700_tuned_document: 'work/tuned-bench/h700-tuned.json',
-  h300_tuned_document: 'work/tuned-bench/h300-tuned.json',
-  one_spare_tuned_document: 'work/tuned-bench/one-tuned.json',
-  one_spare_help_document: 'work/help-one/one-test-help.json',
-  h600_tuned_run: 'reads/20261205T131128Z-ir-test-harmony-600-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
-  h600_tuned_device_mode_run: 'reads/20261205T131645Z-ir-test-harmony-600-the-kpn-box-s-info-and-the-denon-s-held-volume-up-tuned-in-device-mode.json',
-  h665_tuned_run: 'reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
-  h700_tuned_run: 'reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
-  h300_tuned_run: 'reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json',
-  h300_tuned_denon_key_run: 'reads/20261205T143738Z-ir-test-harmony-300-the-denon-s-held-volume-up-tuned-on-its-device-key.json',
-  one_spare_tuned_run: 'reads/20261205T144452Z-ir-test-harmony-one-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
-  one_spare_help_run: 'reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json',
-  tuned_and_help_monitor_log: 'reads/20261204T1218Z-ir-monitor.jsonl',
+  h600_tuned_document: 'bench/documents/tuned-bench/h600-tuned.json',
+  h665_tuned_document: 'bench/documents/tuned-bench/h665-tuned.json',
+  h700_tuned_document: 'bench/documents/tuned-bench/h700-tuned.json',
+  h300_tuned_document: 'bench/documents/tuned-bench/h300-tuned.json',
+  one_spare_tuned_document: 'bench/documents/tuned-bench/one-tuned.json',
+  one_spare_help_document: 'bench/documents/help-one/one-test-help.json',
+  h600_tuned_run: 'bench/records/20261205T131128Z-ir-test-harmony-600-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+  h600_tuned_device_mode_run: 'bench/records/20261205T131645Z-ir-test-harmony-600-the-kpn-box-s-info-and-the-denon-s-held-volume-up-tuned-in-device-mode.json',
+  h665_tuned_run: 'bench/records/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+  h700_tuned_run: 'bench/records/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+  h300_tuned_run: 'bench/records/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json',
+  h300_tuned_denon_key_run: 'bench/records/20261205T143738Z-ir-test-harmony-300-the-denon-s-held-volume-up-tuned-on-its-device-key.json',
+  one_spare_tuned_run: 'bench/records/20261205T144452Z-ir-test-harmony-one-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+  one_spare_help_run: 'bench/records/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json',
+  tuned_and_help_monitor_log: 'bench/records/20261204T1218Z-ir-monitor.jsonl',
   // The bench session of the Harmony 650, 350, Touch and 700 after the tuned commands: the 650's Panasonic television
   // with Power Off pointed at its long press version, the compile as written with its committed write's journal and the
   // run; the Remote Assistant's build and the run that read its variable over USB, the reads not filed; the 650's tuned
@@ -2328,15 +2341,15 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `assistant-variable-runs.test.ts` and `lead-in-and-counts-runs.test.ts` beside it,
   // `packages/bench/test/harmony-300-350/count-350-runs.test.ts`, `packages/bench/test/harmony-touch/touch-hold-and-favourites-runs.test.ts`,
   // `packages/config/test/families/harmony-600-650-700/assistant.test.ts` and `packages/usb/test/transport/settings.test.ts`.
-  h650_power_off_long_press_compile: 'work/chapter7-bench/h650-panasonic-power-off-long-press.bin',
-  h650_power_off_long_press_journal: 'work/chapter7-bench/h650-panasonic-power-off-long-press.bin.write-2026-12-05T174149962Z.log',
-  h650_power_off_long_press_run: 'reads/20261205T174841Z-ir-test-harmony-650-power-off-in-device-mode-pointed-at-the-long-press-version.json',
-  h650_assistant_offline_build: 'work/chapter7-bench/h650-assistant.offline.bin',
-  h650_assistant_variable_run: 'reads/20261205T175536Z-ir-test-harmony-650-the-remote-assistant-s-variable-after-turn-off-assistant.json',
-  h650_lead_in_document: 'work/chapter7-bench/h650-chapter7-tuned.json',
-  h650_lead_in_run: 'reads/20261205T180816Z-ir-test-harmony-650-a-lead-in-a-count-from-a-key-a-sequence-and-a-screen-entry-and-the-plasma-s-mute-held.json',
-  h350_count_document: 'work/chapter7-bench/h350-chapter7-count.json',
-  h350_count_run: 'reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json',
+  h650_power_off_long_press_compile: 'bench/documents/chapter7-bench/h650-panasonic-power-off-long-press.bin',
+  h650_power_off_long_press_journal: 'bench/documents/chapter7-bench/h650-panasonic-power-off-long-press.bin.write-2026-12-05T174149962Z.log',
+  h650_power_off_long_press_run: 'bench/records/20261205T174841Z-ir-test-harmony-650-power-off-in-device-mode-pointed-at-the-long-press-version.json',
+  h650_assistant_offline_build: 'bench/documents/chapter7-bench/h650-assistant.offline.bin',
+  h650_assistant_variable_run: 'bench/records/20261205T175536Z-ir-test-harmony-650-the-remote-assistant-s-variable-after-turn-off-assistant.json',
+  h650_lead_in_document: 'bench/documents/chapter7-bench/h650-chapter7-tuned.json',
+  h650_lead_in_run: 'bench/records/20261205T180816Z-ir-test-harmony-650-a-lead-in-a-count-from-a-key-a-sequence-and-a-screen-entry-and-the-plasma-s-mute-held.json',
+  h350_count_document: 'bench/documents/chapter7-bench/h350-chapter7-count.json',
+  h350_count_run: 'bench/records/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json',
   touch_hold_document: 'work/chapter7-bench/touch-chapter7.json',
   touch_hold_set: 'work/chapter7-bench/touch-chapter7.json.built-set.json',
   touch_hold_journal: 'work/chapter7-bench/touch-chapter7.json.sync-2026-12-05T181410909Z.log',
@@ -2346,8 +2359,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_hold_sync_favourites_user: 'reads/20261205T1814Z-touch-sync-document/010-answers-request.txt',
   touch_hold_sync_favourites_device: 'reads/20261205T1814Z-touch-sync-document/012-answers-request.txt',
   touch_hold_sync_favourites_service: 'reads/20261205T1814Z-touch-sync-document/014-answers-request.txt',
-  touch_hold_run: 'reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json',
-  touch_favourites_names_run: 'reads/20261205T181831Z-ir-test-harmony-touch-the-favourites-names-in-the-edit-list-and-07-tapped.json',
+  touch_hold_run: 'bench/records/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json',
+  touch_favourites_names_run: 'bench/records/20261205T181831Z-ir-test-harmony-touch-the-favourites-names-in-the-edit-list-and-07-tapped.json',
   touch_favourites_back_document: 'work/chapter7-bench/touch-favourites-back.json',
   touch_favourites_back_set: 'work/chapter7-bench/touch-favourites-back.json.built-set.json',
   touch_favourites_back_journal: 'work/chapter7-bench/touch-favourites-back.json.sync-2026-12-05T182454727Z.log',
@@ -2357,78 +2370,78 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_favourites_back_sync_favourites_user: 'reads/20261205T1824Z-touch-sync-document/010-answers-request.txt',
   touch_favourites_back_sync_favourites_device: 'reads/20261205T1824Z-touch-sync-document/012-answers-request.txt',
   touch_favourites_back_sync_favourites_service: 'reads/20261205T1824Z-touch-sync-document/014-answers-request.txt',
-  touch_favourites_back_run: 'reads/20261205T182603Z-ir-test-harmony-touch-its-own-favourites-put-back.json',
-  h700_settings_before_clear: '20261205T1830Z-h700-settings-before.bin',
-  h700_settings_after_clear: '20261205T1830Z-h700-settings-after.bin',
-  h700_settings_clear_journal: '20261205T1830Z-h700-settings-journal.txt',
+  touch_favourites_back_run: 'bench/records/20261205T182603Z-ir-test-harmony-touch-its-own-favourites-put-back.json',
+  h700_settings_before_clear: 'bench/records/20261205T1830Z-h700-settings-before.bin',
+  h700_settings_after_clear: 'bench/records/20261205T1830Z-h700-settings-after.bin',
+  h700_settings_clear_journal: 'bench/records/20261205T1830Z-h700-settings-journal.txt',
   // The bench session of the Harmony 600 and 700 on the screen's lights, the tilt sensor and the Remote Assistant: four
   // documents, A with the tilt sensor off and B with it on for each model, the Assistant on in all four and the 700's glow
   // time 40. Each build a sync wrote and its journals are found beside its document and are not named here; the reads
   // were taken by hand and are filed nowhere. Read by
   // `packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts` and
   // `packages/config/test/families/harmony-600-650-700/assistant.test.ts`.
-  h600_tilt_off_document: 'work/chapter9-bench/h600-chapter9-a.json',
-  h600_tilt_on_document: 'work/chapter9-bench/h600-chapter9-b.json',
-  h700_tilt_off_document: 'work/chapter9-bench/h700-chapter9-a.json',
-  h700_tilt_on_document: 'work/chapter9-bench/h700-chapter9-b.json',
+  h600_tilt_off_document: 'bench/documents/chapter9-bench/h600-chapter9-a.json',
+  h600_tilt_on_document: 'bench/documents/chapter9-bench/h600-chapter9-b.json',
+  h700_tilt_off_document: 'bench/documents/chapter9-bench/h700-chapter9-a.json',
+  h700_tilt_on_document: 'bench/documents/chapter9-bench/h700-chapter9-b.json',
   // A dry run of a sync through each unit's adoption record, the syncs that reported the battery from a unit: the
   // Harmony 600, 650, 665 and 700 and the spare Harmony One, each journal beside the document the unit last took. Read
   // by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`.
-  h600_battery_dry_run_journal: 'work/chapter9-bench/h600-chapter9-b.json.sync-2026-12-07T115252299Z.log',
-  h700_battery_dry_run_journal: 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-07T120459664Z.log',
-  h650_battery_dry_run_journal: 'work/chapter7-bench/h650-chapter7-tuned.json.sync-2026-12-07T121307614Z.log',
-  h665_battery_dry_run_journal: 'work/tuned-bench/h665-tuned.json.sync-2026-12-07T121638386Z.log',
-  one_spare_battery_dry_run_journal: 'work/help-one/one-test-help.json.sync-2026-12-07T121806763Z.log',
+  h600_battery_dry_run_journal: 'bench/documents/chapter9-bench/h600-chapter9-b.json.sync-2026-12-07T115252299Z.log',
+  h700_battery_dry_run_journal: 'bench/documents/chapter9-bench/h700-chapter9-b.json.sync-2026-12-07T120459664Z.log',
+  h650_battery_dry_run_journal: 'bench/documents/chapter7-bench/h650-chapter7-tuned.json.sync-2026-12-07T121307614Z.log',
+  h665_battery_dry_run_journal: 'bench/documents/tuned-bench/h665-tuned.json.sync-2026-12-07T121638386Z.log',
+  one_spare_battery_dry_run_journal: 'bench/documents/help-one/one-test-help.json.sync-2026-12-07T121806763Z.log',
   // The bench Harmony 700 taken from 2.8 to Logitech's 2.5 by the bench's reinstall script, back to 2.8 by
   // `installFirmware` with its read back out of the processor, and its configuration written through its record after.
   // Read by `packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`.
-  h700_install_to_25_journal: 'work/h700-install-run/step1-28-to-25-journal.txt',
-  h700_install_to_28_journal: 'work/h700-install-run/step2-25-to-28-journal.txt',
-  h700_install_configuration_journal: 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-08T141937916Z.log',
+  h700_install_to_25_journal: 'bench/documents/h700-install-run/step1-28-to-25-journal.txt',
+  h700_install_to_28_journal: 'bench/documents/h700-install-run/step2-25-to-28-journal.txt',
+  h700_install_configuration_journal: 'bench/documents/chapter9-bench/h700-chapter9-b.json.sync-2026-12-08T141937916Z.log',
   // The reset run on the same unit after it: the 2.8 file, the empty document through the record, the saved delays.
-  h700_reset_journal: 'work/h700-install-run/reset-journal.txt',
+  h700_reset_journal: 'bench/documents/h700-install-run/reset-journal.txt',
   // Then the 2.8 dumped off it, read only, and a repair from safe mode through its adoption record by `repairRemote`, the
   // copy it keeps put back and the configuration kept.
   h700_dump_28: 'work/h700-install-run/dump-28.bin',
-  h700_repair_journal: 'work/h700-install-run/repair-journal.txt',
+  h700_repair_journal: 'bench/documents/h700-install-run/repair-journal.txt',
   // The bench Harmony 665 on its 0.5: the firmware dumped, its own file installed from the application, which left the
   // staging region holding a copy, a repair from safe mode through its record and a reset from the application. Read by
   // `packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts`.
   h665_dump_05: 'work/h665-install-run/dump-05.bin',
-  h665_install_journal: 'work/h665-install-run/install-journal.txt',
-  h665_repair_journal: 'work/h665-install-run/repair-journal.txt',
-  h665_reset_journal: 'work/h665-install-run/reset-journal.txt',
+  h665_install_journal: 'bench/documents/h665-install-run/install-journal.txt',
+  h665_repair_journal: 'bench/documents/h665-install-run/repair-journal.txt',
+  h665_reset_journal: 'bench/documents/h665-install-run/reset-journal.txt',
   // The bench Harmony 600 on its 0.2, each run from safe mode: its own file installed, a repair through its record and
   // a reset that cleared the two delays it had saved. Read by the same file.
-  h600_install_journal: 'work/h600-install-run/install-journal.txt',
-  h600_repair_journal: 'work/h600-install-run/repair-journal.txt',
-  h600_reset_journal: 'work/h600-install-run/reset-journal.txt',
+  h600_install_journal: 'bench/documents/h600-install-run/install-journal.txt',
+  h600_repair_journal: 'bench/documents/h600-install-run/repair-journal.txt',
+  h600_reset_journal: 'bench/documents/h600-install-run/reset-journal.txt',
   // The bench Harmony 650 taken from 0.2 to 0.4 in safe mode by `installFirmware`, and its configuration written through
   // its record on 0.4. Read by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`.
-  h650_install_04_journal: 'work/h650-install-run/install-02-to-04-journal.txt',
-  h650_install_configuration_journal: 'work/h650-install-run/configuration-journal.log',
+  h650_install_04_journal: 'bench/documents/h650-install-run/install-02-to-04-journal.txt',
+  h650_install_configuration_journal: 'bench/documents/h650-install-run/configuration-journal.log',
   // Then the 0.4 dumped off it, read only, and safe mode asked to put back the 0.4 it kept staged, the repair.
   h650_dump_04: 'work/h650-install-run/dump-04.bin',
-  h650_repair_journal: 'work/h650-install-run/repair-journal.txt',
-  h650_reset_journal: 'work/h650-install-run/reset-journal.txt',
+  h650_repair_journal: 'bench/documents/h650-install-run/repair-journal.txt',
+  h650_reset_journal: 'bench/documents/h650-install-run/reset-journal.txt',
   // A learn on the Harmony 650 on 0.4, three presses of which the last two agreed, and its saved delays read before it.
   // Read by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`.
-  h650_learn_04_run: 'work/h650-learn-04/20261208T191145Z-h650-learn-run.json',
-  h650_learn_04_journal: 'work/h650-learn-04/learn-journal.txt',
-  h650_settings_04_read: 'work/h650-learn-04/settings-read.txt',
+  h650_learn_04_run: 'bench/documents/h650-learn-04/20261208T191145Z-h650-learn-run.json',
+  h650_learn_04_journal: 'bench/documents/h650-learn-04/learn-journal.txt',
+  h650_settings_04_read: 'bench/documents/h650-learn-04/settings-read.txt',
   // The spare Harmony One's application installed from Logitech's 3.4 over the copy it keeps, by `installFirmware`, and
   // then a repair from safe mode through its adoption record by `repairRemote`, the copy put back and the configuration
   // kept. Read by `packages/bench/test/harmony-one/one-install-runs.test.ts`.
-  one_spare_install_journal: 'work/one-install-run/install-journal.txt',
-  one_spare_repair_journal: 'work/one-install-run/repair-journal.txt',
+  one_spare_install_journal: 'bench/documents/one-install-run/install-journal.txt',
+  one_spare_repair_journal: 'bench/documents/one-install-run/repair-journal.txt',
   // Then a reset of the spare: its 3.4 installed and the model's empty document written through its record.
-  one_spare_reset_journal: 'work/one-install-run/reset-journal.txt',
+  one_spare_reset_journal: 'bench/documents/one-install-run/reset-journal.txt',
   // The bench Harmony 300's empty document, the model's from `recipe.create`, synced through its record. Read by
   // `packages/bench/test/harmony-300-350/empty-300-runs.test.ts`.
-  h300_empty_document: 'work/h300-empty/h300-empty.json',
-  h300_empty_journal: 'work/h300-empty/h300-empty.json.sync-2026-12-08T194509703Z.log',
+  h300_empty_document: 'bench/documents/h300-empty/h300-empty.json',
+  h300_empty_journal: 'bench/documents/h300-empty/h300-empty.json.sync-2026-12-08T194509703Z.log',
   // Then the same sync's dry run with the unit in safe mode, refused by the skin it states there.
-  h300_safe_mode_dry_run_journal: 'work/h300-empty/h300-empty.json.sync-2026-12-08T194839441Z.log',
+  h300_safe_mode_dry_run_journal: 'bench/documents/h300-empty/h300-empty.json.sync-2026-12-08T194839441Z.log',
   // A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
   // keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
   // count stated and an activity switched off; B with a device and an activity removed, that activity on again and the
@@ -2436,30 +2449,30 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // its build read beside it, its committed journal and the dry runs read, the runs the tests read, the three learns
   // and the monitor's log of the learned device's run; the other runs' frames are in `tuned_and_help_monitor_log`. Read
   // by the `session-600-*-runs.test.ts` files in `packages/bench/test/harmony-600-650-700/`.
-  h600_session_a_document: 'work/bench-600-session/h600-session-a.json',
-  h600_session_b_document: 'work/bench-600-session/h600-session-b.json',
-  h600_session_c_document: 'work/bench-600-session/h600-session-c.json',
-  h600_session_a_dry_run_journal: 'work/bench-600-session/h600-session-a.json.sync-2026-12-07T125504531Z.log',
-  h600_session_a_journal: 'work/bench-600-session/h600-session-a.json.sync-2026-12-07T125542932Z.log',
-  h600_session_b_dry_run_journal: 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T140804100Z.log',
-  h600_session_b_journal: 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T140835159Z.log',
-  h600_session_b_delay_changed_journal: 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T143158185Z.log',
-  h600_session_b_delay_default_journal: 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T143350172Z.log',
-  h600_session_c_journal: 'work/bench-600-session/h600-session-c.json.sync-2026-12-07T143932485Z.log',
-  h600_session_keys_run: 'reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json',
-  h600_session_pass_through_run: 'reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json',
-  h600_session_screens_run: 'reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json',
-  h600_session_wait_stated_run: 'reads/20261207T132406Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
-  h600_session_wait_stated_again_run: 'reads/20261207T135554Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
-  h600_session_removals_run: 'reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json',
-  h600_session_wait_default_run: 'reads/20261207T142503Z-ir-test-harmony-600-a-device-s-wait-after-a-start-back-to-its-default.json',
-  h600_session_delay_fixing_run: 'reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json',
-  h600_session_learns_run: 'reads/20261207T143541Z-ir-test-harmony-600-learning-three-mutes-as-learn-steps.json',
-  h600_session_learn_kpn_mute_run: 'reads/20261207T143600Z-h600-learn-run.json',
-  h600_session_learn_lg_mute_run: 'reads/20261207T143700Z-h600-learn-run.json',
-  h600_session_learn_denon_mute_run: 'reads/20261207T143745Z-h600-learn-run.json',
-  h600_session_learned_device_run: 'reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json',
-  h600_session_learned_monitor_log: 'reads/20261207T1434Z-ir-monitor.jsonl',
+  h600_session_a_document: 'bench/documents/bench-600-session/h600-session-a.json',
+  h600_session_b_document: 'bench/documents/bench-600-session/h600-session-b.json',
+  h600_session_c_document: 'bench/documents/bench-600-session/h600-session-c.json',
+  h600_session_a_dry_run_journal: 'bench/documents/bench-600-session/h600-session-a.json.sync-2026-12-07T125504531Z.log',
+  h600_session_a_journal: 'bench/documents/bench-600-session/h600-session-a.json.sync-2026-12-07T125542932Z.log',
+  h600_session_b_dry_run_journal: 'bench/documents/bench-600-session/h600-session-b.json.sync-2026-12-07T140804100Z.log',
+  h600_session_b_journal: 'bench/documents/bench-600-session/h600-session-b.json.sync-2026-12-07T140835159Z.log',
+  h600_session_b_delay_changed_journal: 'bench/documents/bench-600-session/h600-session-b.json.sync-2026-12-07T143158185Z.log',
+  h600_session_b_delay_default_journal: 'bench/documents/bench-600-session/h600-session-b.json.sync-2026-12-07T143350172Z.log',
+  h600_session_c_journal: 'bench/documents/bench-600-session/h600-session-c.json.sync-2026-12-07T143932485Z.log',
+  h600_session_keys_run: 'bench/records/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json',
+  h600_session_pass_through_run: 'bench/records/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json',
+  h600_session_screens_run: 'bench/records/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json',
+  h600_session_wait_stated_run: 'bench/records/20261207T132406Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
+  h600_session_wait_stated_again_run: 'bench/records/20261207T135554Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
+  h600_session_removals_run: 'bench/records/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json',
+  h600_session_wait_default_run: 'bench/records/20261207T142503Z-ir-test-harmony-600-a-device-s-wait-after-a-start-back-to-its-default.json',
+  h600_session_delay_fixing_run: 'bench/records/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json',
+  h600_session_learns_run: 'bench/records/20261207T143541Z-ir-test-harmony-600-learning-three-mutes-as-learn-steps.json',
+  h600_session_learn_kpn_mute_run: 'bench/records/20261207T143600Z-h600-learn-run.json',
+  h600_session_learn_lg_mute_run: 'bench/records/20261207T143700Z-h600-learn-run.json',
+  h600_session_learn_denon_mute_run: 'bench/records/20261207T143745Z-h600-learn-run.json',
+  h600_session_learned_device_run: 'bench/records/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json',
+  h600_session_learned_monitor_log: 'bench/records/20261207T1434Z-ir-monitor.jsonl',
 };
 
 /**
@@ -2730,10 +2743,38 @@ function labIndex(): Map<string, string[]> {
   return byName;
 }
 
+/**
+ * **The bench's records and documents this repository holds**, `bench/` at its root, which a test reads with no lab:
+ * `records/`, what a bench run recorded (the instrument's run records, the infrared monitor's logs, a learn's record,
+ * a settings store read before and after, a photo of a screen, a key page), and `documents/`, one folder per piece of
+ * bench work with the documents written for it, the files built from them and the journals of the writes made with
+ * them. Nothing in it carries a serial, an account's details or a person's name; each file was checked for those by
+ * value before it was added.
+ *
+ * A name of the table whose file is here is its path from this repository's root, `bench/...`, and is never looked
+ * for in the lab.
+ */
+export const BENCH_FOLDER = 'bench';
+
+/** The bench folder's absolute path. */
+export const BENCH = join(REPO_ROOT, BENCH_FOLDER);
+
+/** A file of the bench folder by its path in it, `records/<file>` or `documents/<folder>/<file>`. */
+export function benchFile(path: string): string {
+  return join(BENCH, ...path.split('/'));
+}
+
 /** Every match for `filename` anywhere under LAB, best first. */
 function findAll(filename: string): string[] {
   const cached = cache.get(filename);
   if (cached !== undefined) return cached;
+  // A name under the bench folder is a file of this repository, and the lab is not asked.
+  if (filename.startsWith(`${BENCH_FOLDER}/`)) {
+    const held = join(REPO_ROOT, ...filename.split('/'));
+    const hit = existsSync(held) ? [held] : [];
+    cache.set(filename, hit);
+    return hit;
+  }
   // A name with a slash is a path from the lab's root and is not searched for.
   if (filename.includes('/')) {
     const direct = LAB !== undefined ? join(LAB, filename) : undefined;
@@ -2756,21 +2797,66 @@ function find(filename: string): string | undefined {
   return findAll(filename)[0];
 }
 
-/** Absolute path to a named image, or undefined when it is not available. */
+/**
+ * A file by its path, for a test or a script that names one rather than a name of the table: a path under the bench
+ * folder, `bench/...`, from this repository's root, any other from the lab's. Undefined where it is not there, so the
+ * caller decides between a skip and a failure.
+ */
+export function filePath(path: string): string | undefined {
+
+  if (!path.includes('/')) throw new Error(`${path} is no path; a name of the table goes through imagePath`);
+
+  return find(path);
+
+}
+
+/**
+ * Absolute path to a named image, or undefined when it is not available.
+ *
+ * A firmware image archive.org holds comes from the folder a run is given, `FIRMWARE_PATH`, first, and from the
+ * cache `make firmware` fills last, each copy used only when its SHA-256 is the one this repository records,
+ * `firmwarearchive.ts`. The walk of the lab between the two is the lookup every other name still has.
+ */
 export function imagePath(name: keyof typeof IMAGES | string): string | undefined {
+
   const filename = IMAGES[name];
+
   if (filename === undefined) throw new Error(`no image named ${name}`);
-  return find(filename);
+
+  return givenImagePath(name) ?? find(filename) ?? cachedImagePath(name);
+
 }
 
 /**
  * Every path a named image resolves to, best first, so a test can see an ambiguity `imagePath`
- * resolves silently. Exported for that reason and for no other.
+ * resolves silently. Exported for that reason and for no other. The given folder's copy, or the
+ * cache's where nothing else has one, is listed as `imagePath` takes it.
  */
 export function imagePaths(name: keyof typeof IMAGES | string): string[] {
+
   const filename = IMAGES[name];
+
   if (filename === undefined) throw new Error(`no image named ${name}`);
-  return findAll(filename);
+
+  // The given folder's copy is the only answer where there is one, as `imagePath` takes it before anything else.
+  const given = givenImagePath(name);
+
+  if (given !== undefined) return [given];
+
+  const inLab = findAll(filename);
+  const cached = inLab.length === 0 ? cachedImagePath(name) : undefined;
+
+  return cached === undefined ? inLab : [cached];
+
+}
+
+/** What a skip or a refusal adds for images the fetch step can supply, so the reader knows which step that is. */
+function fetchHint(names: readonly string[]): string {
+
+  const fetchable = names.filter((name) => isArchivedImage(name));
+
+  return fetchable.length === 0 ? '' : `; for ${fetchable.join(', ')}, ${FIRMWARE_STEP}`;
+
 }
 
 /** Bytes of a named image, or undefined when it is not available. */
@@ -2786,7 +2872,7 @@ export function require_(name: keyof typeof IMAGES | string): Uint8Array {
   const data = load(name);
   if (data === undefined) {
     throw new Error(
-      `no ${IMAGES[name]} found; set HARMONY_LAB (searched: ${LAB ?? 'nothing, HARMONY_LAB unset'})`,
+      `no ${IMAGES[name]} found; set HARMONY_LAB (searched: ${LAB ?? 'nothing, HARMONY_LAB unset'})${fetchHint([name])}`,
     );
   }
   return data;
@@ -2832,7 +2918,31 @@ export function skipUnlessGolden(name: string): { skip: string | false } {
 export function skipUnless(...names: string[]): { skip: string | false } {
   const missing = names.filter((n) => imagePath(n) === undefined);
   if (missing.length === 0) return { skip: false };
-  return { skip: `lab image not available: ${missing.map((n) => IMAGES[n]).join(', ')}` };
+  return { skip: `lab image not available: ${missing.map((n) => IMAGES[n]).join(', ')}${fetchHint(missing)}` };
+}
+
+/**
+ * The path of a firmware file, `<name>.zip` as `packFirmware` names it: from the folder a run is
+ * given, `FIRMWARE_PATH`, then from the cache `make firmware` fills, a copy used only when its
+ * SHA-256 is the one this repository records. Undefined when neither holds it. Never from the lab:
+ * what a run needs from outside is handed to it.
+ */
+export function firmwareFilePath(name: string): string | undefined {
+  return firmwareFileFound(name);
+}
+
+/** A `{ skip }` option for a test that reads firmware files by name, as `skipUnless` is for images. */
+export function skipUnlessFirmwareFile(...names: string[]): { skip: string | false } {
+
+  const missing = names.filter((name) => firmwareFilePath(name) === undefined);
+
+  if (missing.length === 0) return { skip: false };
+
+  const fetchable = missing.filter((name) => isArchivedFile(name));
+  const hint = fetchable.length === 0 ? '' : `; for ${fetchable.join(', ')}, ${FIRMWARE_STEP}`;
+
+  return { skip: `firmware file not available: ${missing.map((name) => `${name}.zip`).join(', ')}${hint}` };
+
 }
 
 /**
@@ -2891,29 +3001,20 @@ export function unitIdentityPath(label: string): string {
 }
 
 /**
- * Locating the Harmony infrared archive, which is a **different kind of thing from the lab** and so
- * gets its own locator rather than a second meaning for `LAB`.
+ * The infrared catalogue, Logitech's device database as a third party publishes it on GitHub, which is a **different
+ * kind of thing from the lab** and has its own locators.
  *
- * The lab is private, holds unlicensed firmware and other people's configurations, and never leaves
- * this machine. The archive is a **public** third party checkout of Logitech's own infrared database,
- * `github.com/pickysysadmin/logitech-harmony-ir-archive`, which anybody can clone. Both are absent in
- * a fresh checkout and both make their tests skip, which is the only thing they have in common; the
- * rules about what may be copied out of each are opposite, so nothing here should read as though one
- * locator served both.
+ * A run is handed a checkout of it, `DEVICE_CATALOG_PATH`, or does without: this repository knows no place for one.
+ * The checkout is for the scripts that work over the whole catalogue and for the measurements over it, the
+ * `*.measure.ts` files, which are bound to a release and skip without it. A test reads the sample instead, below.
  *
- * What may cross into this repository from it is durations and names, through our own converter,
- * and never a file of the archive's own.
+ * What may cross into this repository from it is durations and names, through our own converter, and never a file of
+ * its own.
  */
-function defaultIrArchive(): string | undefined {
-  const sibling = normalize(join(REPO_ROOT, '..', 'logitech-harmony-ir-archive'));
-  return existsSync(sibling) ? sibling : undefined;
-}
-
-export const IR_ARCHIVE: string | undefined =
-  process.env['HARMONY_IR_ARCHIVE'] || defaultIrArchive();
+export const IR_ARCHIVE: string | undefined = givenDeviceCatalog();
 
 /**
- * A path inside the archive checkout, or undefined when there is no checkout.
+ * A path inside the checkout, or undefined when there is no checkout.
  *
  * Undefined rather than throwing, matching `imagePath`, so the caller decides between a skip and a
  * refusal. `bin/protocols.ts` refuses, because the archive is what names a measured rhythm and a
@@ -2925,13 +3026,10 @@ export function irArchivePath(...parts: string[]): string | undefined {
   return existsSync(path) ? path : undefined;
 }
 
-/** The `node:test` skip option for a test that needs the archive, mirroring `skipWithoutLab`. */
+/** The `node:test` skip option for a measurement that needs the checkout. */
 export function skipWithoutIrArchive(): { skip: string | false } {
   if (IR_ARCHIVE !== undefined && existsSync(IR_ARCHIVE)) return { skip: false };
-  return {
-    skip: 'no infrared archive; set HARMONY_IR_ARCHIVE or clone '
-      + 'logitech-harmony-ir-archive alongside the repository',
-  };
+  return { skip: 'no checkout of the infrared catalogue; DEVICE_CATALOG_PATH names one' };
 }
 
 /**
@@ -2976,57 +3074,67 @@ export function skipUnlessIrArchiveRelease(release: string = IR_ARCHIVE_MEASURED
 }
 
 /**
- * The sample of the infrared archive, which is **what a test reads, never the checkout**.
- *
- * The archive is a third party's living repository: a pull moves it to a newer release, and it is not ours to hold a
- * test against. So the files of it that tests need, some ninety devices and their codesets, a few manufacturers'
- * indexes and the protocol definitions, are copied once into the lab, in the archive's own layout, and stay as they
- * were copied. A reader takes the sample's path where it would take a checkout's and cannot tell the two apart, but
- * that the sample holds only what is listed; a test that reaches for a file outside it fails on that file's name,
- * which is the cue to list it and take the sample again.
- *
- * **In the lab, because the files are Logitech's**: only durations and names cross into this repository
- * and never a file of the archive's own, so the copy is private like everything else the lab holds, and a test that
- * reads it skips without the lab. **What this repository holds is the list**, `ir-archive-sample.sha256` beside this
- * package's manifest: every path of the sample with the SHA-256 it was copied at, checksums being what may be
- * published. `packages/config/bin/archive-sample.ts` copies the listed files out of a checkout and refuses one that
- * no longer matches its checksum, so taking the sample at a newer release is a deliberate step, and
- * `test/irarchivesample.test.ts` holds the lab's copy to the list.
- *
- * The checkout itself, `IR_ARCHIVE` above, is for the scripts that work over the whole archive and for the
- * measurements over it, which are bound to a release and run on request, outside the tests.
+ * The catalogue's raw capture, `device_features_raw.jsonl.gz`, which its publisher releases beside the archive: in
+ * the folder `raw/` of the checkout `DEVICE_CATALOG_PATH` names, with its `SHA256SUMS` and what `make catalogue-raw`
+ * derives from it. Undefined without a checkout or without the capture in it, and the tests and measurements that
+ * read it skip: five gigabytes unpacked is never fetched for a test.
  */
-export const IR_ARCHIVE_SAMPLE_FOLDER = 'reference/ir-archive-sample';
+export const DEVICE_CATALOG_RAW: string | undefined = (() => {
+  if (IR_ARCHIVE === undefined) return undefined;
+  const path = join(IR_ARCHIVE, 'raw', 'device_features_raw.jsonl.gz');
+  return existsSync(path) ? path : undefined;
+})();
 
-/** The list of the sample's files, each with its SHA-256: the one part of the sample this repository holds. */
-export const IR_ARCHIVE_SAMPLE_LIST = join(REPO_ROOT, 'packages', 'lab', 'ir-archive-sample.sha256');
-
-/** The one file in the sample that is ours: when it was taken, from which release, and the checkout's authors. */
-export const IR_ARCHIVE_SAMPLE_NOTE = '_sample.json';
-
-/** Where the sample would be in a lab at `lab`, whether or not it is there. */
-export function irArchiveSampleIn(lab: string): string {
-  return join(lab, ...IR_ARCHIVE_SAMPLE_FOLDER.split('/'));
+/** The `node:test` skip option for a test or a measurement that reads the raw capture. */
+export function skipWithoutDeviceCatalogRaw(): { skip: string | false } {
+  if (DEVICE_CATALOG_RAW !== undefined) return { skip: false };
+  return { skip: 'no raw capture of the infrared catalogue; DEVICE_CATALOG_PATH names a checkout holding it in raw/' };
 }
 
-/** The sample's folder in the lab, or undefined without a lab or without a sample in it. */
+/**
+ * The sample of the infrared archive, which is **what a test reads, never a whole release**.
+ *
+ * The archive is a third party's living repository: a new release moves it, and it is not ours to hold a test
+ * against. So the files of it that tests need, some ninety devices and their codesets, a few manufacturers'
+ * indexes and the protocol definitions, are a fixed sample in the archive's own layout. A reader takes the sample's
+ * path where it would take a checkout's and cannot tell the two apart, but that the sample holds only what is listed;
+ * a test that reaches for a file outside it fails on that file's name, which is the cue to list it.
+ *
+ * **What this repository holds is the list**, `ir-archive-sample.sha256` beside this package's manifest: every path of
+ * the sample with its SHA-256, checksums being what may be published, since the files are Logitech's. The files
+ * come from outside, `devicecatalog.ts`: the checkout `DEVICE_CATALOG_PATH` names where it is at the sample's release,
+ * else the cache `make device-catalog` fills from GitHub, which the check before `make all` fills as well. Undefined
+ * when neither holds it, and a test that reads it skips.
+ */
 export const IR_ARCHIVE_SAMPLE: string | undefined = (() => {
-  if (LAB === undefined) return undefined;
-  const folder = irArchiveSampleIn(LAB);
-  return existsSync(join(folder, 'manifest.json')) ? folder : undefined;
+  const given = givenDeviceCatalog();
+  const atRelease = given === undefined ? undefined : checkoutAtSampleRelease(given);
+  return atRelease ?? completeSample(deviceCatalogCache());
 })();
+
+/** The list of the sample's files, each with its SHA-256: the one part of the sample this repository holds. */
+export const IR_ARCHIVE_SAMPLE_LIST = SAMPLE_LIST;
+
+/** The one file in the sample's cache that is ours: which release, against which list, and the release's authors. */
+export const IR_ARCHIVE_SAMPLE_NOTE = SAMPLE_NOTE;
 
 // The sample's list and the check of a folder against it, offered here by name like everything else of the package.
 export { formatSampleList, isSamplePath, parseSampleList, sampleFaults, sha256OfFile, type SampleEntry } from './irarchivesample.ts';
+export {
+  checkoutAtSampleRelease,
+  completeSample,
+  deviceCatalogCache,
+  DEVICE_CATALOG_RELEASE,
+  deviceCatalogUrl,
+  sampleListDigest,
+} from './devicecatalog.ts';
+export { firmwareCache } from './firmwarearchive.ts';
+export { ensureInputs, INPUT_VARIABLES } from './inputs.ts';
 
 /** The `node:test` skip option for a test that reads the archive's sample, mirroring `skipWithoutLab`. */
 export function skipWithoutIrArchiveSample(): { skip: string | false } {
   if (IR_ARCHIVE_SAMPLE !== undefined) return { skip: false };
-  return {
-    skip: LAB === undefined
-      ? 'no lab, and the infrared archive\'s sample is kept there'
-      : `no sample of the infrared archive in the lab; take one with make archive-sample ARCHIVE_SAMPLE_ARGS=--take`,
-  };
+  return { skip: `no sample of the infrared catalogue; ${DEVICE_CATALOG_STEP}` };
 }
 
 /**
@@ -3035,7 +3143,7 @@ export function skipWithoutIrArchiveSample(): { skip: string | false } {
  * **Spreading the option objects does not work, and this exists because that was tried.**
  * `{ ...skipWithoutIrArchive(), ...skipUnless('x') }` keeps the second object's `skip`, so such a test
  * runs its body with no archive whenever the lab is present. Measured on 31 August 2026 by pointing
- * `HARMONY_IR_ARCHIVE` at a directory that does not exist: three tests failed where they should have
+ * the archive's variable at a directory that does not exist: three tests failed where they should have
  * skipped. That is the control `make test-nolab` performs for the lab and cannot perform for the
  * archive, so the guard has to be right by construction rather than by a check nobody runs.
  *

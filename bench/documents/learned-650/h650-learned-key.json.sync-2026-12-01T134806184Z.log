@@ -1,0 +1,9 @@
+# packages/remote/bin/write-config.ts --document ../lab/work/learned-650/h650-learned-key.json --adopted h650
+sync: identify
+sync: check
+sync: build
+sync: built a configuration of 958597 bytes for skin 72, stamped 2026-12-01T14:48:06
+--as-is: the file is written with its own stamp
+the configuration built for Harmony 650: 958597 bytes, trailer checksum 0xe861, which recomputes
+deepest action list: 18 of 40 queue slots, at list 1
+sync: failed in identify, the remote as-before: the remote on the cable could not be identified, so nothing was written: no reply to command 0x10 within 3 polls of 2000 ms

@@ -31,14 +31,14 @@ import { fileURLToPath } from 'node:url';
 
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
 import { irBlockWords, irHeaderPointers } from '@freeharmony-sdk/config/internal';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { filePath, IR_ARCHIVE_SAMPLE, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
 import { type Expectation, type TestDefinition, testDefinitions } from '../../src/irsession.ts';
 import { Remote, type Action, type Key, type Send } from './filemodel.ts';
 
 /** The composed file, and Logitech's compile it is held against, by their paths in the lab. */
-const COMPOSED = 'work/setups/h350-test/composed-4.5.bin';
+const COMPOSED = 'bench/documents/setups/h350-test/composed-4.5.bin';
 const COMPILE = 'work/setups/h350-test/compile-Result.EzHex';
 const DEFINITION_ID = '350-4-5-composed';
 
@@ -81,9 +81,9 @@ function definition(): TestDefinition {
 }
 
 function container(file: string): { c: Container; blob: Uint8Array } {
-  const path = join(LAB!, file);
-  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
-  assert.ok(existsSync(path), `${file} is in the lab`);
+  const path = filePath(file);
+  // Once the test runs, a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(path !== undefined, `${file} is there`);
   const blob = new Uint8Array(readFileSync(path));
   return { c: parse(blob), blob };
 }

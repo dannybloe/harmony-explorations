@@ -19,7 +19,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { LAB, load, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import {
+  firmwareFilePath,
+  load,
+  skipUnless,
+  skipUnlessFirmwareFile,
+} from '@freeharmony-sdk/lab';
 import { readZip, writeZip } from '@freeharmony-sdk/config/internal';
 
 import {
@@ -251,12 +256,18 @@ describe('the firmware the libraries support', () => {
     );
   });
 
-  it('is each the image of the lab\'s firmware file of that name, read through the file', skipWithoutLab(), () => {
+  // Each supported firmware's file name, worked out here by hand rather than by `firmwareFileName`, so the test does
+  // not take the name from the code it checks. Read from the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+  const nameOf = (entry: (typeof SUPPORTED_FIRMWARE)[number]): string =>
+    `${entry.model.toLowerCase().replace(/ /g, '-')}-${entry.version}-${entry.sha256.slice(0, 8)}`;
+
+  it('is each the image of the lab\'s firmware file of that name, read through the file',
+    skipUnlessFirmwareFile(...SUPPORTED_FIRMWARE.map(nameOf)), () => {
 
     for (const entry of SUPPORTED_FIRMWARE) {
 
-      const name = `${entry.model.toLowerCase().replace(/ /g, '-')}-${entry.version}-${entry.sha256.slice(0, 8)}`;
-      const path = join(LAB!, 'firmware', 'files', `${name}.zip`);
+      const name = nameOf(entry);
+      const path = firmwareFilePath(name)!;
       const unpacked = unpackFirmware(new Uint8Array(readFileSync(path)));
 
       assert.equal(unpacked.facts.sha256, entry.sha256, name);
@@ -267,9 +278,10 @@ describe('the firmware the libraries support', () => {
 
   });
 
-  it('is judged by the fingerprint and not the version: the 650\'s 0.2 and the 600\'s 0.2 are not each other\'s', skipWithoutLab(), () => {
+  it('is judged by the fingerprint and not the version: the 650\'s 0.2 and the 600\'s 0.2 are not each other\'s',
+    skipUnlessFirmwareFile('harmony-650-0.2-2f898126'), () => {
 
-    const h650 = unpackFirmware(new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', 'harmony-650-0.2-2f898126.zip'))));
+    const h650 = unpackFirmware(new Uint8Array(readFileSync(firmwareFilePath('harmony-650-0.2-2f898126')!)));
 
     assert.equal(h650.facts.version, '0.2');
     assert.equal(isSupportedFirmware('Harmony 600', h650.facts), false);

@@ -198,7 +198,7 @@ export type Built =
  *   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
  *   only a short one, and a sequence on a key where its family builds no sequence; on a Harmony Touch, a sequence as a
  *   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
- *   Harmony One, its welcome tour switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+ *   Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
  *   a model none of whose firmware builds is read for it, unless `BuildSources.record` leaves it out, which no model
  *   a family builds meets, every model's firmware being read for it;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a

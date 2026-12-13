@@ -1,0 +1,26 @@
+dry run, reads only: h700, power on slot for key 0x0004 (4)
+product 0xc122 at DevSrvsID:4299151936
+firmware 2.8, architecture 14, skin 66
+unit identity ca06b160..., which matches the recorded h700
+store read, 2048 bytes, filed as reads/20261205T1830Z-h700-settings-before.bin
+slot 0: key 0x0004, value 20 tenths; the remote's lookup answers 0x00 0x04 0x00 0x14 for settings 0x00 0x01 0x02 0x03
+491 free records; a clear appends 4: 0x00=0xff 0x01=0xff 0x02=0xff 0x03=0xff
+afterwards the saved delays would be: none
+nothing written; pass --commit with HARMONY_ENABLE_WRITES=1 and HARMONY_SETTINGS_WRITE=1 to write
+commit: h700, power on slot for key 0x0004 (4)
+product 0xc122 at DevSrvsID:4299151936
+firmware 2.8, architecture 14, skin 66
+unit identity ca06b160..., which matches the recorded h700
+store read, 2048 bytes, filed as reads/20261205T1830Z-h700-settings-before.bin
+slot 0: key 0x0004, value 20 tenths; the remote's lookup answers 0x00 0x04 0x00 0x14 for settings 0x00 0x01 0x02 0x03
+491 free records; a clear appends 4: 0x00=0xff 0x01=0xff 0x02=0xff 0x03=0xff
+afterwards the saved delays would be: none
+write 0x00=0xff answered f0 11 b3 01 01 01 00
+write 0x01=0xff answered f0 11 b3 01 01 01 00
+write 0x02=0xff answered f0 11 b3 01 01 01 00
+write 0x03=0xff answered f0 11 b3 01 01 01 00
+sent 4 of 4 writes
+store read back, filed as reads/20261205T1830Z-h700-settings-after.bin
+read back against the prediction: 2048 of 2048 bytes agree
+the remote's lookup now answers 0xff 0xff 0xff 0xff
+the slot is empty, on the store's bytes and through the remote's own lookup

@@ -22,10 +22,11 @@ and 7, are one entry each in a key map that is always installed, read from Logit
 ## Every key on the drawing
 
 <!-- generated:keys -->
-54 keys on the drawing `h700`, 42 on the keypad and 12 that the screen speaks for. 41 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help.
+54 keys on the drawing `h700`, 42 on the keypad and 12 that the screen speaks for. 52 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup; 10 seen on a bench Harmony 650, 665 or 700 pressing the key in a run on a configuration of ours, its code the only one not already another key's that, in that build, reaches what the remote did; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 1 bound by every activity Logitech compiles to that activity's own help; 1 the one code left in the column the bench Harmony 665 reported for the key, every other code of that column being another key's.
 
 | key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
 |---|---|---|---|---|---|---|
+| `AllOff` | keypad | printed | 6 (0x06) | seen in a run on a build of ours |  | All Off |
 | `Menu` | keypad | catalogue | 10 (0x0A) | Logitech's button maps |  | Menu |
 | `Exit` | keypad | catalogue | 12 (0x0C) | Logitech's button maps |  | Exit |
 | `Red` | keypad | catalogue | 13 (0x0D) | Logitech's button maps |  |  |
@@ -66,39 +67,40 @@ and 7, are one entry each in a key map that is always installed, read from Logit
 | `Select` | keypad | catalogue | 51 (0x33) | Logitech's button maps |  | OK |
 | `DirectionLeft` | keypad | catalogue | 52 (0x34) | Logitech's button maps |  |  |
 | `Number8` | keypad | catalogue | 53 (0x35) | Logitech's button maps |  | 8, tuv |
-| `AllOff` | keypad | printed | not measured |  |  | All Off |
-| `Enter` | keypad | printed | not measured |  |  | E, enter |
+| `Enter` | keypad | printed | 54 (0x36) | the last code of its column on the 665 |  | E, enter |
+| `WatchAMovie` | screen | printed | 1 (0x01) | seen in a run on a build of ours |  | Watch a Movie |
+| `ScreenUpperRight` | screen | printed | 2 (0x02) | seen in a run on a build of ours | 2 |  |
 | `Help` | screen | printed | 3 (0x03) | every activity's Help |  | Help |
-| `ListenToMusic` | screen | printed | not measured |  |  | Listen to Music |
-| `MoreActivities` | screen | printed | not measured |  |  | More Activities |
-| `ScreenLowerLeft` | screen | printed | not measured |  | 3 |  |
-| `ScreenLowerRight` | screen | printed | not measured |  | 4 |  |
+| `MoreActivities` | screen | printed | 4 (0x04) | seen in a run on a build of ours |  | More Activities |
+| `WatchTV` | screen | printed | 5 (0x05) | seen in a run on a build of ours |  | Watch TV |
+| `ListenToMusic` | screen | printed | 7 (0x07) | seen in a run on a build of ours |  | Listen to Music |
+| `ScreenUpperLeft` | screen | printed | 8 (0x08) | seen in a run on a build of ours | 1 |  |
+| `ScreenLowerLeft` | screen | printed | 9 (0x09) | seen in a run on a build of ours | 3 |  |
+| `ScreenSelect` | screen | printed | 25 (0x19) | seen in a run on a build of ours | 5 |  |
+| `ScreenLowerRight` | screen | printed | 34 (0x22) | seen in a run on a build of ours | 4 |  |
 | `ScreenNext` | screen | printed | not measured |  |  |  |
 | `ScreenPrev` | screen | printed | not measured |  |  |  |
-| `ScreenSelect` | screen | printed | not measured |  | 5 |  |
-| `ScreenUpperLeft` | screen | printed | not measured |  | 1 |  |
-| `ScreenUpperRight` | screen | printed | not measured |  | 2 |  |
-| `WatchAMovie` | screen | printed | not measured |  |  | Watch a Movie |
-| `WatchTV` | screen | printed | not measured |  |  | Watch TV |
 
 Generated from `packages/silhouettes/src/models/h700.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-## What the drawing does not yet carry
+## The keys seen in runs
 
-The same as the 600's, [keys.md](../harmony-600/keys.md): the four screen corners, the centre key below
-the screen and the activity keys are known and not yet on the drawing, and More Activities' scan 4 is not
-confirmed. The four up and down keys, decided by the devices' own maps, and Help, scan 3 in every activity
-Logitech compiles, are on it. One difference: on the 700 the activity key with no activity enters **mode 4**,
-the "add an Activity" placeholder, where the 600 and 650 enter mode 0.
+The same as the 600's, [keys.md](../harmony-600/keys.md#the-keys-seen-in-runs): the four screen corners, the centre
+key below the screen, the activity keys, More Activities and All Off carry codes seen in runs on configurations of
+ours on the bench 650, 665 and 700, and Enter its code by its column on the 665. The two arrows below the screen are
+scans 11 and 35, which is which not read. One difference: on the 700 the activity key with no activity enters **mode
+4**, the "add an Activity" placeholder, where the 600 and 650 enter mode 0.
 
-**More Activities on the 700**: on a configuration whose activity menu binds the press of scan 4 back to
-the running activity, with none running, the key does nothing, and once scan 4 calls that screen's list
-instead it shows "add Activities". So More Activities is **probably** scan 4; the key's own code is not decoded.
-The activity keys, scans 5, 1 and 7, read alike in seven of Logitech's 700 compiles.
+**More Activities on the 700 is scan 4**: on a configuration whose activity menu binds the press of scan 4 back to
+the running activity, with none running, the key does nothing, and once scan 4 calls that screen's list instead it
+shows "add Activities", from the Activities and the Devices screen alike, "Harmony 700, More Activities on the empty
+configuration". On the 700 the centre key opened the device list and Watch a Movie sent Film kijken's inputs again
+while it ran, "Harmony 700, three commands tuned and the Plasma's input sent again", steps 5 to 7. The activity keys,
+scans 5, 1 and 7, read alike in seven of Logitech's 700 compiles.
 
 ## Not known
 
 * The 700's own button map: every scan code above is the 600's.
-* The scan codes of the two arrows below the display, All Off, Enter and More Activities.
+* Which of scans 11 and 35 is the left arrow below the display and which the right.
 * The key handler on the 2.8 build beyond the scanner.

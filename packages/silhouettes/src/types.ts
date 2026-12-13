@@ -99,6 +99,18 @@ export const SCAN_SOURCES = {
   // the built file.
   't-one-runs-u': 'seen on the spare remote pressing the key in a run on a configuration of ours, its code the '
     + 'only one that, in that build, reaches what the remote did',
+  // The keys beside and below the screen, the activity keys and All Off of the Harmony 600, 650, 665 and 700, which
+  // share one key table: each pressed on a bench Harmony 650, 665 or 700 in a run on a configuration of ours, the code
+  // the only one not already another key's that, in that build, reaches what the remote did (the corner's entry sent,
+  // the device list opened, the activity started, every device switched off, "add Activities" shown). Each sits in
+  // the column the 665 reported for its key, `tests/harmony_600_650_700/test_keypad.py`.
+  't-600-family-runs-u': 'seen on a bench Harmony 650, 665 or 700 pressing the key in a run on a configuration of '
+    + "ours, its code the only one not already another key's that, in that build, reaches what the remote did",
+  // Enter on the Harmony 600, 650, 665 and 700: every key of the bench Harmony 665 pressed for the column of the
+  // keypad matrix it reads, and of the codes of Enter's column the one no other key carries,
+  // `tests/harmony_600_650_700/test_keypad.py`.
+  't-665-columns-u': 'the one code left in the column the bench Harmony 665 reported for the key, every other code '
+    + 'of that column being another key\'s',
 } as const;
 /** Where a key's scan code was read, a key of `SCAN_SOURCES`. */
 export type ScanSource = keyof typeof SCAN_SOURCES;
@@ -122,6 +134,8 @@ export const SCAN_SOURCE_NAMES: Readonly<Record<ScanSource, string>> = {
   't-880-keys-u': 'read by the key page on a remote',
   't-880pro-keys-u': 'read by the key page on an 880 Pro',
   't-one-runs-u': 'seen in a run on a test build',
+  't-600-family-runs-u': 'seen in a run on a build of ours',
+  't-665-columns-u': "the last code of its column on the 665",
 };
 
 /**
@@ -267,7 +281,7 @@ export interface Key {
   readonly accent?: string;
   /**
    * The scan code, present **only** where something established it, and `scanFrom` says what: 38 of 44
-   * keys on a Harmony One, 41 of 54 on a Harmony 600, none of the 50 on a Harmony 525, 53 of the 55 on a
+   * keys on a Harmony One, 52 of 54 on a Harmony 600, 650, 665 and 700, none of the 50 on a Harmony 525, 53 of the 55 on a
    * Harmony 350, 49 of the 55 on the Harmony 300's European printing and none on its US printing, all 55 on
    * a Harmony 885, 29 of the 53 on a Harmony 880, and none of the 29 on a Harmony Touch. Never filled in on a
    * guess. A wrong scan

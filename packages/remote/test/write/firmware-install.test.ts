@@ -26,7 +26,10 @@
  *   restart; asked once the stage has erased its first block, it is not honoured and the install runs to its end;
  * * **the steps a screen is told arrive in the order the install goes**, each count from 0 to its total, the backup's
  *   two reads together twice the region, the erase and the read back the region and the write the image; and a
- *   callback that throws changes nothing the remote is sent.
+ *   callback that throws changes nothing the remote is sent;
+ * * **a person's own remote installs through its adoption record** as a bench unit does, its staging region kept
+ *   first; a record of a model or build no bench run passed on, or with an identity of filler, opens nothing, and a
+ *   remote on the cable that is not the record's unit is refused with nothing sent.
  *
  * The runs that commit take a process of their own with the three firmware flags, since the rails read them once as
  * `rails.ts` loads, and refuse `node-hid` there, `firmware-install-run.ts`; the rest run here with the flags shut.
@@ -36,10 +39,11 @@ import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { skipWithoutLab } from '@freeharmony-sdk/lab';
+import { skipUnlessFirmwareFile } from '@freeharmony-sdk/lab';
 
-import { FIRMWARE_INSTALL_UNITS } from '../../src/write.ts';
+import { ADOPTED_FIRMWARE_MODELS, FIRMWARE_INSTALL_UNITS } from '../../src/write.ts';
 import {
+  FILE_700_25,
   FILE_700_28,
   runInstall,
   type InstallRun,
@@ -66,11 +70,17 @@ function withFlags(scenario: InstallScenario): InstallRun {
 
 }
 
-const LAB = skipWithoutLab();
+// The firmware files the runs read: the 2.8 installed, the 2.5 the pretend remote runs before, and the 650's 0.4 a
+// run refuses. From the folder FIRMWARE_PATH names or the cache `make firmware` fills.
+const FILES = skipUnlessFirmwareFile(
+  FILE_700_28,
+  FILE_700_25,
+  'harmony-650-0.4-591df4b1',
+);
 
 describe('a firmware file installed', () => {
 
-  it('keeps the staging region as found before anything is erased, stages the 2.8 image and finds it running after', LAB, () => {
+  it('keeps the staging region as found before anything is erased, stages the 2.8 image and finds it running after', FILES, () => {
 
     const run = withFlags({ file: FILE_700_28 });
 
@@ -101,7 +111,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('stops with nothing sent when the backup cannot be kept', LAB, () => {
+  it('stops with nothing sent when the backup cannot be kept', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -113,7 +123,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('refuses the Harmony 650\'s 0.4 on a remote reporting the Harmony 700\'s skin, before anything is sent', LAB, () => {
+  it('refuses the Harmony 650\'s 0.4 on a remote reporting the Harmony 700\'s skin, before anything is sent', FILES, () => {
 
     const run = withFlags({ file: 'harmony-650-0.4-591df4b1' });
 
@@ -127,7 +137,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('refuses the Harmony 700\'s own 2.5, a version the libraries do not support, before anything is sent', LAB, () => {
+  it('refuses the Harmony 700\'s own 2.5, a version the libraries do not support, before anything is sent', FILES, () => {
 
     const run = withFlags({ file: 'harmony-700-2.5-e6e95e5b' });
 
@@ -138,7 +148,7 @@ describe('a firmware file installed', () => {
   });
 
   // The pretend remote is made from the lab's flash reads whatever the case, so these two need the lab as well.
-  it('refuses bytes that are no firmware file before the remote is opened', LAB, async () => {
+  it('refuses bytes that are no firmware file before the remote is opened', FILES, async () => {
 
     const run = await runInstall({ notAFirmwareFile: true });
 
@@ -147,7 +157,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('refuses a remote that is not the recorded unit, before anything is sent', LAB, () => {
+  it('refuses a remote that is not the recorded unit, before anything is sent', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -159,7 +169,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('says so when the remote does not answer after its restart', LAB, () => {
+  it('says so when the remote does not answer after its restart', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -171,7 +181,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('waits out a remote that is off the bus for a while and reads it once it answers', LAB, () => {
+  it('waits out a remote that is off the bus for a while and reads it once it answers', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -183,7 +193,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('reads a window of the staging region again when the remote answers one out of sequence', LAB, () => {
+  it('reads a window of the staging region again when the remote answers one out of sequence', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -199,7 +209,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('reads the 2.8 back out of the processor, byte for byte, before it says installed', LAB, () => {
+  it('reads the 2.8 back out of the processor, byte for byte, before it says installed', FILES, () => {
 
     const run = withFlags({ file: FILE_700_28 });
 
@@ -217,7 +227,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('is not confirmed when the processor still runs the 2.5, whatever the version reports', LAB, () => {
+  it('is not confirmed when the processor still runs the 2.5, whatever the version reports', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -231,7 +241,7 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('is not confirmed when the firmware cannot be read back in three openings', LAB, () => {
+  it('is not confirmed when the firmware cannot be read back in three openings', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -252,7 +262,7 @@ describe('a firmware file installed', () => {
 
 describe('a remote brought back from what it holds staged', () => {
 
-  it('installs the staged image on a remote in safe mode, with no file and no erase', LAB, () => {
+  it('installs the staged image on a remote in safe mode, with no file and no erase', FILES, () => {
 
     const run = withFlags({
       softwareType: 4,
@@ -267,7 +277,7 @@ describe('a remote brought back from what it holds staged', () => {
 
   });
 
-  it('refuses a remote running its application, which has nothing to bring back', LAB, () => {
+  it('refuses a remote running its application, which has nothing to bring back', FILES, () => {
 
     const run = withFlags({ staged: 'image' });
 
@@ -276,7 +286,7 @@ describe('a remote brought back from what it holds staged', () => {
 
   });
 
-  it('refuses a staged image that does not verify', LAB, () => {
+  it('refuses a staged image that does not verify', FILES, () => {
 
     const run = withFlags({ softwareType: 4 });
 
@@ -287,7 +297,7 @@ describe('a remote brought back from what it holds staged', () => {
 
   // A Harmony 650 and 665 come with nothing staged, every byte of the region erased, which is not an image that fails
   // its check but no image at all.
-  it('refuses a remote in safe mode holding nothing staged, before anything is sent', LAB, () => {
+  it('refuses a remote in safe mode holding nothing staged, before anything is sent', FILES, () => {
 
     const run = withFlags({
       softwareType: 4,
@@ -304,7 +314,7 @@ describe('a remote brought back from what it holds staged', () => {
   });
 
   // The way back for such a remote is a file: a Harmony 600, and a 650 on 0.2 or 0.4, install from safe mode alone.
-  it('installs a file on a remote in safe mode holding nothing staged, keeping the erased region first', LAB, () => {
+  it('installs a file on a remote in safe mode holding nothing staged, keeping the erased region first', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -350,7 +360,7 @@ describe('a stop and the steps a screen is told', () => {
 
   };
 
-  it('a stop asked before the install ends it stopped, with nothing staged, restarted or kept', LAB, () => {
+  it('a stop asked before the install ends it stopped, with nothing staged, restarted or kept', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -368,7 +378,7 @@ describe('a stop and the steps a screen is told', () => {
 
   });
 
-  it('a stop asked while the backup is kept is honoured before the first erase', LAB, () => {
+  it('a stop asked while the backup is kept is honoured before the first erase', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -382,7 +392,7 @@ describe('a stop and the steps a screen is told', () => {
 
   });
 
-  it('a stop asked after the stage\'s first erase is not honoured, and the install runs to its end', LAB, () => {
+  it('a stop asked after the stage\'s first erase is not honoured, and the install runs to its end', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -397,7 +407,7 @@ describe('a stop and the steps a screen is told', () => {
 
   });
 
-  it('a recovery asked to stop sends no restart, and without the stop it installs', LAB, () => {
+  it('a recovery asked to stop sends no restart, and without the stop it installs', FILES, () => {
 
     const stopped = withFlags({
       softwareType: 4,
@@ -419,7 +429,7 @@ describe('a stop and the steps a screen is told', () => {
 
   });
 
-  it('tells the steps in the order the install goes, each count reaching its total', LAB, () => {
+  it('tells the steps in the order the install goes, each count reaching its total', FILES, () => {
 
     const run = withFlags({ file: FILE_700_28 });
 
@@ -479,7 +489,7 @@ describe('a stop and the steps a screen is told', () => {
 
   });
 
-  it('an onStep that throws on every step stops nothing: the same calls go out and the install completes', LAB, () => {
+  it('an onStep that throws on every step stops nothing: the same calls go out and the install completes', FILES, () => {
 
     const run = withFlags({
       file: FILE_700_28,
@@ -498,7 +508,7 @@ describe('a stop and the steps a screen is told', () => {
 
 describe('with the flags shut, as the library ships', () => {
 
-  it('a dry run reads the remote and sends nothing that changes it', LAB, async () => {
+  it('a dry run reads the remote and sends nothing that changes it', FILES, async () => {
 
     const run = await runInstall({
       file: FILE_700_28,
@@ -512,7 +522,7 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('a commit keeps the backup and is then refused by the staging rail, with nothing erased', LAB, async () => {
+  it('a commit keeps the backup and is then refused by the staging rail, with nothing erased', FILES, async () => {
 
     const run = await runInstall({ file: FILE_700_28 });
 
@@ -522,7 +532,7 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('a label off the list opens nothing', LAB, async () => {
+  it('a label off the list opens nothing', FILES, async () => {
 
     const run = await runInstall({ unit: 'oneprod' });
 
@@ -531,7 +541,7 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('a commit that stages and gives no keeper is refused before the remote is opened', LAB, async () => {
+  it('a commit that stages and gives no keeper is refused before the remote is opened', FILES, async () => {
 
     const run = await runInstall({
       file: FILE_700_28,
@@ -545,6 +555,87 @@ describe('with the flags shut, as the library ships', () => {
 
   it('the units are the bench\'s Harmony 600, 650, 665 and 700 and the spare Harmony One, and no others', () => {
     assert.deepEqual([...FIRMWARE_INSTALL_UNITS], ['h600', 'h650', 'h665', 'h700', 'one_spare']);
+  });
+
+});
+
+describe('a person\'s own remote, through its adoption record', () => {
+
+  it('installs the 2.8 on a person\'s own Harmony 700 on 2.5 as on the bench unit, the region kept first', FILES, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      adopted: { model: 'Harmony 700', firmware: '2.5' },
+    });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'installed');
+    assert.equal(run.stagedThe28, true);
+    assert.ok(run.lines.includes('unit: the remote is the adopted Harmony 700, by its identity block'));
+    assert.deepEqual(
+      run.calls.filter((call) => call === 'keepBackup' || CHANGES.test(call)),
+      ['keepBackup', 'stageFirmware 76672', 'requestFirmwareReinstall'],
+    );
+
+  });
+
+  it('brings a person\'s own remote in safe mode back from what it holds staged', FILES, () => {
+
+    const run = withFlags({
+      softwareType: 4,
+      staged: 'image',
+      adopted: { model: 'Harmony 700', firmware: '2.8' },
+    });
+
+    assert.equal(run.result?.outcome, 'installed');
+    assert.deepEqual(changes(run), ['requestFirmwareReinstall']);
+
+  });
+
+  it('names the builds a bench run passed on, per model', () => {
+
+    const builds = Object.entries(ADOPTED_FIRMWARE_MODELS).map(([model, list]) => `${model} ${list.join(' ')}`);
+
+    assert.deepEqual(builds, [
+      'Harmony One 3.4',
+      'Harmony 600 0.2',
+      'Harmony 650 0.2 0.4',
+      'Harmony 665 0.5',
+      'Harmony 700 2.5 2.8',
+    ]);
+
+  });
+
+  it('refuses before anything is opened a model not named, a build no bench run passed on and an identity of filler', FILES, async () => {
+
+    const model = await runInstall({ file: FILE_700_28, adopted: { model: 'Harmony 885', firmware: '4.4' } });
+    // The Harmony 600's 0.3, which no bench unit ran.
+    const build = await runInstall({ file: FILE_700_28, adopted: { model: 'Harmony 600', firmware: '0.3' } });
+    const filler = await runInstall({ file: FILE_700_28, adopted: { model: 'Harmony 700', firmware: '2.8', unit: 0 } });
+
+    assert.match(model.outcome, /^refused: a Harmony 885 is not a model firmware is put on through its adoption record/);
+    assert.match(build.outcome, /^refused: the record says the Harmony 600 runs firmware 0\.3/);
+    assert.match(filler.outcome, /^refused: the record's unit identity carries no per unit value/);
+
+    for (const run of [model, build, filler]) assert.deepEqual(run.calls, []);
+
+  });
+
+  it('refuses a remote on the cable that is not the record\'s unit, with nothing sent', FILES, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      adopted: {
+        model: 'Harmony 700',
+        firmware: '2.5',
+        unit: 2,
+      },
+    });
+
+    assert.match(run.outcome, /^refused: .*not the unit/);
+    assert.deepEqual(changes(run), []);
+    assert.equal(run.calls.includes('keepBackup'), false);
+
   });
 
 });

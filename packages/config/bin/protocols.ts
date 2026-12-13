@@ -1549,7 +1549,7 @@ function nameByCatalogue(catalogue: Map<string, CatalogueFamily[]>): {
 /**
  * The catalogue, or a refusal, and the refusal covers three cases with one message.
  *
- * No checkout, a `HARMONY_IR_ARCHIVE` pointing at nothing, and a schema version this reader does not
+ * No checkout, a `DEVICE_CATALOG_PATH` pointing at nothing, and a schema version this reader does not
  * know all mean the same thing here: the names cannot be checked. Testing only for `undefined` would give a
  * stack trace for an environment variable pointing at a missing directory, where it should give the
  * instruction.
@@ -1563,7 +1563,7 @@ function catalogueOrRefuse(): Map<string, CatalogueFamily[]> {
     console.error(`no usable infrared archive: ${why.message}.`);
     console.error('A measured rhythm is named by Logitech\'s own catalogue, so without it this table');
     console.error('would carry their analyser\'s names, and those were wrong three times out of three.');
-    console.error('Clone logitech-harmony-ir-archive alongside the repository or set HARMONY_IR_ARCHIVE.');
+    console.error('DEVICE_CATALOG_PATH names a checkout of the infrared archive.');
     process.exit(1);
   }
 }

@@ -88,6 +88,11 @@ export interface ResetScenario {
   readonly stop?: 'before' | 'after-erase' | 'in-configuration' | 'after-configuration';
   /** The `onStep` given throws on every step, which must change nothing the remotes are sent. */
   readonly stepThrows?: boolean;
+  /**
+   * The firmware and saved delays steps through the configuration's adoption record, as a person's own remote's reset
+   * goes, in place of the bench label; `mixed` gives the firmware step the record and the saved delays step the label.
+   */
+  readonly byRecord?: true | 'mixed';
 }
 
 /** What a run did, as JSON carries it. */
@@ -306,17 +311,25 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
       events.push(eventName(event));
     },
   };
+  // The door of the firmware and saved delays steps: the bench label, or the adoption record the configuration step goes
+  // through, its identity the unit the pretends are.
+  const label = { unit: 'h700', permittedUnit: identityFor(1) };
+  const byRecord = {
+    adopted: {
+      model: record.model,
+      identity: identityFor(1),
+      firmware: record.firmware,
+    },
+  };
   const firmware = {
-    unit: 'h700',
-    permittedUnit: identityFor(1),
+    ...(scenario.byRecord === undefined ? label : byRecord),
     open,
     keepBackup: async () => undefined,
     returnWithin: 20_000,
     wait: async () => undefined,
   };
   const savedDelays = scenario.delays === undefined ? undefined : {
-    unit: 'h700',
-    permittedUnit: identityFor(1),
+    ...(scenario.byRecord === true ? byRecord : label),
     open: async () => store.remote,
     keepBackup: async () => undefined,
   };

@@ -15,7 +15,7 @@
  * through the builder meet on one code. **The control**: the television's volume down key, which nobody chose,
  * still sends the television's own code, so the choice moved one key and not the map.
  *
- * **Over what.** The lab's sample of the infrared archive, for the two devices; one build, which is why
+ * **Over what.** The sample of the infrared archive, for the two devices; one build, which is why
  * this is in the slow tier. **Scope**: the Harmony One, the one family that builds a key's choice. Read in the
  * built configuration; no remote has been given it.
  */

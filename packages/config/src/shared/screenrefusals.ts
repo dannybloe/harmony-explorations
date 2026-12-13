@@ -44,6 +44,7 @@ import {
   devicePowerRefusals,
   deviceTimingRefusals,
   sequenceRefusals,
+  steppedInputRefusals,
   unwrittenFavourites,
 } from './setup.ts';
 import { channelStepRefusals } from './channels.ts';
@@ -387,7 +388,8 @@ export function screenJudge<Judged>(parts: ScreenJudgeParts<Judged>): ScreenJudg
 export interface ScreenBuildParts
   extends Pick<Family, 'sends' | 'activityStart' | 'buildsSending' | 'buildsTiming'> {
   readonly judge: ScreenJudge;
-  readonly ownRefusals?: readonly ((recipe: Recipe) => BuildRefusal[])[];
+  /** Each given the document, its printing and the catalogue, as every step is, `RefusalJudgement`. */
+  readonly ownRefusals?: readonly RefusalJudgement[];
 }
 
 /** How a step of a screen family's refusals is asked: of the document the build reads, its printing and catalogue. */
@@ -499,8 +501,11 @@ export function screenRefusalSteps(family: ScreenBuildParts): readonly RefusalSt
     { refused: (recipe, _skin, catalogue) => devicePowerRefusals(recipe, catalogue) },
     // An input sent every time that cannot be, one reached by stepping or by holding a key, or a device's only input,
     { refused: (recipe, _skin, catalogue) => alwaysSentInputRefusals(recipe, catalogue) },
+    // Inputs that both step and state commands, one of them given a taught code over an entry that steps: the input
+    // plan refuses them while the device is composed, so the check says it before the build gets there.
+    { refused: (recipe, _skin, catalogue) => steppedInputRefusals(recipe, catalogue) },
     // The family's own, last.
-    ...(family.ownRefusals ?? []).map((own): RefusalStep => ({ refused: (recipe) => own(recipe) })),
+    ...(family.ownRefusals ?? []).map((own): RefusalStep => ({ refused: own })),
   ];
 
 }
