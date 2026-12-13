@@ -6032,13 +6032,13 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261207T143745Z-h600-learn-run.json: a code learned off the original remote on the bench 600, agreed."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261208T191145Z-h650-learn-run.json: a code learned off the original remote on the bench 650, agreed."
     },
     "harmony-665": {
      "can": true,
@@ -6047,8 +6047,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261204T090455Z-h700-learn-run.json: a code learned off the original remote on the bench 700, agreed."
     },
     "harmony-touch": {
      "can": true,
@@ -6059,7 +6059,7 @@
    "old": [
     "R54"
    ],
-   "notes": "Shown on a bench unit of every model, but learnCode accepts only the units in LEARN_UNITS (packages/remote/src/learn.ts:58-62, 132-134), so a person's own remote cannot learn yet."
+   "notes": "Shown on a bench unit of every model, but learnCode accepts only the units in LEARN_UNITS (packages/remote/src/learn.ts:58-62, 132-134), so a person's own remote cannot learn yet. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
   },
   {
    "id": "see-changes-made-on-the-remote-itself-and-keep-or-drop-them",
@@ -6149,22 +6149,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": false
@@ -6174,7 +6174,7 @@
     "R8",
     "R97"
    ],
-   "notes": "Only the 600, 650, 665 and 700 keep saved delays. Shown on the bench units; SAVED_DELAYS_CLEAR_UNITS (cleardelays.ts:57) names those units only, so not a person's own remote."
+   "notes": "Only the 600, 650, 665 and 700 keep saved delays. Shown on the bench units; SAVED_DELAYS_CLEAR_UNITS (cleardelays.ts:57) names those units only, so not a person's own remote. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
   },
   {
    "id": "see-whether-the-remote-runs-normally-or-is-in-repair-mode-and-whether-",
@@ -6300,13 +6300,13 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/work/h600-install-run/install-journal.txt: 0.2 installed on the bench 600, read back byte for byte."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/work/h650-install-run/repair-journal.txt: 0.4 installed on the bench 650, read back byte for byte."
     },
     "harmony-665": {
      "can": true,
@@ -6315,8 +6315,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/work/h700-install-run/step2-25-to-28-journal.txt: 2.8 installed over 2.5 on the bench 700."
     },
     "harmony-touch": {
      "can": true,
@@ -6327,7 +6327,7 @@
    "old": [
     "R70"
    ],
-   "notes": "Shown on the bench units of the One, 600, 650, 665, 700; FIRMWARE_INSTALL_UNITS (firmwareinstall.ts:96, refused at 366) names only those, header lines 58 to 60: a person's own remote is not built. 300, 350: nothing writes the firmware file. Touch: decision 18 as widened names it, decision 29 says its firmware is never written."
+   "notes": "Shown on the bench units of the One, 600, 650, 665, 700; FIRMWARE_INSTALL_UNITS (firmwareinstall.ts:96, refused at 366) names only those, header lines 58 to 60: a person's own remote is not built. 300, 350: nothing writes the firmware file. Touch: decision 18 as widened names it, decision 29 says its firmware is never written. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
   },
   {
    "id": "repair-a-stuck-remote",
@@ -6356,13 +6356,13 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/work/h600-install-run/repair-journal.txt: repaired, the copy 0.2, the record 0.2, configuration kept."
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
@@ -6371,8 +6371,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/work/h700-install-run/repair-journal.txt: repaired, the copy 2.8, the record 2.8, configuration kept."
     },
     "harmony-touch": {
      "can": true,
@@ -6382,7 +6382,7 @@
    "old": [
     "R71"
    ],
-   "notes": "Same unit list as the install (repair.ts:33-34). 300: its repair mode reports skin 78 against its record 79. Touch: R71 met; its recovery requests are not sent by any function (capabilities.ts), so this tick rests on a read only."
+   "notes": "Same unit list as the install (repair.ts:33-34). 300: its repair mode reports skin 78 against its record 79. Touch: R71 met; its recovery requests are not sent by any function (capabilities.ts), so this tick rests on a read only. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
   },
   {
    "id": "reset-the-remote",
@@ -6534,22 +6534,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -6560,7 +6560,7 @@
    "old": [
     "R47"
    ],
-   "notes": "One: read off data memory on a unit, no test holds it."
+   "notes": "One: read off data memory on a unit, no test holds it. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
   },
   {
    "id": "take-over-a-setup-made-with-logitech-s-software",
