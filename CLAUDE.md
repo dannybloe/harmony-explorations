@@ -46,9 +46,11 @@ given a new configuration; its firmware is never changed.
   never taken out or offered on their own. The commit hook refuses the usual cases; a renamed file can pass it, so
   look at what is staged. `make hooks` installs it, once per clone.
 - The SDK and the tests need no lab, and the repository knows none: no path into it, no folder of it. What a run
-  needs from outside is given to it as a parameter or an environment variable: firmware as a folder given, else
-  fetched from archive.org into a cache; the infrared catalogue as a folder given, else from GitHub, as the SDK
-  fetches it. Everything else a test reads, the bench's records and documents included, is in the repository.
+  needs from outside is given to it as a parameter or an environment variable named for what it holds, never for
+  where it comes from: `FIRMWARE_PATH`, a folder of firmware files, else fetched from archive.org into a cache;
+  `DEVICE_CATALOG_PATH`, the infrared catalogue, else from GitHub, as the SDK fetches it; `BENCH_RECORDS_PATH`,
+  where a bench script writes what it records. Everything else a test reads, the bench's records and documents
+  included, is in the repository.
 - This repository is MIT. Code of GPL projects such as concordance is never copied or ported; running them is fine.
   Facts read in Logitech's software may be used; their code is never quoted.
 - No dates and no person's name in any document. No em or en dashes.
