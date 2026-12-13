@@ -1761,8 +1761,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {
   // The other of the One's named values: 2 where it sends none, 0 otherwise.
   'the-touch-screen-s-sensitivity-works': settingProbe(['screenSensitivity'], (now) => (now === 2 ? 0 : 2)),
 
-  'the-tour-after-the-first-write-on-or-off-works': settingProbe(['welcomeTour'], flipped),
-
   'the-clock-shows-12-or-24-hours-as-configured': settingProbe(['TwelveHourClock'], flipped),
 
   'the-key-backlight-brightness-works': settingProbe(['KeyBrightness'], otherPercent),
@@ -1797,8 +1795,6 @@ export const NO_PROBE: Readonly<Record<string, string>> = {
     'the offer is the remote\'s own, from counts it keeps; a document states nothing of its own for it',
   'the-starting-activity-message-on-or-off-works':
     'every activity gets its start screen by default, built from its name and icon; a document states nothing of its own for it',
-  'a-slideshow-of-the-person-s-pictures-shows':
-    'no model\'s settings or document fields hold pictures for a slideshow, so a document has no way to state it yet',
   'a-setup-holds-as-many-devices-as-the-remote-can-take':
     'a limit is a number of devices, not a member a document states; the Harmony One\'s own, 16, is held by its device limit test, and for the other remotes the number is not known',
   'a-sequence-or-a-step-sends-to-a-device-outside-its-activity':

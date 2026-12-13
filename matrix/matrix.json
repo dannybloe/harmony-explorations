@@ -4990,54 +4990,6 @@
    "notes": "Dash: no touch screen."
   },
   {
-   "id": "the-tour-after-the-first-write-on-or-off-works",
-   "ref": "S82",
-   "list": "setup",
-   "subject": "Settings",
-   "line": "The tour after the first write on or off works",
-   "explain": "The first time a remote is set up, it can show a short guided tour on its screen explaining how to use it. People who know the remote do not need it. This line is about the tour being shown or skipped as chosen.",
-   "checkedBy": "Switch it off; no tour after the write",
-   "release": "0.1",
-   "remotes": {
-    "harmony-one": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-300": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-350": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-600": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-650": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-665": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-700": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    },
-    "harmony-touch": {
-     "can": false,
-     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
-    }
-   },
-   "old": [
-    "R47"
-   ],
-   "notes": "Not offered on any remote; the setting that switched it on on the Harmony 600, 650, 665 and 700 is to be taken out."
-  },
-  {
    "id": "the-clock-shows-12-or-24-hours-as-configured",
    "ref": "S83",
    "list": "setup",
@@ -5293,54 +5245,6 @@
     "R47"
    ],
    "notes": "Touch HapticFlag, the vibration not done (R47 Touch). Whether the others have a vibration motor is stated nowhere."
-  },
-  {
-   "id": "a-slideshow-of-the-person-s-pictures-shows",
-   "ref": "S88",
-   "list": "setup",
-   "subject": "Settings",
-   "line": "A slideshow of the person's pictures shows",
-   "explain": "A remote with a colour screen can show a slideshow of a person's own photos while it is not in use, for example while it sits in its charging station, like a small photo frame. This line is about the chosen pictures being shown one after another.",
-   "checkedBy": "Leave the remote idle; the pictures show in turn",
-   "release": "0.1",
-   "remotes": {
-    "harmony-one": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-300": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-350": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-600": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-650": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-665": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-700": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    },
-    "harmony-touch": {
-     "can": false,
-     "why": "not offered: the SDK and FreeHarmony offer no slideshow of a person's pictures, decided by the person whose project this is."
-    }
-   },
-   "old": [
-    "R53"
-   ],
-   "notes": "Not offered on any remote. Logitech's One compiles hold a charging screen and three photographs of their own in a ring; nothing of it is built."
   },
   {
    "id": "find-the-remotes-attached-to-the-computer-and-see-which-model-each-is",
