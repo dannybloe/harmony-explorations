@@ -1,0 +1,103 @@
+{
+  "name": "Harmony 600, Elders after the pause fix and the screen time",
+  "summary": "A note at the last step: seconds until the screen fades, and until it is dark.",
+  "description": "The Harmony 600 again after the fix that makes a pause hold every device a sequence sends to: on the first sitting Elders sent the Kodi's Stop 335 ms after its Menu, inside the half second's pause, since the Kodi is outside Plasma kijken. The build now holds the Kodi too, so the Stop comes 0.4 to 1.2 s after the Menu, as on the Harmony 650, 665 and 700. And the screen time (S75), stated at 15 s: the 665 and 700 went dark at 15 s, the 600 at about 20 s with 40 stated, which neither the build nor the firmware explains. About 15 s here says the 600 keeps the stated time and the earlier 20 s was something else; about 7 to 8 s says its timer runs at twice the rate.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done; Exit on the screen on each Remote Assistant screen"
+    },
+    {
+      "instruction": "More Activities, Plasma kijken, wait until the remote is done; Exit on the screen on each Remote Assistant screen",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "1"
+        },
+        {
+          "device": "KPN",
+          "command": "2",
+          "pauseMs": [
+            1800,
+            5000
+          ]
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Right arrow, Beeld",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "Aspect"
+        },
+        {
+          "device": "Plasma",
+          "command": "3D"
+        }
+      ]
+    },
+    {
+      "instruction": "Elders",
+      "expect": [
+        {
+          "device": "Kodi",
+          "command": "Menu"
+        },
+        {
+          "device": "Kodi",
+          "command": "Stop",
+          "pauseMs": [
+            400,
+            1200
+          ]
+        }
+      ]
+    },
+    {
+      "instruction": "Info",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "1"
+        },
+        {
+          "device": "KPN",
+          "command": "2",
+          "pauseMs": [
+            1800,
+            3000
+          ]
+        }
+      ]
+    },
+    {
+      "instruction": "All Off, wait until the remote is done",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "7"
+        },
+        {
+          "device": "KPN",
+          "command": "3",
+          "pauseMs": [
+            400,
+            4000
+          ]
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ],
+      "order": "per device"
+    },
+    {
+      "instruction": "Put the remote down, time until the screen fades and until it is dark"
+    }
+  ]
+}
