@@ -45,9 +45,10 @@ given a new configuration; its firmware is never changed.
   committed once its serials and account details are made anonymous; its pictures and texts stay inside it and are
   never taken out or offered on their own. The commit hook refuses the usual cases; a renamed file can pass it, so
   look at what is staged. `make hooks` installs it, once per clone.
-- The SDK and the tests need no lab. Firmware comes from a path given to the run or from archive.org, the infrared
-  catalogue from a path given or from GitHub, as the SDK fetches it; everything else a test reads is in the
-  repository.
+- The SDK and the tests need no lab, and the repository knows none: no path into it, no folder of it. What a run
+  needs from outside is given to it as a parameter or an environment variable: firmware as a folder given, else
+  fetched from archive.org into a cache; the infrared catalogue as a folder given, else from GitHub, as the SDK
+  fetches it. Everything else a test reads, the bench's records and documents included, is in the repository.
 - This repository is MIT. Code of GPL projects such as concordance is never copied or ported; running them is fine.
   Facts read in Logitech's software may be used; their code is never quoted.
 - No dates and no person's name in any document. No em or en dashes.
@@ -65,7 +66,6 @@ given a new configuration; its firmware is never changed.
 - `matrix/`: the work list and its page.
 - `packages/`: the libraries. The `architecture` skill says where code goes; `writing-a-config` lists the ways a
   configuration can be accepted by a remote and still harm it, and is read before changing configuration bytes.
-- `../lab`: private material that is never published, with a short file of its own; nothing in the repository needs it.
 - `docs/plans/020-simplify.md`: where the change to this way of working stands.
 - `archive/`: what was written down before, for looking things up. It is never an instruction and never up
   to date; nothing is added to it.
