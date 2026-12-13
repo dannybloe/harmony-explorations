@@ -5001,65 +5001,41 @@
    "remotes": {
     "harmony-one": {
      "can": false,
-     "why": "not offered: the tour's eleven screens draw Logitech's illustrations, which we would have to draw anew, for a one-time explanation an application gives better; every build leaves it off."
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-300": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-350": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-600": {
-     "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261205T133208Z-ir-test-harmony-600-the-off-screen-with-model-71.json (step 1); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 1)",
-      "what": "Firmware 0.2. Every build of ours for the 600 leaves the tour out, and after each write and restart the remote came up on its activities; a note right after one write said the activities were right.",
-      "differs": "Only the tour off was seen, and as our builds' fixed choice; the tour switched on was never written to the 600."
-     }
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-650": {
      "can": false,
-     "why": "a Harmony 650 has no setting welcomeTour: the settings a document states are GlowTime, TiltSensor, RemoteAssistant"
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-665": {
-     "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-665.md, \"The test setup written and heard\"",
-      "what": "Firmware 0.5. Every build of ours leaves the tour out, and after the first whole write and its restart the person at the bench saw the test setup's activities on the remote.",
-      "differs": "Only the tour off, as our builds' fixed choice, and no record says outright that no tour came up; the tour switched on was never written to a 665."
-     }
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-700": {
-     "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261014T053805Z-ir-test-harmony-700-the-empty-configuration-built-from-nothing.json step 1; ../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 1; archive/findings.md section 386",
-      "what": "Firmware 2.8. Every build of ours leaves the tour out, and after each write the remote came off the cable to its Activities screen with nothing else noted.",
-      "differs": "Only the tour switched off was seen, as our builds' fixed behaviour; the tour switched on was never run on the 700."
-     }
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     },
     "harmony-touch": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false,
+     "why": "not offered: the tour is a one-time explanation an application gives better; every build leaves it off."
     }
    },
    "old": [
     "R47"
    ],
-   "notes": "One: the tour switched on is not built. 600: never shown."
+   "notes": "Not offered on any remote; the setting that switched it on on the Harmony 600, 650, 665 and 700 is to be taken out."
   },
   {
    "id": "the-clock-shows-12-or-24-hours-as-configured",
