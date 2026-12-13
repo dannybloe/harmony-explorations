@@ -134,7 +134,7 @@
       "instruction": "Pick the remote up and tilt it"
     },
     {
-      "instruction": "Exit"
+      "instruction": "Exit key"
     }
   ]
 }
