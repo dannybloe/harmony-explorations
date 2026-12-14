@@ -4024,25 +4024,13 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/remotes/harmony-650/firmware.md, \"Not known\"",
-      "what": "Firmware 0.2, on the Harmony 600: the Extra page, stated orange, seen reddish or orange, and the Inputs page, stated blue, blue (steps 5 and 7).",
-      "differs": "Shown on the Harmony 600 only. The 650's 0.2 is one program with the 600's, but the bench 650 runs 0.4, whose pixel loop and queued program run are located and not compared with 0.2's, so the run does not carry to it; a look on the 650, or that comparison, settles it."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: firmware 0.4, with the bench document stating TV kijken's Extra page #b34700 and the Denon's Inputs page #1565c0, Extra was seen red or orange and Inputs blue by the person at the bench; no step records it."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\"",
-      "what": "Firmware 0.2, on the Harmony 600: the Extra page, stated orange, seen reddish or orange, and the Inputs page, stated blue, blue (steps 5 and 7).",
-      "differs": "Shown on the Harmony 600 only. The 665's 0.5 is not read for the pixel path or the queued screen program, so the run does not carry to it; a look on the 665 settles it."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: firmware 0.5, with the bench document stating TV kijken's Extra page #b34700 and the Denon's Inputs page #1565c0, Extra was seen red or orange and Inputs blue by the person at the bench; no step records it."
     },
     "harmony-700": {
      "can": true,
