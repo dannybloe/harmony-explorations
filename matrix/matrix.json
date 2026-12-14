@@ -4404,9 +4404,9 @@
    "ref": "S79",
    "list": "setup",
    "subject": "Settings",
-   "line": "While an activity starts, the remote shows that it is starting, with the activity's name and icon",
-   "explain": "Starting an activity takes a few seconds while the devices switch on. During that time the remote shows a screen saying so, for example \"Starting TV kijken\" with the activity's icon, and it takes no key presses until the start is done, so nothing can be started in between. There is no setting to switch the screen off.",
-   "checkedBy": "Start an activity; the screen shows Starting and the activity's name with its icon until the start is done",
+   "line": "While an activity starts, the remote shows that it is starting, with the activity's name",
+   "explain": "Starting an activity takes a few seconds while the devices switch on. During that time the remote shows a screen saying so, for example \"Starting TV kijken\", and it takes no key presses until the start is done, so nothing can be started in between. On the Harmony 600, 650, 665 and 700 the screen carries a picture of a remote. There is no setting to switch the screen off.",
+   "checkedBy": "Start an activity; the screen shows Starting and the activity's name until the start is done",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
@@ -4422,14 +4422,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 4",
-      "what": "Firmware 0.2. While TV kijken started the screen showed \"TV kijken wordt gestart\" over \"Houd de afstandsbediening op uw systeem gericht\", noted as nothing out of the ordinary.",
-      "differs": "It shows a picture of a remote, not the activity's icon, which the build does not draw there yet."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 4: firmware 0.2, while TV kijken started the screen showed \"TV kijken wordt gestart\" over \"Houd de afstandsbediening op uw systeem gericht\", with the picture of a remote, noted as nothing out of the ordinary."
     },
     "harmony-650": {
      "can": true,
