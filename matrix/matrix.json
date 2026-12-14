@@ -4427,18 +4427,18 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: firmware 0.4, every start of the run showed the starting screen with the activity's name and the picture of a remote, seen by the person at the bench; no step records it."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: firmware 0.5, every start of the run showed the starting screen with the activity's name and the picture of a remote, seen by the person at the bench; no step records it."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: firmware 2.8, every start of the run showed the starting screen with the activity's name and the picture of a remote, seen by the person at the bench; no step records it."
     },
     "harmony-touch": {
      "can": true,
