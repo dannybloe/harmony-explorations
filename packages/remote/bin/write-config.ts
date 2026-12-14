@@ -146,8 +146,9 @@ const cli = commandLine({
     '       ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared and no backup read: every block written and read back',
     '       ... --document <file> --no-record <unit> [--commit]   with no record of the remote: its model and firmware checked, what the write lands on read off it first',
     '       ... --document <file> --no-record <unit> --keep-record [--commit]   the same with the whole region read first, and the record of what it holds after kept',
+    '       ... --document <file> ... --keep-saved <file>   the delays the remote saved itself, as the sync reports them, taken into a copy of the document',
   ].join('\n'),
-  values: ['config', 'document', 'dump', 'adopted', 'when-differs', 'no-record'],
+  values: ['config', 'document', 'dump', 'adopted', 'when-differs', 'no-record', 'keep-saved'],
   flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast', 'force', 'no-backup', 'keep-record'],
 });
 
@@ -802,6 +803,22 @@ async function syncTheDocument(documentPath: string): Promise<void> {
       say(`the adoption record of what the remote now holds is kept in ${unitRecord}\n`);
     } else if (outcome.result === 'written' && existsSync(unitRecord)) {
       say(`${unitRecord} no longer says what the remote holds: a sync through it needs --force, or the unit adopted again\n`);
+    }
+  }
+
+  // Keeping what the remote saved itself, as an application offers it: the delays the sync reported, taken into a copy
+  // of the document with the toolkit's own call, so the next sync of that copy finds nothing to report.
+  const keepSavedPath = cli.value('keep-saved');
+  if (keepSavedPath !== undefined) {
+    const report = outcome.savedDelays;
+    if (report === undefined || 'notRead' in report) {
+      say(`keep saved: nothing read${report === undefined ? '' : `, ${report.notRead}`}, so no copy was written\n`);
+    } else if (report.found.length === 0) {
+      say('keep saved: the remote saved nothing that differs from the document, so no copy was written\n');
+    } else {
+      const kept = recipe.takeSavedDelays(document, report.found);
+      writeFileSync(keepSavedPath, `${JSON.stringify(kept.document, null, 1)}\n`);
+      say(`keep saved: ${report.found.length} saved delay(s) taken into ${keepSavedPath}\n`);
     }
   }
 

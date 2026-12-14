@@ -1,0 +1,140 @@
+{
+ "name": "Harmony 600, 650, 665 and 700, the last sitting: Help's delay reported, dropped and kept, and a sync with no record",
+ "summary": "A delay changed with Help, reported by the sync, cleared and gone after a restart, then changed again, kept in the document and written with no adoption record.",
+ "description": "On the bench Harmony 600, 650, 665 and 700 in turn, each holding its bench document from the lab's work/h6-bench-built/ (h600-bench.json and so on). A15, A16 and A28. Help lowers the Plasma's power on delay by two steps, which the remote saves in its settings store. On the cable (step 6) the sync's dry run through the adoption record reports it: node packages/remote/bin/write-config.ts --document ../lab/work/h6-bench-built/<model>-bench.json --adopted <unit> --fast, whose saved delays line names the Plasma's power on delay; then it is dropped, HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 node packages/remote/bin/clear-saved-delays.ts --adopted <unit> --commit. The firmware reads the store only at start, so the batteries come out (step 7) and the next start (step 8) sends the Plasma's AV the document's wait after its PowerOn, 6.2 s on the 650, 665 and 700 and 8.4 s on the 600, where the saved delay gave 4.2 to 6.1 s. Help then lowers it again, and on the cable (step 14) the same dry run with --keep-saved ../lab/work/h6-bench-built/<model>-kept.json takes it into a copy of the document, which is then written with no adoption record: node packages/remote/bin/write-config.ts --document ../lab/work/h6-bench-built/<model>-kept.json --no-record <unit> --keep-record, a dry run, then the same with HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 and --commit, the clock set after it. The write restarts the remote, so the start at step 15 sends every command, AV the kept wait after PowerOn, and the store and the document now agree, which a last dry run through the new record shows (nothing saved that differs). On the Harmony 600 the write is a build drawn in the 650's colours, the first on the remote. No pause is judged; the waits are read from the run.",
+ "steps": [
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Help, held until the screen changes",
+   "expect": []
+  },
+  {
+   "instruction": "Ja on the screen, Plasma on the screen, Wijzigen on the screen, Bij aanzetten on the screen",
+   "expect": []
+  },
+  {
+   "instruction": "- on the screen, - on the screen, Gereed on the screen",
+   "expect": []
+  },
+  {
+   "instruction": "Vorige on the screen, Vorige on the screen, Afsluiten on the screen; nothing should be heard",
+   "expect": []
+  },
+  {
+   "instruction": "On the cable: the sync reports the saved delay, then the saved delays are cleared",
+   "expect": []
+  },
+  {
+   "instruction": "Off the cable: batteries out, wait 10 seconds, batteries in, point at the Flirc",
+   "expect": []
+  },
+  {
+   "instruction": "Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  },
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Help, held until the screen changes",
+   "expect": []
+  },
+  {
+   "instruction": "Ja on the screen, Plasma on the screen, Wijzigen on the screen, Bij aanzetten on the screen",
+   "expect": []
+  },
+  {
+   "instruction": "- on the screen, - on the screen, Gereed on the screen",
+   "expect": []
+  },
+  {
+   "instruction": "Vorige on the screen, Vorige on the screen, Afsluiten on the screen; nothing should be heard",
+   "expect": []
+  },
+  {
+   "instruction": "On the cable: the sync reports the saved delay, keeps it in a copy of the document, and writes that copy with no adoption record",
+   "expect": []
+  },
+  {
+   "instruction": "Off the cable, point at the Flirc; Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  },
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  }
+ ]
+}
