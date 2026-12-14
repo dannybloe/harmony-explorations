@@ -6185,8 +6185,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214T085559Z-ir-test-harmony-665-its-own-setup-taken-over.json: the bench 665's own setup from Logitech's software (lab h665_asfound_config), taken over, written through its adoption record and pressed through, 31 checks of codes Logitech's compile sends for the same presses; 30 passed as named and the 31st, Play in Netflix / YouTube, sent the same Samsung frame e0e0e21d as Logitech's compile, which the test had named by another catalogue name for that number."
     },
     "harmony-700": {
      "can": true,
