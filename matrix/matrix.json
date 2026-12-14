@@ -5554,8 +5554,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214T155852Z-ir-test-harmony-600-650-665-and-700-the-last-sitting-help-s-delay-reported-dropped-and-kept-and-a-sync-with-no-record.json: firmware 0.5. Help lowered the Plasma's power on delay; the sync's dry run reported 3.0 s saved where the document gives 5.0 s; dropped, cleared and the batteries out, the next start sent AV 6.2 s after PowerOn (step 8); lowered again and kept with write-config --keep-saved, written, after which the sync reported nothing saved that differs and the start sent AV 4.2 s after PowerOn (step 15)."
     },
     "harmony-700": {
      "can": true,
@@ -5616,14 +5616,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261214T103338Z-h665-clear-saved-delays/journal.txt and ../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 35",
-      "what": "Firmware 0.5. The Plasma's power on delay Help had saved, 3.0 s, cleared through the adoption record and read back empty; at the next start the Aspect, sent where the AV goes, came 4.2 s after the PowerOn, the time the saved 3.0 s gave the AV and not the document's 5.0 s (6.2 s).",
-      "differs": "No restart followed the clear, and the running remote keeps the cleared delay until it restarts; a start after the batteries are taken out and put back, as on the 650, settles it."
-     }
+     "shown": true,
+     "shownBy": "reads/20261214T155852Z-ir-test-harmony-600-650-665-and-700-the-last-sitting-help-s-delay-reported-dropped-and-kept-and-a-sync-with-no-record.json steps 6 to 8: firmware 0.5. The saved 3.0 s cleared through the adoption record, the store read back empty, and after the batteries were taken out the start sent AV 6.2 s after PowerOn, the document's wait."
     },
     "harmony-700": {
      "can": true,
@@ -6321,8 +6315,8 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214T155852Z-ir-test-harmony-600-650-665-and-700-the-last-sitting-help-s-delay-reported-dropped-and-kept-and-a-sync-with-no-record.json step 14 and ../lab/work/h6-bench-built/h665-kept.json: firmware 0.5. Written with --no-record h665 --keep-record: model and firmware checked, the whole region read before the first erase, three blocks written and read back, the remote restarted and running it (Watch a Movie heard whole at step 15), the record handed back."
     },
     "harmony-700": {
      "can": true,
