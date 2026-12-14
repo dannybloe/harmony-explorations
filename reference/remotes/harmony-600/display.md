@@ -27,7 +27,7 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 |---|---|
 | size | 1.5 inch diagonal, "LCD Size" in Logitech's manual |
 | resolution | 128 by 128, "LCD Resolution" in the manual; the full screen pictures of this architecture's configurations measure the same |
-| panel | "LCD Screen Monochrome" in the manual; **seen in colour** on the bench 600 on 0.2: with an SDK build whose pages state colours, the Extra page, stated orange, was reddish or orange, and the Denon's Inputs page, stated blue, was blue. The activity icons and the words, drawn white, were white |
+| panel | **colour**: Logitech's specification page for the 600 lists a 65,000 colour display of 1.5 inch and 128 by 128 pixels, as its pages for the 650, 665 and 700 do, while the 2009 manual says "LCD Screen Monochrome"; **seen in colour** on the bench 600 on 0.2: with an SDK build whose pages state colours, the Extra page, stated orange, was reddish or orange, and the Denon's Inputs page, stated blue, was blue. The activity icons and the words, drawn white, were white |
 | what a colour becomes on the panel | an earlier reading saw a green, `0x0446`, as "gray but not very dark"; how far the panel's colours depart from the stated ones is not measured |
 | pixel format in the configuration | two bytes a pixel, RGB565, high byte first, **the same as the colour models**; over 15 raw pictures, 43 distinct low bytes and 96 high bytes, only 3.3% grey |
 | picture look in Logitech's compiles | the monochrome look, five pictures, for skins 71 and 73. A 600 compile also holds the five of the 700's colour looks. The look goes with the model and not the compile's year: one of the two 600 compiles read comes from Logitech's current service and still draws its own |

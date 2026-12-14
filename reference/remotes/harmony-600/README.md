@@ -1,6 +1,6 @@
 # Harmony 600
 
-An activity based infrared universal remote, its manual dated 2009, with a small **monochrome** screen above the
+An activity based infrared universal remote, its manual dated 2009, with a small colour screen above the
 keypad, four keys beside the screen and three below it, and no touch panel. It runs on AA batteries and
 controls up to five devices by Logitech's own word, in
 [the Harmony 600 user manual](https://www.manualslib.com/manual/634914/Logitech-Harmony-600.html).
@@ -10,8 +10,9 @@ calls architecture 14. The 600, 650 and 700 share a face, a processor, a flash c
 configuration format, and they differ in the panel, the power supply, the device limit and the build of
 firmware each runs. What they share is stated once in
 [the architecture folder](../../architectures/harmony-600-650-700/README.md), together with a table of how
-they differ; this folder states what is the 600's own. The 600 is the monochrome one of the three,
-and its drawing is the one the 650 and 700 take by reference, [keys.md](keys.md).
+they differ; this folder states what is the 600's own. Its manual calls the screen monochrome, but it shows colour and Logitech's specification page lists a 65,000 colour
+display, [display.md](display.md); Logitech drew its own pictures for the 600 in grey. Its drawing is the one the 650
+and 700 take by reference, [keys.md](keys.md).
 
 ## Skins
 
@@ -26,7 +27,7 @@ Generated from `MODELS_BY_SKIN` in `packages/base/src/models.ts` by `make remote
 
 A skin is the number Logitech gives a model in one region. Skin 71 is the one a 600 reports over USB, in
 its USB release number `0x1071` and in its version block. Skin 73 is the European 600, as Logitech's service
-lists it. Logitech's compiles for both skins draw their screens in the same monochrome look. The firmware
+lists it. Logitech's compiles for both skins draw their screens in the same grey look. The firmware
 column is a forum's table, a third party's; Logitech names a newer version, [firmware.md](firmware.md).
 
 **The model number the remote reports is its firmware's own constant, and a configuration may state the
@@ -52,7 +53,7 @@ are the 600's own:
 |---|---|
 | firmware | 0.2: the application is 70336 bytes, entry `0x1A26E` |
 | hardware version | 1.1 |
-| screen | 1.5 inch, 128 by 128 pixels, **monochrome**, [display.md](display.md) |
+| screen | 1.5 inch, 128 by 128 pixels, colour, though the manual says monochrome, [display.md](display.md) |
 | keys | 54, in a matrix whose four columns hold 14, 14, 13 and 13, [keys.md](keys.md) |
 | devices | 5 by Logitech's statement; the remote **runs a sixth**, [features.md](features.md) |
 | model number reported | 71 |
@@ -65,7 +66,7 @@ are the 600's own:
 | file | what it holds |
 |---|---|
 | [keys.md](keys.md) | every key, its scan code, the drawing the 650 and 700 borrow |
-| [display.md](display.md) | the monochrome panel and the greys it shows, the raster, what the screen shows and does not show |
+| [display.md](display.md) | the colour panel the manual calls monochrome, the raster, what the screen shows and does not show |
 | [features.md](features.md) | device limit, activities, favourites, help, delays, settings |
 | [behaviour.md](behaviour.md) | device mode, Help, what a saved delay does at start, the Off screen, six devices |
 | [hardware.md](hardware.md) | processor, flash, battery, transmitters, backlight, size, the tilt sensor |
