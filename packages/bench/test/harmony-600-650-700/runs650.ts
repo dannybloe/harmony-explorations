@@ -81,6 +81,13 @@ export function builtOf(document: string): Uint8Array {
 }
 
 /**
+ * **The models whose bench files no build of the SDK makes again**, so a run of theirs is not held to a rebuild: the
+ * Harmony 600, whose units ran builds that drew every state in one grey, where the SDK draws the 600 as the Harmony 650,
+ * `reference/remotes/harmony-600/display.md`. What a run reads off the file the unit was given still holds.
+ */
+export const NOT_BUILT_AGAIN: ReadonlySet<string> = new Set(['Harmony 600']);
+
+/**
  * **`built` with the record of ours `given` carries in place of its own**, the trailer checksum taken again: what a
  * build of a document is compared with the file a unit was given by, outside our record. The record carries the
  * checksum of the document it was built from, which moves with any change of the document, the whole key maps a

@@ -29,7 +29,8 @@
  *    remote restarted, 13 blocks on the 600 and 18 on the 700, counted by the erases the journal records; and the size
  *    and trailer checksum it states are those of the build kept beside the document, a file written by another path.
  * 3. **Each document built again at the moment its journal states is the file the unit was given**, byte for byte,
- *    through `buildFromRecipe`, the function an application calls.
+ *    through `buildFromRecipe`, the function an application calls, on the 700; not on the 600, whose files drew every
+ *    state in one grey, `NOT_BUILT_AGAIN`.
  * 4. **Each build carries what its document states**, read back through the codec's readers of the container: no list
  *    holding `3F F101` and nothing binding `0x17` with the tilt sensor off; three lists and one binding, in entry 2,
  *    with it on; and the screen light timer at the document's glow time, its partner at 10 seconds.
@@ -65,7 +66,7 @@ import { handlerSets, screenLightTimer, taggedList, timers } from '@freeharmony-
 import { trailerChecksum } from '@freeharmony-sdk/base/trailer';
 import * as lab from '@freeharmony-sdk/lab';
 
-import { builtOf, committedJournal, documentOf, stampOf, text, withRecordOf } from './runs650.ts';
+import { NOT_BUILT_AGAIN, builtOf, committedJournal, documentOf, stampOf, text, withRecordOf } from './runs650.ts';
 
 /** `3F F101`, the tilt sensor's flag, as the action list holds it. */
 const TILT_FLAG = {
@@ -176,7 +177,8 @@ for (const unit of UNITS) {
 
     });
 
-  test(`${unit.model}: each document built again is the file the unit was given, byte for byte, at the moment its journal states`,
+  // Not on a unit whose files no build makes again, the Harmony 600's.
+  if (!NOT_BUILT_AGAIN.has(unit.model)) test(`${unit.model}: each document built again is the file the unit was given, byte for byte, at the moment its journal states`,
     lab.needing(lab.skipUnless(unit.off, unit.on), lab.slow()), () => {
 
       for (const document of [unit.off, unit.on]) {

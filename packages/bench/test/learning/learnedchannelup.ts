@@ -14,7 +14,8 @@
  *    were given do not hold, so a held key on them sends the capture once and a document made again would differ.
  * 2. **The document built again is the file the unit was given**, byte for byte, at the moment the committed write's
  *    journal states, so the family's builder is what made the bytes read below. A compiled family's build takes tens
- *    of seconds, so there this claim is in the slow tier.
+ *    of seconds, so there this claim is in the slow tier. Not on the Harmony 600, whose file drew every state in one
+ *    grey, which no build makes again, `NOT_BUILT_AGAIN`.
  * 3. **The build holds one record the build before did not**, and it plays the capture word for word. Every infrared
  *    record of both builds is compared by what it holds, its class, carrier, count of pointer groups and the words of
  *    every block, and exactly one differs: the KPN's ChannelUp, where the definition's 38 kHz code with a held block
@@ -65,6 +66,7 @@ import { sameFrame, withinTolerance } from '../../src/irmonitor.ts';
 import { documentCodes, namesOf } from '../irmonitor/documentcodes.ts';
 import { bytesApart, keyMapDifferences, volumeRerouted } from '../harmony-300-350/volumerouting.ts';
 import {
+  NOT_BUILT_AGAIN,
   builtOf,
   choicesAlone,
   codesOfFrame,
@@ -232,7 +234,8 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
 
   const buildSkip = lab.skipUnless(unit.document);
 
-  test(`${unit.model}: the document built again is the file the unit was given, byte for byte but where each model now routes the volume its own way, at the moment its journal states`,
+  // Not on a unit whose files no build makes again, the Harmony 600's.
+  if (!NOT_BUILT_AGAIN.has(unit.model)) test(`${unit.model}: the document built again is the file the unit was given, byte for byte but where each model now routes the volume its own way, at the moment its journal states`,
     unit.slowBuild ? lab.needing(buildSkip, lab.slow()) : buildSkip, () => {
 
       const stamp = stampOf(unit.document);

@@ -28,7 +28,8 @@
  * **What it measured, each against something independent of it.**
  *
  * 1. **The documents differ from the ones before in the four tunings alone**, read as JSON, and **each document built
- *    again is the file its unit was given**, byte for byte, at the moment the committed write's journal states.
+ *    again is the file its unit was given**, byte for byte, at the moment the committed write's journal states, on the
+ *    665 and the 700; not on the 600, whose file drew every state in one grey, `NOT_BUILT_AGAIN`.
  * 2. **The builds differ from the builds before in three infrared records and one state record.** Of every record of
  *    every infrared group, compared by what it holds, exactly three differ on each unit: the KPN's Info, the Denon's
  *    VolumeUp and Kodi's Play. Of the state variable table, one record differs in its moves, the Plasma's input: nine
@@ -94,6 +95,7 @@ import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
 import type { RunPress } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
+  NOT_BUILT_AGAIN,
   PREAMBLE,
   asWalked,
   builtOf,
@@ -415,7 +417,8 @@ for (const unit of UNITS) {
 
     });
 
-  test(`${unit.model}: the document built again is the file the unit was given, byte for byte, at the moment its journal states`,
+  // Not on a unit whose files no build makes again, the Harmony 600's.
+  if (!NOT_BUILT_AGAIN.has(unit.model)) test(`${unit.model}: the document built again is the file the unit was given, byte for byte, at the moment its journal states`,
     lab.needing(lab.skipUnless(unit.document), lab.slow()), () => {
 
       // Opened as the write opened it, which gives every device and activity the id our record states.
