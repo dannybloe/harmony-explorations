@@ -5505,7 +5505,7 @@
    "line": "See live which button is pressed",
    "explain": "With the remote on the cable, the computer can show which button is being pressed at that moment. That helps to check a drawing of the remote, or to find out what a particular button is called. This line is about each press being named on the computer as it happens.",
    "checkedBy": "Press buttons with the remote attached; each is named",
-   "release": "0.1",
+   "release": "0.2",
    "remotes": {
     "harmony-one": {
      "can": false
@@ -5532,9 +5532,8 @@
      "can": false
     },
     "harmony-650": {
-     "can": true,
-     "shown": false,
-     "state": "not settled"
+     "can": false,
+     "why": "on the cable a pressed key gives only its keypad column, never the key, as on the 600 and 665 (reads/20261214-h650-columns.txt, 54 keys pressed)."
     },
     "harmony-665": {
      "can": false,
@@ -5940,8 +5939,8 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T083130Z-h650-repair/journal.txt: put in repair mode by hand (Play held while the batteries went in), the kept copy 0.4 put back and read back byte for byte, outcome repaired, the copy 0.4, the record 0.4, configuration kept; Watch a Movie and All Off heard after it (reads/20261214T082335Z-ir-test-harmony-650-and-700-the-keys-on-the-cable-and-a-repair.json, steps 4 and 5)."
     },
     "harmony-665": {
      "can": true,
@@ -6373,8 +6372,8 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214-h650-columns.txt: 54 keys pressed on the cable, top to bottom, gave 14, 14, 13 and 13 keys in columns 1 to 4, the counts the drawing's scan codes give with the two arrows below the screen, which have no measured scan code, both in column 3; every key whose column differs from the drawing's, taken row by row left to right, has a neighbour in its row with the other's column, so the order of pressing within a row was not recorded and per key the run agrees as far as it can be read."
     },
     "harmony-665": {
      "can": true,
