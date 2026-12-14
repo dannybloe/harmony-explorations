@@ -1,13 +1,14 @@
 # Harmony 600: display
 
-A 1.5 inch **monochrome** screen of 128 by 128 pixels, with no touch. It shows activities,
+A 1.5 inch screen of 128 by 128 pixels, with no touch, **which shows colour** although Logitech's manual calls it monochrome. It shows activities,
 devices and their commands as items beside the four keys that flank it, a page counter, and words above
 the three keys below it. **It shows no clock**: none of the Harmony 600, 650 and 700 has the time on its
 screen, [how a Harmony works](../../how-a-harmony-works.md#what-the-screen-does-and-what-it-does-not).
 
-The configuration stores every picture in colour, the same way as for the 650 and 700, and the panel
-turns each colour into a grey of its own. So whether a remote has a colour screen cannot be read from its
-configuration; it is a property of the model.
+The configuration stores every picture in colour, the same way as for the 650 and 700, and the bench 600 shows
+those colours: a page stated orange was seen reddish or orange, a page stated blue was seen blue. Logitech drew every
+picture of its 600 compiles in grey, so on a Logitech setup the screen looks monochrome. The SDK's model table and
+its drawing for the 600 still treat the panel as monochrome, below.
 
 ## The panel
 
@@ -26,11 +27,11 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 |---|---|
 | size | 1.5 inch diagonal, "LCD Size" in Logitech's manual |
 | resolution | 128 by 128, "LCD Resolution" in the manual; the full screen pictures of this architecture's configurations measure the same |
-| panel | "LCD Screen Monochrome" in the manual, and a colour shown on it is seen as a grey |
-| what a colour becomes on the panel | **a grey of its own**: a green, `0x0446`, is seen as "gray but not very dark", so the panel is not one bit. How many shades, and which colour channels count, is not known |
+| panel | "LCD Screen Monochrome" in the manual; **seen in colour** on the bench 600 on 0.2: with an SDK build whose pages state colours, the Extra page, stated orange, was reddish or orange, and the Denon's Inputs page, stated blue, was blue. The activity icons and the words, drawn white, were white |
+| what a colour becomes on the panel | an earlier reading saw a green, `0x0446`, as "gray but not very dark"; how far the panel's colours depart from the stated ones is not measured |
 | pixel format in the configuration | two bytes a pixel, RGB565, high byte first, **the same as the colour models**; over 15 raw pictures, 43 distinct low bytes and 96 high bytes, only 3.3% grey |
 | picture look in Logitech's compiles | the monochrome look, five pictures, for skins 71 and 73. A 600 compile also holds the five of the 700's colour looks. The look goes with the model and not the compile's year: one of the two 600 compiles read comes from Logitech's current service and still draws its own |
-| how Logitech's pictures are drawn | all grey, within one step on every pixel, using the full depth of shades: evidence of what their artists drew for, not of the panel |
+| how Logitech's pictures are drawn | all grey, within one step on every pixel, using the full depth of shades: what their artists drew for, while the panel shows colour |
 | what the firmware sends | every pixel unchanged, two bytes in stored order, through one row writer, `0x130B6`, with no arithmetic between; the panel set up selects sixteen bits per pixel, `3A 05`, at every start, so what a colour looks like is decided in the display module. The same code as the Harmony 650's 0.2 |
 | the panel's first identity byte, data memory `0x384` | 0, as on the Harmony 650, so the set up takes the variant for anything but 1; whether 0 is an identity or a byte left unwritten the firmware does not say |
 | how long it stays lit | "Glow Timing", set in Logitech's software, by the manual. On Logitech's 600 compiles the screen light timer carries the glow time, as on the Harmony 650, where it is the configuration's timer 1. On a 600 on 0.2 the screen of an SDK built configuration went dark after 20 seconds with 20 stated, and after 14 seconds, in a quick fade, with 15; with 40 stated it went dark after about 20 seconds, which neither the build, holding the 40 where Logitech's compiles put the screen time, nor the 0.2 firmware, where no cap was found, explains |
@@ -73,17 +74,16 @@ number 71 and not on leaving the cable; with a configuration stating 73 it does 
 A configuration the SDK builds draws the 600 in **one look**: every state on one grey, `0x2104`, grey 2
 of sixteen steps from black to white, which Logitech's 600 compiles also use among their greys, with the
 letters' edges blended into that grey. It is the 600's form of the SDK's one colour per state. On the
-panel the blended letters look better than the same screens unblended, which agrees with the panel
-showing shades between black and white.
+panel the blended letters look better than the same screens unblended.
 
 **A background of the person's choice is that one grey replaced**: a document's `BackgroundColour` becomes the colour
-every state is drawn on, and the panel shows it as a grey of its own, which grey not known, so on the 600 a person
-chooses how light or dark the screens are rather than a colour. It is held to the same rule as on the colour models,
-white text readable on it. Not yet seen on the remote.
+every state is drawn on, held to the same rule as on the colour models, white text readable on it. A page's own colour
+is kept as the document states it, and the bench 600 showed those colours. Since the panel shows colour, the one grey
+look is a choice of the SDK's, not a limit of the remote.
 
 ## Not known
 
 * Whether the IR status indicator appears on a 600, and where.
 * How long the screen stays lit on a Logitech compile for the 600, timed on the remote.
 * Whether any battery picture is ever drawn on a 600.
-* How many shades the panel shows, and which colour channels count.
+* How closely the panel's colours follow the stated ones.
