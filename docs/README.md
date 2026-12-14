@@ -1985,7 +1985,7 @@ node packages/usb/bin/read-settings.ts [--product 0xc122] [--unit <label>] [--co
                        opens the device.
 node packages/remote/bin/clear-saved-delays.ts --unit <label> | --adopted <label> [--commit]
                        empties every delay a Harmony 600, 650, 665 or 700 saved for itself, the
-                       reset's last step, through `clearSavedDelays`: a bench unit by its label, or a
+                       reset's step before its configuration, through `clearSavedDelays`: a bench unit by its label, or a
                        unit through its adoption record as a person's own remote; a dry run without
                        --commit lists them. Each run gets a folder in the lab's reads/ with its
                        journal and, before the first write, the store as found. A write path behind
@@ -2016,9 +2016,9 @@ node packages/remote/bin/pack-lab-firmware.ts [--write]
                        it would write without --write, never writes a file twice. Opens no remote.
 node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] [--repair] [--by-record] [--commit]
                        resets a bench Harmony 600, 650, 665 or 700 through `resetRemote`: the
-                       firmware file installed where one is given, the model's empty document or the
-                       one given written through the unit's adoption record on the fast route, and
-                       every saved delay cleared, in that order; a dry run without --commit. Each run
+                       firmware file installed where one is given, every saved delay cleared, and the
+                       model's empty document or the one given written through the unit's adoption
+                       record on the fast route, in that order; a dry run without --commit. Each run
                        gets a folder in the lab's reads/ with its journal, the configuration built and
                        the staging region and settings store as found. A write path behind
                        HARMONY_ENABLE_WRITES=1, HARMONY_FIRST_WRITE=1 and HARMONY_SETTINGS_WRITE=1,

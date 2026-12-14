@@ -93,9 +93,9 @@ export interface RemoteRepair {
    * * where the configuration is kept: once the remote is held to its record, and inside the firmware step up to the
    *   status byte and the restart, `FirmwareInstall.stop`. After those the remote installs by itself, and the rest of
    *   the repair only reads, so there is nothing left a stop could spare;
-   * * where the document is written: as the reset honours it, `RemoteReset.stop`, which also stops between the
-   *   configuration and the saved delays, `taken` on the reset's result saying which steps ran. Never between the copy
-   *   put back and the document written after it, since firmware is put on only with a configuration written after it.
+   * * where the document is written: as the reset honours it with a firmware given, `RemoteReset.stop`, up to the
+   *   copy's first command, `taken` on the reset's result empty. Never after the copy is put back, before the saved
+   *   delays and the document written after it, since firmware is put on only with a configuration written after it.
    *
    * @privateRemarks
    * Firmware goes on only with a configuration written after it.
@@ -140,7 +140,10 @@ export interface RemoteRepairResult {
   readonly firmware?: FirmwareInstallResult;
   /** The reset's result where the document is written. */
   readonly reset?: RemoteResetResult;
-  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  /**
+   * Where it stopped and what the remote was left as, in a sentence for a person, on `stopped` and `stopped as asked`;
+   * and the reset's message where the document was written and the reset gave one, `RemoteResetResult.message`.
+   */
   readonly message?: string;
 }
 

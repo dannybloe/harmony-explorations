@@ -288,23 +288,33 @@ The rails and the named doors are in [usb.md](usb.md) and `packages/usb/src/rail
 
 ### What a reset does
 
-**A reset through the SDK is three steps in this order**: the firmware where one is given, then a configuration,
-the model's empty one or the person's own, then every delay the remote saved for itself cleared from its settings
-store, `resetRemote`. The last step is this platform's own: a delay a person fixes through the remote's delay fixing
+**A reset through the SDK is three steps in this order**: the firmware where one is given, then every delay the
+remote saved for itself cleared from its settings store, then a configuration, the model's empty one or the person's
+own, `resetRemote`. The middle step is this platform's own: a delay a person fixes through the remote's delay fixing
 menu is kept in its settings store outside the configuration and read back at every start, so a configuration
 written over it does not clear it, [the delay fixing menu](compiler.md#help-held-the-delay-fixing-menu). Clearing
 them works on a Harmony 600 holding a power on delay of 5 seconds and a delay between devices of half a second.
 
+* **The store is cleared before the configuration is written, because the remote reads it only when it starts.**
+  On the Harmony 650 on 0.4, with the store cleared and read back empty, the remote went on using the 4.0 s it had
+  saved for the Plasma until its batteries were taken out; after that restart the configuration's 6.2 s came back.
+  So a store cleared after the configuration's restart leaves the old delay in force until the next start, applied
+  to whichever new device holds the old one's key; cleared first, the configuration write's own restart starts the
+  remote on an empty store. Read on the 650 alone; the 600, 665 and 700 are expected to do the same.
+* **A configuration the remote already holds is not written, so nothing restarts it** after the clear, and the
+  delays it saved stay in force until it next starts; the reset says so and asks for the batteries to be taken out
+  and put back.
+* **A reset stopped between the clear and the configuration leaves the remote on the configuration it had** with an
+  empty store, which is safe; it is stopped there only with no firmware before them.
 * **The remote leaves the bus at the install's restart and comes back at another path**, so the configuration
-  step finds it again by its product id; and the configuration's own restart takes it away once more, so the
-  store is opened only once the remote answers again.
+  step finds it again by its product id, and the store is opened only once the remote answers again.
 * **A reset that stops part way runs again with the document it began with.** An empty document takes a new
   identifier each time it is made, and the identifier is built into the configuration, so an empty document made
   again builds other bytes than the write that stopped, and the rerun could not recognise its blocks; an
   application keeps the reset's document until the reset ends.
 * **A remote in safe mode is held to its adoption record and its document built before anything changes it**,
-  since the configuration write is not asked anything in safe mode; its saved delays are read once it runs its
-  application again, after the configuration.
+  since the configuration write is not asked anything in safe mode; its saved delays are read once the install has
+  it running its application again, before the configuration.
 
 ### How Logitech's client installs a package
 

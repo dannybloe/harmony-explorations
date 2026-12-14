@@ -58,9 +58,9 @@ interface RemoteRepair {
    * * where the configuration is kept: once the remote is held to its record, and inside the firmware step up to the
    *   status byte and the restart, `FirmwareInstall.stop`. After those the remote installs by itself, and the rest of
    *   the repair only reads, so there is nothing left a stop could spare;
-   * * where the document is written: as the reset honours it, `RemoteReset.stop`, which also stops between the
-   *   configuration and the saved delays, `taken` on the reset's result saying which steps ran. Never between the copy
-   *   put back and the document written after it, since firmware is put on only with a configuration written after it.
+   * * where the document is written: as the reset honours it with a firmware given, `RemoteReset.stop`, up to the
+   *   copy's first command, `taken` on the reset's result empty. Never after the copy is put back, before the saved
+   *   delays and the document written after it, since firmware is put on only with a configuration written after it.
    */
   readonly stop?: AbortSignal;
 }
@@ -91,7 +91,10 @@ interface RemoteRepairResult {
   readonly firmware?: FirmwareInstallResult;
   /** The reset's result where the document is written. */
   readonly reset?: RemoteResetResult;
-  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  /**
+   * Where it stopped and what the remote was left as, in a sentence for a person, on `stopped` and `stopped as asked`;
+   * and the reset's message where the document was written and the reset gave one, `RemoteResetResult.message`.
+   */
   readonly message?: string;
 }
 ```
@@ -138,7 +141,7 @@ Uses [`RemoteRepair`](#remoterepair), [`RemoteRepairResult`](#remoterepairresult
 
 ## A reset
 
-The configuration checked first, then the firmware where one is given, the configuration written and the saved delays cleared, in that order.
+The configuration checked first, then the firmware where one is given, the saved delays cleared and the configuration written, in that order.
 
 ### `FirmwareStep`
 
@@ -194,15 +197,16 @@ interface RemoteReset {
    * Ask the reset to stop. Honoured on a commit, at these points and no other, each ending the reset `stopped as asked`
    * with `taken` saying which steps ran:
    *
-   * * **before anything is sent**: once the checks before the commit are made, and inside the step that would send
-   *   first, the firmware step's own stop, `FirmwareInstall.stop`, or where no firmware is given the configuration
-   *   step's own, `SyncRequest.stop`, each honoured up to its first command that changes the remote;
-   * * **after the configuration is written and before the saved delays step**, between two whole steps, the remote
-   *   then holding the new configuration whole.
+   * * **before anything is sent**: once the checks before the commit are made, and inside the firmware step, its own
+   *   stop, `FirmwareInstall.stop`, honoured up to its first command that changes the remote;
+   * * **where no firmware is given, after the saved delays step and before the configuration**: between the two whole
+   *   steps, and inside the configuration step, its own stop, `SyncRequest.stop`, honoured up to its first write. The
+   *   remote then keeps the configuration it had, with its saved delays cleared, which is safe; running the reset again
+   *   writes the new one.
    *
-   * **Never between the firmware and the configuration after it**: firmware is put on only with a configuration
-   * written after it, so once the firmware step has sent anything the configuration step takes no stop and runs, and so
-   * does the rest of the firmware step itself. Nor inside the saved delays step, which takes none.
+   * **Never once a firmware has begun to go on**: firmware is put on only with a configuration written after it, so
+   * once the firmware step has sent anything the saved delays and the configuration steps run, and so does the rest of
+   * the firmware step itself. Nor inside the saved delays step, which takes none.
    */
   readonly stop?: AbortSignal;
 }
@@ -226,19 +230,24 @@ interface RemoteResetResult {
   readonly outcome: 'dry run' | 'reset' | 'stopped' | 'stopped as asked';
   /**
    * On `stopped as asked`, the steps that sent something before the stop was honoured, in order: none where nothing
-   * was sent, or the configuration, after the firmware where one was given. Absent on every other outcome.
+   * was sent, or the saved delays where they were cleared, with no firmware before them. Absent on every other
+   * outcome.
    */
   readonly taken?: readonly RemoteResetStepName[];
   /** The firmware step's result, where it was taken. */
   readonly firmware?: FirmwareInstallResult;
   /**
    * The configuration step's outcome: on a commit the write's, or the dry run's where the reset stopped before the
-   * firmware. Its `record`, where there is one, is the one to keep.
+   * configuration was asked to commit. Its `record`, where there is one, is the one to keep.
    */
   readonly configuration?: SyncOutcome;
   /** The saved delays step's result, where it was taken. */
   readonly savedDelays?: SavedDelaysCleared;
-  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  /**
+   * What the remote was left as and what the person has to do, in a sentence for a person: on `stopped` and
+   * `stopped as asked`, and on `reset` where the remote already held the configuration and delays were cleared, since
+   * nothing then restarted it and it uses the delays it saved until it next starts.
+   */
   readonly message?: string;
 }
 ```
@@ -254,8 +263,8 @@ type RemoteResetStep =
   | { readonly step: 'checking' }
   | { readonly step: 'firmware'; readonly install: FirmwareInstallStep }
   | { readonly step: 'finding-again' }
-  | { readonly step: 'configuration'; readonly event: SyncEvent }
-  | { readonly step: 'saved-delays' };
+  | { readonly step: 'saved-delays' }
+  | { readonly step: 'configuration'; readonly event: SyncEvent };
 ```
 
 **Where a reset is**, for a caller that shows it, [`RemoteReset.onStep`](#remotereset):
@@ -264,9 +273,9 @@ type RemoteResetStep =
   configuration step's, which read only.
 * `firmware`: a step of the firmware install on the commit, as [`installFirmware`](#installfirmware) reports it, [`FirmwareInstallStep`](#firmwareinstallstep).
 * `finding-again`: the remote looked for on the cable after the install's restart, which moved it on the bus.
+* `saved-delays`: the saved delays step begun, which reports no steps of its own.
 * `configuration`: an event of the configuration step's commit, as [`syncDocument`](#syncdocument) reports it, [`SyncEvent`](#syncevent), the same
   event the step's own `onEvent` is called with.
-* `saved-delays`: the saved delays step begun, which reports no steps of its own.
 
 Uses [`FirmwareInstallStep`](#firmwareinstallstep), [`SyncEvent`](#syncevent).
 
@@ -275,8 +284,8 @@ Uses [`FirmwareInstallStep`](#firmwareinstallstep), [`SyncEvent`](#syncevent).
 ```ts
 type RemoteResetStepName =
   | 'firmware'
-  | 'configuration'
-  | 'saved delays';
+  | 'saved delays'
+  | 'configuration';
 ```
 
 A step of a reset that sends something, by name, as [`RemoteResetResult.taken`](#remoteresetresult) lists them.
@@ -288,14 +297,15 @@ async function resetRemote(request: RemoteReset): Promise<RemoteResetResult>
 ```
 
 **Reset a remote**: the configuration step's dry run first; then, on a commit, the firmware where one is given,
-the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
+the saved delays cleared where asked, and the configuration written. A dry run runs each step given as its own dry
 run and stops at the first that would not go through.
 
-Refusals of the steps before the configuration is written come as their own errors, [`FirmwareInstallRefusal`](#firmwareinstallrefusal), a
-rail's [`RailError`](usb.md#railerror), and [`syncDocument`](#syncdocument)'s two rejections, all before the step sends anything; a step that ends
-otherwise than done is an outcome, `stopped`, with the steps after it not taken. **Once the configuration is
-written nothing is thrown**: the saved delays step's refusal or failure is `stopped` too, so the configuration's
-outcome and the record in it reach the caller, who keeps the record as the one the remote now holds.
+Refusals of the firmware and configuration steps come as their own errors, [`FirmwareInstallRefusal`](#firmwareinstallrefusal), a rail's
+[`RailError`](usb.md#railerror), and [`syncDocument`](#syncdocument)'s two rejections, all before the step sends anything; a step that ends otherwise
+than done is an outcome, `stopped`, with the steps after it not taken. **The saved delays step throws nothing**: its
+refusal or failure is `stopped` too, so a firmware installed before it and the record a configuration step returns
+reach the caller. With no firmware before it, the reset stops there and the configuration is not written; after a
+firmware, the configuration is written all the same, since firmware is never left without one.
 
 Uses [`RemoteReset`](#remotereset), [`RemoteResetResult`](#remoteresetresult).
 
@@ -2226,7 +2236,7 @@ To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a 
 
 Installing Logitech's own firmware on a Harmony One, 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged: a bench unit by its label or a person's own by its adoption record.
 
-Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit of [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units) by its label or a person's own by its adoption record.
+Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's step before its configuration: a bench unit of [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units) by its label or a person's own by its adoption record.
 
 Setting a running remote's clock to the computer's time and reading it back, through the write of one byte of its data memory: a Harmony One or a Harmony 600, 650, 665 or 700, a bench unit of [`CLOCK_UNITS`](#clock_units) by its label or a person's own by its adoption record, each write behind the rail that says which architectures it may reach.
 

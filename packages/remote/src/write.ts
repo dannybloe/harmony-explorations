@@ -63,8 +63,8 @@ export type {
   InstalledVersion,
 } from './firmwareinstall.ts';
 
-// Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit of
-// `SAVED_DELAYS_CLEAR_UNITS` by its label or a person's own by its adoption record.
+// Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's step before its configuration: a
+// bench unit of `SAVED_DELAYS_CLEAR_UNITS` by its label or a person's own by its adoption record.
 export {
   SAVED_DELAYS_CLEAR_MODELS,
   SAVED_DELAYS_CLEAR_UNITS,
@@ -101,8 +101,8 @@ export type {
   ClockUnitLabel,
 } from './clock.ts';
 
-// A reset: the configuration checked first, then the firmware where one is given, the configuration written and the
-// saved delays cleared, in that order.
+// A reset: the configuration checked first, then the firmware where one is given, the saved delays cleared and the
+// configuration written, in that order.
 export { resetRemote } from './reset.ts';
 export type {
   FirmwareStep,

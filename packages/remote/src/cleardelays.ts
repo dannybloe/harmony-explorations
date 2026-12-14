@@ -1,7 +1,7 @@
 /**
- * **Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself**, the reset's last step. These remotes keep
- * a settings store beside the configuration, and a delay changed with Help held is saved there under the device's key
- * and read back at every start over the configuration's own value. A configuration written over it does not clear it:
+ * **Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself**, the reset's step before its configuration.
+ * These remotes keep a settings store beside the configuration, and a delay changed with Help held is saved there under
+ * the device's key and read back at every start over the configuration's own value. A configuration written over it does not clear it:
  * the reset's empty document names no device, and the next devices added take the keys from 1 again, so a delay saved
  * for an old device would be applied to a new one. So a reset empties every slot, and the configuration's values hold
  * again. `reference/architectures/harmony-600-650-700/memory.md` holds the store.

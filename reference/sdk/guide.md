@@ -2569,12 +2569,14 @@ and writes the person's document after it otherwise. `readStoredFirmware` reads 
 application knows which version a repair would put back, or that there is none: **a Harmony 650 and 665 as they come
 keep no copy**, and have one only once an install has staged one, so a reset with a firmware file is their way back.
 
-**Resetting.** `resetRemote` puts three steps in order: the firmware where one is given, then a configuration, the
-model's empty document or the person's own, then every delay the remote saved for itself cleared, `clearSavedDelays`,
-on the Harmony 600, 650, 665 and 700, whose saved delays [the sync section](#a-delay-the-remote-saved-for-itself)
-describes. **Keep `RemoteReset.document` until the reset ends**: a reset that stops part way is run again with the same
-document, since an empty document made again takes a new identifier, built into the configuration, and builds other
-bytes. A reset never leaves firmware on without trying the configuration after it, and where the remote does not come
+**Resetting.** `resetRemote` puts three steps in order: the firmware where one is given, then every delay the remote
+saved for itself cleared, `clearSavedDelays`, on the Harmony 600, 650, 665 and 700, whose saved delays [the sync
+section](#a-delay-the-remote-saved-for-itself) describes, then a configuration, the model's empty document or the
+person's own. The delays are cleared first since the remote reads its store only when it starts, and the
+configuration write ends with a restart; **where the remote already holds the configuration nothing restarts it**,
+and the result's `message` asks the person to take the batteries out and put them back. **Keep
+`RemoteReset.document` until the reset ends**: a reset that stops part way is run again with the same document, since
+an empty document made again takes a new identifier, built into the configuration, and builds other bytes. A reset never leaves firmware on without trying the configuration after it, and where the remote does not come
 back from its install it stops there, saying the remote needs a configuration before it is used.
 
 **Knowing the firmware state.** `firmwareState`, on `@freeharmony-sdk/usb`, reads a version block: the mode the remote

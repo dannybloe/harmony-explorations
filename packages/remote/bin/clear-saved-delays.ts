@@ -1,6 +1,6 @@
 /**
- * Clear every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step: a bench unit by its label or
- * a remote through its adoption record. A thin script over `clearSavedDelays`, `@freeharmony-sdk/remote/write`.
+ * Clear every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's step before its configuration: a bench
+ * unit by its label or a remote through its adoption record. A thin script over `clearSavedDelays`, `@freeharmony-sdk/remote/write`.
  *
  *   node packages/remote/bin/clear-saved-delays.ts --unit h700
  *   HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \

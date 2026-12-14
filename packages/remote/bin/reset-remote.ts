@@ -1,8 +1,8 @@
 /**
  * Reset a bench Harmony 600, 650, 665, 700, the spare Harmony One, or a bench Harmony 300 or 350: the firmware file
- * installed where one is given, the model's empty document or another written through the unit's adoption record, and
- * every delay the remote saved for itself cleared where the model saves any. A thin script over `resetRemote`,
- * `@freeharmony-sdk/remote/write`.
+ * installed where one is given, every delay the remote saved for itself cleared where the model saves any, and the
+ * model's empty document or another written through the unit's adoption record, in that order. A thin script over
+ * `resetRemote`, `@freeharmony-sdk/remote/write`.
  *
  * **With `--repair`** it repairs instead, `repairRemote`: a remote in safe mode has the copy of firmware it keeps put
  * back, and keeps its configuration where that copy is the version its record states, or is given the document after
@@ -41,9 +41,9 @@
  * their settings store, `reference/architectures/harmony-300-350/memory.md`; and `--repair` is refused, since a repair
  * there is an install from a firmware file, and that install is not built. The dry run reads only.
  *
- * **Ctrl-C asks the run to stop**, which the library honours only before anything changes the remote or between whole
- * steps, never between the firmware and the configuration after it, `RemoteReset.stop`; a second Ctrl-C ends the
- * process at once and says what the remote may then hold.
+ * **Ctrl-C asks the run to stop**, which the library honours only before anything changes the remote or, with no
+ * firmware, between the saved delays and the configuration, never once a firmware has begun to go on,
+ * `RemoteReset.stop`; a second Ctrl-C ends the process at once and says what the remote may then hold.
  */
 import {
   appendFileSync,
@@ -286,8 +286,9 @@ const stop = new AbortController();
 process.on('SIGINT', () => {
 
   if (!stop.signal.aborted) {
-    line('interrupted: the run stops before anything changes the remote, or after the configuration is written; once '
-      + 'firmware has gone on, the configuration after it is written first. Ctrl-C again to end at once');
+    line('interrupted: the run stops before anything changes the remote, or after the saved delays are cleared and '
+      + 'before the configuration; once firmware has gone on, the delays and the configuration after it are done first. '
+      + 'Ctrl-C again to end at once');
     stop.abort();
     return;
   }

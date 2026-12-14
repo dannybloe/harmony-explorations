@@ -75,7 +75,7 @@ same answer per model from `capabilitiesOf`, in `firmwareSteps`.
 | saving the firmware as a file | yes | `readFirmware` reads the application out of the processor's own flash from `0x9000`, stopping below the settings store, and keeps it only where its own checksum verifies |
 | installing firmware | yes, from safe mode | `installFirmware` takes 0.2, the one version supported, and stages it for safe mode to install, and a configuration is always written after it. It starts from safe mode, which a person enters by holding Play or OK while the batteries go in; an install from a running application is admitted on the 2.5, 2.8 and 0.5 builds only, not the 600's 0.2 |
 | repairing a stuck remote | yes | `repairRemote` has safe mode put the staged copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise |
-| resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document, then every delay the remote saved for itself cleared |
+| resetting it | yes | `resetRemote`: the firmware where one is given, then every delay the remote saved for itself cleared, then an empty configuration or the person's own document |
 | knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known |
 
 ## Not known

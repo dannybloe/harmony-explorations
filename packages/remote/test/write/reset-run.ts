@@ -62,8 +62,10 @@ export interface ResetScenario {
   readonly otherModel?: boolean;
   /** The configuration step's remote a Harmony One running 3.4 in place of the 700; no firmware or delays step. */
   readonly one?: boolean;
-  /** How many times the settings pretend answers no version after the configuration's restart before it is back. */
+  /** How many times the settings pretend answers no version, as after the install's restart, before it is back. */
   readonly delaysAway?: number;
+  /** The configuration step's pretend already holds the reset's document as the reset builds it, so nothing is written. */
+  readonly alreadyHeld?: boolean;
   /** The firmware step's pretend in safe mode, where the configuration write cannot be asked. */
   readonly safeMode?: boolean;
   /** The configuration step's pretend holds something other than its record says. */
@@ -82,10 +84,11 @@ export interface ResetScenario {
   readonly commit?: boolean;
   /**
    * When the reset or repair is asked to stop: `before` it is called; `after-erase` inside the firmware step's stage,
-   * once its first block is erased; `in-configuration` at the configuration step's first event on the commit, before
-   * it writes; `after-configuration` once the configuration step reports it written. Absent, it is never asked.
+   * once its first block is erased; `in-delays` as the saved delays step begins, which takes no stop of its own;
+   * `in-configuration` at the configuration step's first event on the commit, before it writes. Absent, it is never
+   * asked.
    */
-  readonly stop?: 'before' | 'after-erase' | 'in-configuration' | 'after-configuration';
+  readonly stop?: 'before' | 'after-erase' | 'in-delays' | 'in-configuration';
   /** The `onStep` given throws on every step, which must change nothing the remotes are sent. */
   readonly stepThrows?: boolean;
   /**
@@ -122,6 +125,11 @@ export interface ResetRun {
   /** The delays the store holds at the end. */
   readonly left: readonly SavedDelay[];
   /**
+   * What the settings pretend and the configuration step were sent, in the order it happened: each settings write by
+   * its count, and every event of the configuration step by name, `configuration phase write` its first write.
+   */
+  readonly sent: readonly string[];
+  /**
    * Every step `onStep` was told, in order, by name: `checking`, `firmware ` and the install's step, `configuration `
    * and the event's kind with its phase or result, and so on. Names alone, since an outcome event carries the record.
    */
@@ -152,9 +160,10 @@ function stepName(at: RemoteResetStep | RemoteRepairStep): string {
 
 }
 
-/** A pretend settings store of a Harmony 700 on 2.8, the settings rail asserted on every write. */
+/** A pretend settings store of a Harmony 700 on 2.8, the settings rail asserted on every write, each noted in `sent`. */
 function pretendStore(
   saved: readonly SavedDelay[],
+  sent: string[],
   away = 0,
 ): { remote: DelaysClearer; calls: string[]; store: () => Uint8Array } {
 
@@ -206,6 +215,7 @@ function pretendStore(
       );
 
       calls.push(`writeSettings ${writes.length}`);
+      sent.push(`writeSettings ${writes.length}`);
 
       const was = store.slice();
       store = predictStoreAfter(store, writes).after;
@@ -237,6 +247,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
   const steps: string[] = [];
   const events: string[] = [];
+  const sent: string[] = [];
   const stopper = new AbortController();
 
   if (scenario.stop === 'before') stopper.abort();
@@ -267,13 +278,16 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
   };
 
-  // The configuration step's pretend, adopted holding the empty document built at another moment, so the reset's
-  // build of it differs by its stamp and is written; its record stating 2.5.
+  // The reset's document, the model's empty one; or one of another model, which the sync refuses.
   const model = scenario.one ? ONE : H700;
+  const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : model);
+
+  // The configuration step's pretend, adopted holding an empty document built at another moment, so the reset's
+  // build differs by its stamp and is written; or holding the reset's own as the reset builds it. Its record states 2.5.
   const pretend = pretendRemote({
     model,
-    holds: recipe.create(model),
-    heldSources: { builtAt: HELD_AT },
+    holds: scenario.alreadyHeld ? document : recipe.create(model),
+    heldSources: { builtAt: scenario.alreadyHeld ? BUILT_AT : HELD_AT },
     identity: identityFor(1),
     ...(scenario.differs ? { differs: true } : {}),
   });
@@ -285,10 +299,11 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   };
   let kept = 0;
 
-  // The reset's document, the model's empty one; or one of another model, which the sync refuses.
-  const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : model);
-
-  const store = pretendStore(scenario.delays ?? [], scenario.delaysAway);
+  const store = pretendStore(
+    scenario.delays ?? [],
+    sent,
+    scenario.delaysAway,
+  );
 
   let outcome = 'done';
   let result: RemoteResetResult | undefined;
@@ -309,6 +324,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     sources: { builtAt: BUILT_AT },
     onEvent: (event: SyncEvent) => {
       events.push(eventName(event));
+      sent.push(`configuration ${eventName(event)}`);
     },
   };
   // The door of the firmware and saved delays steps: the bench label, or the adoption record the configuration step goes
@@ -340,8 +356,8 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
     steps.push(name);
 
+    if (scenario.stop === 'in-delays' && name === 'saved-delays') stopper.abort();
     if (scenario.stop === 'in-configuration' && name.startsWith('configuration ')) stopper.abort();
-    if (scenario.stop === 'after-configuration' && name === 'configuration outcome written') stopper.abort();
     if (scenario.stepThrows) throw new Error('the screen failed');
 
   };
@@ -404,6 +420,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     ...(held === undefined ? {} : { holds: held.model.name }),
     lines,
     left,
+    sent,
     steps,
     events,
   };
