@@ -115,8 +115,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T062525Z-ir-test-harmony-600-every-key-and-page-of-the-kpn-box-in-device-mode.json: Firmware 0.2. The KPN box in device mode walked through both pages of its screen and every key but the remote's own: each screen entry and key bound to a KPN command sent it, Channel Up its taught capture, and the keys bound to nothing (Info, Volume Up and Down, the two unprinted arrows, Replay, Skip, clear and E) sent nothing. Step 15 expected the capture's code for Mute and heard the KPN's own Mute, which is what the key is bound to."
     },
     "harmony-650": {
      "can": true,
@@ -146,7 +146,7 @@
    "old": [
     "R33"
    ],
-   "notes": "One: evidence file R33 partly, only Channel Up and Down pressed. 650: evidence file, done by the same yardstick, proof line missing. 300, 600: no map checked whole; the 600's rules differ from Logitech's on some devices (R33). Touch: nothing lays out a device mode map (R33). Wording drops \"as Logitech's software would\": a default map need not match Logitech's."
+   "notes": "One: evidence file R33 partly, only Channel Up and Down pressed. 650: evidence file, done by the same yardstick, proof line missing. 300: no map checked whole. 600: the KPN box walked whole; the 600's rules differ from Logitech's on some devices (R33). Touch: nothing lays out a device mode map (R33). Wording drops \"as Logitech's software would\": a default map need not match Logitech's."
   },
   {
    "id": "a-device-made-from-commands-taught-off-its-original-remote-works",
@@ -305,14 +305,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 18",
-      "what": "Firmware 2.8. Old TV's taught Power Toggle was heard as the capture of the KPN's Mute.",
-      "differs": "It was sent by the remote's power key, pressed by mistake, not by its screen entry."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 21 and 23: Firmware 2.8. Old TV's screen entry Power Toggle, a taught code, pressed on the screen and not on the power key, sent the capture of the KPN's Mute; Old 4's, which holds Old TV's captures, sent the same."
     },
     "harmony-touch": {
      "can": true,
@@ -323,7 +317,7 @@
    "old": [
     "R55"
    ],
-   "notes": "One: no test builds it. 665, 700: the firmware reading of a learned record from a screen entry is done in the 0.2 build only. Dash: no screen."
+   "notes": "One: no test builds it. Dash: no screen."
   },
   {
    "id": "a-taught-command-works-as-an-input-switch",
@@ -360,13 +354,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 15: Firmware 0.5. Tijden sets the Denon to Blu-ray, whose input is InputTaught, the capture of the Denon's Mute; its start sent the Denon's power code and Info, then that capture, then the start's ModeMovie."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 15: Firmware 2.8. Tijden sets the Denon to Blu-ray, whose input is InputTaught, the capture of the Denon's Mute; its start sent the Denon's power code and Info, then that capture, then the start's ModeMovie."
     },
     "harmony-touch": {
      "can": true,
@@ -377,7 +371,7 @@
    "old": [
     "R55"
    ],
-   "notes": "One, 300, 350: no test builds it. 665, 700: as above."
+   "notes": "One, 300, 350: no test builds it."
   },
   {
    "id": "a-command-given-another-code-sends-that-code",
@@ -512,23 +506,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T063219Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 17 to 21 and ../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 13: Firmware 0.2. Twelve devices where Logitech's software allows five: the device list's three pages were looked over and noted as looking right, and the twelfth, Old 7, bottom right on the third page, sent its captures, Volume Up the Denon's Mute, Mute the LG TV's Mute and Power Toggle on its screen the KPN's Mute."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 17 to 21: Firmware 0.4. Eleven devices where Logitech's software allows eight: the device list turned to its third page, and the eleventh, Old 4, bottom left where the build places it, sent its captures, Volume Up the Denon's Mute, Mute the LG TV's Mute and Power Toggle on its screen the KPN's Mute."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 17 to 23: Firmware 0.5. Eleven devices where Logitech's software allows ten: the device list turned to its third page, and the eleventh, Old 4, bottom left where the build places it, sent its captures, Volume Up the Denon's Mute, Mute the LG TV's Mute and Power Toggle on its screen the KPN's Mute; Old TV, the eighth, bottom right on the second page, sent its Power Toggle capture too."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 17 to 23: Firmware 2.8. Eleven devices where Logitech's software allows eight: the device list turned to its third page, and the eleventh, Old 4, bottom left where the build places it, sent its captures, Volume Up the Denon's Mute, Mute the LG TV's Mute and Power Toggle on its screen the KPN's Mute; Old TV, the eighth, bottom right on the second page, sent its Power Toggle capture too."
     },
     "harmony-touch": {
      "can": true,
@@ -1803,47 +1797,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
-      "what": "Firmware 0.2. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
-      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T063219Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 8, 10 and 13, and ../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22: Firmware 0.2. The Plasma's 3D, stated held for 2.0 s, was heard as 15 frames over about 2 s from Film kijken's start, from its screen entry and from the sequence Beeld; the count was heard in the first sitting, the Aspect stated at six frames a press heard as six from the same three."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
-      "what": "Firmware 0.4. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
-      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 8, 10 and 13, and ../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22: Firmware 0.4. The Plasma's 3D, stated held for 2.0 s, was heard as 15 frames over about 2 s from Film kijken's start, from its screen entry and from the sequence Beeld (step 8 is the one marked for the Harmony 600, pressed on the 650; only its wait for the AV was outside that step's window); the count was heard in the first sitting, the Aspect stated at six frames a press heard as six from the same three."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
-      "what": "Firmware 0.5. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
-      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 9, 10 and 13, and ../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22: Firmware 0.5. The Plasma's 3D, stated held for 2.0 s, was heard as 15 frames over about 2 s from Film kijken's start, from its screen entry and from the sequence Beeld; the count was heard in the first sitting, the Aspect stated at six frames a press heard as six from the same three."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22",
-      "what": "Firmware 2.8. The Plasma's Aspect, stated at six frames a press where its definition sends three, was heard as six frames from Film kijken's start, from its screen entry and from the sequence Beeld.",
-      "differs": "A count only; no hold was stated or heard from a sequence, a start or a screen entry."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 9, 10 and 13, and ../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 17, 18 and 22: Firmware 2.8. The Plasma's 3D, stated held for 2.0 s, was heard as 15 frames over about 2 s from Film kijken's start, from its screen entry and from the sequence Beeld; the count was heard in the first sitting, the Aspect stated at six frames a press heard as six from the same three."
     },
     "harmony-touch": {
      "can": false
@@ -1852,7 +1822,7 @@
    "old": [
     "R89"
    ],
-   "notes": "Harmony 600, 650, 665 and 700: a count heard from all three, a hold not."
+   "notes": "Harmony 600, 650, 665 and 700: a count and a hold heard from all three."
   },
   {
    "id": "channel-numbers-are-tuned-as-configured",
@@ -2109,14 +2079,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 8; ../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json step 6",
-      "what": "Firmware 0.2. The KPN's ChannelUp taught the capture of its Mute; Channel Up in the KPN's device mode sent that capture.",
-      "differs": "Channel Up in TV kijken was heard only as the capture's trailing frame, which the monitor does not tell from other codes of that family, so the taught code in an activity is not shown."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T063219Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 5 and 6: Firmware 0.2. In TV kijken Channel Up sent the KPN's taught ChannelUp, the capture of its Mute, heard whole on both presses, where the first sitting heard only its trailing frame."
     },
     "harmony-650": {
      "can": true,
@@ -2141,7 +2105,7 @@
    "old": [
     "R22"
    ],
-   "notes": "Built for the 600 family; on the 600 in an activity heard only as a trailing frame. One not checked; 300, 350 not offered; Touch waits on R19."
+   "notes": "Built for the 600 family. One not checked; 300, 350 not offered; Touch waits on R19."
   },
   {
    "id": "extra-commands-at-an-activity-s-start-and-end-are-sent",
@@ -2229,25 +2193,13 @@
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6",
-      "what": "Firmware 0.5. TV kijken's start holds a wait of 3 s before the KPN's 7 and its channel.",
-      "differs": "No gap of 3 s is in the run: the codes before the 7 are the LG TV's, sent after its 14 s switch on delay, and the 7 came 0.7 s after its OK, so where the wait ran is not shown."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 15 and 16: Firmware 0.5. Tijden's start holds a pause of 4.0 s between the Denon's ModeMovie and ModeMusic, with no wait of the Denon's pending, and its end one of 2.0 s between ModeMusic and ModeMovie: they came 4.53 s and 2.54 s apart, where the end's ModeMovie and the Denon's power off, with no pause between, came 0.81 s apart."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json step 6",
-      "what": "Firmware 2.8. TV kijken's start holds a wait of 3 s before the KPN's 7 and its channel.",
-      "differs": "No gap of 3 s is in the run: the codes before the 7 are the LG TV's, sent after its 14 s switch on delay, and the 7 came 0.7 s after its OK, so where the wait ran is not shown."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 15 and 16: Firmware 2.8. Tijden's start holds a pause of 4.0 s between the Denon's ModeMovie and ModeMusic, with no wait of the Denon's pending, and its end one of 2.0 s between ModeMusic and ModeMovie: they came 4.53 s and 2.53 s apart, where the end's ModeMovie and the Denon's power off, with no pause between, came 0.81 s apart."
     },
     "harmony-touch": {
      "can": true,
@@ -2446,23 +2398,35 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 10 and 11: Firmware 0.2. Tijden, set to open on its devices, opened on its device list with Activiteit at the bottom, and Activiteit then showed Tijden's own screen, Mode Music."
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/remotes/harmony-650/firmware.md, \"Not known\"",
+      "what": "Firmware 0.2, on the Harmony 600: Tijden, set to open on its devices, opened on its device list (steps 10 and 11).",
+      "differs": "Shown on the Harmony 600 only. The 650's 0.2 is one program with the 600's, but the bench 650 runs 0.4, whose pixel loop and queued program run are located and not compared with 0.2's, so the run does not carry to it; a look on the 650, or that comparison, settles it."
+     }
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\"",
+      "what": "Firmware 0.2, on the Harmony 600: Tijden, set to open on its devices, opened on its device list (steps 10 and 11).",
+      "differs": "Shown on the Harmony 600 only. The 665's 0.5 is not read for the pixel path or the queued screen program, so the run does not carry to it; a look on the 665 settles it."
+     }
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 10 and 11, on the Harmony 600 on 0.2, and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\": the screen an activity opens on is the one its start queues, base slot 11's entry, a configuration's choice; that routine, the queued screen program, is read on the 600's 0.2 and the 700's 2.8."
     },
     "harmony-touch": {
      "can": true,
@@ -2496,23 +2460,35 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 3: Firmware 0.2. The activity menu's pages looked at: each activity shows its icon left of its name, noted as a fine icon."
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/remotes/harmony-650/firmware.md, \"Not known\"",
+      "what": "Firmware 0.2, on the Harmony 600: each activity showed its icon on the activity menu (step 3).",
+      "differs": "Shown on the Harmony 600 only. The 650's 0.2 is one program with the 600's, but the bench 650 runs 0.4, whose pixel loop and queued program run are located and not compared with 0.2's, so the run does not carry to it; a look on the 650, or that comparison, settles it."
+     }
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\"",
+      "what": "Firmware 0.2, on the Harmony 600: each activity showed its icon on the activity menu (step 3).",
+      "differs": "Shown on the Harmony 600 only. The 665's 0.5 is not read for the pixel path or the queued screen program, so the run does not carry to it; a look on the 665 settles it."
+     }
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 3, on the Harmony 600 on 0.2, and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\": the icon is a picture of the configuration's, sent to the panel unchanged by the pixel path, read on the 600's 0.2 and the 700's 2.8."
     },
     "harmony-touch": {
      "can": true,
@@ -2606,14 +2582,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
-      "what": "Firmware 0.2. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
-      "differs": "No step asked for the list to be read, and nothing it showed was written down."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 6 and 15: Firmware 0.2. TV kijken's device list looked at, its devices in the order the document gives them, Denon, KPN, LG TV, then Plasma, as the computer's sheet draws it; no difference was typed, at that step or at the comparison with the sheet."
     },
     "harmony-650": {
      "can": true,
@@ -2621,9 +2591,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
-      "what": "Firmware 0.4. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
-      "differs": "No step asked for the list to be read, and nothing it showed was written down."
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/remotes/harmony-650/firmware.md, \"Not known\"",
+      "what": "Firmware 0.2, on the Harmony 600: TV kijken's device list in the document's order, no difference typed (steps 6 and 15).",
+      "differs": "Shown on the Harmony 600 only. The 650's 0.2 is one program with the 600's, but the bench 650 runs 0.4, whose pixel loop and queued program run are located and not compared with 0.2's, so the run does not carry to it; a look on the 650, or that comparison, settles it."
      }
     },
     "harmony-665": {
@@ -2632,21 +2602,15 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
-      "what": "Firmware 0.5. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
-      "differs": "No step asked for the list to be read, and nothing it showed was written down."
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\"",
+      "what": "Firmware 0.2, on the Harmony 600: TV kijken's device list in the document's order, no difference typed (steps 6 and 15).",
+      "differs": "Shown on the Harmony 600 only. The 665's 0.5 is not read for the pixel path or the queued screen program, so the run does not carry to it; a look on the 665 settles it."
      }
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 6 and 15",
-      "what": "Firmware 2.8. TV kijken's devices given in the order Denon, KPN, LG TV; its start switched the Denon on before the LG TV, and its device list was opened with the centre key under Devices.",
-      "differs": "No step asked for the list to be read, and nothing it showed was written down."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 6 and 15, on the Harmony 600 on 0.2, and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\": the order is where the configuration places each device's label on the device list's page; nothing found in the 0.2 builds or 2.8 reads a position, and the queued screen program and the pixel path are read on both."
     },
     "harmony-touch": {
      "can": true,
@@ -3636,9 +3600,9 @@
    "ref": "S65",
    "list": "setup",
    "subject": "Screens",
-   "line": "A background of the person's choice shows",
-   "explain": "Behind the entries on the remote's screen there is a background, normally a plain colour or Logitech's own picture. A person can choose another one, for example a photo of their own. This line is about the screens showing that background.",
-   "checkedBy": "Look at the screens; the chosen background shows",
+   "line": "A background colour of the person's choice shows",
+   "explain": "Behind the entries on the remote's screen there is a background, normally a colour of the remote's own look or Logitech's own picture. A person can choose another colour for it. This line is about the screens showing that colour.",
+   "checkedBy": "Look at the screens; the chosen colour shows behind them",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
@@ -3654,23 +3618,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 4 and 15: Firmware 0.2. The document chose a mid grey, #616161, which the test said would show behind every page, and the person at the bench saw it; TV kijken's screen was noted as nothing out of the ordinary, the white bar behind Apparaten as drawn, and no difference was typed against the computer's sheet, which draws the grey behind the screens. That build drew the chosen colour as the 600's one look; the SDK now makes it the device state's colour and the other two a step of blue from it (34032af8), not yet on the remote."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: Firmware 0.4. The bench document states BackgroundColour #616161 (lab work/h6-bench-built/make.py), synced before this run, whose steps walk the activity menu, the device list and Help's screens; the person at the bench saw the chosen grey behind the screens. No step of the run records it."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: Firmware 0.5. The bench document states BackgroundColour #616161 (lab work/h6-bench-built/make.py), synced before this run, whose steps walk the activity menu, the device list and Help's screens; the person at the bench saw the chosen grey behind the screens. No step of the run records it."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json: Firmware 2.8. The bench document states BackgroundColour #616161 (lab work/h6-bench-built/make.py), synced before this run, whose steps walk the activity menu, the device list and Help's screens; the person at the bench saw the chosen grey behind the screens. No step of the run records it."
     },
     "harmony-touch": {
      "can": true,
@@ -3705,23 +3669,23 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 4, 10, 11 and 14: Firmware 0.2. In a Dutch document Help held opened its Dutch question whether to change how long the remote waits, noted as looking right, and the screens showed Apparaten and Activiteit at the bottom."
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T072607Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 25 to 28: Firmware 0.4. In a Dutch document Help held was walked by its Dutch words, Ja, Wijzigen, Bij aanzetten, the two -, Gereed, Vorige and Afsluiten, with no difference typed, and the delay it saved was then read off the remote, ../lab/reads/20261214T073225Z-h650-clear-saved-delays/journal.txt."
     },
     "harmony-665": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 25 to 28: Firmware 0.5. In a Dutch document Help held was walked by its Dutch words, Ja, Wijzigen, Bij aanzetten, the two -, Gereed, Vorige and Afsluiten, with no difference typed, and the delay it saved was then read off the remote, ../lab/reads/20261214T103338Z-h665-clear-saved-delays/journal.txt."
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json steps 25 to 28: Firmware 2.8. In a Dutch document Help held was walked by its Dutch words, Ja, Wijzigen, Bij aanzetten, the two -, Gereed, Vorige and Afsluiten, with no difference typed, and the delay it saved was then read off the remote, ../lab/reads/20261214T105450Z-h700-clear-saved-delays/journal.txt."
     },
     "harmony-touch": {
      "can": true,
@@ -4055,14 +4019,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T123824Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T124657Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
-      "what": "Firmware 0.2. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
-      "differs": "No step asked for the colour to be looked at, and none was written down. The 600 draws each colour as a grey."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 5, 7 and 8: Firmware 0.2. TV kijken's Extra page, stated orange, was seen reddish or orange; the Denon's Inputs page, stated blue, was seen blue; its Sound page, which states no colour, a darker grey, as drawn."
     },
     "harmony-650": {
      "can": true,
@@ -4070,9 +4028,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T132937Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T133843Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
-      "what": "Firmware 0.4. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
-      "differs": "No step asked for the colour to be looked at, and none was written down."
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/remotes/harmony-650/firmware.md, \"Not known\"",
+      "what": "Firmware 0.2, on the Harmony 600: the Extra page, stated orange, seen reddish or orange, and the Inputs page, stated blue, blue (steps 5 and 7).",
+      "differs": "Shown on the Harmony 600 only. The 650's 0.2 is one program with the 600's, but the bench 650 runs 0.4, whose pixel loop and queued program run are located and not compared with 0.2's, so the run does not carry to it; a look on the 650, or that comparison, settles it."
      }
     },
     "harmony-665": {
@@ -4081,21 +4039,15 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T135912Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T140705Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
-      "what": "Firmware 0.5. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
-      "differs": "No step asked for the colour to be looked at, and none was written down."
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\"",
+      "what": "Firmware 0.2, on the Harmony 600: the Extra page, stated orange, seen reddish or orange, and the Inputs page, stated blue, blue (steps 5 and 7).",
+      "differs": "Shown on the Harmony 600 only. The 665's 0.5 is not read for the pixel path or the queued screen program, so the run does not carry to it; a look on the 665 settles it."
      }
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T144046Z-ir-test-harmony-600-650-665-and-700-starts-inputs-channels-and-orders.json steps 12 to 14; ../lab/reads/20261213T145020Z-ir-test-harmony-600-650-665-and-700-device-mode-pages-and-the-taught-device.json steps 13 to 15",
-      "what": "Firmware 2.8. TV kijken's Extra page stated orange and the Denon's Inputs page blue; both opened and their entries were heard.",
-      "differs": "No step asked for the colour to be looked at, and none was written down."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json steps 5, 7 and 8, on the Harmony 600 on 0.2, and reference/architectures/harmony-600-650-700/firmware.md, \"Routines read and where\": a page's colour is its pictures', sent to the panel unchanged by the pixel path, read on the 600's 0.2 and the 700's 2.8; the 700's panel shows colour."
     },
     "harmony-touch": {
      "can": false,
@@ -4105,7 +4057,7 @@
    "old": [
     "R36"
    ],
-   "notes": "One: not built (probe). 650: default shade seen. Harmony 600, 650, 665 and 700: a set colour built and its pages opened, the colour not looked at."
+   "notes": "One: not built (probe). 650: default shade seen. Harmony 600: a set colour looked at. Harmony 650 and 665: a set colour built and its pages opened, the colour not looked at."
   },
   {
    "id": "favourite-channels-end-up-on-the-remote-in-order-and-tune-their-channe",
@@ -4471,7 +4423,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 4",
+      "what": "Firmware 0.2. While TV kijken started the screen showed \"TV kijken wordt gestart\" over \"Houd de afstandsbediening op uw systeem gericht\", noted as nothing out of the ordinary.",
+      "differs": "It shows a picture of a remote, not the activity's icon, which the build does not draw there yet."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -5641,22 +5599,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "decision"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -5673,7 +5631,7 @@
    "old": [
     "R8"
    ],
-   "notes": "600 family: read and offered; clearing on a person's own remote waits on a decision about the settings write rail. 300: whether it ever changes itself is not known."
+   "notes": "600 family: a sync reads the saved delays before writing and reports each that differs from the document, SyncOutcome.savedDelays (savedDelaysAgainst); takeSavedDelays keeps one in the document, and clearSavedDelays drops them, on a person's own remote through its adoption record. Not yet run as one: a delay fixed with Help, reported by the next sync and kept. 300: whether it ever changes itself is not known."
   },
   {
    "id": "clear-the-delays-the-remote-saved-itself",
@@ -5700,21 +5658,15 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T1309Z-h600-settings-journal.txt",
-      "what": "Firmware 0.2. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
-      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+      "record": "../lab/reads/20261214T064130Z-h600-clear-saved-delays/journal.txt and ../lab/reads/20261214T063219Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 34",
+      "what": "Firmware 0.2. The Plasma's power on delay Help had saved, 3.0 s, cleared through the adoption record and read back empty; at the next start the Aspect, sent where the AV goes, came 6.0 s after the PowerOn, the time the saved 3.0 s gave the AV (6.1 s) and not the document's 5.0 s (8.4 s).",
+      "differs": "No restart followed the clear, and the running remote keeps the cleared delay until it restarts; a start after the batteries are taken out and put back, as on the 650, settles it."
      }
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "another form",
-      "record": "../lab/reads/20261213T1349Z-h650-settings-journal.txt",
-      "what": "Firmware 0.4. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
-      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T073225Z-h650-clear-saved-delays/journal.txt, ../lab/reads/20261214T073840Z-ir-test-harmony-650-the-plasma-s-av-after-the-saved-delays-are-cleared.json and ../lab/reads/20261214T074639Z-ir-test-harmony-650-the-plasma-s-av-after-a-restart.json: Firmware 0.4. The Plasma's power on delay Help had saved, 4.0 s, cleared through the adoption record and read back empty; the running remote went on waiting the 4.0 s, Aspect 5.2 s after the PowerOn in two starts, until its batteries were taken out and put back, and the next start then waited the document's 5.0 s, AV 6.2 s after the PowerOn. The clear does not restart the remote."
     },
     "harmony-665": {
      "can": true,
@@ -5722,9 +5674,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T1420Z-h665-settings-journal.txt, ../lab/reads/20261213T1421Z-h665-settings-journal.txt and ../lab/reads/20261213T1422Z-h665-settings-journal.txt",
-      "what": "Firmware 0.5. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
-      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+      "record": "../lab/reads/20261214T103338Z-h665-clear-saved-delays/journal.txt and ../lab/reads/20261214T102830Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 35",
+      "what": "Firmware 0.5. The Plasma's power on delay Help had saved, 3.0 s, cleared through the adoption record and read back empty; at the next start the Aspect, sent where the AV goes, came 4.2 s after the PowerOn, the time the saved 3.0 s gave the AV and not the document's 5.0 s (6.2 s).",
+      "differs": "No restart followed the clear, and the running remote keeps the cleared delay until it restarts; a start after the batteries are taken out and put back, as on the 650, settles it."
      }
     },
     "harmony-700": {
@@ -5733,9 +5685,9 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261213T1459Z-h700-settings-journal.txt, ../lab/reads/20261213T1500Z-h700-settings-journal.txt and ../lab/reads/20261213T1501Z-h700-settings-journal.txt",
-      "what": "Firmware 2.8. After the delay fixing test the store held the Plasma's power on delay at 50 tenths and its delay between devices at 20, and the KPN's delay between devices at 5; each slot was cleared over USB and read back empty, on the store's bytes and through the remote's own lookup.",
-      "differs": "The values cleared were the document's own, so no start after the clear could hear a difference; a clear followed by a start that sends the document's delay in place of a different saved one has not been run."
+      "record": "../lab/reads/20261214T105450Z-h700-clear-saved-delays/journal.txt and ../lab/reads/20261214T104955Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-heard.json step 34 and 35",
+      "what": "Firmware 2.8. The Plasma's power on delay Help had saved, 3.0 s, cleared through the adoption record and read back empty; at the next start the Aspect, sent where the AV goes, came 4.1 s after the PowerOn, the time the saved 3.0 s gave the AV and not the document's 5.0 s (6.2 s).",
+      "differs": "No restart followed the clear, and the running remote keeps the cleared delay until it restarts; a start after the batteries are taken out and put back, as on the 650, settles it."
      }
     },
     "harmony-touch": {
@@ -5746,7 +5698,7 @@
     "R8",
     "R97"
    ],
-   "notes": "Only the 600, 650, 665 and 700 keep saved delays. Shown on the bench units; SAVED_DELAYS_CLEAR_UNITS (cleardelays.ts:57) names those units only, so not a person's own remote. A person's own remote: through its adoption record, decision 62, on the models and builds a bench run passed."
+   "notes": "Only the 600, 650, 665 and 700 keep saved delays. clearSavedDelays clears a bench unit of SAVED_DELAYS_CLEAR_UNITS or a person's own remote of SAVED_DELAYS_CLEAR_MODELS through its adoption record, on the builds SETTINGS_WRITE_READ_ON names (packages/remote/src/cleardelays.ts). The remote reads its settings store only when it starts, and the clear does not restart it, so the cleared delay stays in force until the next restart; a reset clears before its configuration, whose restart starts the remote on the empty store."
   },
   {
    "id": "see-whether-the-remote-runs-normally-or-is-in-repair-mode-and-whether-",
@@ -6171,12 +6123,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "takeover, taken over, Logitech's compile: the lab has takeover folders for the One, the 300, the 650 and the Touch and none for the 600, and the 600's adoption took over a setup of ours, not one made with Logitech's software. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
-     }
+     "shown": true,
+     "shownBy": "../lab/reads/20261214T061738Z-ir-test-harmony-600-its-own-setup-taken-over.json: Firmware 0.2. The bench 600's own setup from Logitech's software (lab h600_config: TV, KPN, GChromecast and PS; PS3, TV kijken and Chromecast), taken over, written through its adoption record and pressed through, 22 checks of codes Logitech's compile sends for the same presses, all 22 passed; GChromecast stores no code, so the takeover leaves it out."
     },
     "harmony-650": {
      "can": true,
@@ -6285,7 +6233,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261214T064625Z-ir-test-harmony-600-650-665-and-700-the-second-sitting-looked-at.json step 15",
+      "what": "Firmware 0.2. The screens the test opened were compared with the computer's sheet of the build written, and no difference was typed.",
+      "differs": "That build drew the 600 in its one grey look; the SDK now draws the 600 as the 650 (34032af8), which has not been on the remote, and how closely the panel follows each colour is not measured."
+     }
     },
     "harmony-650": {
      "can": true,
