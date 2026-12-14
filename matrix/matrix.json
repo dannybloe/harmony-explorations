@@ -5549,8 +5549,8 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214T154556Z-ir-test-harmony-600-650-665-and-700-the-last-sitting-help-s-delay-reported-dropped-and-kept-and-a-sync-with-no-record.json: firmware 0.4. Help lowered the Plasma's power on delay; the sync's dry run through the adoption record reported \"The Plasma's power on delay of 3.0 s saved on the remote, where the document gives 5.0 s\"; dropped, the saved delays cleared and the batteries out, the next start sent AV 6.2 s after PowerOn (step 8); lowered again and kept, write-config --keep-saved took it into a copy of the document (powerOnDelay 3000), written, after which the sync reported nothing saved that differs from the document and the start sent AV 4.2 s after PowerOn (step 15)."
     },
     "harmony-665": {
      "can": true,
@@ -6316,8 +6316,8 @@
     },
     "harmony-650": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214T154556Z-ir-test-harmony-600-650-665-and-700-the-last-sitting-help-s-delay-reported-dropped-and-kept-and-a-sync-with-no-record.json step 14 and ../lab/work/h6-bench-built/h650-kept.json: firmware 0.4. The document written with --no-record h650 --keep-record: model and firmware checked, the whole region read off the remote before the first erase, three blocks written and read back, the remote restarted and running it (Watch a Movie heard whole at step 15), the record of what it holds handed back."
     },
     "harmony-665": {
      "can": true,
