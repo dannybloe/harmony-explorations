@@ -118,7 +118,8 @@
       "expect": [
         {
           "device": "Tv_Samsung",
-          "command": "Pause01"
+          "code": 51,
+          "config": "work/h6-bench-built/h665-takeover.preview.bin"
         },
         {
           "device": "Tv_Samsung",
