@@ -1,0 +1,82 @@
+{
+ "name": "Harmony 650, the Plasma's AV after a restart",
+ "summary": "Batteries out and in, then Watch a Movie, to see whether AV and the Plasma's wait come back.",
+ "description": "On the bench Harmony 650 straight after the test \"Harmony 650, the Plasma's AV after the saved delays are cleared\", in which two starts of Watch a Movie from All Off sent every command but the Plasma's AV, with Aspect 5.2 s after the Plasma's PowerOn, the time AV had with the 4.0 s Help saved and not the 6.2 s it had before; the store read empty after the clear, and AV pressed in the live monitor was heard. A restart makes the firmware copy the store over the configuration's values again and starts every device's state afresh, so this tells whether what the remote does after the clear lasts past a restart. The clock is set again over USB afterwards. No pause is judged; the times are read from the run.",
+ "steps": [
+  {
+   "instruction": "Batteries out, wait 10 seconds, batteries in",
+   "expect": []
+  },
+  {
+   "instruction": "Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  },
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  }
+ ]
+}
