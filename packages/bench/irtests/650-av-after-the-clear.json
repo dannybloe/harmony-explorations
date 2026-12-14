@@ -1,0 +1,87 @@
+{
+ "name": "Harmony 650, the Plasma's AV after the saved delays are cleared",
+ "summary": "Watch a Movie twice from All Off, to see whether the Plasma's AV is sent.",
+ "description": "On the bench Harmony 650 as the second sitting's heard test left it: its bench document from the lab's work/h6-bench-built/h650-bench.json, its saved delays cleared over USB in that test's step 32. In that test, after the clear, Watch a Movie was heard with every command but the Plasma's AV, on the Harmony 650 (step 35) and on the Harmony 600 (step 34), with Aspect 5.2 s after the Plasma's PowerOn; before the clear AV came 6.2 s after PowerOn (step 8) and 5.2 s with the 4.0 s Help had saved (step 29). The Flirc heard AV in steps 8, 12 and 29, so a start that leaves it out here says the remote did not send it; a start that has it says step 35 was a miss. Two starts from All Off, so one miss and one repeat are told apart. No pause is judged; the times are read from the run.",
+ "steps": [
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  },
+  {
+   "instruction": "All Off, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Plasma",
+     "command": "PowerOff"
+    }
+   ]
+  },
+  {
+   "instruction": "Watch a Movie, wait until the remote is done",
+   "expect": [
+    {
+     "device": "Denon",
+     "code": 84,
+     "config": "h600_setup6_on"
+    },
+    {
+     "device": "Plasma",
+     "command": "PowerOn"
+    },
+    {
+     "device": "Denon",
+     "command": "InputMediaPlayer"
+    },
+    {
+     "device": "Plasma",
+     "command": "AV"
+    },
+    {
+     "device": "Plasma",
+     "command": "Aspect"
+    },
+    {
+     "device": "Plasma",
+     "command": "3D"
+    }
+   ],
+   "order": "per device"
+  }
+ ]
+}
