@@ -6190,12 +6190,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built",
-     "evidence": {
-      "answer": "nothing found",
-      "searched": "Looked for \"taken over\", \"take over\", \"takeover\"; the lab has takeover folders for the One, the 300, the 650 and the Touch and none for the 700 in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
-     }
+     "shown": true,
+     "shownBy": "reads/20261214T104039Z-ir-test-harmony-700-its-own-setup-taken-over.json: the bench 700's own setup from Logitech's software, taken over, written through its adoption record and pressed through, 19 checks of codes Logitech's compile sends for the same presses; 18 passed, and at TV kijken's start the KPN's power code was heard only by its trailing frame, 0.7 s after the TV's PowerOn, the Flirc missing its start; a second start pressed afterwards gave the same, and at All Off the same code was heard whole."
     },
     "harmony-touch": {
      "can": true,
