@@ -5180,14 +5180,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "not built",
-     "evidence": {
-      "answer": "another form",
-      "record": "archive/test-notes/harmony-touch.md, section on the six stored documents read back",
-      "what": "After a sync of ours each of the six documents was read back off the remote and was, in content, the one delivered, and the remote then ran the set.",
-      "differs": "The read back was a separate run, not part of the write itself."
-     }
+     "shown": true,
+     "shownBy": "archive/test-notes/harmony-touch.md, the six stored documents read back: after a sync of ours each was read back off the remote in a run of its own and was, in content, the one delivered, and the remote then ran the set. The sync does not read the documents back itself."
     }
    },
    "old": [
