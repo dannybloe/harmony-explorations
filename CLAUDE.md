@@ -10,8 +10,11 @@ given a new configuration; its firmware is never changed.
   something, there is no rule beside it.
 - **The matrix is the one work list for remotes**, `matrix/matrix.json`, with its page, `make matrix`: a line per
   thing to show, per remote a ticked box, an open box or a dash, and the release that needs it. A box is ticked when
-  it was seen working on a remote, with the run's recording named. An assumption the code leans on is a line of its
-  own with an open box.
+  it was seen working on a remote, with the run's recording named. On the Harmony 600, 650, 665 and 700, which share
+  their hardware and differ in firmware build, a line only the configuration decides is shown once and ticked on the
+  others where the firmware reading finds the same routine in their builds, both named; what a build decides, timing,
+  the send queue, delays, the settings store and Help, is shown on each. An assumption the code leans on is a line of
+  its own with an open box.
 - **The reference says what is true now**, plainly, and for which models. A guess is written as a guess. When a fact
   changes the page is rewritten; nothing records what it said before.
 - **A rule about how code behaves is a gate or a test**, with its reason in one comment beside it, or it is dropped.
