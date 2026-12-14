@@ -6371,8 +6371,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "reads/20261214-h700-columns.txt: 54 keys pressed on the cable, top to bottom, gave the same 54 columns in the same order as the Harmony 650's run, reads/20261214-h650-columns.txt, and so the same counts, 14, 14, 13 and 13 keys in columns 1 to 4, that the drawing's scan codes give with the two arrows below the screen in column 3; the 700's drawing takes the 600's keys."
     },
     "harmony-touch": {
      "can": true,
