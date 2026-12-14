@@ -1,6 +1,6 @@
 ---
 name: harmony-one
-description: "Everything needed before working on the Harmony One: where its facts are (read them first), which of the two bench units may be written (the spare, never the everyday one), how a configuration is written to the spare step by step, and how a bench test is run. Use before any task on a Harmony One, before composing, writing or reading a One configuration, before plugging either One in, before writing a bench test for it, and in every agent brief for Harmony One work."
+description: "Everything needed before working on the Harmony One: where its facts are (read them first), the two units and how they are told apart (the spare, the bench's write target, and the everyday one), how a configuration is written to the spare step by step, and how a bench test is run. Use before any task on a Harmony One, before composing, writing or reading a One configuration, before plugging either One in, before writing a bench test for it, and in every agent brief for Harmony One work."
 ---
 
 # Working on the Harmony One
@@ -36,8 +36,9 @@ and land the answer in the reference afterwards.
 **There are two Harmony Ones on the bench and they enumerate identically.**
 
 * **The spare Harmony One is a write target.** Every write to a One went to it.
-* **The everyday Harmony One is never written**, through any door, `CLAUDE.md`'s "Never", and nothing in this
-  skill applies to it beyond reading.
+* **The everyday Harmony One is the one in daily use.** It is not kept on the bench, and the lab holds a dump of
+  it to put back. It may be written like any remote once it is taken in, and it is no bench write target by label:
+  the bench's unit lists name the spare.
 
 The library tells them apart by reading the identity block off the unit and comparing it with the lab's
 record for the spare, `units/one_spare.txt`; the everyday One's identity does not match it, so a write
