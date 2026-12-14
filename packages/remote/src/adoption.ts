@@ -538,6 +538,49 @@ export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): Ado
 }
 
 /**
+ * **A record of a remote written with no record of it**, `UnrecordedKeeper.record`: the model, skin, architecture and
+ * firmware the remote stated and the unit its identity block names, as an adoption states them, and as the backup what
+ * the remote holds once the write is whole, `bytes`, the whole region a write may reach. So the remote holds the
+ * backup, and the next sync through the record compares it with that.
+ *
+ * **Not an adoption's backup**: what the remote held before the write is not in it, and the region was read once and
+ * not twice. Refused with `AdoptionError` where the values would not read back as a record, `readAdoptionRecord`, so
+ * a record handed back is one a sync takes.
+ */
+export function recordOfUnrecordedWrite(
+  read: {
+    readonly model: string;
+    readonly skin: number;
+    readonly architecture: number;
+    readonly firmware: string;
+    readonly identity: Uint8Array;
+  },
+  bytes: Uint8Array,
+): AdoptionRecord {
+
+  const model = adoptableModel(read.model);
+
+  if (model === undefined || ADOPTABLE_MODELS[model].read !== 'region') {
+    throw new AdoptionError('model-not-built', modelNotAdoptedBecause(read.model));
+  }
+
+  const record = {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model,
+    skin: read.skin,
+    architecture: read.architecture,
+    firmware: read.firmware,
+    unit: unitOf(read.identity),
+    backup: contentOf({ kind: 'region', address: CONFIG_REGION_BASE[read.architecture]! }, bytes),
+  };
+
+  // Every check a stored record gets, the whole region and the skin of the model among them.
+  return readAdoptionRecord(record);
+
+}
+
+/**
  * **The skins of a model a record is taken of whose abilities the codec states none of**, because nothing builds for
  * that printing: the Harmony 300's US printing, skin 78. It is also the skin every Harmony 300 enumerates with,
  * whatever its printing, its identity file stating its own, `reference/remotes/harmony-300/usb.md`; so a Harmony 300

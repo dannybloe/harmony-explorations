@@ -633,9 +633,12 @@ interface SyncOutcome {
   readonly cutNames?: readonly CutName[];
   /**
    * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
-   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`: the record the sync was given, with what the remote was left holding where the sync left it holding a
    * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
-   * application replaces the record it keeps with this one, whatever the result.
+   * application replaces the record it keeps with this one, whatever the result. **And on a sync with no record whose
+   * keeper asked for one**, `UnrecordedKeeper.record`, once the sync left the remote holding the new configuration
+   * whole: a record of that remote whose backup is what it holds then, through which the next sync can go. On no other
+   * outcome.
    */
   readonly record?: AdoptionRecord;
   /**

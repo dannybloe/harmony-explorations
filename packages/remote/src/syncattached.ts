@@ -35,6 +35,7 @@ import {
   heldBy,
   recordAfterDocuments,
   recordAfterWrite,
+  recordOfUnrecordedWrite,
   recordWithFoundDocuments,
   type AdoptedDocument,
   type AdoptionRecord,
@@ -47,6 +48,7 @@ import {
   writeConfiguration,
   type BatteryRead,
   type ConfigWriteStep,
+  type UnrecordedRead,
   type LiveSettingsRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
@@ -70,6 +72,7 @@ import type {
   FileKeeper,
   SyncOutcome,
   SyncRequest,
+  UnrecordedKeeper,
 } from './sync.ts';
 import {
   batteryReport,
@@ -85,6 +88,7 @@ import {
   setOf,
   type TouchProgress,
 } from './syncstages.ts';
+import { writeModelName } from './syncway.ts';
 import {
   addressesOfRecord,
   adoptedOrRefused,
@@ -114,7 +118,7 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
   const { adoption } = judged;
   // The keeper has to hold what a flash write needs, and one of another way was refused just now; the cast carries
   // that out of `adoptedOrRefused`, which the compiler cannot.
-  const keeper = remote.keeper as CompiledKeeper | AdoptedKeeper;
+  const keeper = remote.keeper as CompiledKeeper | AdoptedKeeper | UnrecordedKeeper;
 
   // The configuration states the number the remote reports, or its record's where the enumeration gave
   // none; the document's where neither is known.
@@ -189,6 +193,38 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
       records: keeper.records,
       onStep,
     }));
+  }
+
+  // **With no record**: a remote of the document's model, written after the write's check of its model and its
+  // firmware, what it lands on read off the remote first, `UnrecordedConfigWrite`. Where the keeper asks for a record,
+  // the whole region is read, and once the new configuration is whole the outcome states what the remote holds.
+  if (keeper.kind === 'unrecorded') {
+
+    let read: UnrecordedRead | undefined;
+
+    const recordAfter = (): void => {
+
+      if (read === undefined || !read.whole) return;
+
+      const after = Uint8Array.from(read.region);
+      after.set(built.bytes, 0);
+
+      r.record(recordOfUnrecordedWrite(read, after));
+
+    };
+
+    return intoFlash(r, request, async (onStep) => writeConfiguration({
+      ...common,
+      unrecorded: {
+        model: writeModelName(document.model),
+        ...(keeper.record === true ? { wholeRegion: true } : {}),
+      },
+      keepRead: (got) => {
+        read = got;
+      },
+      onStep,
+    }), recordAfter);
+
   }
 
   // Through the record: what it says the remote holds is what the write compares the remote with, and once the new

@@ -51,6 +51,10 @@
  * flag's name, so the account reads the same whichever caller ran it, and `stoppedAfterErase` in `stamp.ts`
  * reads a journal by two of these lines.
  *
+ * **Three doors, one sequence.** A unit of the library's list by its label, `ConfigWrite`; a user's own remote by its
+ * adoption record, `AdoptedConfigWrite`; and any remote of a model a document is built for, with no record of it,
+ * `UnrecordedConfigWrite`, which says what it reads in place of a record and what it checks in place of the unit.
+ *
  * **A refusal is a `ConfigWriteRefusal`**, before the remote is opened and after, so a caller can tell a
  * refusal of ours from a fault: the script prints it as it printed its own, `failureLine` in
  * `@freeharmony-sdk/usb/write`, which says nothing more unless the run was past an erase.
@@ -88,7 +92,14 @@ import {
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
 import { HARDWARE_FEATURE_BATTERY, SOFTWARE_TYPE_SAFE_MODE } from '@freeharmony-sdk/usb/protocol';
-import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
+import {
+  QueueError,
+  StateTableError,
+  assertQueueFits,
+  assertStateTableConsistent,
+  capabilitiesOf,
+  parse,
+} from '@freeharmony-sdk/config/node';
 import {
   ACTION_QUEUE_INSTRUCTIONS,
   CLOCK_RECORD_LENGTH,
@@ -154,7 +165,7 @@ export type ConfigWriteStep =
   | { readonly step: 'identified'; readonly unit: string }
   // Every read before the first erase: the compare, and on the fast path through an adoption record that was asked to
   // write a remote that differs, the blocks the write lands in read as the remote holds them,
-  // `AdoptedConfigWrite.whenTheRemoteDiffers`.
+  // `AdoptedConfigWrite.whenTheRemoteDiffers`; and with no record, what the write lands on, `UnrecordedConfigWrite`.
   | { readonly step: 'comparing'; readonly done: number; readonly total: number }
   | { readonly step: 'writing'; readonly done: number; readonly total: number }
   | { readonly step: 'verifying' }
@@ -657,6 +668,93 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
 }
 
 /**
+ * **A remote of a model, written with no record of it**: the third door beside `CONFIG_WRITE_UNITS` and the adoption
+ * record. A configuration is built for a model and not for a unit, so any remote of that model on a firmware build
+ * whose write end was read takes it; taking the remote in first, `adoptRemote`, is a step of its own a person may
+ * choose, and never one this door needs.
+ *
+ * **What it checks in place of the unit**, before anything that changes the remote is sent, in a dry run as in a
+ * commit: the model has to be one of `ADOPTED_CONFIG_WRITE_MODELS`, refused before anything is opened; on the cable the
+ * remote has to state that model's architecture and a skin of that model, `capabilitiesOf`, run a build whose write
+ * end was read, `ConfigWriteModel.sequenceReadOn`, not be in safe mode, and carry an identity block that tells a unit
+ * apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
+ * after it was read is still refused; which unit it is, is not asked.
+ *
+ * **What it reads in place of a record**: with no copy of what the remote holds, the write cannot know what an erase
+ * destroys, so it reads that off the remote before the first erase, the full sequence's way of knowing it rather than
+ * the fast path's. Every block from the configuration's base as far as the new configuration or the one the remote
+ * holds reaches, by that one's own header, whichever is longer; or, with `UnrecordedTarget.wholeRegion`, the whole
+ * region a write may reach, as an adoption reads it. That read is handed to `keepRead` before anything is erased, it is
+ * what every block is planned against, so only the blocks that differ are written and the bytes past the new
+ * configuration in its last block go back as the remote held them, and a block past it is never erased. After that the
+ * sequence is the full one: each erase measured against both neighbours, each block read back, and the whole
+ * configuration read back before the restart.
+ *
+ * The controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are
+ * refused, as through an adoption record.
+ *
+ * @privateRemarks
+ * **The unit check, said plainly**: `assertUnitIsPermitted` is given the identity block read off the remote as the unit
+ * this write may write, so on this door it holds the remote to the block it read and to a block that tells units
+ * apart, and no longer to a list or a record. Keeping a particular unit out, the everyday Harmony One on this project's
+ * bench, is then the caller's, which the bench's script does by the lab's unit records before it hands the remote over.
+ */
+export interface UnrecordedConfigWrite extends Omit<ConfigWrite, 'units' | 'records' | 'region'> {
+  readonly unrecorded: UnrecordedTarget;
+  /**
+   * **What was read off the remote before the first erase**, with what the remote said it is: called once, in a dry run
+   * as in a commit, after the read and before anything that changes the remote is sent. **Required**, since it is the
+   * one copy of what an erase destroys there is; a throw here stops the write with nothing written.
+   */
+  readonly keepRead: (read: UnrecordedRead) => void;
+}
+
+/** The model a configuration is written to with no record, `UnrecordedConfigWrite`, and how much of it is read. */
+export interface UnrecordedTarget {
+  /** The model by the libraries' name, one of `ADOPTED_CONFIG_WRITE_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /**
+   * Read the whole region a write may reach before the first erase, from the configuration's base to the writable
+   * ceiling, as an adoption reads it once, in place of the blocks the two configurations reach. Absent, false. What
+   * a caller asks it for is an adoption record of what the remote holds once written, which needs the whole region.
+   */
+  readonly wholeRegion?: boolean;
+}
+
+/** What `UnrecordedConfigWrite.keepRead` is handed: the remote as it said it is, and what was read off it. */
+export interface UnrecordedRead {
+  readonly model: AdoptedConfigWriteModelName;
+  readonly architecture: number;
+  /** The skin the remote's version block states. */
+  readonly skin: number;
+  /** The firmware build the remote's version block states, as it states it: "0.2". */
+  readonly firmware: string;
+  /** The identity block read off the remote. */
+  readonly identity: Uint8Array;
+  /** What the remote held from its configuration's base, whole blocks, before anything was erased. */
+  readonly region: Uint8Array;
+  /** Whether `region` reaches the writable ceiling, `UnrecordedTarget.wholeRegion`. */
+  readonly whole: boolean;
+}
+
+/** The three doors a configuration write comes through, `writeConfiguration`. */
+type AnyConfigWrite =
+  | ConfigWrite
+  | AdoptedConfigWrite
+  | UnrecordedConfigWrite;
+
+/** The name the region read off a remote with no record goes by in the account. */
+const UNRECORDED_REGION = 'the region read off the remote';
+
+/**
+ * The region a write is compared with and lands on, as the request gives it: the caller's region read or the record's
+ * copy, or for a remote with no record nothing yet, since it is read off the remote once the unit is identified.
+ */
+function regionOf(request: AnyConfigWrite): { readonly name: string; readonly bytes: Uint8Array } {
+  return 'unrecorded' in request ? { name: UNRECORDED_REGION, bytes: new Uint8Array(0) } : request.region;
+}
+
+/**
  * **A configuration's identity, as a few byte ranges of it**: where a remote's copy is compared with a record's on the
  * fast path, `AdoptedConfigWrite.checks`, each range widened to whole words so every read is an even count, and where
  * the configuration ends, past which no checksum covers anything.
@@ -793,6 +891,41 @@ function adoptedTarget(request: AdoptedConfigWrite): Target {
 
 }
 
+/** The label a remote with no record goes by in the account, which no unit of `CONFIG_WRITE_UNITS` has. */
+const UNRECORDED_LABEL = 'unrecorded';
+
+/**
+ * A remote with no record as a target of the write, after every check that needs no remote: the refusals of
+ * `UnrecordedConfigWrite` that come before anything is opened. Its one region is the one read off it.
+ */
+function unrecordedTarget(request: UnrecordedConfigWrite): Target {
+
+  const { unrecorded } = request;
+  // The cast names what `includes` just established, which the compiler does not carry over to the string.
+  const model = (ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes(unrecorded.model)
+    ? unrecorded.model as AdoptedConfigWriteModelName
+    : undefined;
+
+  if (model === undefined) {
+    throw new ConfigWriteRefusal(`a ${unrecorded.model} is not a model whose configuration this writes with no record `
+      + `of the remote: those are ${ADOPTED_CONFIG_WRITE_MODELS.join(', ')}. Refusing before anything is opened.`);
+  }
+
+  // The bench's controls, as through an adoption record.
+  if (request.only !== undefined || !request.invalidate || !request.restart) {
+    throw new ConfigWriteRefusal('a remote with no record is written whole, with the cache drop first and the restart '
+      + 'last: the controls that leave either out, or send one alone, are the bench\'s. Refusing before anything is opened.');
+  }
+
+  return {
+    label: UNRECORDED_LABEL,
+    name: `a ${model} with no record`,
+    model,
+    regions: new Set([UNRECORDED_REGION]),
+  };
+
+}
+
 /** How a configuration write ended, and what it wrote. */
 export interface ConfigWriteResult {
   /** How the run ended: nothing differed, a dry run, one of the two controls, or a written configuration. */
@@ -824,11 +957,12 @@ interface Target extends ConfigWriteUnit {
  *
  * **Two fields change as the run goes, and only these**: `dump`, which the fast path through an adoption record
  * replaces with the blocks the remote holds where it was asked to write a remote that differs, `liveExtent`, and a
- * write with no backup with the bytes past the new configuration as the remote holds them, `pastTheEnd`; and
- * `resetSent`, which the restart sets and the close reads.
+ * write with no backup with the bytes past the new configuration as the remote holds them, `pastTheEnd`, and a write
+ * with no record with the region read off the remote, `readWhatItLandsOn`; and `resetSent`, which the restart sets and
+ * the close reads.
  */
 interface WriteRun {
-  readonly request: ConfigWrite | AdoptedConfigWrite;
+  readonly request: AnyConfigWrite;
   readonly say: (line: string) => void;
   /** Tell the caller where the run is; what its callback throws is dropped, `ConfigWrite.onStep`. */
   readonly step: (at: ConfigWriteStep) => void;
@@ -909,11 +1043,16 @@ interface WritePlan {
 
 /**
  * Write `request.config` to the unit on the cable, as the header lists: a unit of `CONFIG_WRITE_UNITS` by its label,
- * or a user's own remote by its adoption record, `AdoptedConfigWrite`, which says what that door adds. Resolves with
- * what was done; throws a `ConfigWriteRefusal` for every refusal, and lets a fault of the remote or of a rail through
- * as it is.
+ * a user's own remote by its adoption record, `AdoptedConfigWrite`, or any remote of a model with no record of it,
+ * `UnrecordedConfigWrite`, each of which says what its door adds. Resolves with what was done; throws a
+ * `ConfigWriteRefusal` for every refusal, and lets a fault of the remote or of a rail through as it is.
  */
-export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWrite): Promise<ConfigWriteResult> {
+export async function writeConfiguration(
+  request:
+    | ConfigWrite
+    | AdoptedConfigWrite
+    | UnrecordedConfigWrite,
+): Promise<ConfigWriteResult> {
 
   // **The body is the sequence**, each step a function named for what it does, in the order the header lists and the
   // bytes reach the cable: the targets and the stamp and checks before anything is opened, the unit identified, the
@@ -923,7 +1062,8 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
   // The door this write came through: the bench list, or an adoption record. Asked once, here, so every step below
   // that differs between the two reads it from one place.
   const adopted = 'adopted' in request ? request.adopted : undefined;
-  const { config, region } = request;
+  const { config } = request;
+  const region = regionOf(request);
   const configPath = config.name;
   const dumpName = region.name;
 
@@ -958,7 +1098,6 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     logAreaIsTheModels(request, wanted, identified);
     await readSavedDelays(request, remote, identified);
     await readTheBattery(request, remote, identified);
-    await readLiveSettings(request, remote, identified);
 
     const { base, blockSize, ceiling } = writeTargetOf(identified.architecture);
 
@@ -988,6 +1127,11 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       dump: region.bytes,
       resetSent: false,
     };
+
+    // **With no record, what the write lands on is read off the remote now**, before anything is compared or erased,
+    // and handed to the caller, `UnrecordedConfigWrite`; through the other two doors the region is the caller's.
+    run.dump = await readWhatItLandsOn(run);
+    await readLiveSettings(request, remote, identified, run.dump);
 
     const statedVersion = compatibilityAccount(run);
     const planned = await planTheWrite(run);
@@ -1030,7 +1174,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
  * **The units this write may choose among**, by the architecture each one's model states, checked before anything else
  * is done: a unit of the bench list by its label, or the one unit an adoption record names.
  */
-function targetsOf(request: ConfigWrite | AdoptedConfigWrite): Record<number, Target[]> {
+function targetsOf(request: AnyConfigWrite): Record<number, Target[]> {
 
   // Keyed by what the device says, never by an argument, for the reason `rehearse-block.ts` gives. Several
   // units per architecture, and the 600 and the 650 enumerate identically, so the region read names which
@@ -1043,7 +1187,7 @@ function targetsOf(request: ConfigWrite | AdoptedConfigWrite): Record<number, Ta
   const permitted: Readonly<Record<string, { readonly name: string; readonly model: ConfigWriteModelName }>> =
     CONFIG_WRITE_UNITS;
   const targets: Record<number, Target[]> = {};
-  for (const unit of 'adopted' in request ? [] : request.units) {
+  for (const unit of 'units' in request ? request.units : []) {
     const known = Object.hasOwn(permitted, unit.label) ? permitted[unit.label] : undefined;
     if (known === undefined) {
       throw new ConfigWriteRefusal(`${unit.label} is not a unit this may write: the units are the library's, `
@@ -1061,18 +1205,28 @@ function targetsOf(request: ConfigWrite | AdoptedConfigWrite): Record<number, Ta
     targets[CONFIG_WRITE_MODELS[target.model].architecture] = [target];
   }
 
+  // **The door with no record**, in the same place: the model judged, and a remote of it made the only target under the
+  // model's architecture, so the steps below choose it by what the remote reports as they choose any other.
+  if ('unrecorded' in request) {
+    const target = unrecordedTarget(request);
+    targets[CONFIG_WRITE_MODELS[target.model].architecture] = [target];
+  }
+
   return targets;
 
 }
 
 /** Where the unit's record is, `UnitRecords`. */
-function recordsOf(request: ConfigWrite | AdoptedConfigWrite): UnitRecords {
+function recordsOf(request: AnyConfigWrite): UnitRecords {
 
   // Where the unit's record is: the caller's records for a bench unit, the adoption record's identity for a user's own
   // remote, which then goes through the same identity check below.
+  // A remote with no record has none: its identity is read off it and held to itself, `identifyTheUnit`.
   const records: UnitRecords = 'adopted' in request
     ? { text: () => unitIdentityText(request.adopted.identity), where: () => 'the adoption record' }
-    : request.records;
+    : 'unrecorded' in request
+      ? { text: () => undefined, where: () => 'nowhere, since this write has no record of the remote' }
+      : request.records;
 
   return records;
 
@@ -1087,7 +1241,7 @@ const logAreaText = (area: NonNullable<ConfigWriteModel['logArea']>): string =>
  * holds one, `ConfigWriteModel.logArea`. Nothing has been sent but reads.
  */
 function logAreaIsTheModels(
-  request: ConfigWrite | AdoptedConfigWrite,
+  request: AnyConfigWrite,
   wanted: Uint8Array,
   identified: IdentifiedUnit,
 ): void {
@@ -1117,15 +1271,14 @@ function logAreaIsTheModels(
  * action queue, the state variable table, the deepest action list said, and the configuration against the length of
  * the region read. Resolves with the bytes to write and the stamp this run gave them, where it gave one.
  */
-function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
+function stampedAndChecked(request: AnyConfigWrite): {
   readonly wanted: Uint8Array;
   readonly stampedAt: string | undefined;
 } {
 
   const say = request.say;
   const configPath = request.config.name;
-  const dumpName = request.region.name;
-  const dump = request.region.bytes;
+  const { name: dumpName, bytes: dump } = regionOf(request);
   let wanted: Uint8Array = request.config.bytes;
 
   // The stamp, before every other check so that they all run on the bytes that will be written.
@@ -1189,7 +1342,16 @@ function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
       + `slots, at list ${worst.list}`);
   }
 
-  if (wanted.length > dump.length) {
+  // With no record the region is read off the remote later, and reaches at most the writable ceiling of the model's
+  // architecture, so a configuration that runs past it is refused here, before anything is opened.
+  if ('unrecorded' in request) {
+    const { architecture } = CONFIG_WRITE_MODELS[unrecordedTarget(request).model];
+    const room = WRITABLE_CEILING[architecture]! - CONFIG_REGION_BASE[architecture]!;
+    if (wanted.length > room) {
+      throw new ConfigWriteRefusal(`the config is ${wanted.length} bytes and the region a write may reach holds ${room}, `
+        + 'so no write takes it. Refusing before anything is opened.');
+    }
+  } else if (wanted.length > dump.length) {
     throw new ConfigWriteRefusal(`the config is ${wanted.length} bytes and ${dumpName} covers ${dump.length}: the dump has `
       + 'to reach at least as far as the config, since the blocks past its end are still erased');
   }
@@ -1200,7 +1362,7 @@ function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
 
 /** What `identifyTheUnit` takes. */
 interface UnitCheck {
-  readonly request: ConfigWrite | AdoptedConfigWrite;
+  readonly request: AnyConfigWrite;
   readonly step: (at: ConfigWriteStep) => void;
   readonly remote: HarmonyRemote;
   readonly targets: Readonly<Record<number, readonly Target[]>>;
@@ -1224,9 +1386,13 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
   } = check;
   const say = request.say;
   const adopted = 'adopted' in request ? request.adopted : undefined;
-  const dumpName = request.region.name;
+  const unrecorded = 'unrecorded' in request;
+  const dumpName = regionOf(request).name;
   const commit = request.commit;
   const invalidate = request.invalidate;
+  // A user's own remote, by its record or with none, is held to the builds and the model in a dry run as well, since a
+  // dry run there is how an application asks whether a write would go through.
+  const usersOwn = adopted !== undefined || unrecorded;
 
   // A previous session that died mid read leaves the remote streaming, and the first question
   // asked here would be answered with its leftovers.
@@ -1252,10 +1418,19 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
       + "Refusing rather than comparing one unit against another's content.");
   }
   const model: ConfigWriteModel = CONFIG_WRITE_MODELS[unit.model];
+  // **With no record, the skin is the model check**: the architecture chose the target, and the 600, 650, 665 and 700
+  // share one, so the skin the version block states has to be one of the model's printings. Before the build, since
+  // a remote of another model is refused before anything else is asked of it.
+  if (unrecorded && capabilitiesOf(identity.skin)?.name !== unit.model) {
+    const named = capabilitiesOf(identity.skin)?.name;
+    throw new ConfigWriteRefusal(`the remote reports skin ${identity.skin}, `
+      + `${named === undefined ? 'no model this writes' : `a ${named}`}, and this configuration is for a ${unit.model}. `
+      + 'Nothing was erased or written');
+  }
   // A bench unit's dry run may read a remote on a build not read, which is how a new build is looked at; a user's
   // own remote is refused in a dry run as well, since a dry run there is how an application asks whether a write
   // would go through.
-  if ((commit || adopted !== undefined) && !model.sequenceReadOn.includes(identity.firmware)) {
+  if ((commit || usersOwn) && !model.sequenceReadOn.includes(identity.firmware)) {
     throw new ConfigWriteRefusal(`${unit.name} reports firmware ${identity.firmware}, and the cache drop and the `
       + `restart this sends have been read in ${model.sequenceReadOn.length === 0 ? 'no build of it yet'
         : `build ${model.sequenceReadOn.join(' and ')} only`}, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
@@ -1264,7 +1439,7 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
   // is the string of an application build the list above names. Its cache drop is not read, so a remote in safe mode
   // is refused as a build not read is, `reference/architectures/harmony-600-650-700/firmware.md`, "What safe mode
   // answers on USB".
-  if ((commit || adopted !== undefined) && identity.softwareType === SOFTWARE_TYPE_SAFE_MODE) {
+  if ((commit || usersOwn) && identity.softwareType === SOFTWARE_TYPE_SAFE_MODE) {
     throw new ConfigWriteRefusal(`${unit.name} is in safe mode, firmware ${identity.firmware}, and the cache drop and `
       + `the restart this sends have not been read in safe mode, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
   }
@@ -1275,17 +1450,25 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
     throw new ConfigWriteRefusal(`--no-invalidate is refused for ${unit.name}: ${model.dropRequired}`);
   }
   const stored = records.text(unit.label);
-  if (stored === undefined) {
+  if (stored === undefined && !unrecorded) {
     // The records are the caller's, so where they are kept is the caller's own words, `UnitRecords.where`.
     throw new ConfigWriteRefusal(`the records hold no identity for ${unit.label}, so nothing `
       + 'can say whether the remote on the cable is the one this may write to. Two remotes of one '
       + `model enumerate identically. Its record belongs at ${records.where(unit.label)}`);
   }
-  const permitted = unitIdentityFromText(stored);
   const identityBlock = await remote.readUnitIdentity();
+  // **With no record, the unit this write may write is the one read off the cable**, `UnrecordedConfigWrite`: the
+  // rail below and every command's permission then hold the remote to that block. One that tells no unit apart is
+  // refused in plain words first, as an adoption refuses it, since the rail's own refusal speaks of a record.
+  if (unrecorded && !identifiesAUnit(identityBlock)) {
+    throw new ConfigWriteRefusal('the remote\'s identity carries no per unit value, so nothing could tell it from '
+      + 'another remote of its model while it is written. Nothing was erased or written');
+  }
+  const permitted = stored === undefined ? identityBlock : unitIdentityFromText(stored);
   assertUnitIsPermitted({ identityBlock, permittedUnit: permitted });
   say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which `
-    + `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`);
+    + (unrecorded ? 'is held to itself: with no record, any unit of the model is written'
+      : `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`));
   step({ step: 'identified', unit: unit.name });
 
   const identified: IdentifiedUnit = {
@@ -1307,7 +1490,7 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
  * once the unit is identified and before anything is compared.
  */
 async function readSavedDelays(
-  request: ConfigWrite | AdoptedConfigWrite,
+  request: AnyConfigWrite,
   remote: HarmonyRemote,
   identified: IdentifiedUnit,
 ): Promise<void> {
@@ -1357,7 +1540,7 @@ async function readSavedDelays(
  * on cannot write on a misread.
  */
 async function readTheBattery(
-  request: ConfigWrite | AdoptedConfigWrite,
+  request: AnyConfigWrite,
   remote: HarmonyRemote,
   identified: IdentifiedUnit,
 ): Promise<void> {
@@ -1393,16 +1576,17 @@ async function readTheBattery(
 
 /**
  * **What a person changed on a running Harmony One, handed to `ConfigWrite.onLiveSettings`**, once the unit is
- * identified and its battery read, before anything is compared: `readOneLiveSettings` over the configuration the region
- * holds, which says where the Assistant's switch is. The version is the one already read, so the remote is asked only
+ * identified and its battery read, before anything is compared: `readOneLiveSettings` over the configuration `region`
+ * holds, the caller's or the one read off a remote with no record, which says where the Assistant's switch is. The version is the one already read, so the remote is asked only
  * for bytes of data memory. A read that fails is handed over as its reason and the write goes on, as the battery's: a
  * late answer to one of these reads would fail the compare's first read in its own words, so going on cannot write on a
  * misread.
  */
 async function readLiveSettings(
-  request: ConfigWrite | AdoptedConfigWrite,
+  request: AnyConfigWrite,
   remote: HarmonyRemote,
   identified: IdentifiedUnit,
+  region: Uint8Array,
 ): Promise<void> {
 
   const say = request.say;
@@ -1414,7 +1598,7 @@ async function readLiveSettings(
   // have changed, and nothing is handed over.
   let held: Container;
   try {
-    held = parse(request.region.bytes);
+    held = parse(region);
   } catch (error) {
     say(`settings on the remote not read: the backup holds no configuration, ${(error as Error).message}`);
     return;
@@ -1894,6 +2078,47 @@ async function planOn(
 }
 
 /**
+ * **How far the configuration the remote holds reaches**, by its own header read off it, or 0 where it holds none that
+ * reads: the extent past which a write that lands on what the remote holds has nothing of that configuration to keep.
+ */
+async function heldLength(run: WriteRun): Promise<number> {
+
+  const { base, productId } = run;
+
+  try {
+    return parseHeader(await readRange(run, base, HEADER_PROBE), profileFor(productId)).length;
+  } catch {
+    // No configuration that reads: the new configuration's own extent is what the write can erase.
+    return 0;
+  }
+
+}
+
+/**
+ * **Whole blocks read off the remote from the configuration's base**, `extent` bytes of them, laid over a copy of
+ * `under`, each reported as a read before the first erase, `ConfigWriteStep`'s `comparing`.
+ */
+async function readFromBase(
+  run: WriteRun,
+  under: Uint8Array,
+  extent: number,
+): Promise<Uint8Array> {
+
+  const { step, base, blockSize } = run;
+
+  const pieces = extent / blockSize;
+  const live = Uint8Array.from(under);
+
+  for (let k = 0; k < pieces; k += 1) {
+    live.set(await readBlock(run, base + k * blockSize), k * blockSize);
+    step({ step: 'comparing', done: k + 1, total: pieces });
+  }
+
+  return live;
+
+}
+
+/**
  * **The blocks the write lands in, read as the remote holds them**, on the fast path through an adoption record
  * that was asked to write a remote that differs, `AdoptedConfigWrite.whenTheRemoteDiffers`; no backup. They reach
  * as far as the new configuration or the one the remote holds, by its own header where that reads, whichever is
@@ -1906,21 +2131,14 @@ async function liveExtent(run: WriteRun, why: string): Promise<Uint8Array> {
   const {
     request,
     say,
-    step,
     dump,
     wanted,
     base,
     blockSize,
-    productId,
   } = run;
 
   // What the remote's own configuration reaches, by its header, where it holds one that reads.
-  let held = 0;
-  try {
-    held = parseHeader(await readRange(run, base, HEADER_PROBE), profileFor(productId)).length;
-  } catch {
-    // No configuration that reads: the new configuration's own extent is what the write can erase.
-  }
+  const held = await heldLength(run);
 
   const reach = Math.max(wanted.length, held);
   const extent = Math.min(dump.length, Math.ceil(reach / blockSize) * blockSize);
@@ -1928,18 +2146,66 @@ async function liveExtent(run: WriteRun, why: string): Promise<Uint8Array> {
     + `${extent} bytes from 0x${base.toString(16)}, are read off the remote so what lies past the new `
     + 'configuration in them is written back as it is');
 
-  const pieces = extent / blockSize;
-  const live = Uint8Array.from(dump);
-  for (let k = 0; k < pieces; k += 1) {
-    live.set(await readBlock(run, base + k * blockSize), k * blockSize);
-    step({ step: 'comparing', done: k + 1, total: pieces });
-  }
+  const live = await readFromBase(run, dump, extent);
 
   // Handed over before anything is erased, so the caller can state what the remote holds once the write is whole;
   // a throw stops the write here.
   if ('adopted' in request) request.onDiffering?.(live);
 
   return live;
+
+}
+
+/**
+ * **What a write with no record lands on, read off the remote before anything is compared or erased**,
+ * `UnrecordedConfigWrite`: the blocks from the configuration's base as far as the new configuration or the one the
+ * remote holds reaches, by its own header, whichever is longer, or the whole region a write may reach where the
+ * target asks for it, `UnrecordedTarget.wholeRegion`. Handed to `keepRead` with what the remote said it is, and
+ * returned as what the write plans against. Through the other two doors the region is the caller's, returned as it is.
+ */
+async function readWhatItLandsOn(run: WriteRun): Promise<Uint8Array> {
+
+  const {
+    request,
+    say,
+    wanted,
+    base,
+    blockSize,
+    ceiling,
+  } = run;
+
+  if (!('unrecorded' in request)) return run.dump;
+
+  const {
+    architecture,
+    identity,
+    identityBlock,
+    unit,
+  } = run.identified;
+  const room = ceiling - base;
+  const whole = request.unrecorded.wholeRegion === true;
+  const reach = whole ? room : Math.max(wanted.length, await heldLength(run));
+  const extent = Math.min(room, Math.ceil(reach / blockSize) * blockSize);
+
+  say(`with no record, ${whole ? 'the whole region a write may reach' : 'the blocks the new configuration or the one '
+    + 'the remote holds reach'}, ${extent} bytes from 0x${base.toString(16)}, are read off the remote before anything `
+    + 'is erased, so what an erase destroys is known and kept');
+
+  const region = await readFromBase(run, new Uint8Array(extent), extent);
+
+  // Handed over before anything is erased, as the one copy of it; a throw stops the write here with nothing written.
+  request.keepRead({
+    // The target of this door is one of `ADOPTED_CONFIG_WRITE_MODELS`, `unrecordedTarget`, which its type does not carry.
+    model: unit.model as AdoptedConfigWriteModelName,
+    architecture,
+    skin: identity.skin,
+    firmware: identity.firmware,
+    identity: Uint8Array.from(identityBlock),
+    region: Uint8Array.from(region),
+    whole: extent === room,
+  });
+
+  return region;
 
 }
 
@@ -2017,6 +2283,10 @@ async function planTheWrite(run: WriteRun): Promise<ConfigWriteResult | WritePla
     fast,
     noBackup,
   } = run;
+
+  // **With no record**, `UnrecordedConfigWrite`: what the write lands on was read off the remote just now, so it is what
+  // the remote holds by construction, and only the blocks that differ from it are written.
+  if ('unrecorded' in run.request) return planOn(run, 'none', 0);
 
   // **No backup, through an adoption record only**, `AdoptedConfigWrite.checks` of `none`: nothing is compared, so
   // the plan is every block the new configuration lands in, written over what the remote holds there.
@@ -2418,7 +2688,7 @@ async function restartTheRemote(run: WriteRun, permission: WritePermission): Pro
 
 /** **The close**, however the run ended, and what a close that complains means. */
 async function closeTheRemote(
-  request: ConfigWrite | AdoptedConfigWrite,
+  request: AnyConfigWrite,
   remote: HarmonyRemote,
   resetSent: boolean,
 ): Promise<void> {

@@ -13,6 +13,7 @@
  *   ... --document <file> --adopted <unit> --fast --when-differs write [--commit]   a remote that differs, written
  *   ... --document <file> --adopted <unit> [--fast] --force [--commit]   a remote that differs, backed up afresh and written
  *   ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared, every block written
+ *   ... --document <file> --no-record <unit> [--keep-record] [--commit]   with no record of the remote
  *
  * **`--document` is the sync an application calls, on the bench**: the document is a recipe as the toolkit keeps
  * one; it is checked, built and written by `syncDocument` on `@freeharmony-sdk/remote/write`, which hands the configuration
@@ -36,6 +37,16 @@
  * is `SyncRequest.noBackup`: nothing is compared before the erase and no backup is read, every block of the new
  * configuration is written and read back. Each goes with `--adopted`, and neither with `--when-differs`, nor the two
  * together; `--no-backup` takes no `--fast` either, since it compares nothing.
+ *
+ * **`--no-record <unit>`** is the sync an application makes to a remote it never took in, `UnrecordedKeeper`: the remote
+ * is checked to be of the document's model and on a firmware build whose write end was read, what the write lands on is
+ * read off it before the first erase, and no record, region read or unit list is used. The library writes any remote of
+ * the model that way; **the bench names which of its units it means**, and the identity block read off the remote is
+ * held to that unit's record in the lab before the library is handed the remote, `openTheBenchUnit`, so the everyday
+ * Harmony One, which has no record, and any unit but the one named are refused with nothing sent but reads.
+ * **`--keep-record`** reads the whole region before the first erase, so the sync hands back a record of what the remote
+ * holds once written, which is kept as the lab's `adopted/<unit>.json`, the one it replaces beside it as `.before`.
+ * Without it the lab's record of that unit, where there is one, no longer says what the remote holds after a write.
  *
  * **Every write stamps the configuration at the moment of writing**: the build
  * timestamp and the clock records, since a restart puts the remote's clock back to that stamp
@@ -94,7 +105,7 @@
  * the two files, finding a stopped run's journal, opening the one remote attached, the journal file, the signal
  * handler and printing. Every line the library reports is printed and appended to the journal as before.
  */
-import { appendFileSync, copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 import { LAB, imagePath, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
@@ -102,6 +113,8 @@ import { HarmonyRemote, RailError, RemoteError, listHarmony, openHarmony } from 
 import { BlockWriteError, failureLine } from '@freeharmony-sdk/usb/write';
 import { localTimestamp, recipe } from '@freeharmony-sdk/config/node';
 import {
+  ADOPTED_CONFIG_WRITE_MODELS,
+  CONFIG_WRITE_UNITS,
   ConfigWriteRefusal,
   SYNC_STATES,
   syncDocument,
@@ -113,6 +126,7 @@ import {
 import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
 import { stoppedAfterErase } from '../src/stamp.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
+import { openTheBenchUnit } from '../experiments/benchunit.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
@@ -130,9 +144,11 @@ const cli = commandLine({
     '       ... --document <file> --adopted <unit> --fast --when-differs <stop|write> [--commit]   what a remote that differs from its record gets',
     '       ... --document <file> --adopted <unit> [--fast] --force [--commit]   a remote that differs read again as its new backup, then synced',
     '       ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared and no backup read: every block written and read back',
+    '       ... --document <file> --no-record <unit> [--commit]   with no record of the remote: its model and firmware checked, what the write lands on read off it first',
+    '       ... --document <file> --no-record <unit> --keep-record [--commit]   the same with the whole region read first, and the record of what it holds after kept',
   ].join('\n'),
-  values: ['config', 'document', 'dump', 'adopted', 'when-differs'],
-  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast', 'force', 'no-backup'],
+  values: ['config', 'document', 'dump', 'adopted', 'when-differs', 'no-record'],
+  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast', 'force', 'no-backup', 'keep-record'],
 });
 
 /**
@@ -453,6 +469,8 @@ async function main(): Promise<void> {
   if (cli.value('when-differs') !== undefined) fail('--when-differs is a sync through an adoption record, so it goes with --document and --adopted');
   if (cli.flag('force')) fail('--force is a sync through an adoption record, so it goes with --document and --adopted');
   if (cli.flag('no-backup')) fail('--no-backup is a sync through an adoption record, so it goes with --document and --adopted');
+  if (cli.value('no-record') !== undefined) fail('--no-record syncs a document, so it goes with --document');
+  if (cli.flag('keep-record')) fail('--keep-record is a sync with no record, so it goes with --document and --no-record');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
   appendFileSync(journalPath, `# ${cli.argv.slice(1).join(' ')}\n`);
@@ -611,13 +629,39 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     fail(`--no-backup compares nothing, so --${force ? 'force' : 'fast'} would have nothing to act on; give one`);
   }
 
+  // **With no record**, `UnrecordedKeeper`: the bench unit named is the one the identity check holds the remote to, and
+  // nothing a record, a region read or the list's records give is used. The options of a record do not go with it.
+  const unrecordedUnit = cli.value('no-record');
+  const keepRecord = cli.flag('keep-record');
+
+  if (unrecordedUnit !== undefined) {
+    if (adoptedUnit !== undefined || cli.value('dump') !== undefined) {
+      fail('--no-record writes with no record of the remote, so it takes neither --dump nor --adopted');
+    }
+    for (const flag of ['fast', 'force', 'no-backup'] as const) {
+      if (cli.flag(flag)) fail(`--${flag} is a sync through an adoption record and is not offered with --no-record`);
+    }
+    if (whenDiffers !== undefined) fail('--when-differs is a sync through an adoption record and is not offered with --no-record');
+    const known = Object.hasOwn(CONFIG_WRITE_UNITS, unrecordedUnit)
+      ? CONFIG_WRITE_UNITS[unrecordedUnit as keyof typeof CONFIG_WRITE_UNITS]
+      : undefined;
+    if (known === undefined || !(ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes(known.model)) {
+      const units = Object.entries(CONFIG_WRITE_UNITS)
+        .filter((entry) => (ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes(entry[1].model))
+        .map((entry) => entry[0]);
+      fail(`--no-record names the bench unit expected on the cable, one of ${units.join(', ')}`);
+    }
+  } else if (keepRecord) {
+    fail('--keep-record is a sync with no record, so it goes with --no-record');
+  }
+
   const recordPath = adoptedUnit === undefined ? undefined : join(LAB ?? '<no lab>', 'adopted', `${adoptedUnit}.json`);
 
   if (recordPath !== undefined && !existsSync(recordPath)) {
     fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${adoptedUnit}`);
   }
 
-  const dumpName = adoptedUnit !== undefined ? undefined : cli.value('dump')
+  const dumpName = adoptedUnit !== undefined || unrecordedUnit !== undefined ? undefined : cli.value('dump')
     ?? fail("--dump names the lab region read holding this unit's current content");
   if (dumpName !== undefined && !ALL_DUMPS.has(dumpName)) {
     fail(`${dumpName} is not one of a permitted unit's own region reads (${[...ALL_DUMPS].join(', ')})`);
@@ -670,7 +714,29 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     return JSON.stringify(stored.backup) === JSON.stringify(record.backup);
   };
 
-  const keeper: RemoteKeeper = recordPath !== undefined
+  const found = attached[0] as (typeof attached)[number];
+
+  const keeper: RemoteKeeper = unrecordedUnit !== undefined
+    ? {
+      kind: 'unrecorded',
+      keep,
+      ...(keepRecord ? { record: true } : {}),
+      // The remote opened as the sync opens it, then held to the bench unit named by its identity block before the
+      // library is handed it: the everyday Harmony One, which has no record, and any other unit end here.
+      open: () => openTheBenchUnit({
+        label: unrecordedUnit,
+        recorded: unitIdentity(unrecordedUnit),
+        where: unitIdentityPath(unrecordedUnit),
+        open: async () => ({
+          remote: new HarmonyRemote(await openHarmony({
+            productId: found.productId,
+            ...(found.path === undefined ? {} : { path: found.path }),
+          })),
+          productId: found.productId,
+        }),
+      }),
+    }
+    : recordPath !== undefined
     ? {
       kind: 'adopted',
       // Read back through the checks a sync makes itself, so a damaged record is refused before anything opens.
@@ -696,7 +762,7 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     document,
     remote: {
       kind: 'attached',
-      found: attached[0] as (typeof attached)[number],
+      found,
       keeper,
     },
     // Every activity's help is built by default on every model that has it, `BuildSources.activityHelp`, the Harmony One
@@ -723,6 +789,20 @@ async function syncTheDocument(documentPath: string): Promise<void> {
   // and is not whole, the moment of its build. A dry run returns the record unchanged, so nothing is stored for it.
   if (outcome.record !== undefined && cli.flag('commit') && storeRecord(outcome.record, outcome.result === 'written')) {
     say(`the adoption record after this run is kept in ${recordPath}\n`);
+  }
+
+  // With no record: the record the sync handed back, where it was asked for one, kept as the unit's in the lab, the one
+  // it replaces beside it; and where none was asked for, a written remote no longer holds what that record says.
+  if (unrecordedUnit !== undefined && LAB !== undefined) {
+    const unitRecord = join(LAB, 'adopted', `${unrecordedUnit}.json`);
+    if (outcome.record !== undefined && cli.flag('commit')) {
+      if (existsSync(unitRecord)) copyFileSync(unitRecord, `${unitRecord}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
+      mkdirSync(dirname(unitRecord), { recursive: true });
+      writeFileSync(unitRecord, `${JSON.stringify(outcome.record, null, 2)}\n`);
+      say(`the adoption record of what the remote now holds is kept in ${unitRecord}\n`);
+    } else if (outcome.result === 'written' && existsSync(unitRecord)) {
+      say(`${unitRecord} no longer says what the remote holds: a sync through it needs --force, or the unit adopted again\n`);
+    }
   }
 
   if (!['written', 'dry-run', 'nothing-to-write'].includes(outcome.result)) {

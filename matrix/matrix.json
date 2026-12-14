@@ -6290,43 +6290,52 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Write a document to a remote of its model that was never taken in",
-   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no reading of the remote first. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
+   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no taking in first. Only what the write lands on is read off the remote, just before it is erased. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
    "checkedBy": "Make a setup for the model with no remote attached; attach a remote of that model never taken in; write; it does what the setup says, and a remote of another model or firmware is refused before anything is written",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "not built"
     },
     "harmony-350": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "not built"
     },
     "harmony-600": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
-     "shown": false
+     "shown": false,
+     "state": "not built"
     }
-   }
+   },
+   "notes": "syncDocument with an UnrecordedKeeper, on @freeharmony-sdk/remote/write, over writeConfiguration's UnrecordedConfigWrite. One, 600, 650, 665, 700: the remote's skin must name the document's model and its firmware build must be one whose write end was read, refused before anything is sent, in a dry run as well; the blocks the new configuration or the held one reach are read before the first erase, and only those that differ are written; with record, the whole region is read first and the sync hands back an adoption record. Tested over the stand in, test/write/sync-unrecorded.test.ts. Bench: write-config.ts --document <file> --no-record <unit>. 300, 350: the file write compares with the keeper's copy and needs a record or a unit list. Touch: the answered sync needs the unit's record."
   },
   {
    "id": "a-reset-harmony-touch-is-linked-to-an-account-of-our-own-and-synced",

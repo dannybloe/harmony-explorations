@@ -1980,7 +1980,8 @@ made otherwise:
 * **The list of remotes.** Which remotes may be written is the libraries' own list, each by the label of its record.
   A label outside the list is refused before anything is opened; the remote on the cable is then opened to read and
   its own identity compared with the record, and a remote that does not match is refused before anything is written.
-  The list holds the remotes the SDK's writes are proven on, and an application never adds to it.
+  The list holds the remotes the SDK's writes are proven on, and an application never adds to it. A user's own remote
+  is written through its adoption record or with no record at all, below, and neither is on that list.
 
 **A user's own remote is written through its adoption record.** Before the first sync the application adopts the
 remote: `adoptRemote`, on its own subpath `@freeharmony-sdk/remote/adopt`, reads, with reads alone, which model it
@@ -2364,6 +2365,20 @@ export function adoptedTouch(
 }
 ```
 <!-- /example -->
+
+**A remote that was never adopted is written too.** A document is made for a model and not for one remote, so a sync
+writes it to any remote of that model with no record at all: `keeper: { kind: 'unrecorded', keep }`. In place of a
+record the sync checks the remote itself, before anything is sent: the model it reports by its skin must be the
+document's, on the Harmony One, 600, 650, 665 and 700, its firmware build must be one whose write end was read, which a
+dry run checks as well, it must not be in safe mode, and its identity block must tell a unit apart. Which unit it is, is
+not asked. With no copy of what the remote holds, the sync reads off it the blocks the new configuration and the one it
+holds reach, before the first erase, writes only the blocks that differ, and makes the full checks around every erase
+and after the last. Asked with `record: true`, it reads the whole region a configuration may be written into instead,
+and once the new configuration is whole the outcome carries an adoption record of what the remote then holds,
+`outcome.record`, through which the next sync can go; without it no record is handed back. That record is not an
+adoption's backup: what the remote held before the write is not in it. A Harmony 300, 350 or Touch with no record is
+refused before anything is opened, as not built yet: the file write compares with a copy the keeper holds, and the
+Touch's answered sync with its record's unit.
 
 **What is still not possible.** A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`

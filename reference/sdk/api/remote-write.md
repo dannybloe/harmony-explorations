@@ -1263,13 +1263,15 @@ type RemoteKeeper =
   | DocumentKeeper
   | AdoptedKeeper
   | AdoptedFileKeeper
-  | AdoptedDocumentKeeper;
+  | AdoptedDocumentKeeper
+  | UnrecordedKeeper;
 ```
 
 What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
 its user's own data. **None of it is a permission**: which units may be written
 is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units), `FILE_FAMILY_UNITS` or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is
-refused; a user's own remote is written through its adoption record, whose refusals are the library's too.
+refused; a user's own remote is written through its adoption record, whose refusals are the library's too, or with
+no record at all, [`UnrecordedKeeper`](#unrecordedkeeper), whose checks of the model and the firmware are the library's as well.
 
 **A union by the way the configuration reaches the remote**, because a flash write, a file put on the remote and an
 answered sync need different things of a keeper: the flash write compares every block with a read of what the
@@ -1278,9 +1280,10 @@ the keeper holds and identifies the one unit by its record; a Harmony Touch's an
 the one unit's serial, and keeps its whole run in a folder. A keeper of another way than the remote found is refused
 by name before anything is opened. **A user's own remote has a kind of each way**, [`AdoptedKeeper`](#adoptedkeeper) for a write into
 flash, [`AdoptedFileKeeper`](#adoptedfilekeeper) for a file and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in
-place of the list's labels, records and region read, label, unit and file, or label, unit and addresses.
+place of the list's labels, records and region read, label, unit and file, or label, unit and addresses. **A remote
+of the model with no record**, [`UnrecordedKeeper`](#unrecordedkeeper), is a write into flash's alone so far.
 
-Uses [`CompiledKeeper`](#compiledkeeper), [`FileKeeper`](#filekeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
+Uses [`CompiledKeeper`](#compiledkeeper), [`FileKeeper`](#filekeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), [`UnrecordedKeeper`](#unrecordedkeeper).
 
 ### `SyncAttention`
 
@@ -1362,9 +1365,12 @@ interface SyncOutcome {
   readonly cutNames?: readonly CutName[];
   /**
    * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
-   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`: the record the sync was given, with what the remote was left holding where the sync left it holding a
    * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
-   * application replaces the record it keeps with this one, whatever the result.
+   * application replaces the record it keeps with this one, whatever the result. **And on a sync with no record whose
+   * keeper asked for one**, `UnrecordedKeeper.record`, once the sync left the remote holding the new configuration
+   * whole: a record of that remote whose backup is what it holds then, through which the next sync can go. On no other
+   * outcome.
    */
   readonly record?: AdoptionRecord;
   /**
@@ -1578,6 +1584,42 @@ One state of [`SYNC_STATES`](#sync_states).
 
 Uses [`SYNC_STATES`](#sync_states).
 
+### `UnrecordedKeeper`
+
+```ts
+interface UnrecordedKeeper {
+  readonly kind: 'unrecorded';
+  /**
+   * Keep the configuration that is about to be written, called once before a committed write with the bytes built, as
+   * `CompiledKeeper.keep`.
+   */
+  readonly keep: (configuration: Uint8Array) => void;
+  /** Read the whole region before the first erase, so the outcome hands back a record of what the remote holds after. */
+  readonly record?: boolean;
+  /** Open the remote; absent, the one found is opened through the guarded transport. A test hands in a stand in. */
+  readonly open?: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>;
+}
+```
+
+**The keeper of a remote with no record of it**: a remote of the document's model that was never taken in, written
+after a check of its model and its firmware alone. A document is built for a model and not for a unit, so any remote
+of that model takes it; an adoption, [`adoptRemote`](remote-adopt.md#adoptremote), is a step of its own a person may choose, and never one this
+needs. Taken by a sync of a model whose configuration is written into flash, the Harmony One, 600, 650, 665 and 700,
+[`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models); a sync of any other model refuses it before anything is opened, as not built yet.
+
+**What the write checks and reads in place of a record** is [`UnrecordedConfigWrite`](#unrecordedconfigwrite)'s: the remote has to state the
+document's model by its skin and a firmware build whose write end was read, refused before anything is sent; and
+with no copy of what the remote holds, the blocks the write lands in are read off it before the first erase, and only
+those that differ are written, with the full sequence's reads around each erase and after the last. Which unit it is,
+is not asked. The request's `checks`, `whenTheRemoteDiffers`, `force` and `noBackup` are a record's and not read here.
+
+**What the sync hands back**: with `record`, the whole region a write may reach is read before the first erase, and
+once the new configuration is whole on the remote the outcome carries an adoption record of what it holds,
+[`SyncOutcome.record`](#syncoutcome), which the next sync can go through as [`AdoptedKeeper`](#adoptedkeeper). Without it nothing but the blocks the
+write lands in is read, and no record is handed back.
+
+Uses [`HarmonyRemote`](usb.md#harmonyremote).
+
 ## Reading one stored document back off a Harmony Touch
 
 A resource put that names the document and carries none, the document taken from the next request list and the put cleared. A write on the cable, since the put gives the document's index entry the tag it carries and queues itself, so it is here and not on `./read`; and the clearing answer alone, for a read back that stopped after its put.
@@ -1725,7 +1767,7 @@ that clears it, `recovery`.
 
 ## Syncing a document
 
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; a remote of a model whose configuration is written into flash that was never taken in is synced with no record, [`UnrecordedKeeper`](#unrecordedkeeper), after a check of its model and its firmware; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
 
 A pretend remote standing behind an adoption record's keeper, so a sync through a record runs with nothing attached, and what a pretend remote hears when it is asked to learn.
 
@@ -2232,7 +2274,7 @@ Uses [`RecipeModel`](config.md#recipemodel).
 
 ## Writing a configuration
 
-To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
+To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, a user's own Harmony One, 600, 650, 665 or 700 by its adoption record, or any remote of those five models with no record of it, after a check of its model and its firmware.
 
 Installing Logitech's own firmware on a Harmony One, 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged: a bench unit by its label or a person's own by its adoption record.
 
@@ -3316,15 +3358,101 @@ interface UnitRecords {
 
 Where a caller keeps its units' records: the text of each, and where it is kept, for a refusal's wording.
 
+### `UnrecordedConfigWrite`
+
+```ts
+interface UnrecordedConfigWrite extends Omit<ConfigWrite, 'units' | 'records' | 'region'> {
+  readonly unrecorded: UnrecordedTarget;
+  /**
+   * **What was read off the remote before the first erase**, with what the remote said it is: called once, in a dry run
+   * as in a commit, after the read and before anything that changes the remote is sent. **Required**, since it is the
+   * one copy of what an erase destroys there is; a throw here stops the write with nothing written.
+   */
+  readonly keepRead: (read: UnrecordedRead) => void;
+}
+```
+
+**A remote of a model, written with no record of it**: the third door beside [`CONFIG_WRITE_UNITS`](#config_write_units) and the adoption
+record. A configuration is built for a model and not for a unit, so any remote of that model on a firmware build
+whose write end was read takes it; taking the remote in first, [`adoptRemote`](remote-adopt.md#adoptremote), is a step of its own a person may
+choose, and never one this door needs.
+
+**What it checks in place of the unit**, before anything that changes the remote is sent, in a dry run as in a
+commit: the model has to be one of [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), refused before anything is opened; on the cable the
+remote has to state that model's architecture and a skin of that model, [`capabilitiesOf`](config.md#capabilitiesof), run a build whose write
+end was read, [`ConfigWriteModel.sequenceReadOn`](#configwritemodel), not be in safe mode, and carry an identity block that tells a unit
+apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
+after it was read is still refused; which unit it is, is not asked.
+
+**What it reads in place of a record**: with no copy of what the remote holds, the write cannot know what an erase
+destroys, so it reads that off the remote before the first erase, the full sequence's way of knowing it rather than
+the fast path's. Every block from the configuration's base as far as the new configuration or the one the remote
+holds reaches, by that one's own header, whichever is longer; or, with [`UnrecordedTarget.wholeRegion`](#unrecordedtarget), the whole
+region a write may reach, as an adoption reads it. That read is handed to `keepRead` before anything is erased, it is
+what every block is planned against, so only the blocks that differ are written and the bytes past the new
+configuration in its last block go back as the remote held them, and a block past it is never erased. After that the
+sequence is the full one: each erase measured against both neighbours, each block read back, and the whole
+configuration read back before the restart.
+
+The controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are
+refused, as through an adoption record.
+
+Uses [`ConfigWrite`](#configwrite), [`UnrecordedTarget`](#unrecordedtarget), [`UnrecordedRead`](#unrecordedread).
+
+### `UnrecordedRead`
+
+```ts
+interface UnrecordedRead {
+  readonly model: AdoptedConfigWriteModelName;
+  readonly architecture: number;
+  /** The skin the remote's version block states. */
+  readonly skin: number;
+  /** The firmware build the remote's version block states, as it states it: "0.2". */
+  readonly firmware: string;
+  /** The identity block read off the remote. */
+  readonly identity: Uint8Array;
+  /** What the remote held from its configuration's base, whole blocks, before anything was erased. */
+  readonly region: Uint8Array;
+  /** Whether `region` reaches the writable ceiling, `UnrecordedTarget.wholeRegion`. */
+  readonly whole: boolean;
+}
+```
+
+What [`UnrecordedConfigWrite.keepRead`](#unrecordedconfigwrite) is handed: the remote as it said it is, and what was read off it.
+
+Uses [`AdoptedConfigWriteModelName`](#adoptedconfigwritemodelname).
+
+### `UnrecordedTarget`
+
+```ts
+interface UnrecordedTarget {
+  /** The model by the libraries' name, one of `ADOPTED_CONFIG_WRITE_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /**
+   * Read the whole region a write may reach before the first erase, from the configuration's base to the writable
+   * ceiling, as an adoption reads it once, in place of the blocks the two configurations reach. Absent, false. What
+   * a caller asks it for is an adoption record of what the remote holds once written, which needs the whole region.
+   */
+  readonly wholeRegion?: boolean;
+}
+```
+
+The model a configuration is written to with no record, [`UnrecordedConfigWrite`](#unrecordedconfigwrite), and how much of it is read.
+
 ### `writeConfiguration`
 
 ```ts
-async function writeConfiguration(request: ConfigWrite | AdoptedConfigWrite): Promise<ConfigWriteResult>
+async function writeConfiguration(
+  request:
+    | ConfigWrite
+    | AdoptedConfigWrite
+    | UnrecordedConfigWrite,
+): Promise<ConfigWriteResult>
 ```
 
 Write `request.config` to the unit on the cable, as the header lists: a unit of [`CONFIG_WRITE_UNITS`](#config_write_units) by its label,
-or a user's own remote by its adoption record, [`AdoptedConfigWrite`](#adoptedconfigwrite), which says what that door adds. Resolves with
-what was done; throws a [`ConfigWriteRefusal`](#configwriterefusal) for every refusal, and lets a fault of the remote or of a rail through
-as it is.
+a user's own remote by its adoption record, [`AdoptedConfigWrite`](#adoptedconfigwrite), or any remote of a model with no record of it,
+[`UnrecordedConfigWrite`](#unrecordedconfigwrite), each of which says what its door adds. Resolves with what was done; throws a
+[`ConfigWriteRefusal`](#configwriterefusal) for every refusal, and lets a fault of the remote or of a rail through as it is.
 
-Uses [`ConfigWrite`](#configwrite), [`AdoptedConfigWrite`](#adoptedconfigwrite), [`ConfigWriteResult`](#configwriteresult).
+Uses [`ConfigWrite`](#configwrite), [`AdoptedConfigWrite`](#adoptedconfigwrite), [`UnrecordedConfigWrite`](#unrecordedconfigwrite), [`ConfigWriteResult`](#configwriteresult).

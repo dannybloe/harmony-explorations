@@ -47,11 +47,18 @@ type AdoptedKeeperKind = AdoptedPretendRemote['keeper']['kind'];
  * way takes, so `otherKeeper` has to give words for every other kind, and a keeper kind added to `RemoteKeeper` is a
  * type error in each row until it has them.
  */
-interface WayOfSyncing<Listed extends KeeperKind, Adopted extends AdoptedKeeperKind> {
+interface WayOfSyncing<
+  Listed extends KeeperKind,
+  Adopted extends AdoptedKeeperKind,
+  Unrecorded extends KeeperKind = never,
+> {
+
   /** The keeper of a unit of the library's list this way takes. */
   readonly listed: Listed;
   /** The keeper of a user's own remote this way takes, by its adoption record. */
   readonly adopted: Adopted;
+  /** The keeper of a remote with no record this way takes, where it takes one: a write into flash alone so far. */
+  readonly unrecorded?: Unrecorded;
   /** What an adoption record of a remote synced this way holds, `heldBy`, and what an adoption reads it as. */
   readonly holds: 'region' | 'file' | 'documents';
   /** The way in words for a person, for a pretend remote's refusal of a keeper of another way. */
@@ -59,7 +66,8 @@ interface WayOfSyncing<Listed extends KeeperKind, Adopted extends AdoptedKeeperK
   /** What a remote on the cable synced this way is, in its refusal of a keeper of another way. */
   readonly remote: string;
   /** What a keeper of each other kind holds instead, in that refusal. */
-  readonly otherKeeper: Readonly<Record<Exclude<KeeperKind, Listed | Adopted>, string>>;
+  readonly otherKeeper: Readonly<Record<Exclude<KeeperKind, Listed | Adopted | Unrecorded>, string>>;
+
 }
 
 /** What any keeper but a Harmony 300 or 350's holds, in the refusal of a remote on the cable that is one, `WAYS`. */
@@ -81,6 +89,7 @@ export const WAYS = {
   flash: {
     listed: 'compiled',
     adopted: 'adopted',
+    unrecorded: 'unrecorded',
     holds: 'region',
     words: 'writing its configuration into flash',
     remote: 'whose configuration is written into flash',
@@ -93,7 +102,7 @@ export const WAYS = {
       'adopted-file': 'what a file put on a Harmony 300 or 350 needs, not the region read a write into flash compares '
         + 'with',
     },
-  } as const satisfies WayOfSyncing<'compiled', 'adopted'>,
+  } as const satisfies WayOfSyncing<'compiled', 'adopted', 'unrecorded'>,
   file: {
     listed: 'file',
     adopted: 'adopted-file',
@@ -105,6 +114,7 @@ export const WAYS = {
       adopted: OTHER_THAN_A_FILE,
       document: OTHER_THAN_A_FILE,
       'adopted-document': OTHER_THAN_A_FILE,
+      unrecorded: 'no record, and a file put on a Harmony 300 or 350 with no record of the remote is not built yet',
     },
   } as const satisfies WayOfSyncing<'file', 'adopted-file'>,
   documents: {
@@ -121,6 +131,7 @@ export const WAYS = {
       adopted: 'an adoption record for a write into flash, not one a sync that answers the remote takes',
       compiled: 'what a write into flash needs, not the unit record, the account\'s addresses and the folder an '
         + 'answered sync keeps',
+      unrecorded: 'no record, and a sync of a Harmony Touch with no record of the remote is not built yet',
     },
   } as const satisfies WayOfSyncing<'document', 'adopted-document'>,
 } as const;
@@ -141,12 +152,13 @@ export function keeperRefusal(
   const row: {
     readonly listed: KeeperKind;
     readonly adopted: AdoptedKeeperKind;
+    readonly unrecorded?: KeeperKind;
     readonly words: string;
     readonly remote: string;
     readonly otherKeeper: Readonly<Partial<Record<KeeperKind, string>>>;
   } = WAYS[way];
 
-  if (keeper === row.listed || keeper === row.adopted) return undefined;
+  if (keeper === row.listed || keeper === row.adopted || keeper === row.unrecorded) return undefined;
 
   if (pretend === true) {
     return `a ${model} is synced by ${row.words}, and its keeper holds an adoption record for a remote synced by `
@@ -166,7 +178,10 @@ function wayOfKeeper(keeper: KeeperKind): SyncWay {
   // The keys of `WAYS` are the ways, which `Object.keys` types as strings.
   const ways = Object.keys(WAYS) as SyncWay[];
 
-  return ways.find((way) => WAYS[way].listed === keeper || WAYS[way].adopted === keeper)!;
+  return ways.find((way) => {
+    const row: { readonly listed: KeeperKind; readonly adopted: KeeperKind; readonly unrecorded?: KeeperKind } = WAYS[way];
+    return row.listed === keeper || row.adopted === keeper || row.unrecorded === keeper;
+  })!;
 
 }
 

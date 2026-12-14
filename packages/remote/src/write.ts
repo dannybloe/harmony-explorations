@@ -18,7 +18,8 @@
  */
 
 // Writing a configuration: to a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of
-// the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
+// the libraries' list by its label, a user's own Harmony One, 600, 650, 665 or 700 by its adoption record, or any
+// remote of those five models with no record of it, after a check of its model and its firmware.
 export {
   ADOPTED_CONFIG_WRITE_MODELS,
   CONFIG_WRITE_MODELS,
@@ -41,6 +42,9 @@ export type {
   ConfigWriteUnit,
   ConfigWriteUnitLabel,
   UnitRecords,
+  UnrecordedConfigWrite,
+  UnrecordedRead,
+  UnrecordedTarget,
 } from './writeconfig.ts';
 
 // Installing Logitech's own firmware on a Harmony One, 600, 650, 665 or 700 from a firmware file, or bringing one in
@@ -156,7 +160,8 @@ export type { TouchReadBack, TouchReadBackExchange, TouchReadBackOptions, TouchR
 // Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered. A user's own
 // remote is synced through its adoption record, `AdoptedKeeper`, for a Harmony 300 or 350 `AdoptedFileKeeper`, or for
 // a Harmony Touch `AdoptedDocumentKeeper`, and
-// every such sync ends with the record to keep; which models are written that way is `ADOPTED_WRITE_MODELS`, and
+// every such sync ends with the record to keep; a remote of a model whose configuration is written into flash that was
+// never taken in is synced with no record, `UnrecordedKeeper`, after a check of its model and its firmware; which models are written that way is `ADOPTED_WRITE_MODELS`, and
 // whether a remote can be adopted and written, and why not, is `adoptionAnswer`, asked before trying.
 export {
   ADOPTED_WRITE_MODELS,
@@ -191,7 +196,7 @@ export type { AdoptedAttachedLearner, AttachedLearner, LearnedCode, LearnRemote,
 export type {
   AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
-  SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState,
+  SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState, UnrecordedKeeper,
 } from './sync.ts';
 // What a sync found changed on a Harmony One's Options, `SyncOutcome.liveSettings`.
 export type { LiveSettingsReport } from './sync.ts';
