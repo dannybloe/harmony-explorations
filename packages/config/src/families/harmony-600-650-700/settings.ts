@@ -35,8 +35,7 @@
  *
  * **The background colour**, `BackgroundColour`, is a fourth, a person's own and no setting of MyHarmony's, named as the
  * Harmony One's and the Harmony Touch's: the colour every screen of a device, an activity and the menus is drawn on in
- * place of the family's state colours, refused where white text does not read on it. On the Harmony 600 it is the one
- * look's colour, shown by the monochrome panel as a grey of its own, `backgroundChoices`.
+ * place of the family's state colours, refused where white text does not read on it, `backgroundChoices`.
  *
  * **Which architectures**: arch 14, the Harmony 600, 650 and 700, whose wiring is one catalogue, `wiring.ts`.
  */
@@ -55,7 +54,6 @@ import {
   type FourSlotChoicesGiven,
 } from './choices.ts';
 import { glowTimeRefusal } from './wiring.ts';
-import { ONE_LOOK_SKINS } from './backgrounds.ts';
 import { backgroundStateColours } from './statelook.ts';
 import { rgbTo565 } from '../../screens/png.ts';
 import { ComposeError } from '../../support/refusal.ts';
@@ -74,7 +72,7 @@ const NOT_CHECKED_ON_THE_665 = 'The setting is not checked on the Harmony 665.';
 /**
  * **The screens' background as a colour of the person's choice**, the setting's name in a document, as the Harmony One's
  * and the Harmony Touch's: a colour, `#rrggbb`, with no row of its own, since unstated the build draws the family's
- * state colours, `FourSlotChoices.stateColours`, or on the Harmony 600 its one grey, `oneLookColour`.
+ * state colours, `FourSlotChoices.stateColours`.
  */
 const BACKGROUND_COLOUR = 'BackgroundColour';
 
@@ -167,8 +165,7 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
     {
       name: BACKGROUND_COLOUR,
       label: 'Background colour',
-      notKnown: 'The Harmony 600\'s screen is monochrome and shows the colour as a grey of its own; which grey is not '
-        + 'known. The Harmony 665 is not checked.',
+      notKnown: NOT_CHECKED_ON_THE_665,
     },
   ],
   refusedValue: (name, value) => {
@@ -254,10 +251,9 @@ export function fourSlotRecipeChoices(
 
 /**
  * **The look a background of the person's choice gives**, over the choices it would otherwise be drawn in, or nothing
- * where the document states none: on a model drawn in one look, the Harmony 600, its one colour, `oneLookColour`, which
- * the monochrome panel shows as a grey of its own; on the others every state's colour, the person's colour and two a
- * step of blue from it, `backgroundStateColours`, kept off the firmware screens' fill, `iconBackground`. **The setting
- * wins over the colours the choices state**, which are the family's look until a person's setting replaces them, as
+ * where the document states none: every state's colour, the person's colour and two a step of blue from it,
+ * `backgroundStateColours`, kept off the firmware screens' fill, `iconBackground`. **The setting wins over the colours
+ * the choices state**, which are the family's look until a person's setting replaces them, as
  * `FourSlotChoices.stateColours` says; a subscreen's own colour stays its own, `subscreenColours`. Judged before, by
  * `statedSettings`, so a value here is one the family takes.
  */
@@ -267,22 +263,13 @@ function backgroundChoices(recipe: Recipe, choices: FourSlotChoices): Partial<Fo
   const channels = colourChannels(stated);
   if (channels === undefined) return {};
 
-  // A document that names its model without a skin gives both: the empty configuration of ours draws a model in one
-  // look by its skin alone, and the assembly reads the choices again off the document with its skin stated, `asLaidOut`.
-  const colour = rgbTo565(...channels);
-  const skin = recipe.model.skin;
-  if (skin !== undefined && ONE_LOOK_SKINS.has(skin)) return { oneLookColour: colour };
-
   const stateColours = backgroundStateColours(
-    colour,
+    rgbTo565(...channels),
     [choices.iconBackground],
     subscreenDepth(recipe),
   );
 
-  return {
-    stateColours,
-    ...(skin === undefined ? { oneLookColour: colour } : {}),
-  };
+  return { stateColours };
 
 }
 

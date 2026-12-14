@@ -224,8 +224,8 @@ export function sentFrame(c: Container, list: readonly Instruction[] | undefined
 /**
  * The fixed pictures a device mode page's chrome draws, by `contentKey`, per look. **A look belongs to
  * the model and the service generation together**: the Harmony 650 and the 2026 Harmony
- * 700 compiles draw one, the Harmony 700 compiles of 2021 and 2023 another, and the Harmony 600, whose
- * display is monochrome, a third. Every device mode page on the thirteen Logitech compiles for the
+ * 700 compiles draw one, the Harmony 700 compiles of 2021 and 2023 another, and the Harmony 600 compiles, which
+ * Logitech drew in grey for a colour panel, a third. Every device mode page on the thirteen Logitech compiles for the
  * Harmony 600, 650 and 700 draws one look's five, and which look is the configuration's own is decided
  * by its skin, the low byte of its version word, and by which looks it holds whole: one of
  * the two Harmony 600 compiles, `h600_config`, holds the 2021 and 2023 colour look's five as well, so
@@ -239,6 +239,11 @@ export function sentFrame(c: Container, list: readonly Instruction[] | undefined
  *
  * The keys are content hashes and not the pictures; a key names a picture the configuration already
  * carries, and nothing here draws one: the pictures of ours are drawn by `pictures.ts` and `backgrounds.ts`.
+ *
+ * **These looks are read, never built.** A configuration of ours draws none of them, on the Harmony 600 as on the 650,
+ * 665 and 700: it draws the family's state colours and our pictures, `OUR_LOOK`, and the assembly refuses one of
+ * Logitech's compiles as a donor. So the monochrome look is what reading Logitech's own 600 compiles needs, and a 600
+ * built by the SDK looks like a 650.
  */
 export interface DevicePageLook {
   name: string;
@@ -257,7 +262,7 @@ export interface DevicePageLook {
    * program the activity menu queues draws. Measured on the thirteen compiles: the two row list's on all 43 pages of
    * its 13 lists, whether they hold one device or two, the activity menu's full page on all 18 of its pages holding
    * two, and its page of one activity on the 4 there are, one per look: `h650_config_region`'s, the Harmony 700 pair's,
-   * and `h600_config`'s, which draws the 2021 and 2023 colour look's one item background on a monochrome remote, the
+   * and `h600_config`'s, which draws the 2021 and 2023 colour look's one item background on a Harmony 600, the
    * picture its activities' own working screens draw too. A look's menu pictures need not all be held: a configuration
    * holds a picture only where one of its programs draws it, so one whose programs draw no page of one activity,
    * neither a menu page nor an activity's working screen, has no such picture and a page needing it is refused. Some

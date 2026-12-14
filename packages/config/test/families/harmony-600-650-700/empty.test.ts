@@ -626,42 +626,37 @@ test('the Harmony 600 built from nothing, skins 73 and 71, rebuilds by every che
   assert.deepEqual([...h600.subarray(runs[1]![0], runs[1]![1] + 1)], [1, 0, 3, 0, 5]);
 });
 
-test('the Harmony 600 draws every state in one look, so its first device\'s pages take the idle look and add none, and a recolouring takes one colour', skipWithoutIrArchiveSample(), () => {
-  const empty = buildEmpty(false, 71).container;
-  const idle = FOUR_SLOT_CHOICES.stateColours.idle;
-  // Before any page of theirs, the device and activity states read as the idle one.
-  assert.deepEqual(ourStateColours(empty), { idle, device: idle, activity: idle });
-  const out = composeCatalogueDevices(empty, archiveAt(IR_ARCHIVE_SAMPLE!), [{ manufacturer: 'LG', model: 'OLED65G26LA', label: 'TV', full: true, inputs: true }],
-    { maxDevices: 5, delays: FOUR_SLOT_CHOICES.delays });
-  const c = parse(out.bytes);
+test('the Harmony 600 draws its first device\'s pages in the device state\'s own look, as the 650 does, and a recolouring takes three colours', skipWithoutIrArchiveSample(), () => {
+  const { idle, device } = FOUR_SLOT_CHOICES.stateColours;
+  const composed = (skin: number): Container => {
+    const empty = buildEmpty(false, skin).container;
+    // Before any page of theirs, only the idle state reads.
+    assert.deepEqual(ourStateColours(empty), { idle }, `skin ${skin}`);
+    const out = composeCatalogueDevices(empty, archiveAt(IR_ARCHIVE_SAMPLE!), [{ manufacturer: 'LG', model: 'OLED65G26LA', label: 'TV', full: true, inputs: true }],
+      { maxDevices: 5, delays: FOUR_SLOT_CHOICES.delays });
+    return parse(out.bytes);
+  };
+  const c = composed(71);
   assert.ok(c.allChecksPass);
-  // No look in the device colour was added: the device pages draw the idle look's background and corner program.
-  assert.equal(stateLookOf(c, FOUR_SLOT_CHOICES.stateColours.device), undefined);
-  const look = stateLookOf(c, idle)!;
+  // A look in the device colour was added, and the device pages draw its background and corner program.
+  const look = stateLookOf(c, device)!;
   const chrome = deviceModeChrome(c);
   assert.deepEqual([chrome.crossed, chrome.corner], [look.background, look.corner]);
-  assert.deepEqual(ourStateColours(c), { idle, device: idle, activity: idle });
-  // One colour recolours the one look; three are refused, since one background cannot take three.
+  assert.deepEqual(ourStateColours(c), { idle, device });
+  // The Harmony 650's composition reads the same.
+  assert.deepEqual(ourStateColours(composed(72)), ourStateColours(c));
+  // Three colours recolour the two looks the file holds; one colour for all three is refused, since each state's look
+  // is found again by its own colour.
+  const chosen = { idle: rgbTo565(0, 96, 160), device: rgbTo565(160, 64, 0), activity: rgbTo565(96, 0, 160) };
+  assert.deepEqual(ourStateColours(recolouredStates(c, chosen)), { idle: chosen.idle, device: chosen.device });
   const grey = rgbTo565(128, 128, 128);
-  assert.deepEqual(ourStateColours(recolouredStates(c, { idle: grey, device: grey, activity: grey })),
-    { idle: grey, device: grey, activity: grey });
-  assert.throws(() => recolouredStates(c, FOUR_SLOT_CHOICES.stateColours), /one colour for all three/);
-  // The Harmony 650 keeps its three.
-  assert.deepEqual(ourStateColours(buildEmpty(false, 72).container), { idle });
-  // The 600's one colour, chosen off the test card: grey 2 of sixteen.
-  assert.equal(FOUR_SLOT_CHOICES.oneLookColour, rgbTo565(33, 34, 33));
-  const one = FOUR_SLOT_CHOICES.oneLookColour;
-  const grey2 = buildEmptyConfiguration({
-    skin: 71, builtAt: BUILT_AT, inks: FOUR_SLOT_CHOICES.letterInks, settings: FOUR_SLOT_CHOICES.settings, blendLetters: false,
-    look: { ...LOOK, idleColour: one },
-  }).container;
-  assert.deepEqual(ourStateColours(grey2), { idle: one, device: one, activity: one });
+  assert.throws(() => recolouredStates(c, { idle: grey, device: grey, activity: grey }), /three state colours have to differ/);
 });
 
-test('the Harmony 600\'s letters blend, every drawn code still reads, and the file stays in its one grey', () => {
+test('the Harmony 600\'s letters blend, every drawn code still reads, and the file stays in the idle colour', () => {
   const build = (blendLetters: boolean) => buildEmptyConfiguration({
     skin: 71, builtAt: BUILT_AT, inks: FOUR_SLOT_CHOICES.letterInks, settings: FOUR_SLOT_CHOICES.settings, blendLetters,
-    look: { ...LOOK, idleColour: FOUR_SLOT_CHOICES.oneLookColour },
+    look: { ...LOOK, idleColour: FOUR_SLOT_CHOICES.stateColours.idle },
   });
   const plain = build(false);
   const built = build(true);
@@ -670,9 +665,8 @@ test('the Harmony 600\'s letters blend, every drawn code still reads, and the fi
   assert.ok((built.blended?.length ?? 0) > 0, 'a set blended');
   assert.equal(fontSets(c)!.length, fontSets(plain.container)!.length + built.blended!.length);
   assert.equal(characterMap(c)?.drawn.resolved, characterMap(c)?.drawn.total);
-  // Blending leaves the one look as it was.
-  const one = FOUR_SLOT_CHOICES.oneLookColour;
-  assert.deepEqual(ourStateColours(c), { idle: one, device: one, activity: one });
+  // Blending leaves the idle look as it was.
+  assert.deepEqual(ourStateColours(c), { idle: FOUR_SLOT_CHOICES.stateColours.idle });
 });
 
 /** The test setup cut to the Harmony 600's five devices: the Sony HT and Muziek out, and the Switch out of Kodi kijken, where it holds no role. */
@@ -686,23 +680,22 @@ function fiveDeviceSetup(): Recipe {
   } as Recipe;
 }
 
-test('the five device test setup assembles on the Harmony 600\'s empty configuration with every page that draws a state\'s background in its one grey, its help\'s screens counted apart by the help readers, smaller than the 650\'s by exactly its two further looks, and the setup comparison finds nothing different from the 650\'s in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not', slow(skipWithoutIrArchiveSample()), () => {
+test('the five device test setup assembles on the Harmony 600\'s empty configuration with every page that draws a state\'s background in the colours the 650\'s draw, its help\'s screens counted apart by the help readers, as large as the 650\'s, and the setup comparison finds nothing different from the 650\'s in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not', slow(skipWithoutIrArchiveSample()), () => {
   const setup = fiveDeviceSetup();
-  const on = (skin: number, name: string, colour: number) => assembleSetup({
+  const on = (skin: number, name: string) => assembleSetup({
     ...setup, model: { name, skin }, choices: { letters: 'oxanium', backgrounds: 'state colours', pictures: 'ours', blendLetters: false },
   } as Recipe, { donor: buildEmptyConfiguration({
     skin, builtAt: BUILT_AT, inks: FOUR_SLOT_CHOICES.letterInks, settings: FOUR_SLOT_CHOICES.settings, blendLetters: false,
-    look: { ...LOOK, idleColour: colour },
+    look: { ...LOOK, idleColour: FOUR_SLOT_CHOICES.stateColours.idle },
   }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }).container;
-  const one = FOUR_SLOT_CHOICES.oneLookColour;
   // A file of ours states the model number the remote reports, 71 on the bench 600.
-  const h600 = on(71, 'Harmony 600', one);
-  const h650 = on(72, 'Harmony 650', FOUR_SLOT_CHOICES.stateColours.idle);
+  const h600 = on(71, 'Harmony 600');
+  const h650 = on(72, 'Harmony 650');
   assert.ok(h600.allChecksPass);
   assert.ok(inOurLook(h600));
-  // Read off every page rather than through `ourStateColours`, which on one look copies the idle colour:
-  // each page's first state background, 100 pages of the setup's own screens of the 600 in the one grey, the delay
-  // fixing menu's and All Off's offer's among them, the 650's same pages in three. The help each activity and Off carry is built with the setup and drawn in the same
+  // Read off every page rather than through `ourStateColours`, which reads one page a state: each page's first state
+  // background, 100 pages of the setup's own screens in three colours on both, the delay fixing menu's and All Off's
+  // offer's among them. The help each activity and Off carry is built with the setup and drawn in the same
   // backgrounds, so its screens are counted apart, found by what the help readers say they are: the attempt's screen
   // and each question's four.
   const helpModes = (c: Container): Set<number> => new Set([...fourSlotActivityHelp(c), fourSlotOffHelp(c)]
@@ -728,12 +721,12 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   const states = (c: Container) => new Map([...pageColours(c)].filter(([colour]) => colour !== FOUR_SLOT_CHOICES.iconBackground));
   assert.equal(pageColours(h600).get(FOUR_SLOT_CHOICES.iconBackground), 9);
   assert.equal(pageColours(h650).get(FOUR_SLOT_CHOICES.iconBackground), 9);
-  assert.deepEqual([...states(h600)], [[one, 100]]);
   assert.deepEqual([...states(h650).values()].sort((x, y) => x - y), [4, 43, 53]);
+  assert.deepEqual(states(h600), states(h650));
   // The help's screens, counted by what the readers say: four helps of an activity and Off's, each an attempt with the
   // screen it defers to, and four screens a question, 5 + 5 + 3 + 3 + 5 questions, so 5 * 2 + 21 * 4 = 94 screens of
-  // one page each. Those that draw a state background draw the one grey on the 600, so every page that draws one does,
-  // and the 650's as many draw one: 89, Off's Help's among them, drawn over the idle state's background. The other 5
+  // one page each. Those that draw a state background draw the same colours on the 600 as on the 650: 89, Off's Help's
+  // among them, drawn over the idle state's background. The other 5
   // open with a picture that is no state background, and they are exactly the attempts, each drawn as a start's.
   const help600 = helpModes(h600);
   const helpPages = (c: Container) => [...pageColours(c, 'help')];
@@ -747,8 +740,8 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   const attempts = fourSlotActivityHelp(h600).flatMap((help) => (help.attempt === undefined ? [] : [help.attempt.mode]));
   assert.equal(help600.size, 94);
   assert.ok([...help600].every((mode) => modeRecords(h600)![mode]!.pages.length === 1));
-  assert.deepEqual(helpPages(h600), [[one, 89]]);
   assert.equal(helpPages(h650).reduce((sum, [, n]) => sum + n, 0), 89);
+  assert.deepEqual(helpPages(h600), helpPages(h650));
   assert.deepEqual(unframed(h600), [...new Set([...attempts, off.attempt!.mode])].sort((x, y) => x - y));
   assert.equal(unframed(h600).length, 5);
   assert.deepEqual(offScreens.slice(1).filter((mode) => unframed(h600).includes(mode)), []);
@@ -760,18 +753,13 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   assert.deepEqual(keys(h600), keys(h650));
   assert.equal(drawnDeviceLists(h600).length, 5);
   assert.deepEqual(drawnDeviceLists(h600), drawnDeviceLists(h650));
-  // One look where the 650 draws three: two backgrounds of 32773 bytes, two corner patches of 245 and two
-  // corner programs of 38 with their three byte table entries fewer.
-  assert.equal(h650.blob.length - h600.blob.length, 2 * 32773 + 2 * 245 + 2 * (38 + 3));
+  // The three looks the 650 draws, and every other kind of byte alike.
+  assert.equal(h600.blob.length, h650.blob.length);
   const generated = (c: Container) => attributeBytes(c).generated as Record<string, number>;
-  const [g650, g600] = [generated(h650), generated(h600)];
-  assert.deepEqual(Object.fromEntries(Object.keys(g650).map((kind) => [kind, g650[kind]! - (g600[kind] ?? 0)]).filter(([, n]) => n !== 0)),
-    { pictures: 2 * 32773 + 2 * 245, 'corner programs': 2 * 38, addresses: 2 * 3 });
-  // A donor in another colour comes out byte for byte the build on the grey one; any state colour chosen is refused.
-  assert.deepEqual(on(71, 'Harmony 600', FOUR_SLOT_CHOICES.stateColours.idle).blob, h600.blob);
+  assert.deepEqual(generated(h600), generated(h650));
   // Built for 73, the European 600 Logitech's compile of the bench unit states, it differs in the model
   // number's byte in base slot 1 and the checksum alone.
-  const emea = on(73, 'Harmony 600 EMEA', one).blob;
+  const emea = on(73, 'Harmony 600 EMEA').blob;
   const differing = [...emea.keys()].filter((k) => emea[k] !== h600.blob[k]);
   assert.equal(emea.length, h600.blob.length);
   assert.deepEqual(differing.map((k) => emea[k]).slice(0, 1), [73]);
@@ -779,13 +767,16 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   // The other is the trailer checksum, the word before the end marker.
   assert.equal(differing.length, 2);
   assert.ok(differing[1]! > h600.blob.length - 16, `${differing} of ${h600.blob.length}`);
-  assert.throws(() => assembleSetup({ ...setup, model: { name: 'Harmony 600', skin: 71 },
-    choices: { letters: 'oxanium', backgrounds: 'state colours', pictures: 'ours', blendLetters: false, stateColours: { device: rgbTo565(255, 0, 0) } } } as Recipe,
-  { donor: buildEmpty(false, 71).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }), /one look, so its colour is oneLookColour/);
+  // A state colour chosen is drawn, as on the 650.
+  const red = rgbTo565(255, 0, 0);
+  const chosen = assembleSetup({ ...setup, model: { name: 'Harmony 600', skin: 71 },
+    choices: { letters: 'oxanium', backgrounds: 'state colours', pictures: 'ours', blendLetters: false, stateColours: { device: red } } } as Recipe,
+  { donor: buildEmpty(false, 71).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }).container;
+  assert.equal(ourStateColours(chosen).device, red);
   // Smoothed letters, the 600's default, change nothing the view compares.
   const blended = assembleSetup({ ...setup, model: { name: 'Harmony 600', skin: 71 } } as Recipe, {
     donor: buildEmptyConfiguration({ skin: 71, builtAt: BUILT_AT, inks: FOUR_SLOT_CHOICES.letterInks, settings: FOUR_SLOT_CHOICES.settings,
-      blendLetters: false, look: { ...LOOK, idleColour: one } }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }).container;
+      blendLetters: false, look: { ...LOOK, idleColour: FOUR_SLOT_CHOICES.stateColours.idle } }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }).container;
   assert.ok(blended.blob.length > h600.blob.length, 'blended');
   assert.deepEqual(compareViews(view, setupView(blended), { menuOrder: true }), []);
 });

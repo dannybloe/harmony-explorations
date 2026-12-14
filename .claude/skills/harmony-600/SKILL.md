@@ -27,8 +27,8 @@ In this order, every time, including in an agent:
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
 and land the answer in the reference afterwards.
 
-**What catches a session out on the 600**, in the reference: its screen is monochrome while its
-configuration carries colour pixels. And, like the 650, 665 and 700, it **keeps delays saved on the
+**What catches a session out on the 600**, in the reference: Logitech's manual calls its screen monochrome and
+Logitech drew its pictures in grey, while the panel shows colour and the SDK draws it as the 650. And, like the 650, 665 and 700, it **keeps delays saved on the
 remote** that override the configuration's at every start, so a delay changed in the file can do
 nothing: the settings store belongs to the whole family, `reference/architectures/harmony-600-650-700/compiler.md`.
 Read `features.md` and `memory.md` on the settings store before any delay work.

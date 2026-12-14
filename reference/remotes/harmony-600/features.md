@@ -37,7 +37,7 @@ Asked for a skin 71 product through `UserAccountDirector/GetProductCapabilities2
 | capabilities the 650 and 700 state and the 600 does not | ColourDisplay and `FavoriteChannelImageScaller`, spelt so by the service |
 
 The display row is Logitech's word for what the remote shows: a monochrome screen, where the Harmony 650 and
-700 state colour.
+700 state colour. The 600's screen shows colour all the same, [display.md](display.md).
 
 ## Devices
 

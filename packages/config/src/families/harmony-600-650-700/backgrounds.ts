@@ -91,7 +91,7 @@ const STATE_PATCHES = new Set(['corner patch, grey', 'corner patch, red']);
  * 650's raster, faces and bars. Only a configuration already lettered in our letters is blended, and turning Logitech's
  * letters into ours, the font table, and the state backgrounds stay the Harmony 650's alone, so no Logitech 700 compile
  * passes through this. Its EMEA twin 69 has no compile or unit here and stays out until one is read. The Harmony 600's
- * 71 and 73 too, since its panel shows a colour as a grey of its own rather than as black or white. And the Harmony
+ * 71 and 73 too, a colour panel drawn as the 650's, `reference/remotes/harmony-600/display.md`. And the Harmony
  * 665's 75, a colour panel whose Logitech compile draws the 650's look of 2026 whole, `chrome.ts`' `DEVICE_PAGE_LOOKS`;
  * no letter of ours has been seen on one.
  */
@@ -104,12 +104,6 @@ export const BLENDED_LETTER_SKINS: ReadonlySet<number> = new Set([...HARMONY_650
  */
 export const OUR_LOOK_SKINS: ReadonlySet<number> = new Set([...BLENDED_LETTER_SKINS]);
 
-/**
- * The skins a configuration of ours draws in one look for every state: the Harmony 600's, since its panel has no colour
- * to tell the states apart by. The idle, device and activity screens then share one background, one corner patch and
- * one corner program, in the idle state's colour, where the other models of ours draw three.
- */
-export const ONE_LOOK_SKINS: ReadonlySet<number> = new Set([71, 73]);
 const BACKGROUND_SIZE = 128;
 /** The two state patches' size, 12 by 10, at 114, 112. */
 const PATCH_WIDTH = 12;

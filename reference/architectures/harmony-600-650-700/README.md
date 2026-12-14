@@ -1,8 +1,8 @@
 # Harmony 600, 650 and 700: the shared platform
 
 The Harmony 600, 650, 665 and 700 are one remote in four versions. They look the same, take the same keys,
-run the same program and read the same kind of configuration; they differ in the screen (grey on the 600,
-colour on the others), in the batteries (the 700 charges its own), in how many devices Logitech lets a
+run the same program and read the same kind of configuration, and each shows colour on its screen; they differ in
+the pictures Logitech drew (grey for the 600, colour for the others), in the batteries (the 700 charges its own), in how many devices Logitech lets a
 person set up, and in which build of the firmware each runs. This folder states what they share, once;
 each model's folder states only how it differs.
 
@@ -27,9 +27,9 @@ weight. So one drawing of the face serves the 600, 650 and 700, each printing it
 |---|---|---|---|---|---|
 | 66 | Harmony 700 | colour | 8 | 23 | 2.5.0 |
 | 69 | Harmony 700 EMEA | colour | 8 | 23 | 2.5.0 |
-| 71 | Harmony 600 | monochrome | 5 | 23 | 0.2 |
+| 71 | Harmony 600 | colour | 5 | 23 | 0.2 |
 | 72 | Harmony 650 | colour | 8 | 23 | 0.2 |
-| 73 | Harmony 600 EMEA | monochrome | 5 | 23 | 0.2 |
+| 73 | Harmony 600 EMEA | colour | 5 | 23 | 0.2 |
 | 74 | Harmony 650 EMEA | colour | 8 | 23 | 0.2 |
 | 75 | Harmony 665 | colour | 10 | 23 | 0.2 |
 
@@ -40,7 +40,8 @@ Skins 71 and 72 are what a Harmony 600 and a Harmony 650 report, 66 what a Harmo
 Harmony 665 reports; 69, 73 and 74 are Logitech's service, which places 75 here as well. The max devices column
 is Logitech's service too. The panel, favourites and firmware columns are a third party's,
 [the comparison table of harmony-remote-forum.de](https://www.harmony-remote-forum.de/harmony_compare.php),
-except the 600's monochrome panel, which its manual states.
+except the 600's colour panel, which Logitech's specification page states and the bench 600 shows where its manual
+says monochrome, [its display](../../remotes/harmony-600/display.md).
 
 ## Shared, in one table
 
@@ -92,7 +93,7 @@ timer's unit and whether the repeat keeps firing while the key is held are not r
 
 | | Harmony 600 | Harmony 650 | Harmony 665 | Harmony 700 |
 |---|---|---|---|---|
-| panel | monochrome, by its manual | colour, by its manual | colour, by the forum's table | colour, by its manual |
+| panel | colour, by Logitech's specification page and the bench unit; monochrome, by its manual | colour, by its manual | colour, by the forum's table | colour, by its manual |
 | power | AA cells | AA alkaline | not known | rechargeable NiMH AA, charged over USB with an AC adaptor |
 | keypad backlight | white | yellow | not known | white |
 | devices, Logitech's manual | 5 | 5 | not known | 6 in the 2009 edition, 8 in the 2010 edition |
@@ -106,7 +107,7 @@ timer's unit and whether the repeat keeps firing while the key is held are not r
 | external `0x000000` | a stored copy of the application | erased but for a copy of the identity block's first bytes | erased but for a copy of the identity block's first bytes | the staging region an update installs from |
 | hardware version reported | 1.1 | 1.2 | 1.4 | 0.0, field 1 of the version block `0x00` on 2.3, 2.5 and 2.8 |
 | mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | the 650's key list byte for byte, its text not known | a charging battery; the placeholder is mode 4 |
-| picture look in Logitech's compiles | monochrome | colour, 2026 | colour, 2026 | colour, 2021 to 2026 |
+| picture look in Logitech's compiles | monochrome, drawn in grey | colour, 2026 | colour, 2026 | colour, 2021 to 2026 |
 
 The power, backlight and manual device rows for the 600, 650 and 700 are each model's manual; the 700's
 2009 edition is [the Harmony 700 user manual, 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html).

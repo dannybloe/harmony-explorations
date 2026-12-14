@@ -19,8 +19,8 @@ and 700 take by reference, [keys.md](keys.md).
 <!-- generated:skins -->
 | skin | model | regional twin | architecture | panel | touch | newest firmware the forum table knows |
 |---|---|---|---|---|---|---|
-| 71 | Harmony 600 | Harmony 600 EMEA | 14 | monochrome | no | 0.2 |
-| 73 | Harmony 600 EMEA | Harmony 600 | 14 | monochrome | no | 0.2 |
+| 71 | Harmony 600 | Harmony 600 EMEA | 14 | colour | no | 0.2 |
+| 73 | Harmony 600 EMEA | Harmony 600 | 14 | colour | no | 0.2 |
 
 Generated from `MODELS_BY_SKIN` in `packages/base/src/models.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

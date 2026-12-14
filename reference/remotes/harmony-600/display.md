@@ -7,8 +7,8 @@ screen, [how a Harmony works](../../how-a-harmony-works.md#what-the-screen-does-
 
 The configuration stores every picture in colour, the same way as for the 650 and 700, and the bench 600 shows
 those colours: a page stated orange was seen reddish or orange, a page stated blue was seen blue. Logitech drew every
-picture of its 600 compiles in grey, so on a Logitech setup the screen looks monochrome. The SDK's model table and
-its drawing for the 600 still treat the panel as monochrome, below.
+picture of its 600 compiles in grey, so on a Logitech setup the screen looks monochrome. The SDK draws the 600 in
+colour, as it draws the 650, below.
 
 ## The panel
 
@@ -17,7 +17,7 @@ its drawing for the 600 still treat the panel as monochrome, below.
 |---|---|---|
 | raster | 128 by 128 pixels | `SCREEN_SIZES` in `packages/config/src/screens/render.ts`, measured from the configurations' full screen pictures |
 | raster on the drawing | 128 by 128 | `h600.ts`, which must agree with the row above |
-| panel | monochrome | `packages/base/src/models.ts` |
+| panel | colour | `packages/base/src/models.ts` |
 | touch | no | `packages/base/src/models.ts`, and `touch` on the drawing's screen is no |
 
 Generated from `packages/config`, `packages/usb` and the drawing by `make remote-reference-write`. Change the source, not this block.
@@ -71,15 +71,22 @@ number 71 and not on leaving the cable; with a configuration stating 73 it does 
 
 ## How the SDK draws for the 600
 
-A configuration the SDK builds draws the 600 in **one look**: every state on one grey, `0x2104`, grey 2
-of sixteen steps from black to white, which Logitech's 600 compiles also use among their greys, with the
-letters' edges blended into that grey. It is the 600's form of the SDK's one colour per state. On the
-panel the blended letters look better than the same screens unblended.
+**A configuration the SDK builds draws the 600 as it draws the Harmony 650**: each of the three states, the menus, a
+device's pages and an activity's screens, on a colour of its own, the 650's state colours, with the corner patch and
+the corner program of that colour, the same pictures and icons, and the letters' edges blended into the colour under
+them. A subscreen with no colour of its own is a shade of the screen above, as on the 650.
 
-**A background of the person's choice is that one grey replaced**: a document's `BackgroundColour` becomes the colour
-every state is drawn on, held to the same rule as on the colour models, white text readable on it. A page's own colour
-is kept as the document states it, and the bench 600 showed those colours. Since the panel shows colour, the one grey
-look is a choice of the SDK's, not a limit of the remote.
+**A background of the person's choice** gives the three states as on the 650: a document's `BackgroundColour` becomes
+the device state's colour and the other two a step of blue from it, held to the same rule, white text readable on it.
+A page's own colour is kept as the document states it.
+
+**What stays the 600's own is what is no look**: its skin, the model number 71 its configurations state, the firmware
+build 0.2 the writer takes, and the "Turning system off" screen that number shows. Logitech's grey pictures, the
+monochrome look, are read on Logitech's compiles for the 600 and drawn by no build of the SDK, which builds on an
+empty configuration of its own and refuses one of Logitech's compiles as a donor.
+
+On the panel, blended letters looked better than the same screens unblended, seen on a build that drew every state in
+one grey.
 
 ## Not known
 
@@ -87,3 +94,5 @@ look is a choice of the SDK's, not a limit of the remote.
 * How long the screen stays lit on a Logitech compile for the 600, timed on the remote.
 * Whether any battery picture is ever drawn on a 600.
 * How closely the panel's colours follow the stated ones.
+* How a whole build in the 650's state colours looks on the 600: the bench 600 has shown a page stated orange and one
+  stated blue, not every screen in those colours.

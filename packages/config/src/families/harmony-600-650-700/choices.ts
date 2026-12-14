@@ -81,10 +81,9 @@ export interface FourSlotChoices extends CommonChoices {
   /** The colour of each screen state, as RGB565, when `backgrounds` is `state colours`. */
   readonly stateColours: Readonly<BackgroundColours>;
   /**
-   * The one colour every state is drawn in on a model drawn in one look, `ONE_LOOK_SKINS`, the Harmony 600,
-   * in place of `stateColours`: grey 2 of sixteen from black to white, off a
-   * preview of a test card of sixteen greys, and seen on the remote afterwards. Logitech's own 600
-   * compiles use the same value among their greys.
+   * **Read by no build**: every model of the family, the Harmony 600 among them, draws its states in `stateColours`.
+   * It stays a member because the family's documents state every choice, this one included, and a document's checksum
+   * goes into our record, so taking it out of them would change every model's build, not the 600's alone.
    */
   readonly oneLookColour: number;
   /**
@@ -155,7 +154,6 @@ export const FOUR_SLOT_CHOICES: FourSlotChoices = {
     activity: rgbTo565(18, 37, 200),
     idle: rgbTo565(1, 136, 53),
   },
-  // Grey 2 of sixteen: red and blue 4 of 31, green 8 of 63.
   oneLookColour: 0x2104,
   barColour: 0xffff,
   labelTooWide: 'smaller font',

@@ -18,7 +18,7 @@ import {
   buildEmptyFourSlotConfiguration, FOUR_SLOT_CHOICES, fourSlotChoices,
 } from '../../../src/build.ts';
 import { buildEmptyConfiguration } from '../../../src/families/harmony-600-650-700/empty.ts';
-import { ONE_LOOK_SKINS } from '../../../src/families/harmony-600-650-700/backgrounds.ts';
+import { ourStateColours } from '../../../src/families/harmony-600-650-700/statelook.ts';
 
 const BUILT_AT = '2026-10-23T12:00:00';
 
@@ -30,8 +30,7 @@ function assembled(skin: number, blendLetters: boolean): Uint8Array {
     inks: FOUR_SLOT_CHOICES.letterInks,
     settings: FOUR_SLOT_CHOICES.settings,
     look: {
-      // The Harmony 600 is drawn in one look, so its idle state is the one grey; the others draw the idle colour.
-      idleColour: ONE_LOOK_SKINS.has(skin) ? FOUR_SLOT_CHOICES.oneLookColour : FOUR_SLOT_CHOICES.stateColours.idle,
+      idleColour: FOUR_SLOT_CHOICES.stateColours.idle,
       barColour: FOUR_SLOT_CHOICES.barColour,
       pictures: {
         icons: FOUR_SLOT_CHOICES.icons, colour: FOUR_SLOT_CHOICES.iconColour, background: FOUR_SLOT_CHOICES.iconBackground,
@@ -49,9 +48,12 @@ test('the empty configuration from the family\'s choices is the one the tests as
   }
 });
 
-test('the Harmony 600 is drawn in its one grey and the 650 and 700 in the idle colour, which differ', () => {
-  assert.ok(ONE_LOOK_SKINS.has(71) && !ONE_LOOK_SKINS.has(72) && !ONE_LOOK_SKINS.has(66));
-  assert.notEqual(FOUR_SLOT_CHOICES.oneLookColour, FOUR_SLOT_CHOICES.stateColours.idle);
+test('the Harmony 600, on both its skins, is drawn in the idle colour as the 650 and 700 are', () => {
+  // The 600's panel shows colour, so its empty configuration reads back in the family's idle colour, not in a grey.
+  for (const skin of [71, 73, 72, 66]) {
+    const built = buildEmptyFourSlotConfiguration({ skin, builtAt: BUILT_AT }).container;
+    assert.deepEqual(ourStateColours(built), { idle: FOUR_SLOT_CHOICES.stateColours.idle }, `skin ${skin}`);
+  }
 });
 
 test('the control: a changed choice reaches the bytes, so the comparison above can fail', () => {

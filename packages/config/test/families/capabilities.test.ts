@@ -210,7 +210,7 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   // The Harmony 600, 650, 665 and 700's 16 is their family's, the firmware's, where the model table holds Logitech's 5, 8
   // and 10; the state variables decide below it, `harmony-600-650-700/devicelimit.test.ts`.
   'harmony-600': {
-    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'monochrome', screen: { width: 128, height: 128 },
+    architecture: 14, maxDevices: 16, family: FOUR_SLOT, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en', 'nl'], commandTuning: EVERY_VALUE,
     repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },

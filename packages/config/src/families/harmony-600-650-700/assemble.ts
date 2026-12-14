@@ -117,7 +117,7 @@ import {
 } from './fixoffer.ts';
 import { fourSlotIdentifier } from './sends.ts';
 import { nameOfLabel } from '../../shared/core.ts';
-import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
+import { ourStateColours, recolouredStates } from './statelook.ts';
 import { cornerPrograms, inOurLook } from './chrome.ts';
 import { cornerProgramAt, emptyFontTable } from './empty.ts';
 import { FOUR_SLOT_STATE_TABLES } from './statetables.ts';
@@ -414,17 +414,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   }
   // On a donor of ours the composers draw in the colours the file has, the defaults on an empty one, and the
   // chosen ones are written over them here: a state's background and corner patch, same length.
-  // A model drawn in one look, the Harmony 600, takes `oneLookColour` for all three, and refuses state colours
-  // chosen apart, which it has no looks to draw in.
-  if (ours && oneLook(c)) {
-    if (SCREEN_STATES.some((state) => choices.stateColours[state] !== FOUR_SLOT_CHOICES.stateColours[state])) {
-      throw new AssemblyError(`the ${setup.model.name} draws every state in one look, so its colour is oneLookColour and not stateColours`);
-    }
-    const one = choices.oneLookColour;
-    if (ourStateColours(c).idle !== one) c = recolouredStates(c, { idle: one, device: one, activity: one });
-    if (ourStateColours(c).idle !== one) throw new AssemblyError('the one look reads back in another colour than chosen');
-    note('one look', one.toString(16));
-  } else if (ours && SCREEN_STATES.some((state) => choices.stateColours[state] !== FOUR_SLOT_CHOICES.stateColours[state])) {
+  if (ours && SCREEN_STATES.some((state) => choices.stateColours[state] !== FOUR_SLOT_CHOICES.stateColours[state])) {
     c = recolouredStates(c, choices.stateColours);
     const read = ourStateColours(c);
     const wrong = SCREEN_STATES.filter((state) => read[state] !== undefined && read[state] !== choices.stateColours[state]);

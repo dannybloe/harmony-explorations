@@ -3680,7 +3680,7 @@
    "old": [
     "R42"
    ],
-   "notes": "Built on the One and the 600 family as BackgroundColour, refused where white text falls below 4.5 to 1. On the 600's monochrome panel the colour shows as a grey of its own, so a person chooses how light or dark the screens are."
+   "notes": "Built on the One and the 600 family as BackgroundColour, refused where white text falls below 4.5 to 1. On the 600, as on the 650, the colour is the device state's and the other two states a step of blue from it."
   },
   {
    "id": "the-remote-s-own-words-show-in-the-chosen-language",
@@ -6340,7 +6340,7 @@
    "old": [
     "R41"
    ],
-   "notes": "600: what the grey panel makes of each colour not measured. Touch: nothing renders its screens. 600: how its monochrome panel turns a colour into grey is not measured; a page of colour swatches on the 600 settles it."
+   "notes": "600: how closely its colour panel follows each stated colour is not measured; a page of colour swatches on the 600 settles it. Touch: nothing renders its screens."
   },
   {
    "id": "draw-the-remote-and-know-which-button-is-which",

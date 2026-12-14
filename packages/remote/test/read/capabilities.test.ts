@@ -83,17 +83,17 @@ test('both Harmony 700 configs hold six devices', skipUnless('h700_config', 'h70
   }
 });
 
-test('a monochrome model still carries two byte pixels', skipUnless('h600_config'), () => {
-  // The device count and the panel are independent, and this is the pair that proves a
-  // renderer cannot read the panel out of the file: the 600 is monochrome, confirmed by its owner
-  // looking at it, and its pictures are the same two bytes a pixel as the colour models'.
+test('the Harmony 600 is a colour model of the 650\'s architecture, with fewer devices', skipUnless('h600_config'), () => {
+  // The device count and the architecture are independent: the 600 states five devices where the 650 states eight, and
+  // both are arch 14 with a colour panel, though the 600's manual calls its screen monochrome.
   const model = modelForSkin(71);
-  assert.equal(model?.panel, 'monochrome');
+  assert.equal(model?.panel, 'colour');
+  assert.equal(model?.maxDevices, 5);
   const c = parse(new Uint8Array(readFileSync(imagePath('h600_config')!)));
   assert.equal(c.architecture, 14);
-  // And the 650, the colour model, is the same architecture, so the format cannot be keyed on it.
+  // And the 650 is the same architecture with eight, so a device limit cannot be keyed on it.
   assert.equal(modelForSkin(72)?.architecture, 14);
-  assert.equal(modelForSkin(72)?.panel, 'colour');
+  assert.equal(modelForSkin(72)?.maxDevices, 8);
   // The activity count is read from the same container, which is what an interface shows next to a
   // rendered screen, so it is asserted here as the thing the join is ultimately for.
   assert.ok((activityCount(c) ?? 0) >= 1, 'the 600 config names at least one activity');

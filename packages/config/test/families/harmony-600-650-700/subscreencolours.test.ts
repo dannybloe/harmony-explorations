@@ -32,8 +32,8 @@
  * but the three states', and that a document stating none builds byte for byte as before is the references'
  * fingerprints, `test/recipe/references.test.ts`.
  *
- * Scope: the Harmony 650, skin 72, in the fast tier; the Harmony 600, skin 73, whose one grey goes lighter rather than
- * darker, the 665, skin 75, and the 700, skin 66, in the slow tier. No remote has shown a subscreen's own colour yet.
+ * Scope: the Harmony 650, skin 72, in the fast tier; the Harmony 600, skin 73, drawn in the 650's colours, the 665, skin
+ * 75, and the 700, skin 66, in the slow tier. No remote has shown a subscreen's own colour yet.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -177,8 +177,7 @@ function shaded(c: Container, reference: string, device: string, activity: strin
   step(colourOf(c, modes.inputs), device);
   step(colourOf(c, modes.tuner), colourOf(c, modes.inputs));
   step(colourOf(c, modes.extra), activity);
-  // Each screen runs the corner of its own colour, one corner program per colour: on the Harmony 600, drawn in one look,
-  // the Denon's screen and the working screen share theirs, and Inputs and Extra theirs.
+  // Each screen runs the corner of its own colour, one corner program per colour.
   const screens = [modes.denon, modes.inputs, modes.tuner, modes.working, modes.extra];
   const corners = screens.map((mode) => cornerIn(c, mode, colourOf(c, mode)));
   assert.equal(new Set(corners).size, new Set(screens.map((mode) => colourOf(c, mode))).size, `${reference}: a corner program per colour`);
@@ -254,14 +253,13 @@ test('a colour too light for white text is refused by the check and the build in
 
 });
 
-test('a Harmony 600\'s, 665\'s and 700\'s subscreens are drawn in their own colours alike, the 600\'s one grey going lighter', slow(), () => {
+test('a Harmony 600\'s, 665\'s and 700\'s subscreens are drawn in their own colours alike, the 600\'s in the 650\'s shades', slow(), () => {
 
-  // The Harmony 600 draws every state in one grey, rgb(33 32 33), so darker would hardly show and Inputs is lighter.
-  // Each read off the remote's shared document of arranged screens. The Harmony 600's states no colour for a page.
+  // Each read off the remote's shared document of arranged screens. The Harmony 600 draws its states in the 650's
+  // colours, so its subscreens take the 650's shades of them, the numbers of the test above.
   const h600 = parse(sharedBuilt('h600-arranged').bytes);
-  const grey = shaded(h600, 'h600-arranged', '#212021', '#212021');
-  assert.equal(colourOf(h600, grey.inputs), '#636163');
-  assert.ok(contrastWithWhite(colourOf(h600, grey.inputs))! < contrastWithWhite('#212021')!, 'lighter than the grey');
+  const modes = shaded(h600, 'h600-arranged', '#b52039', '#1024c6');
+  assert.deepEqual([modes.inputs, modes.tuner, modes.extra].map((mode) => colourOf(h600, mode)), ['#6b1421', '#420c10', '#081473']);
 
   shaded(parse(sharedBuilt('h665-arranged').bytes), 'h665-arranged', '#b52039', '#1024c6');
   // The 700's test setup is in the bench test colours, which the shades follow.

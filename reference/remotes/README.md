@@ -77,9 +77,9 @@ Logitech sold, and which of them its software stopped serving, is
 | 67 | Harmony 515 | Harmony 510 | 9 | monochrome | no | 5 | none |  | yes | no | no | 3.4.0 | [harmony-515](harmony-515/README.md) |
 | 68 | Harmony 510 | Harmony 515 | 9 | monochrome | no | 5 | none |  | yes | no | no | 3.4.0 |  |
 | 69 | Harmony 700 EMEA | Harmony 700 | 14 | colour | no | 8 | 23 |  | yes | yes | no | 2.5.0 | [harmony-700](harmony-700/README.md) |
-| 71 | Harmony 600 | Harmony 600 EMEA | 14 | monochrome | no | 5 | 23 |  | yes | yes | no | 0.2 | [harmony-600](harmony-600/README.md) |
+| 71 | Harmony 600 | Harmony 600 EMEA | 14 | colour | no | 5 | 23 |  | yes | yes | no | 0.2 | [harmony-600](harmony-600/README.md) |
 | 72 | Harmony 650 | Harmony 650 EMEA | 14 | colour | no | 8 | 23 |  | yes | yes | no | 0.2 | [harmony-650](harmony-650/README.md) |
-| 73 | Harmony 600 EMEA | Harmony 600 | 14 | monochrome | no | 5 | 23 |  | yes | yes | no | 0.2 | [harmony-600](harmony-600/README.md) |
+| 73 | Harmony 600 EMEA | Harmony 600 | 14 | colour | no | 5 | 23 |  | yes | yes | no | 0.2 | [harmony-600](harmony-600/README.md) |
 | 74 | Harmony 650 EMEA | Harmony 650 | 14 | colour | no | 8 | 23 |  | yes | yes | no | 0.2 | [harmony-650](harmony-650/README.md) |
 | 75 | Harmony 665 |  | 14 | colour | no | 10 | 23 |  | yes | yes | no | 0.2 | [harmony-665](harmony-665/README.md) |
 
@@ -207,7 +207,7 @@ by field:
 |---|---|
 | skin and architecture | **confirmed** for skins 15, 17, 22, 44, 45, 48, 54, 66, 67, 71, 72 and 75, from firmware literals and from remotes, independently of Logitech's table |
 | touch | **confirmed, including the negative**: base slot 17 is a touch hit map on the Harmony One's architecture and names the picture bank on every other, and the One is the only model with a record that the table calls touch |
-| panel | **Logitech's service** for the six models whose capabilities it states, the Harmony One, 600, 650, 700, 300 and 350; **not derivable from a configuration**: the Harmony 600's screen is monochrome and its configuration carries two byte colour pixels like every architecture 14 configuration, so the pixel format is the architecture's and the panel the model's |
+| panel | **Logitech's service** for five of the six models whose capabilities it states, the Harmony One, 650, 700, 300 and 350; for the Harmony 600, which the service and the manual call monochrome, **Logitech's specification page and the bench unit**, which show colour, [its display](harmony-600/display.md); **not derivable from a configuration**: every architecture 14 configuration carries two byte colour pixels, and Logitech drew the 600's in grey, so the pixel format is the architecture's and the panel the model's |
 | page button | **consistent**: the 5xx has none, and its four soft keys enter a mode by index, so paging is a soft key binding there, [the 525's keys](harmony-525/keys.md) |
 | max devices | **Logitech's software's limit, not the remote's**: a device is an infrared group, and a remote can run more than the figure, a Harmony 600 six devices against its 5 and a Harmony 300 eight against its 4. What a remote itself can hold, by its firmware and the room a configuration has, is not known for any model. The figures are Logitech's, from two tables that agree on 28 of 35 skins |
 | sequences | **consistent**: every architecture read runs action lists of many instructions; the 748's "no" is the comparison table's alone |

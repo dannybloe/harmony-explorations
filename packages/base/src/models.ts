@@ -6,7 +6,8 @@
  * since the codec's family registry and recipes read it too and the table itself has nothing to do with
  * USB; `@freeharmony-sdk/usb/models` re-exports it. `GET_VERSION` reports a **skin** number, `models.ts` turns that
  * into a model, and the model carries the capabilities. A config cannot answer this. It states its
- * architecture, section slot 1, and an architecture spans a monochrome and a colour panel at once.
+ * architecture, section slot 1, and an architecture spans models whose device limits differ, five on the Harmony 600 and
+ * eight on the 650 and 700.
  *
  * **The capability fields are third party and unconfirmed**, from the comparison table at
  * harmony-remote-forum.de, which is a community site and not Logitech. They have the same standing as
@@ -144,14 +145,15 @@ export const MODELS_BY_SKIN: Readonly<Record<number, Model>> = {
   67: { name: '515', alias: '510', architecture: 9, maxDevices: 5, panel: 'monochrome', touch: false, macros: true, pageButton: false, soundPictureButtons: false, firmwareSeen: '3.4.0' },
   68: { name: '510', alias: '515', architecture: 9, maxDevices: 5, panel: 'monochrome', touch: false, macros: true, pageButton: false, soundPictureButtons: false, firmwareSeen: '3.4.0' },
   69: { name: '700 EMEA', alias: '700', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '2.5.0' },
-  // The bench remote, confirmed. Monochrome, and its config carries two byte pixels anyway.
-  71: { name: '600', alias: '600 EMEA', architecture: 14, maxDevices: 5, favourites: 23, panel: 'monochrome', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
+  // The bench remote, confirmed. A colour panel, though Logitech's manual calls it monochrome: Logitech's specification
+  // page lists a 65,000 colour display and the bench 600 shows colours, `reference/remotes/harmony-600/display.md`.
+  71: { name: '600', alias: '600 EMEA', architecture: 14, maxDevices: 5, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
   // Confirmed from its safe mode container. Two vendor sources say 8, and they are taken over the 600's
   // 5, which shares this architecture, since no config reaches either number and an inference from a
   // sibling model is weaker than a table.
   72: { name: '650', alias: '650 EMEA', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
   // The European 600.
-  73: { name: '600 EMEA', alias: '600', architecture: 14, maxDevices: 5, favourites: 23, panel: 'monochrome', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
+  73: { name: '600 EMEA', alias: '600', architecture: 14, maxDevices: 5, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
   74: { name: '650 EMEA', alias: '650', architecture: 14, maxDevices: 8, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
   75: { name: '665', architecture: 14, maxDevices: 10, favourites: 23, panel: 'colour', touch: false, macros: true, pageButton: true, soundPictureButtons: false, firmwareSeen: '0.2' },
 };

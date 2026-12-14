@@ -59,23 +59,19 @@
  },
  {
   "name": "h600-empty",
-  "about": "The empty Harmony 600, in its one grey",
+  "about": "The empty Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "5d12f2736eb5d6a323831efe86dcfbfc6f510ae45f9e8774c4c27baecc1d98cc",
+  "sha256": "2cae060259fd80cee415decff2285e74de0cb257f414a06880d7ae5c6b0cd644",
   "size": 380222,
-  "onRemote": "written to the Harmony 600, section 387: grey 2 and blended letters seen and kept. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes",
-  "benchFile": "work/h600-from-nothing/empty-600-73-grey2-blended.bin",
-  "stampedAt": "2026-10-14T17:41:47"
+  "onRemote": "not as it is: the build written to the Harmony 600, section 387, drew every state in grey 2, with blended letters, both seen and kept. Since decision 52 the build carries our record in that decision's form, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote."
  },
  {
   "name": "h600-five",
   "about": "Five devices of the test setup on the Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "e0ac6b4bf83e68ee81df523c08c22d8cc40c8d8e5613d4f88b1b46c40380e329",
-  "size": 786017,
-  "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run.",
-  "benchFile": "work/h600-from-nothing/setup5-600-blended.bin",
-  "stampedAt": "2026-10-14T19:07:03"
+  "sha256": "1b201a5025c3dedce93a3cd0dfcc7579a7bfbb5d8cda37a953f721ca39a21b18",
+  "size": 926225,
+  "onRemote": "not as it is: the build written to the Harmony 600, section 389, sent every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote."
  },
  {
   "name": "h700-empty",

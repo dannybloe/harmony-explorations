@@ -40,7 +40,7 @@ import { ComposeError } from '../../shared/core.ts';
 import { cornerPrograms, DEVICE_MODE_PROGRAM_TAG, inOurLook, type KeyMapEntry, type PageFrame, picturesByContent } from './chrome.ts';
 import { cornerPlaceAt, cornerProgram, cornerProgramAt } from './empty.ts';
 import {
-  type BackgroundColours, ONE_LOOK_SKINS, pageBackgroundColour, RUNNABLE_SCREEN_PROGRAMS, SCREEN_STATES, stateBackgroundBytes, stateBackgroundColour,
+  type BackgroundColours, pageBackgroundColour, RUNNABLE_SCREEN_PROGRAMS, SCREEN_STATES, stateBackgroundBytes, stateBackgroundColour,
   statePatchBytes,
 } from './backgrounds.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
@@ -151,8 +151,7 @@ function blank(): ContainerPiece {
  * the device state's from the first device mode page, and the activity state's from the first activity's working
  * screen, each the state background that page draws first. A state the file has no page of yet, an empty
  * configuration's device and activity states, is left out, and so is every state on a configuration not drawn in our
- * look. On a model drawn in one look, `ONE_LOOK_SKINS`, every state is the idle state's colour, so a composer adding
- * the first device or activity page draws it in that look.
+ * look.
  *
  * **The activity's is read off a working screen, not found as the one other state background the file holds with its
  * corner patch beside it**: a subscreen's look is a state background with its patch too, so a device's subscreen
@@ -161,7 +160,6 @@ function blank(): ContainerPiece {
  */
 export function ourStateColours(c: Container): Partial<BackgroundColours> {
   const idle = modeBackgroundColour(c, activityMenus(c).menu);
-  if (oneLook(c)) return idle === undefined ? {} : { idle, device: idle, activity: idle };
   const device = modeBackgroundColour(c, deviceListRows(c)[0]?.mode);
   const activity = modeBackgroundColour(c, firstWorkingScreen(c));
   return {
@@ -205,11 +203,6 @@ function flatColours(c: Container): Map<number, boolean> {
 
 }
 
-/** Whether the configuration is of a model drawn in one look for every state, `ONE_LOOK_SKINS`. */
-export function oneLook(c: Container): boolean {
-  return ONE_LOOK_SKINS.has((c.versionWord ?? -1) & 0xff);
-}
-
 /** The state background a mode's first page draws first, as its colour; undefined where it draws none. */
 function modeBackgroundColour(c: Container, mode: number | undefined): number | undefined {
   const program = mode === undefined ? undefined : (modeRecords(c) ?? [])[mode]?.pages[0]?.program;
@@ -231,14 +224,11 @@ function modeBackgroundColour(c: Container, mode: number | undefined): number | 
  */
 export function recolouredStates(c: Container, to: Readonly<BackgroundColours>): Container {
   const colours = new Set(SCREEN_STATES.map((state) => to[state])).size;
-  if (oneLook(c) ? colours !== 1 : colours !== SCREEN_STATES.length) {
-    throw new ComposeError(oneLook(c)
-      ? 'a model drawn in one look takes one colour for all three states'
-      : 'the three state colours have to differ, or a state\'s look cannot be found again');
+  if (colours !== SCREEN_STATES.length) {
+    throw new ComposeError('the three state colours have to differ, or a state\'s look cannot be found again');
   }
-  // On one look the three states are one background and one patch, written over once.
-  const read = ourStateColours(c);
-  const from: Partial<BackgroundColours> = oneLook(c) ? (read.idle === undefined ? {} : { idle: read.idle }) : read;
+
+  const from = ourStateColours(c);
   const flat = flatColours(c);
   const held = new Set([...flat].flatMap(([colour, look]) => (look ? [colour] : [])));
   // Each look written over, by the colour it has, to the colour it is given: a state's own, then its shades as deep as
@@ -317,8 +307,8 @@ export const SUBSCREEN_STEP = 1.3;
  * would not. **A step in brightness alone**, the hue kept: a subscreen is told from the screen above by how light it is,
  * which reads to an eye that tells no red from green, and the white text and the sending mark stay as readable as on
  * the screen above or more. On the default colours as the remote stores them the device's rgb(181 32 57) gives
- * rgb(107 20 33) and that one rgb(66 12 16), the activity's rgb(16 36 198) gives rgb(8 20 115), and the Harmony 600's
- * one look, grey rgb(33 32 33), gives rgb(99 97 99), lighter.
+ * rgb(107 20 33) and that one rgb(66 12 16), the activity's rgb(16 36 198) gives rgb(8 20 115), and a dark grey,
+ * rgb(33 32 33), gives rgb(99 97 99), lighter.
  *
  * Colours here are RGB565, as a state's colour is; the shade is worked out on eight bits a channel and stored back.
  */

@@ -7,13 +7,12 @@
  * 1. **The check and the build agree**: the setting `BackgroundColour` is taken by the change and listed nothing by the
  *    check where it is a dark `#rrggbb`; a colour too light for the white text the screens draw, and a value that is no
  *    colour, are invalid to the change and the check and refused by the build in the same words.
- * 2. **On the Harmony 650, 665 and 700 every state is drawn on the colour**: the device state's screens in the colour
+ * 2. **On the Harmony 600, 650, 665 and 700 every state is drawn on the colour**: the device state's screens in the colour
  *    itself and the activity's and the idle state's a step of blue from it, `backgroundStateColours`, three colours
  *    since each state's look is found again by its own, read back off the built file, `ourStateColours`. **The setting
  *    wins over the state colours the choices state**: the same document without it draws those, which is the control.
- * 3. **On the Harmony 600 the one look is the colour**, every state on one fill, which its monochrome panel shows as a
- *    grey of its own.
- * 4. **Subscreens keep a look of their own on the colour**: a shared document whose subscreens draw shades of their
+ *    The Harmony 600 is drawn as the 650 is, since its panel shows colour.
+ * 3. **Subscreens keep a look of their own on the colour**: a shared document whose subscreens draw shades of their
  *    state's colour builds with the background stated, each state still read back on it.
  *
  * The documents are each model's test setup cut to its first activity, `referenceCutTo`, and the Harmony 650's shared
@@ -45,8 +44,7 @@ function documentWith(reference: string, colour?: string): Recipe {
 
   const whole = referenceDocument(reference) as Recipe;
   const cut = referenceCutTo(whole, [whole.activities[0]!.name]);
-  // The Harmony 600 draws one look and refuses state colours chosen apart, so its choices state none.
-  const looked = /h600/.test(reference) ? cut : { ...cut, choices: { ...cut.choices, stateColours: STATED_STATES } };
+  const looked = { ...cut, choices: { ...cut.choices, stateColours: STATED_STATES } };
 
   return colour === undefined ? looked : { ...looked, settings: { ...looked.settings, BackgroundColour: colour } };
 
@@ -79,12 +77,12 @@ test('the change and the check take a dark background colour and refuse a light 
 
 });
 
-test('on the Harmony 650, 665 and 700 every state is drawn on the colour stated, over the state colours the choices state', () => {
+test('on the Harmony 600, 650, 665 and 700 every state is drawn on the colour stated, over the state colours the choices state', () => {
 
-  // The control: without the setting the state colours the choices state are drawn.
-  assert.deepEqual(statesOf(documentWith('h650-test'), 'h650-test'), STATED_STATES);
+  // The control: without the setting the state colours the choices state are drawn, on the 600 as on the 650.
+  for (const reference of ['h650-test', 'h600-five']) assert.deepEqual(statesOf(documentWith(reference), reference), STATED_STATES, reference);
 
-  for (const reference of ['h650-test', 'h665-test', 'h700-test-bright']) {
+  for (const reference of ['h600-five', 'h650-test', 'h665-test', 'h700-test-bright']) {
 
     const states = statesOf(documentWith(reference, PURPLE), reference);
 
@@ -93,14 +91,6 @@ test('on the Harmony 650, 665 and 700 every state is drawn on the colour stated,
     assert.equal(new Set(Object.values(states)).size, 3, reference);
 
   }
-
-});
-
-test('on the Harmony 600 every state is drawn in the one look, on the colour stated', () => {
-
-  const states = statesOf(documentWith('h600-five', PURPLE), 'h600-five');
-
-  assert.deepEqual(states, { idle: PURPLE_565, device: PURPLE_565, activity: PURPLE_565 });
 
 });
 

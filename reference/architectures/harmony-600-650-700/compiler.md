@@ -580,11 +580,13 @@ more look of the kind each state of the SDK's build has, a whole screen of one c
 corner program drawing the patch or the sending mark, its pages queuing that program and its key map running it under
 tag `0x2D`, [the corner program](#a-corner-pages-chrome). The colour is the document's where it states one, and
 otherwise a shade of the screen above in brightness alone, each channel times 0.6, or 0.3 of the way to white where
-the screen above is so dark that darker would hardly show, as on the Harmony 600's grey. A
+the screen above is so dark that darker would hardly show, as on a dark grey. A
 look costs a picture of 32773 bytes, a patch of 245, a base slot 11 entry, which has to stay below 256, and the
 letters blended for its colour. With no colour stated for any subscreen a Harmony 650 shows the default colours, each
-subscreen darker than the screen it hangs under, as that rule predicts. Whether a colour a document states shows is
-not known, and the Harmony 600, 665 and 700 are not known to show a subscreen in its own colour.
+subscreen darker than the screen it hangs under, as that rule predicts. A colour a document states showed on the
+Harmony 600, a subscreen stated orange as reddish or orange and one stated blue as blue,
+[its display](../../remotes/harmony-600/display.md); on the 650 it is not checked, and the 665 and 700 are not known to
+show a subscreen in its own colour.
 
 On a Harmony 650 a subscreen runs as the reading above has it: opening one, paging through it and going back send
 nothing, a command on it sends its code once, and the Exit key on a subscreen of a device's page sends what the

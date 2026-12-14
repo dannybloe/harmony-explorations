@@ -74,8 +74,7 @@ const FOUR_SLOT = [
     name: 'BackgroundColour',
     label: 'Background colour',
     unit: { kind: 'colour' },
-    notKnown: 'The Harmony 600\'s screen is monochrome and shows the colour as a grey of its own; which grey is not '
-      + 'known. The Harmony 665 is not checked.',
+    notKnown: NOT_ON_THE_665,
   },
 ];
 

@@ -60,7 +60,7 @@ import { type BuiltFirmwareScreens, buildFirmwareScreens, firmwareScreenTemplate
 import {
   type BuiltScreen} from '../../compose/screenrecords.ts';
 import { type BuiltScreenRecords, type ScreenMenuSpec, buildScreenRecords } from './screenrecords.ts';
-import { barBytes, ONE_LOOK_SKINS, stateBackgroundBytes, statePatchBytes } from './backgrounds.ts';
+import { barBytes, stateBackgroundBytes, statePatchBytes } from './backgrounds.ts';
 import { type OurPictureChoices, type OurPictureName, buildOurPictures, buildPictures } from './pictures.ts';
 import { FOUR_SLOT_CHOICES, type FourSlotChoices } from './choices.ts';
 
@@ -875,10 +875,6 @@ export interface EmptyFourSlotOptions {
  */
 export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): EmptyConfiguration {
   const choices = options.choices ?? FOUR_SLOT_CHOICES;
-  // A model drawn in one look, the Harmony 600, draws its idle state, as every other, in `oneLookColour`, as every
-  // empty Harmony 600 configuration of ours that a remote ran did, and as the references held for them do; the
-  // others draw the idle state colour.
-  const idleColour = ONE_LOOK_SKINS.has(options.skin) ? choices.oneLookColour : choices.stateColours.idle;
   return buildEmptyConfiguration({
     skin: options.skin,
     builtAt: options.builtAt,
@@ -888,7 +884,7 @@ export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): 
       remoteAssistant: false,
     },
     look: {
-      idleColour,
+      idleColour: choices.stateColours.idle,
       barColour: choices.barColour,
       pictures: { icons: choices.icons, colour: choices.iconColour, background: choices.iconBackground },
     },

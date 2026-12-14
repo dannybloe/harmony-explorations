@@ -25,12 +25,13 @@
  * Harmony One's two ran before its build gave every activity its own help by default, so the test builds those with it
  * left out too, `BEFORE_ONE_HELP`, and before USB Connected drew its notice not to unplug the remote, so with that choice
  * off, `BEFORE_USB_NOTICE`. Measured: the
- * Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's test setup in the
+ * Harmony One's empty and test setup, the Harmony 700's test setup in the
  * bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and the Harmony 665's test
  * setup and its empty configuration, both synced. The Harmony
  * 650's two, the Harmony 700's empty and the Harmony 350's empty differ from what their remotes ran only by fixes made
- * after the bench run, each pinned to its commit in `onRemote`; the Harmony Touch's differs by its account, John Doe's
- * here, `john-doe-account.json`, invented.
+ * after the bench run, each pinned to its commit in `onRemote`; the Harmony 600's two ran in one grey, which no choice
+ * builds now that the 600 is drawn as the 650 is, so they are held to no bench file; the Harmony Touch's differs by its
+ * account, John Doe's here, `john-doe-account.json`, invented.
  *
  * **A reference may be built with our record left out**, `record` false in `references.json`, for a model none of whose
  * firmware builds is read for a record, where a build with one is refused as not built. None is today: every model
@@ -149,7 +150,7 @@ const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
  * The references a remote ran before a build of the Harmony 600, 650, 665 and 700 gave every activity its Help: built
  * with the help left out.
  */
-const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright']);
+const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h700-test-bright']);
 
 /**
  * The references a Harmony One ran before its build gave every activity its own help by default: built with the help
@@ -170,7 +171,7 @@ const BEFORE_USB_NOTICE: ReadonlySet<string> = new Set(['one-empty', 'one-test']
  * 0. Only the names of the delay variables carry the identifier, eight digits in the name tree, so the file as run is
  * the build with each of those names one lower and the trailer checksum taken again, `identifiersAsRun`.
  */
-const IDENTIFIERS_FROM_ZERO: ReadonlySet<string> = new Set(['h665-test', 'h600-five', 'h700-test-bright']);
+const IDENTIFIERS_FROM_ZERO: ReadonlySet<string> = new Set(['h665-test', 'h700-test-bright']);
 
 /**
  * `bytes` with every delay variable's identifier of ours one lower, the form the build wrote before keys started at 1,
@@ -222,7 +223,7 @@ function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
 
 test('the references a remote ran are its bench files byte for byte, stamped as their writes stamped them', slow(skipWithoutLab()), () => {
   const ran = REFERENCES.filter((r) => r.benchFile !== undefined);
-  assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright', 'h350-test']);
+  assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h665-empty', 'h665-test', 'h700-test-bright', 'h350-test']);
   assert.deepEqual(ran.filter((r) => r.synced === true).map((r) => r.name), ['h665-empty', 'h665-test']);
   for (const r of ran) {
     // Our record left out, for every one that ran before a build carried one. That the build with the

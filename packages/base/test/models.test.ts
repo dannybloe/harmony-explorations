@@ -62,14 +62,14 @@ test('the One is the only touch panel, which is what the firmware says too', () 
   }
 });
 
-test('one architecture spans both panels, which is why a config cannot state one', () => {
-  // The 600 and the 650 are both arch 14 and their screens differ. The 600's is monochrome, which its
-  // owner confirmed by looking at it, and its config carries two byte pixels regardless. So a
-  // renderer that reads the panel out of the file gets it wrong on this exact pair.
-  assert.equal(modelForSkin(71)?.architecture, 14);
-  assert.equal(modelForSkin(72)?.architecture, 14);
-  assert.equal(modelForSkin(71)?.panel, 'monochrome');
-  assert.equal(modelForSkin(72)?.panel, 'colour');
+test('the Harmony 600\'s panel is colour, as the 650\'s, on both its skins', () => {
+  // Logitech's 2009 manual calls the 600's screen monochrome, its specification page lists a 65,000 colour display,
+  // and the bench 600 shows the colours a configuration states, `reference/remotes/harmony-600/display.md`. The table
+  // states colour, which the SDK's drawing and the capabilities follow.
+  for (const skin of [71, 72, 73]) {
+    assert.equal(modelForSkin(skin)?.architecture, 14, `skin ${skin}`);
+    assert.equal(modelForSkin(skin)?.panel, 'colour', `skin ${skin}`);
+  }
 });
 
 test('an alias pair shares a specification row and is not the same hardware', () => {
