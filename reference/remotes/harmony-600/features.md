@@ -49,8 +49,10 @@ service agree; the 650's manual says 5 against the service's 8, and the 700's 6 
 
 **The remote does not hold to five.** A configuration of six devices runs on a 600, and the sixth device's
 codes are sent from an activity's start, from All Off and from its own device page, which the Devices
-screen reaches. Whether it takes a seventh, and whether anything on the remote counts devices at all, is
-not known. The SDK holds a 600 to five devices, since five is Logitech's statement for the model.
+screen reaches. A configuration of twelve runs too: the device list shows all twelve on three pages, and the
+twelfth, bottom right on the third, sends its codes from its keys and its screen entry. Whether anything on the
+remote counts devices is not known. The SDK takes up to sixteen, the groups the firmware's infrared queue tells
+apart, with the configuration's state variables counted first, as on the 650, 665 and 700.
 
 A configuration has a ceiling of its own, at most 128 state variables; the device count binds first on
 every configuration measured, and Logitech's two 600 configurations read hold 66 and 74 state variables.

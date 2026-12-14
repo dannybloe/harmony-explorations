@@ -55,7 +55,7 @@ are the 600's own:
 | hardware version | 1.1 |
 | screen | 1.5 inch, 128 by 128 pixels, colour, though the manual says monochrome, [display.md](display.md) |
 | keys | 54, in a matrix whose four columns hold 14, 14, 13 and 13, [keys.md](keys.md) |
-| devices | 5 by Logitech's statement; the remote **runs a sixth**, [features.md](features.md) |
+| devices | 5 by Logitech's statement; the remote **runs twelve**, [features.md](features.md) |
 | model number reported | 71 |
 | power | AA batteries, no charger, by the manual |
 | flash chip | 2 MiB, which the manual gives as "Memory Amount 2MB" |
@@ -79,4 +79,4 @@ are the 600's own:
 
 * Whether a skin 73 remote differs from skin 71 in anything but the region and its keypad printing.
 * Any firmware for this model other than 0.2: Logitech's version list names 0.3, [firmware.md](firmware.md).
-* Whether the remote counts devices at all: it runs six where Logitech states five.
+* Whether the remote counts devices at all: it runs twelve where Logitech states five.

@@ -13,6 +13,8 @@ Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.
 <!-- /generated -->
 
 **At most 10 devices** is Logitech's service's figure for skin 75, two more than it gives the Harmony 650 and 700.
+The remote runs more: a configuration of eleven runs on a 665 on 0.5, the eleventh, bottom left on the device list's
+third page, sending its codes from its keys and its screen entry.
 The other columns come from the same table as the 700's, whose sources
 [the 700's features page](../harmony-700/features.md) gives; a
 [forum table](https://www.harmony-remote-forum.de/harmony_compare.php), a third party's, lists the 665 among them.

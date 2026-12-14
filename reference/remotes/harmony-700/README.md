@@ -35,7 +35,7 @@ block. Skin 69 is the European model in Logitech's product list; no skin 69 remo
 | firmware | 2.8, application 76672 bytes, entry `0x1BB38`, Logitech's package; 2.5 and a 2.3 safe mode image also seen; [firmware.md](firmware.md) |
 | screen | 1.5 inch, 128 by 128, "65,000 Color" in Logitech's manual; [display.md](display.md) |
 | keys | 54 scan codes, on the 600's face; [keys.md](keys.md) |
-| devices | 8 by Logitech's service and the 2010 manual, 6 by the 2009 manual; the remote runs a seventh; [features.md](features.md) |
+| devices | 8 by Logitech's service and the 2010 manual, 6 by the 2009 manual; the remote runs eleven; [features.md](features.md) |
 | state variables over USB | live, variable `n` at data memory `0x900 + n` on build 2.8, the clock in variables 0 to 6 |
 | power | rechargeable NiMH AA, charged through the USB socket with an AC adaptor, per Logitech's manual; [hardware.md](hardware.md) |
 | external flash | 2 MiB SPI, EON F16, id `15:1C`; the 2.8 package's header names `0x14:0x1C`, 1 MiB |
@@ -64,5 +64,4 @@ The architecture folder: [harmony-600-650-700](../../architectures/harmony-600-6
 * Whether a remote of one skin runs a configuration stating the other, as a Harmony 600 that reports 71 runs one
   stating 73, [its page](../harmony-600/README.md). The SDK builds a document of either skin as one configuration and
   states the number the remote reports, [the SDK guide](../../sdk/guide.md).
-* Which device limit the remote or Logitech's software enforces: a 700 runs seven devices, and an eighth is not
-  tried.
+* Whether anything on the remote counts devices: a 700 on 2.8 runs eleven, more than Logitech's software allows.

@@ -297,10 +297,18 @@ them works on a Harmony 600 holding a power on delay of 5 seconds and a delay be
 
 * **The store is cleared before the configuration is written, because the remote reads it only when it starts.**
   On the Harmony 650 on 0.4, with the store cleared and read back empty, the remote went on using the 4.0 s it had
-  saved for the Plasma until its batteries were taken out; after that restart the configuration's 6.2 s came back.
-  So a store cleared after the configuration's restart leaves the old delay in force until the next start, applied
-  to whichever new device holds the old one's key; cleared first, the configuration write's own restart starts the
-  remote on an empty store. Read on the 650 alone; the 600, 665 and 700 are expected to do the same.
+  saved for the Plasma, its next code 5.2 s after its power on in two starts, until its batteries were taken out;
+  after that restart the document's 5.0 s was in force again, the next code 6.2 s after the power on. The Harmony 600
+  on 0.2, the 665 on 0.5 and the 700 on 2.8 did the same with 3.0 s saved: after the clear, read back empty, the
+  next start sent the Plasma's next code 6.0 s after its power on on the 600 and 4.1 to 4.2 s on the 665 and 700, the
+  times the saved 3.0 s gave and not the 8.4 s and 6.2 s of the document's 5.0 s. So a store cleared after the
+  configuration's restart leaves the old delay in force until the next start, applied to whichever new device holds
+  the old one's key; cleared first, the configuration write's own restart starts the remote on an empty store.
+  `clearSavedDelays` on its own restarts nothing.
+* **An input the remote holds a device on is not sent again until a restart.** In those starts the Plasma's AV, its
+  input, was left out, since the start before had already sent it and All Off does not reset the Plasma's input
+  variable, [a device's inputs](compiler.md#a-devices-inputs-and-the-state-tables-built); on the 650 the first start
+  after the restart sent it again and the second left it out. Seen on all four.
 * **A configuration the remote already holds is not written, so nothing restarts it** after the clear, and the
   delays it saved stay in force until it next starts; the reset says so and asks for the batteries to be taken out
   and put back.

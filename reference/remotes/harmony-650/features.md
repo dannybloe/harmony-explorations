@@ -42,8 +42,9 @@ Asked for a skin 72 product through `UserAccountDirector/GetProductCapabilities2
 The manual is the 2010 edition. Two readings fit and nothing chooses between them: the limit was raised in
 a later software generation, or the two describe different things. **Today's software allows more than
 five**: a 650 took a MyHarmony sync of six devices, and Logitech's service compiles eight devices for a
-650. **Whether the remote enforces any limit at all is not known**; the firmware has not been read for
-one. The Harmony 600 and 700 run past their manuals' figures too,
+650. **The remote runs more than eight**: a configuration of eleven runs on a 650 on 0.4, the eleventh, bottom left
+on the device list's third page, sending its codes from its keys and its screen entry. Whether anything on the
+remote counts devices is not known; the firmware's infrared queue tells sixteen apart. The Harmony 600 and 700 run past their manuals' figures too,
 [the architecture's README](../../architectures/harmony-600-650-700/README.md#not-known).
 
 The configuration's own ceiling is separate: at most 128 state variables, and a device costs three plus

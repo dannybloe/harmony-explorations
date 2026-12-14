@@ -1401,7 +1401,11 @@ batteries are taken out and put back, and 6.65 s again after "Set to default", w
 the menu sends anything. In another bench document the same two steps on the Plasma's power on delay bring its next
 code from 6.2 s after its power on to 4.2 s on a Harmony 650 on 0.4, a 665 on 0.5 and a 700 on 2.8, the same after the
 batteries are taken out and put back, and 6.2 s again after "Set to default"; on a 600 on 0.2, the Denon's Info going
-out between, from 8.45 s to 6.05 s and back to 8.38 s.
+out between, from 8.45 s to 6.05 s and back to 8.38 s. **Each "-" took 1.0 s off on the 600, 665 and 700 when it was
+run again**: two "-" from the document's 5.0 s left the store holding the Plasma's power on delay at 3.0 s on all three,
+read over USB, and its next code came 6.2 s after its power on before and 4.2 s after on the 665 and 700, 8.4 s and
+6.1 s on the 600. On the 650 on 0.4 the same two "-" left the store holding 4.0 s, and the next code came 6.2 s and
+5.2 s after the power on; what made it one step where the first run on the same unit gave two is not known.
 
 **Opened from All Off too**: a configuration the SDK builds opens a device's delay screen of this menu from All Off's "Fix
 it now", where Logitech's compiles open a guided fixing of their own that saves the same delay, [All Off's offer,

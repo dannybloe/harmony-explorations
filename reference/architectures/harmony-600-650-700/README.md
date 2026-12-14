@@ -98,7 +98,7 @@ timer's unit and whether the repeat keeps firing while the key is held are not r
 | keypad backlight | white | yellow | not known | white |
 | devices, Logitech's manual | 5 | 5 | not known | 6 in the 2009 edition, 8 in the 2010 edition |
 | devices, Logitech's service | 5 | 8 | 10 | 8 |
-| most devices a remote has run | 6 | 6 | 7 | 7 |
+| most devices a remote has run | 12 | 11 | 11 | 11 |
 | firmware builds known | 0.2 | 0.2, and 0.4 in Logitech's package | 0.5 | 2.5 and 2.8 |
 | model number in the build's version reply | 71 | 72 | 75 | 66 |
 | the firmware's own screens in a configuration | 14 | 14 | 14, as the 650's | 19, the charging frames added |
@@ -115,7 +115,7 @@ The power, backlight and manual device rows for the 600, 650 and 700 are each mo
 **The Harmony 700's device count**: Logitech's manual says 6 in its 2009 English edition, "up to 6
 devices" and "Maximum number of devices per account 6", and 8 in its 2010 edition, in
 English "up to 8 devices" and "Maximum # of devices per account 8", as Logitech's
-service does. So the figure was raised between the two editions, and a 700 runs seven.
+service does. So the figure was raised between the two editions, and a 700 runs eleven.
 
 ## The files
 
@@ -131,8 +131,10 @@ service does. So the figure was raised between the two editions, and a 700 runs 
 
 * Where the Harmony 665's application, a 0.5 build closest to the 650's 0.4, differs from 0.4, beyond the routines
   a configuration write needs, [its firmware page](../../remotes/harmony-665/firmware.md).
-* Whether the remote enforces any device limit at all: each model has run more devices than an edition of
-  its manual names, the 600 six, the 650 six and the 700 seven, above.
+* Whether anything on the remote counts devices: each model has run more devices than Logitech's software allows,
+  the 600 twelve and the 650, 665 and 700 eleven, the last device's keys and screen entry each sending its code. The
+  firmware's infrared queue holds sixteen groups, [actions](../../config-format/actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second),
+  and a configuration's 128 state variables bind before that.
 * Whether the light parameter group 3 sets is the keypad's on the 600, 650 and 665: it is the second light of the
   `0x1F` band `0xE9`, seen to be the keypad's backlight on a 700 on 2.8 alone, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light).
 * Whether the 700's screen differs physically from the 650's.

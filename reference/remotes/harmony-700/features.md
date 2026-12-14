@@ -43,9 +43,10 @@ Logitech's service, asked for the capabilities of a skin 66 product through
 So **the two vendor figures are two editions**: the 2009 manual says 6, and Logitech's own 2010 manual
 agrees with the service on 8. The Harmony 650 has the same kind of disagreement, 5 against 8.
 
-**The remote does not hold to six**: a configuration of seven devices runs on a 700, the seventh switched on,
-set three times and switched off by the activities that use it. Whether it takes an eighth, and whether anything
-on the remote counts devices at all, is not known.
+**The remote does not hold to six, nor to eight**: a configuration of seven devices runs on a 700, the seventh
+switched on, set three times and switched off by the activities that use it, and one of eleven runs on a 700 on 2.8,
+the eleventh, bottom left on the device list's third page, sending its codes from its keys and its screen entry.
+Whether anything on the remote counts devices is not known.
 
 ## Activities
 
