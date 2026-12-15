@@ -7,9 +7,9 @@
  * * **A remote of the document's model that was never taken in is written** after a check of its model and its
  *   firmware alone, on the Harmony One, 600, 650, 665 and 700: no adoption record, no region read and no unit record,
  *   through `writeConfiguration` and its rails. Before the first erase the remote is asked what it is and its identity
- *   block read, and every block the new configuration or the one it held reaches is read off it; only the blocks that
- *   differ are erased, and every byte outside them, the remains past the configuration in its last block among them,
- *   is as it was.
+ *   block read, and of its configuration only the bytes past the new one in its last block are read, as Logitech's
+ *   software writes a remote newly attached: every block of the new configuration is erased and written, and every
+ *   byte outside them, the remains past the configuration in its last block among them, is as it was.
  * * **What the write is refused on, before anything that changes the remote is sent**, each with the committed write
  *   above as its control: a remote of another model by its version block, while it enumerates as the document's; one
  *   that enumerates as another model, refused before it is opened; a firmware build whose write end was not read, in a
@@ -73,19 +73,16 @@ test('a remote of each built model with no record is written after its model and
     assert.ok(run.calls.slice(0, drop).includes('getVersion'), model);
     assert.ok(run.calls.slice(0, drop).includes('readUnitIdentity'), model);
 
-    // Every block either configuration reaches read whole off the remote before the first erase, and nothing read as
-    // far as the ceiling: what the write lands on, and no more.
-    const extent = Math.max(run.heldBlocks, run.builtBlocks);
-    for (let block = 0; block < extent; block += 1) {
-      const address = run.base + block * run.blockSize;
-      const covered = run.readsBeforeTheErase.some((read) => read.address <= address && read.address + read.count > address);
-      assert.ok(covered, `${model}: block 0x${address.toString(16)} read before the first erase`);
-    }
-    const reach = run.base + (extent + 1) * run.blockSize;
-    assert.ok(run.readsBeforeTheErase.every((read) => read.address + read.count <= reach), `${model}: nothing read past the blocks the write lands on and their neighbour`);
+    // Logitech's way: of the configuration region, only the new configuration's last block is read before the first
+    // erase, for the bytes past its end, and nothing compared.
+    const lastBlock = run.base + (run.builtBlocks - 1) * run.blockSize;
+    const inRegion = run.readsBeforeTheErase.filter((read) => read.address >= run.base);
+    assert.ok(inRegion.every((read) => read.address >= lastBlock && read.address + read.count <= lastBlock + run.blockSize),
+      `${model}: nothing of the configuration read before the first erase but its last block's remains`);
 
-    // Only the blocks that differ, each once, and every byte outside them as it was.
-    assert.deepEqual(run.erases, run.differingBlocks, model);
+    // Every block of the new configuration, each once, and every byte outside them as it was.
+    const every = Array.from({ length: run.builtBlocks }, (_, k) => run.base + k * run.blockSize);
+    assert.deepEqual(run.erases, every, model);
     assert.equal(run.outsideTheErasesUnchanged, true, model);
 
     // The write's own order: the drop first, the restart last.
@@ -97,12 +94,12 @@ test('a remote of each built model with no record is written after its model and
 
 });
 
-test('the same document at the same moment with no record again has nothing to write', () => {
+test('the same document at the same moment with no record again is written again, since nothing is compared', () => {
 
   const [run] = runUnrecordedCommitted([{ commit: true, thenAgain: true }]) as [UnrecordedRun];
 
   assert.equal(run.outcome.result, 'written', run.outcome.message);
-  assert.equal(run.second?.outcome.result, 'nothing-to-write', run.second?.outcome.message);
+  assert.equal(run.second?.outcome.result, 'written', run.second?.outcome.message);
 
 });
 
@@ -166,14 +163,14 @@ test('safe mode and an identity that tells no unit apart are refused before anyt
 
 });
 
-test('a dry run reads what the write lands on and writes nothing, and a commit without the write flags is refused', async () => {
+test('a dry run reads no block of the configuration to compare and writes nothing, and a commit without the write flags is refused', async () => {
 
   const dry = await runUnrecorded({});
 
   assert.equal(dry.outcome.result, 'dry-run', dry.outcome.message);
   assert.equal(dry.unchanged, true);
   assert.deepEqual(changes(dry), []);
-  assert.ok(dry.readsBeforeTheErase.some((read) => read.address === dry.base));
+  assert.ok(!dry.readsBeforeTheErase.some((read) => read.address === dry.base));
 
   // In this process neither write flag is set, which is the control for every run that commits above.
   const refused = await runUnrecorded({ commit: true });

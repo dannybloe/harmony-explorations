@@ -165,7 +165,7 @@ export type ConfigWriteStep =
   | { readonly step: 'identified'; readonly unit: string }
   // Every read before the first erase: the compare, and on the fast path through an adoption record that was asked to
   // write a remote that differs, the blocks the write lands in read as the remote holds them,
-  // `AdoptedConfigWrite.whenTheRemoteDiffers`; and with no record, what the write lands on, `UnrecordedConfigWrite`.
+  // `AdoptedConfigWrite.whenTheRemoteDiffers`; and with no record and a record asked for, the whole region, `UnrecordedConfigWrite`.
   | { readonly step: 'comparing'; readonly done: number; readonly total: number }
   | { readonly step: 'writing'; readonly done: number; readonly total: number }
   | { readonly step: 'verifying' }
@@ -680,15 +680,15 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
  * apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
  * after it was read is still refused; which unit it is, is not asked.
  *
- * **What it reads in place of a record**: with no copy of what the remote holds, the write cannot know what an erase
- * destroys, so it reads that off the remote before the first erase, the full sequence's way of knowing it rather than
- * the fast path's. Every block from the configuration's base as far as the new configuration or the one the remote
- * holds reaches, by that one's own header, whichever is longer; or, with `UnrecordedTarget.wholeRegion`, the whole
- * region a write may reach, as an adoption reads it. That read is handed to `keepRead` before anything is erased, it is
- * what every block is planned against, so only the blocks that differ are written and the bytes past the new
- * configuration in its last block go back as the remote held them, and a block past it is never erased. After that the
- * sequence is the full one: each erase measured against both neighbours, each block read back, and the whole
- * configuration read back before the restart.
+ * **Logitech's way**: as MyHarmony's sync writes a remote newly attached to an account, nothing is read to compare.
+ * Every block of the new configuration is erased and written, the bytes past it in its last block read first and put
+ * back as the remote held them, and a block past it is never erased. The region holds nothing else the remote runs: the
+ * stored application and the log area lie above any configuration, and the 600 family's saved settings are in its
+ * processor's own flash. The reads after each erase are the fast path's, `AdoptedConfigWrite.checks`.
+ *
+ * **With `UnrecordedTarget.wholeRegion`** the whole region a write may reach is read first instead, as an adoption
+ * reads it, and handed to `keepRead` before anything is erased; only the blocks that differ from it are written, and
+ * the caller can state what the remote holds once the write is whole.
  *
  * The controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are
  * refused, as through an adoption record.
@@ -702,11 +702,11 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
 export interface UnrecordedConfigWrite extends Omit<ConfigWrite, 'units' | 'records' | 'region'> {
   readonly unrecorded: UnrecordedTarget;
   /**
-   * **What was read off the remote before the first erase**, with what the remote said it is: called once, in a dry run
-   * as in a commit, after the read and before anything that changes the remote is sent. **Required**, since it is the
-   * one copy of what an erase destroys there is; a throw here stops the write with nothing written.
+   * **What was read off the remote before the first erase**, with what the remote said it is, where
+   * `UnrecordedTarget.wholeRegion` asked for the read: called once, in a dry run as in a commit, after the read and
+   * before anything that changes the remote is sent. A throw here stops the write with nothing written.
    */
-  readonly keepRead: (read: UnrecordedRead) => void;
+  readonly keepRead?: (read: UnrecordedRead) => void;
 }
 
 /** The model a configuration is written to with no record, `UnrecordedConfigWrite`, and how much of it is read. */
@@ -1116,8 +1116,13 @@ export async function writeConfiguration(
       invalidate: request.invalidate,
       restart: request.restart,
       // With no backup the reads after the first erase are the fast path's: each block read back as it is written.
-      fast: 'adopted' in request && (request.checks === 'fast' || request.checks === 'none'),
-      noBackup: 'adopted' in request && request.checks === 'none',
+      // With no record too: whether an erase stays in its block is a fact of the model, its build and its flash part,
+      // `eraseShownOn`, not of whether a record of the remote is kept.
+      fast: ('adopted' in request && (request.checks === 'fast' || request.checks === 'none')) || 'unrecorded' in request,
+      // **With no record and no record asked for, Logitech's way**: nothing is read to compare, and every block of the
+      // new configuration is written over what the remote holds, as MyHarmony's sync writes a remote newly attached.
+      noBackup: ('adopted' in request && request.checks === 'none')
+        || ('unrecorded' in request && request.unrecorded.wholeRegion !== true),
       remote,
       productId,
       identified,
@@ -1128,8 +1133,9 @@ export async function writeConfiguration(
       resetSent: false,
     };
 
-    // **With no record, what the write lands on is read off the remote now**, before anything is compared or erased,
-    // and handed to the caller, `UnrecordedConfigWrite`; through the other two doors the region is the caller's.
+    // **With no record**, `UnrecordedConfigWrite`: the whole region read off the remote now where a record is asked
+    // for, and otherwise blocks of nothing as long as the new configuration, since nothing is compared; through the other
+    // two doors the region is the caller's.
     run.dump = await readWhatItLandsOn(run);
     await readLiveSettings(request, remote, identified, run.dump);
 
@@ -2157,11 +2163,10 @@ async function liveExtent(run: WriteRun, why: string): Promise<Uint8Array> {
 }
 
 /**
- * **What a write with no record lands on, read off the remote before anything is compared or erased**,
- * `UnrecordedConfigWrite`: the blocks from the configuration's base as far as the new configuration or the one the
- * remote holds reaches, by its own header, whichever is longer, or the whole region a write may reach where the
- * target asks for it, `UnrecordedTarget.wholeRegion`. Handed to `keepRead` with what the remote said it is, and
- * returned as what the write plans against. Through the other two doors the region is the caller's, returned as it is.
+ * **What a write with no record plans against**, `UnrecordedConfigWrite`: where the target asks for a record,
+ * `UnrecordedTarget.wholeRegion`, the whole region a write may reach read off the remote before anything is erased and
+ * handed to `keepRead` with what the remote said it is; otherwise nothing read, and blocks of nothing as long as the
+ * new configuration, every one of which is written. Through the other two doors the region is the caller's.
  */
 async function readWhatItLandsOn(run: WriteRun): Promise<Uint8Array> {
 
@@ -2183,18 +2188,27 @@ async function readWhatItLandsOn(run: WriteRun): Promise<Uint8Array> {
     unit,
   } = run.identified;
   const room = ceiling - base;
-  const whole = request.unrecorded.wholeRegion === true;
-  const reach = whole ? room : Math.max(wanted.length, await heldLength(run));
-  const extent = Math.min(room, Math.ceil(reach / blockSize) * blockSize);
 
-  say(`with no record, ${whole ? 'the whole region a write may reach' : 'the blocks the new configuration or the one '
-    + 'the remote holds reach'}, ${extent} bytes from 0x${base.toString(16)}, are read off the remote before anything `
-    + 'is erased, so what an erase destroys is known and kept');
+  // **Logitech's way, where no record is asked for**: nothing is read before the erase but the bytes past the new
+  // configuration in its last block, `pastTheEnd`, so the plan starts from blocks of nothing as long as the new
+  // configuration, and every one of them is written. The region a write may reach holds nothing else the remote
+  // runs: the stored application and the log area lie above any configuration, and the 600 family's saved settings are
+  // in its processor's own flash.
+  if (request.unrecorded.wholeRegion !== true) {
+    say('with no record, nothing is read to compare: every block of the new configuration is written, as Logitech\'s '
+      + 'software writes a remote newly attached');
+    return new Uint8Array(Math.min(room, Math.ceil(wanted.length / blockSize) * blockSize));
+  }
+
+  const extent = room;
+
+  say(`with no record, the whole region a write may reach, ${extent} bytes from 0x${base.toString(16)}, is read off `
+    + 'the remote before anything is erased, for the record of what it holds after the write');
 
   const region = await readFromBase(run, new Uint8Array(extent), extent);
 
   // Handed over before anything is erased, as the one copy of it; a throw stops the write here with nothing written.
-  request.keepRead({
+  request.keepRead?.({
     // The target of this door is one of `ADOPTED_CONFIG_WRITE_MODELS`, `unrecordedTarget`, which its type does not carry.
     model: unit.model as AdoptedConfigWriteModelName,
     architecture,
@@ -2284,12 +2298,13 @@ async function planTheWrite(run: WriteRun): Promise<ConfigWriteResult | WritePla
     noBackup,
   } = run;
 
-  // **With no record**, `UnrecordedConfigWrite`: what the write lands on was read off the remote just now, so it is what
-  // the remote holds by construction, and only the blocks that differ from it are written.
-  if ('unrecorded' in run.request) return planOn(run, 'none', 0);
+  // **With no record and a record asked for**, `UnrecordedTarget.wholeRegion`: the whole region was read off the remote
+  // just now, so it is what the remote holds by construction, and only the blocks that differ from it are written.
+  if ('unrecorded' in run.request && !noBackup) return planOn(run, 'none', 0);
 
-  // **No backup, through an adoption record only**, `AdoptedConfigWrite.checks` of `none`: nothing is compared, so
-  // the plan is every block the new configuration lands in, written over what the remote holds there.
+  // **No backup**, through an adoption record with `AdoptedConfigWrite.checks` of `none`, or with no record and none
+  // asked for: nothing is compared, so the plan is every block the new configuration lands in, written over what the
+  // remote holds there.
   if (noBackup) {
     run.dump = await pastTheEnd(run);
     return planOn(run, 'unread', 0);

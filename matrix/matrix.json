@@ -6248,7 +6248,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Write a document to a remote of its model that was never taken in",
-   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no taking in first. Only what the write lands on is read off the remote, just before it is erased. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
+   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no taking in first. It is written as Logitech's software writes a remote newly attached to an account: every block of the setup, with nothing read to compare. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
    "checkedBy": "Make a setup for the model with no remote attached; attach a remote of that model never taken in; write; it does what the setup says, and a remote of another model or firmware is refused before anything is written",
    "release": "0.1",
    "remotes": {

@@ -3364,11 +3364,11 @@ Where a caller keeps its units' records: the text of each, and where it is kept,
 interface UnrecordedConfigWrite extends Omit<ConfigWrite, 'units' | 'records' | 'region'> {
   readonly unrecorded: UnrecordedTarget;
   /**
-   * **What was read off the remote before the first erase**, with what the remote said it is: called once, in a dry run
-   * as in a commit, after the read and before anything that changes the remote is sent. **Required**, since it is the
-   * one copy of what an erase destroys there is; a throw here stops the write with nothing written.
+   * **What was read off the remote before the first erase**, with what the remote said it is, where
+   * `UnrecordedTarget.wholeRegion` asked for the read: called once, in a dry run as in a commit, after the read and
+   * before anything that changes the remote is sent. A throw here stops the write with nothing written.
    */
-  readonly keepRead: (read: UnrecordedRead) => void;
+  readonly keepRead?: (read: UnrecordedRead) => void;
 }
 ```
 
@@ -3384,15 +3384,15 @@ end was read, [`ConfigWriteModel.sequenceReadOn`](#configwritemodel), not be in 
 apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
 after it was read is still refused; which unit it is, is not asked.
 
-**What it reads in place of a record**: with no copy of what the remote holds, the write cannot know what an erase
-destroys, so it reads that off the remote before the first erase, the full sequence's way of knowing it rather than
-the fast path's. Every block from the configuration's base as far as the new configuration or the one the remote
-holds reaches, by that one's own header, whichever is longer; or, with [`UnrecordedTarget.wholeRegion`](#unrecordedtarget), the whole
-region a write may reach, as an adoption reads it. That read is handed to `keepRead` before anything is erased, it is
-what every block is planned against, so only the blocks that differ are written and the bytes past the new
-configuration in its last block go back as the remote held them, and a block past it is never erased. After that the
-sequence is the full one: each erase measured against both neighbours, each block read back, and the whole
-configuration read back before the restart.
+**Logitech's way**: as MyHarmony's sync writes a remote newly attached to an account, nothing is read to compare.
+Every block of the new configuration is erased and written, the bytes past it in its last block read first and put
+back as the remote held them, and a block past it is never erased. The region holds nothing else the remote runs: the
+stored application and the log area lie above any configuration, and the 600 family's saved settings are in its
+processor's own flash. The reads after each erase are the fast path's, [`AdoptedConfigWrite.checks`](#adoptedconfigwrite).
+
+**With [`UnrecordedTarget.wholeRegion`](#unrecordedtarget)** the whole region a write may reach is read first instead, as an adoption
+reads it, and handed to `keepRead` before anything is erased; only the blocks that differ from it are written, and
+the caller can state what the remote holds once the write is whole.
 
 The controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are
 refused, as through an adoption record.

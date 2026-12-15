@@ -2371,10 +2371,10 @@ writes it to any remote of that model with no record at all: `keeper: { kind: 'u
 record the sync checks the remote itself, before anything is sent: the model it reports by its skin must be the
 document's, on the Harmony One, 600, 650, 665 and 700, its firmware build must be one whose write end was read, which a
 dry run checks as well, it must not be in safe mode, and its identity block must tell a unit apart. Which unit it is, is
-not asked. With no copy of what the remote holds, the sync reads off it the blocks the new configuration and the one it
-holds reach, before the first erase, writes only the blocks that differ, and makes the full checks around every erase
-and after the last. Asked with `record: true`, it reads the whole region a configuration may be written into instead,
-and once the new configuration is whole the outcome carries an adoption record of what the remote then holds,
+not asked. Then it writes as Logitech's software writes a remote newly attached to an account: nothing is read to
+compare, every block of the new configuration is erased and written, with the bytes past it in its last block put back
+as they were, and each block is read back. Asked with `record: true`, it reads the whole region a configuration may be
+written into first and writes only the blocks that differ, and once the new configuration is whole the outcome carries an adoption record of what the remote then holds,
 `outcome.record`, through which the next sync can go; without it no record is handed back. That record is not an
 adoption's backup: what the remote held before the write is not in it. A Harmony 300, 350 or Touch with no record is
 refused before anything is opened, as not built yet: the file write compares with a copy the keeper holds, and the
