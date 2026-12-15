@@ -3384,7 +3384,8 @@ end was read, [`ConfigWriteModel.sequenceReadOn`](#configwritemodel), not be in 
 apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
 after it was read is still refused; which unit it is, is not asked.
 
-**Logitech's way**: as MyHarmony's sync writes a remote newly attached to an account, nothing is read to compare.
+**Written whole, nothing read to compare**: a remote with no record is written fast, and the whole configuration is
+written anyway, so a compare would save nothing.
 Every block of the new configuration is erased and written, the bytes past it in its last block read first and put
 back as the remote held them, and a block past it is never erased. The region holds nothing else the remote runs: the
 stored application and the log area lie above any configuration, and the 600 family's saved settings are in its

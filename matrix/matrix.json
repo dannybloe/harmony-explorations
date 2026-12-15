@@ -6248,14 +6248,14 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Write a document to a remote of its model that was never taken in",
-   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no taking in first. It is written as Logitech's software writes a remote newly attached to an account: every block of the setup, with nothing read to compare. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
+   "explain": "A setup is made for a model, not for one remote, so it can be made without the remote at hand and written to any remote of that model, two of the same model included. This line is about writing it to a remote the program has never seen: the remote is checked to be of the right model and firmware, and then written, with no taking in first. The whole setup is written, with nothing read to compare, so it is fast. Taking the remote's own setup in, and keeping a copy of what it held, are steps of their own that a person may choose.",
    "checkedBy": "Make a setup for the model with no remote attached; attach a remote of that model never taken in; write; it does what the setup says, and a remote of another model or firmware is refused before anything is written",
    "release": "0.1",
    "remotes": {
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/work/one-a27/one-favzero.json.sync-2026-12-15T061826270Z.log: firmware 3.4. The spare Harmony One's own document, ../lab/work/one-a27/one-favzero.json, written with --no-record one_spare: model and firmware checked, the blocks the configurations reach read before the first erase, three blocks written and read back, the remote restarted itself, and an activity started on it ran."
+     "shownBy": "../lab/work/one-a27/one-favzero.json.sync-2026-12-15T063901826Z.log: firmware 3.4. The spare Harmony One's own document, ../lab/work/one-a27/one-favzero.json, written with --no-record one_spare: model and firmware checked, nothing read to compare, all 14 blocks of the configuration erased, written and read back with no neighbour read, 2 min 4 s from start to restart with the build; the remote restarted itself and an activity started on it ran."
     },
     "harmony-300": {
      "can": true,

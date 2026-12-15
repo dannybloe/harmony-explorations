@@ -196,7 +196,7 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
   }
 
   // **With no record**: a remote of the document's model, written after the write's check of its model and its
-  // firmware, every block of the new configuration written as Logitech's software writes it, `UnrecordedConfigWrite`.
+  // firmware, every block of the new configuration written whole, `UnrecordedConfigWrite`.
   // Where the keeper asks for a record, the whole region is read first, and once the new configuration is whole the outcome states what the remote holds.
   if (keeper.kind === 'unrecorded') {
 

@@ -7,8 +7,7 @@
  * * **A remote of the document's model that was never taken in is written** after a check of its model and its
  *   firmware alone, on the Harmony One, 600, 650, 665 and 700: no adoption record, no region read and no unit record,
  *   through `writeConfiguration` and its rails. Before the first erase the remote is asked what it is and its identity
- *   block read, and of its configuration only the bytes past the new one in its last block are read, as Logitech's
- *   software writes a remote newly attached: every block of the new configuration is erased and written, and every
+ *   block read, and of its configuration only the bytes past the new one in its last block are read: every block of the new configuration is erased and written, and every
  *   byte outside them, the remains past the configuration in its last block among them, is as it was.
  * * **What the write is refused on, before anything that changes the remote is sent**, each with the committed write
  *   above as its control: a remote of another model by its version block, while it enumerates as the document's; one
@@ -73,7 +72,7 @@ test('a remote of each built model with no record is written after its model and
     assert.ok(run.calls.slice(0, drop).includes('getVersion'), model);
     assert.ok(run.calls.slice(0, drop).includes('readUnitIdentity'), model);
 
-    // Logitech's way: of the configuration region, only the new configuration's last block is read before the first
+    // Written whole: of the configuration region, only the new configuration's last block is read before the first
     // erase, for the bytes past its end, and nothing compared.
     const lastBlock = run.base + (run.builtBlocks - 1) * run.blockSize;
     const inRegion = run.readsBeforeTheErase.filter((read) => read.address >= run.base);

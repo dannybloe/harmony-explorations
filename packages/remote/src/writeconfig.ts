@@ -680,7 +680,8 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
  * apart. That block is what the rails then compare every command's permission with, so a remote swapped for another
  * after it was read is still refused; which unit it is, is not asked.
  *
- * **Logitech's way**: as MyHarmony's sync writes a remote newly attached to an account, nothing is read to compare.
+ * **Written whole, nothing read to compare**: a remote with no record is written fast, and the whole configuration is
+ * written anyway, so a compare would save nothing.
  * Every block of the new configuration is erased and written, the bytes past it in its last block read first and put
  * back as the remote held them, and a block past it is never erased. The region holds nothing else the remote runs: the
  * stored application and the log area lie above any configuration, and the 600 family's saved settings are in its
@@ -1119,8 +1120,8 @@ export async function writeConfiguration(
       // With no record too: whether an erase stays in its block is a fact of the model, its build and its flash part,
       // `eraseShownOn`, not of whether a record of the remote is kept.
       fast: ('adopted' in request && (request.checks === 'fast' || request.checks === 'none')) || 'unrecorded' in request,
-      // **With no record and no record asked for, Logitech's way**: nothing is read to compare, and every block of the
-      // new configuration is written over what the remote holds, as MyHarmony's sync writes a remote newly attached.
+      // **With no record and no record asked for**: nothing is read to compare, and every block of the new
+      // configuration is written over what the remote holds, which is the fast way and the one wanted.
       noBackup: ('adopted' in request && request.checks === 'none')
         || ('unrecorded' in request && request.unrecorded.wholeRegion !== true),
       remote,
@@ -2189,14 +2190,13 @@ async function readWhatItLandsOn(run: WriteRun): Promise<Uint8Array> {
   } = run.identified;
   const room = ceiling - base;
 
-  // **Logitech's way, where no record is asked for**: nothing is read before the erase but the bytes past the new
+  // **Where no record is asked for**: nothing is read before the erase but the bytes past the new
   // configuration in its last block, `pastTheEnd`, so the plan starts from blocks of nothing as long as the new
   // configuration, and every one of them is written. The region a write may reach holds nothing else the remote
   // runs: the stored application and the log area lie above any configuration, and the 600 family's saved settings are
   // in its processor's own flash.
   if (request.unrecorded.wholeRegion !== true) {
-    say('with no record, nothing is read to compare: every block of the new configuration is written, as Logitech\'s '
-      + 'software writes a remote newly attached');
+    say('with no record, nothing is read to compare: every block of the new configuration is written');
     return new Uint8Array(Math.min(room, Math.ceil(wanted.length / blockSize) * blockSize));
   }
 

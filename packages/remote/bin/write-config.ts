@@ -40,7 +40,7 @@
  *
  * **`--no-record <unit>`** is the sync an application makes to a remote it never took in, `UnrecordedKeeper`: the remote
  * is checked to be of the document's model and on a firmware build whose write end was read, every block of the new
- * configuration is written as Logitech's software writes a remote newly attached, and no record, region read or unit
+ * configuration is written whole, and no record, region read or unit
  * list is used. The library writes any remote of
  * the model that way; **the bench names which of its units it means**, and the identity block read off the remote is
  * held to that unit's record in the lab before the library is handed the remote, `openTheBenchUnit`, so the everyday
@@ -145,7 +145,7 @@ const cli = commandLine({
     '       ... --document <file> --adopted <unit> --fast --when-differs <stop|write> [--commit]   what a remote that differs from its record gets',
     '       ... --document <file> --adopted <unit> [--fast] --force [--commit]   a remote that differs read again as its new backup, then synced',
     '       ... --document <file> --adopted <unit> --no-backup [--commit]   nothing compared and no backup read: every block written and read back',
-    '       ... --document <file> --no-record <unit> [--commit]   with no record of the remote: its model and firmware checked, every block of the configuration written, as Logitech\'s software does',
+    '       ... --document <file> --no-record <unit> [--commit]   with no record of the remote: its model and firmware checked, every block of the configuration written',
     '       ... --document <file> --no-record <unit> --keep-record [--commit]   the same with the whole region read first, and the record of what it holds after kept',
     '       ... --document <file> ... --keep-saved <file>   the delays the remote saved itself, as the sync reports them, taken into a copy of the document',
   ].join('\n'),
