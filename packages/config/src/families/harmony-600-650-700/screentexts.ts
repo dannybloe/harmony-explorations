@@ -13,7 +13,8 @@
  *   number for a character, so a word is read off a configuration as characters, through the character
  *   map, and spelled again. A text with a code the map does not resolve has no word to state, so it
  *   keeps its codes; it is still placed and given its form here.
- * * **its place**, by the rule its screen kind uses, from the word's width in its font: a title at 0, 2;
+ * * **its place**, by the rule its screen kind uses, from the word's width in its font: a title at 0, 2, or 3, 2 on a
+ *   configuration of ours, `fourSlotTitleXY`;
  *   the page counter right aligned in a chain against the right edge; a corner label from x 3 or ending
  *   at 125, at y 40 or 90, two lines from 15 higher; a row label, a bottom word and every line of the
  *   fixed line and firmware screens centred, `floor((128 - width) / 2)`, at its screen's own height; a
@@ -53,7 +54,7 @@
 import type { Container } from '../../container/gspm.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { type ValueReader, blobReader, speller } from '../../shared/spelling.ts';
-import { DEVICE_PAGE_BACK_Y, FOUR_SLOT_TITLE_XY } from './chrome.ts';
+import { DEVICE_PAGE_BACK_Y, FOUR_SLOT_TITLE_XY, fourSlotTitleXY } from './chrome.ts';
 import { STARTUP_FIXED_LINE_Y, STARTUP_TITLE_MAX, activityKeyedRecords, startupTitleYs } from './activityscreen.ts';
 import { TWO_ROW_COUNTER_X, fourSlotMenus } from './menus.ts';
 import type { ContainerLayout } from '../../assembly/frame.ts';
@@ -478,6 +479,8 @@ export function buildScreenTexts(
   const sets = fontSets(c) ?? [];
   // A start up screen's title lines, at most two, lower on a configuration of ours, `startupTitleYs`.
   const HEADING_Y: readonly number[] = startupTitleYs(c);
+  // A page's title, in from the edge on a configuration of ours, `fourSlotTitleXY`.
+  const [titleX, titleY] = fourSlotTitleXY(c);
   // A carried run's width is its glyphs' own, as a spelled one's is.
   const widthOf = (font: number, codes: readonly number[]): number => {
     const set = sets[font];
@@ -499,7 +502,7 @@ export function buildScreenTexts(
     };
     switch (role.role) {
       case 'left out': draw(role.x, role.y); break;
-      case 'title': draw(FOUR_SLOT_TITLE_XY[0], FOUR_SLOT_TITLE_XY[1]); break;
+      case 'title': draw(titleX, titleY); break;
       case 'bottom': draw(centred(width), DEVICE_PAGE_BACK_Y); break;
       case 'row': {
         const y = TWO_ROW_LABEL_Y[role.row];

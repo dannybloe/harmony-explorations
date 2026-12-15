@@ -92,9 +92,9 @@ import {
   DEVICE_PAGE_BACK_Y,
   DEVICE_PAGE_BOTTOM_BAR_AT,
   DEVICE_PAGE_TOP_BAR_AT,
-  FOUR_SLOT_TITLE_XY,
   fourSlotLabelLines,
   type KeyMapEntry,
+  OUR_TITLE_XY,
   smallerLabelFonts,
 } from './chrome.ts';
 import {
@@ -1123,10 +1123,11 @@ export function screenPartsWith(look: MenuScreenLook, frame: MenuFrame, words: S
     { op: 'queue', program: frame.corner },
     { op: 'bar', at: DEVICE_PAGE_TOP_BAR_AT, address: look.topBar },
     { op: 'font', font: look.titleFont },
+    // Our title's place: these screens are built on a configuration of ours alone, `assembleSetup`.
     {
       op: 'text',
-      x: FOUR_SLOT_TITLE_XY[0],
-      y: FOUR_SLOT_TITLE_XY[1],
+      x: OUR_TITLE_XY[0],
+      y: OUR_TITLE_XY[1],
       codes: look.codesOf(words.title, look.titleFont),
       role: 'title',
     },

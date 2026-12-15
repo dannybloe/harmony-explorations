@@ -410,16 +410,25 @@ export function pageCounter(page: number, total: number, ladder: readonly LabelS
  * a mode of nine. The two limits are measured, pinned on both sides; the gap of 3 is the reading that
  * joins them, and no whole name here falls between 98 and 106 pixels to test it in between. A mode of one page has no counter and its title may run to the right edge, which no title
  * here reaches. Undefined where a character has no width.
+ *
+ * Those limits are for a title drawn at the left edge, as Logitech's compiles draw it. `titleX` is where the title
+ * starts, `fourSlotTitleXY`, and the room shrinks by as much: a page of ours draws it 3 in from the edge.
  */
 export function deviceModeTitle(
-  name: string, total: number, ladder: readonly LabelSize[] = LABEL_SIZES,
+  name: string,
+  total: number,
+  ladder: readonly LabelSize[] = LABEL_SIZES,
+  titleX = 0,
 ): string | undefined {
+
   const title = ladder[TITLE_RUNG] as LabelSize;
   // The widest counter: the page number as many digits as the total, every digit the widest one.
   const widest = Math.max(...[...'0123456789'].map((digit) => counterWidth(ladder, digit)));
-  const limit = total < 2
+  const end = total < 2
     ? FOUR_SLOT_RIGHT_END
     : FOUR_SLOT_RIGHT_END - 2 * String(total).length * widest - counterWidth(ladder, '/') - TITLE_GAP;
+  const limit = end - titleX;
+
   const wide = textWidthIn(title, name);
   if (wide !== undefined) return wide <= limit ? name : cut(title, name, limit);
   // A character with no width: the name is still measurable as too long when what precedes that
@@ -429,6 +438,7 @@ export function deviceModeTitle(
   const before = textWidthIn(title, name.slice(0, unknown));
   if (before === undefined || before <= limit) return undefined;
   return cut(title, name, limit);
+
 }
 
 // ---------------------------------------------------------------------------------------------------

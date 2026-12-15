@@ -45,7 +45,7 @@ import {
 import { activityMenus } from '../../../src/shared/menus.ts';
 import { activityKeyedRecords } from '../../../src/families/harmony-600-650-700/activityscreen.ts';
 import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts';
-import { FOUR_SLOT_TITLE_XY } from '../../../src/families/harmony-600-650-700/chrome.ts';
+import { isFourSlotTitleAt } from '../../../src/families/harmony-600-650-700/chrome.ts';
 import { sharedBuilt, sharedDocument } from '../../references/shared.ts';
 
 /** The shorter name, and the longer one that ends with it. */
@@ -83,8 +83,7 @@ function workingTitles(c: Container): string[] {
     const target = working.entries.find((entry) => entry[0] === value)![1];
     const mode = caseQueued(c, target)!.operand;
     const page = records[mode]!.pages[0]!;
-    const [x, y] = FOUR_SLOT_TITLE_XY;
-    return strings.find((one) => one.program === page.program && one.x === x && one.y === y)?.text ?? '';
+    return strings.find((one) => one.program === page.program && isFourSlotTitleAt(one.x, one.y))?.text ?? '';
   });
 
 }

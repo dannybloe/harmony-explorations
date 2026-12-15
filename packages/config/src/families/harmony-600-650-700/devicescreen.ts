@@ -9,7 +9,7 @@ import {
 } from './devicemode.ts';
 import { Writer } from '../../container/emit.ts';
 import {
-  builtChrome, DEVICE_PAGE_BACKGROUND_AT, deviceModeChrome, deviceModeKeyMap, FOUR_SLOT_TITLE_XY, fourSlotCounterX,
+  builtChrome, DEVICE_PAGE_BACKGROUND_AT, deviceModeChrome, deviceModeKeyMap, fourSlotCounterX, fourSlotTitleXY,
   inOurLook, sentFrame, wayBackFrame, wayBackLine, withWayBackBars,
 } from './chrome.ts';
 import {
@@ -68,12 +68,14 @@ export function fourSlotPageProgram(
 ): ModeProgram {
   const text = (x: number, y: number, codes: readonly number[]): number[] =>
     [SCREEN_TEXT_INLINE, x, y, ...codes, 0];
+  // The title where this configuration draws one, ours in from the edge or Logitech's at it, `fourSlotTitleXY`.
+  const [titleX, titleY] = fourSlotTitleXY(c);
   const middle: number[] = [SCREEN_SELECT_FONT, template.titleFont,
-    ...text(FOUR_SLOT_TITLE_XY[0], FOUR_SLOT_TITLE_XY[1], page.titleCodes)];
+    ...text(titleX, titleY, page.titleCodes)];
   if (page.counter !== undefined) {
     const counterX = fourSlotCounterX(c);
     middle.push(SCREEN_SELECT_FONT, template.counterFont,
-      ...page.counter.flatMap((codes, k) => text(counterX[k] as number, FOUR_SLOT_TITLE_XY[1], codes)));
+      ...page.counter.flatMap((codes, k) => text(counterX[k] as number, titleY, codes)));
   }
   let selected: number | undefined;
   page.labels.forEach((codes, k) => {
@@ -211,22 +213,35 @@ function compiledDeviceModePages(
     throw new ComposeError(`no font in this config spells any part of '${text}'`);
   };
 
-  // The title, the same on every page.
+  // The title, the same on every page, where this configuration draws one, `fourSlotTitleXY`: its room is what lies
+  // between there and the counter, so a title of ours, drawn in from the edge, is cut that much sooner.
   const titleRung = TITLE_RUNG;
-  const ruled = deviceModeTitle(title, pageCount, ladder);
+  const [titleX, titleY] = fourSlotTitleXY(c);
+  const ruled = deviceModeTitle(title, pageCount, ladder, titleX);
   let titleText: CompiledText;
   // The title as drawn, the device's name whole or cut short, which the composer reports where it is cut.
   let titleDrawn: string;
   if (ruled !== undefined) {
     const one = pick(titleRung, [ruled], template.titleFont, `title '${title}'`);
-    titleText = { font: one.font, codes: one.codes[0] as number[], x: FOUR_SLOT_TITLE_XY[0], y: FOUR_SLOT_TITLE_XY[1] };
+    titleText = {
+      font: one.font,
+      codes: one.codes[0] as number[],
+      x: titleX,
+      y: titleY,
+    };
     titleDrawn = ruled;
   } else {
-    // The limit `deviceModeTitle` would have applied, left of the widest counter less its gap.
-    const limit = pageCount < 2 ? FOUR_SLOT_RIGHT_END
-      : (pageCounter(pageCount, pageCount, ladder)[0] as { x: number }).x - 3;
+    // The limit `deviceModeTitle` would have applied, left of the widest counter less its gap, from where the title
+    // starts.
+    const limit = (pageCount < 2 ? FOUR_SLOT_RIGHT_END
+      : (pageCounter(pageCount, pageCount, ladder)[0] as { x: number }).x - 3) - titleX;
     const one = unruled(title, template.titleFont, limit, `title '${title}'`);
-    titleText = { font: one.font, codes: one.codes, x: FOUR_SLOT_TITLE_XY[0], y: FOUR_SLOT_TITLE_XY[1] };
+    titleText = {
+      font: one.font,
+      codes: one.codes,
+      x: titleX,
+      y: titleY,
+    };
     titleDrawn = one.text;
   }
 

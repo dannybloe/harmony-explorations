@@ -23,25 +23,25 @@
   "name": "h650-empty",
   "about": "The empty Harmony 650",
   "builtAt": "2026-10-12T12:00:00",
-  "sha256": "c84469cf709c11a545b611fcde83d157d88a825c7536a1b633946cdf0ee25e5a",
+  "sha256": "8913fba74839d16264ba8dab8c58f1c6aa2e3f9ddfb893fb4e6b9185bd50180f",
   "size": 380222,
-  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one only by four later fixes, c4069e91, cda1bd82, 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes"
+  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one only by four later fixes, c4069e91, cda1bd82, 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run."
  },
  {
   "name": "h650-test",
   "about": "The Harmony 650 test setup",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "0413e275c0cb6010606327c2e3c01de88834e89c1066f079d2c3a327a0c69c87",
+  "sha256": "68e10f11da04901ed74f22627209f2d620b8289bea9ce2b29050a58384b09893",
   "size": 999248,
-  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than before, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run."
+  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than before, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run."
  },
  {
   "name": "h665-empty",
   "about": "The empty Harmony 665",
   "builtAt": "2026-11-25T12:00:00",
-  "sha256": "6bc1bc7c12e88b9d82931a66308df4ade40231c26d9e1c82e0a7e3d559cad7cb",
+  "sha256": "26e0d38021556b49fc6826df208d7a119067036c0ce8d0d306a6023f2bd5f477",
   "size": 380222,
-  "onRemote": "written to the Harmony 665 through syncDocument and its adoption record, built at the moment of the write, its whole configuration read back identical, and off the cable no activity and no device, archive/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte",
+  "onRemote": "written to the Harmony 665 through syncDocument and its adoption record, built at the moment of the write, its whole configuration read back identical, and off the cable no activity and no device, archive/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run; with the titles put back at the edge it is the build this describes.",
   "benchFile": "work/adoption-665/h665-empty.json.built.bin",
   "stampedAt": "2026-11-26T10:45:48",
   "synced": true
@@ -50,9 +50,9 @@
   "name": "h665-test",
   "about": "The Harmony 650's test setup on the Harmony 665",
   "builtAt": "2026-11-26T12:00:00",
-  "sha256": "5531b49707611c82063555d1009e14135dad73eb55016be995f8a3564cdbed2f",
+  "sha256": "7c687c7ca74d3d3b718c27832dbfd6ab13eaee35c6558bf9bf646736b0e491af",
   "size": 999248,
-  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, archive/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run.",
+  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, archive/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run; with the titles put back at the edge it is the build this describes.",
   "benchFile": "work/h665-sync/h665-test.json.built.bin",
   "stampedAt": "2026-11-26T07:26:12",
   "synced": true
@@ -61,33 +61,33 @@
   "name": "h600-empty",
   "about": "The empty Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "2cae060259fd80cee415decff2285e74de0cb257f414a06880d7ae5c6b0cd644",
+  "sha256": "3ce84f674d2fdd1842076584cbe003be16b26bdd6b60c9b9973a7811054a1697",
   "size": 380222,
-  "onRemote": "not as it is: the build written to the Harmony 600, section 387, drew every state in grey 2, with blended letters, both seen and kept. Since decision 52 the build carries our record in that decision's form, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote."
+  "onRemote": "not as it is: the build written to the Harmony 600, section 387, drew every state in grey 2, with blended letters, both seen and kept. Since decision 52 the build carries our record in that decision's form, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run."
  },
  {
   "name": "h600-five",
   "about": "Five devices of the test setup on the Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "1b201a5025c3dedce93a3cd0dfcc7579a7bfbb5d8cda37a953f721ca39a21b18",
+  "sha256": "dd0ae1df402816163edf985f64e1cc86e896cf06ff9e0a51b9ec718f863463f5",
   "size": 926225,
-  "onRemote": "not as it is: the build written to the Harmony 600, section 389, sent every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote."
+  "onRemote": "not as it is: the build written to the Harmony 600, section 389, sent every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since the Harmony 600 is drawn as the Harmony 650 is, every state in its own colour, where the build the remote ran drew every state in one grey, grey 2 of sixteen, no choice builds that grey again, so this build is held to no bench file; drawn in colour it has not been on a remote. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run."
  },
  {
   "name": "h700-empty",
   "about": "The empty Harmony 700",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "27f4c8a47cc825091f8fabee1270deb44a2536f23c21b9b997dd8701641763ae",
+  "sha256": "a9a9a3dd8df1ff6f32ec3b1d9bfc35046e87d897f0a37bfd661ab30a6820d062",
   "size": 548150,
-  "onRemote": "not as it is: the build written to the Harmony 700, section 383, differs from this one by 4 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes"
+  "onRemote": "not as it is: the build written to the Harmony 700, section 383, differs from this one by 4 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run."
  },
  {
   "name": "h700-test-bright",
   "about": "The test setup on the Harmony 700, in the bench test colours",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "69404828858b10af1a285280cc6f08b09fe3f7c90efa46114c1b3808708fe125",
+  "sha256": "eb5cc4e63eef8e1b19281c5cba47982606a613720549b778d9d408c18525c19d",
   "size": 1167176,
-  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run.",
+  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it, which no remote has run; with the help left out it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes. Since the help counts its answers, every Yes a help question takes counts for its device, and All Off offers to fix the delays of a device whose count ran out, which no remote has run. Since a page's title is drawn 3 in from the left edge, as far in as the page counter ends from the right one, every title is drawn there, which no remote has run; with the titles put back at the edge it is the build this describes.",
   "benchFile": "work/h700-from-nothing/setup7-lower-700.bin",
   "stampedAt": "2026-10-14T15:34:01"
  },

@@ -57,6 +57,8 @@ import {
 } from '../../src/node.ts';
 import { restamped } from '../../src/shared/core.ts';
 import { ourRecordExtent } from '../../src/container/ourrecord.ts';
+import { modeRecords, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE, screenProgram } from '../../src/internal.ts';
+import { FOUR_SLOT_TITLE_XY, OUR_TITLE_XY } from '../../src/families/harmony-600-650-700/chrome.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 
@@ -194,6 +196,42 @@ function identifiersAsRun(bytes: Uint8Array): { bytes: Uint8Array; moved: number
 
 }
 
+/**
+ * The references a Harmony 600, 650, 665 or 700 ran while a build drew a page's title at the left edge, Logitech's
+ * place, before it was drawn in from the edge, `OUR_TITLE_XY`. No title of these setups is long enough to be cut where
+ * the room it has shrank, so the file as run is the build with each title's x put back, `titlesAsRun`.
+ */
+const TITLES_AT_EDGE: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h700-test-bright']);
+
+/**
+ * `bytes` with every text a page draws at our title's place drawn at Logitech's, the x byte of each such instruction,
+ * and the trailer checksum restamped; how many it moved, which the caller holds to be some.
+ */
+function titlesAsRun(bytes: Uint8Array): { bytes: Uint8Array; moved: number } {
+
+  const c = parse(bytes);
+  const out = new Uint8Array(bytes);
+  // A program several pages draw is moved once.
+  const seen = new Set<number>();
+  let moved = 0;
+  for (const record of modeRecords(c) ?? []) {
+    for (const page of record.pages) {
+      for (const one of screenProgram(c, page.program) ?? []) {
+        const text = one.opcode === SCREEN_TEXT_AT || one.opcode === SCREEN_TEXT_INLINE;
+        if (!text || seen.has(one.start)) continue;
+        seen.add(one.start);
+        if (one.operands[0] !== OUR_TITLE_XY[0] || one.operands[1] !== OUR_TITLE_XY[1]) continue;
+        // The x is the byte after the opcode; a built file's blob is the file, so its offsets are the file's.
+        out[one.start + 1] = FOUR_SLOT_TITLE_XY[0];
+        moved += 1;
+      }
+    }
+  }
+
+  return { bytes: restamped(out), moved };
+
+}
+
 /** `json` read through the toolkit with its colour keys' entries stated as showing nothing, and how many were. */
 function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
   let document = recipe.open(json);
@@ -256,7 +294,10 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     if (IDENTIFIERS_FROM_ZERO.has(r.name)) {
       assert.equal(asRunIds.moved, 2 * (document as { devices: unknown[] }).devices.length, `${r.name}'s delay names`);
     }
-    let written = asRunIds.bytes;
+    // The titles where that build drew them, at the left edge.
+    const asRunTitles = TITLES_AT_EDGE.has(r.name) ? titlesAsRun(asRunIds.bytes) : { bytes: asRunIds.bytes, moved: 0 };
+    if (TITLES_AT_EDGE.has(r.name)) assert.ok(asRunTitles.moved > 0, `${r.name}'s titles`);
+    let written = asRunTitles.bytes;
     const bench = join(LAB!, r.benchFile!);
     assert.ok(existsSync(bench), `${r.name}: ${r.benchFile} is in the lab`);
     // Compared as a length and a count of differing bytes: a deep comparison of two files near a megabyte that differ

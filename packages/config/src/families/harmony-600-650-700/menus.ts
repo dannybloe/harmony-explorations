@@ -9,7 +9,8 @@ import { Writer } from '../../container/emit.ts';
 import {
   cornerPrograms, bottomWord, builtChrome, DEVICE_PAGE_BACKGROUND_AT, DEVICE_PAGE_BOTTOM_BAR_AT, DEVICE_PAGE_LOOKS,
   DEVICE_PAGE_TOP_BAR_AT, type DeviceModeChrome, deviceModeChrome, type DevicePageLook, DEVICES_KEY_TAG, inOurLook,
-  FOUR_SLOT_PREFIX, FOUR_SLOT_SUFFIX_OPCODES, FOUR_SLOT_TITLE_XY, fourSlotCounterX, inlineHomes, MENU_BOTTOM_LINE_Y,
+  FOUR_SLOT_PREFIX, FOUR_SLOT_SUFFIX_OPCODES, FOUR_SLOT_TITLE_XY, fourSlotCounterX, fourSlotTitleXY, inlineHomes,
+  MENU_BOTTOM_LINE_Y,
   MENU_TOP_LINE_Y, type PageChrome, picturesByContent, programDraws,
 } from './chrome.ts';
 import { type FontSet, fontSets, glyphOf } from '../../screens/font.ts';
@@ -631,7 +632,9 @@ function paginateFourSlot(
       throw new ComposeError(`menu ${menu}'s page ${k + 1} draws part of a counter, which is not restated`);
     }
     const program = programOf();
-    const title = textAt(program, ...FOUR_SLOT_TITLE_XY);
+    // The title where this configuration's builder draws it, Logitech's place on their compiles and ours on a build of
+    // ours, `fourSlotTitleXY`.
+    const title = textAt(program, ...fourSlotTitleXY(t.current));
     if (title === undefined) throw new ComposeError(`menu ${menu}'s page ${k + 1} draws no title to count after`);
     const after = program[title.index] as ScreenInstruction;
     const next = program[title.index + 1];
@@ -960,8 +963,9 @@ export function menuPageParts(c: Container, chrome: FourSlotMenuChrome, page: Fo
     font = want;
   };
   select(page.titleFont);
+  // The title where this configuration draws one, ours in from the edge or Logitech's at it, `fourSlotTitleXY`.
   parts.push({
-    op: 'text', ...{ x: FOUR_SLOT_TITLE_XY[0], y: MENU_TOP_LINE_Y },
+    op: 'text', ...{ x: fourSlotTitleXY(c)[0], y: MENU_TOP_LINE_Y },
     codes: codesFor(map, c, setOf(page.titleFont), chrome.title, page.titleFont), role: 'title',
   });
   if (page.total > 1) {
@@ -1036,7 +1040,9 @@ export function menuPageContent(
     if (one.opcode !== SCREEN_TEXT_AT && one.opcode !== SCREEN_TEXT_INLINE) continue;
     const [x, y] = [one.operands[0] as number, one.operands[1] as number];
     if (y === MENU_TOP_LINE_Y) {
-      if (x === FOUR_SLOT_TITLE_XY[0]) titleFont = fontNow();
+      // The title where this configuration's builder draws it, `fourSlotTitleXY`, since what is read here is held to
+      // that builder's page, `menuPageDifference`: Logitech's place on their compiles and ours on a build of ours.
+      if (x === fourSlotTitleXY(c)[0]) titleFont = fontNow();
       else counterFont ??= fontNow();
       continue;
     }

@@ -39,7 +39,7 @@ import { valueMaps } from '../../container/valuemap.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
 import { ourStateColours, stateLookOf } from './statelook.ts';
 
-import { FOUR_SLOT_ITEMS, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
+import { FOUR_SLOT_ITEMS, FOUR_SLOT_RIGHT_END, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
 import { OUR_LOOK_SKINS, barBytes, ourBottomBarColour } from './backgrounds.ts';
 import { BOTTOM_BAR_MOST_WIDENING, bottomBarInsetAt } from './pictures.ts';
 import { longestCut } from '../../shared/cutnames.ts';
@@ -174,7 +174,38 @@ export function fourSlotCounterX(c: Container): readonly [number, number, number
   return pageCounter(1, 2, ladderOf(c, map)).map((one) => one.x) as [number, number, number];
 }
 
+/**
+ * Where Logitech's compiles draw a page's title: at the left edge, x 0, on the title's line, y 2. A fact about their
+ * pages, which a reader of them goes by and a build on one of their compiles keeps.
+ */
 export const FOUR_SLOT_TITLE_XY: readonly [number, number] = [0, 2];
+
+/**
+ * Where a page of ours draws its title: as far in from the left edge as the page counter ends short of the right one,
+ * 128 less 125, which is also where a left label starts. Asked for by the person who saw our build on the four remotes,
+ * since a title at the edge looked cramped beside a counter with room around it.
+ */
+export const OUR_TITLE_XY: readonly [number, number] = [
+  FOUR_SLOT_SCREEN_WIDTH - FOUR_SLOT_RIGHT_END,
+  FOUR_SLOT_TITLE_XY[1],
+];
+
+/**
+ * Where this configuration's builders draw a title: ours on a configuration in our look, `inOurLook`, and Logitech's
+ * on one of their compiles, so a page composed onto their compile lines up with their own pages.
+ */
+export function fourSlotTitleXY(c: Container): readonly [number, number] {
+  return inOurLook(c) ? OUR_TITLE_XY : FOUR_SLOT_TITLE_XY;
+}
+
+/**
+ * Whether a text drawn at `x`, `y` is a page's title, at Logitech's place or ours. A reader asks this rather than
+ * one place, since it reads Logitech's compiles and our builds alike, an earlier build of ours with its titles at
+ * Logitech's place among them, as a takeover of a remote holding one reads it back.
+ */
+export function isFourSlotTitleAt(x: number, y: number): boolean {
+  return y === FOUR_SLOT_TITLE_XY[1] && (x === FOUR_SLOT_TITLE_XY[0] || x === OUR_TITLE_XY[0]);
+}
 
 /** The opcode sequence of a device mode page's chrome, around the part a composer writes. */
 export const FOUR_SLOT_PREFIX = [SCREEN_DRAW_IMAGE, SCREEN_QUEUE_INSTRUCTION, SCREEN_DRAW_IMAGE_AT] as const;

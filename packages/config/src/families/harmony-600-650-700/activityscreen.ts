@@ -8,7 +8,8 @@ import { FOUR_SLOT_CHOICES, type FourSlotChoices } from './choices.ts';
 import { Writer } from '../../container/emit.ts';
 import {
   bottomWord, builtChrome, checkPageFrames, DEVICE_MODE_PROGRAM_TAG, DEVICE_PAGE_LOOKS, deviceModeChrome,
-  type DevicePageLook, DEVICES_KEY_TAG, devicesKeyOperand, FOUR_SLOT_TITLE_XY, fourSlotCounterX, fourSlotLabelLines,
+  type DevicePageLook, DEVICES_KEY_TAG, devicesKeyOperand, fourSlotCounterX, fourSlotLabelLines, fourSlotTitleXY,
+  isFourSlotTitleAt,
   inlineHomes, inOurLook, type KeyMapEntry, OUR_LOOK, type PageFrame, picturesByContent, smallerLabelFonts,
   wayBackFrame, wayBackLine, withWayBackBars,
 } from './chrome.ts';
@@ -801,8 +802,9 @@ function fourSlotActivityName(c: Container, places: ActivityNamePlaces): string 
   if (titleSet === undefined) throw new ComposeError(`the config does not carry font ${template.titleFont}`);
   if (startSet === undefined) throw new ComposeError(`the config does not carry font ${chrome.startupFont}`);
 
-  // The working screen's title stops short of the page counter on a screen of several pages, and of the edge otherwise.
-  const titleRoom = (pageCount > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
+  // The working screen's title stops short of the page counter on a screen of several pages, and of the edge otherwise,
+  // from where this configuration draws a title, `fourSlotTitleXY`.
+  const titleRoom = (pageCount > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - fourSlotTitleXY(c)[0];
   const titleFits = (name: string): boolean =>
     textWidth(c, titleSet, codesFor(map, c, titleSet, name, template.titleFont)) <= titleRoom;
   // The start up screen's "Starting" and the name, on its two lines.
@@ -1006,7 +1008,7 @@ function checkActivityScreensWith(c: Container, chrome: ActivityScreenChrome, st
   const strings = screenStrings(c, characterMap(c));
   const titleOf = (mode: number): string | undefined => {
     const titles = new Set((records[mode]?.pages ?? []).map((page) => strings.find((one) => one.program === page.program
-      && one.x === FOUR_SLOT_TITLE_XY[0] && one.y === FOUR_SLOT_TITLE_XY[1])?.text));
+      && isFourSlotTitleAt(one.x, one.y))?.text));
     return titles.size === 1 ? [...titles][0] : undefined;
   };
   const caseBytes = (map: number, key: number): string => {
@@ -1164,7 +1166,7 @@ export function composeFourSlotActivityScreen(
   // screen of one page. A subscreen's is its own name, cut short with `..` where it does not fit beside its own counter,
   // as the activity's name is.
   const titleRoomOf = (count: number): number =>
-    (count > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
+    (count > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - fourSlotTitleXY(c)[0];
   const titleWidthOf = (text: string): number =>
     textWidth(c, setOf(device.titleFont), codesFor(charMap, c, setOf(device.titleFont), text, device.titleFont));
   const titles = fourSlotScreenTitles(screens, label).map((title, s) => {

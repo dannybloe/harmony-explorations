@@ -38,8 +38,12 @@ import { FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
 /** The icon's grid square, in pixels: chosen on the Harmony 650 from a drawing of the list, 14 high. */
 export const ACTIVITY_ICON_SIZE = 14;
 
-/** The pixels between the icon and the name, chosen with it. */
-export const ACTIVITY_ICON_GAP = 6;
+/**
+ * The pixels between the icon's square and the name, chosen with it and then made 2 narrower when the person saw it on
+ * the four remotes and found it 1 or 2 too wide. Drawn on the Harmony 650's list, the television and the film icon
+ * leave their square's last column blank and the name's first letter its first, so 6 blank columns show between them.
+ */
+export const ACTIVITY_ICON_GAP = 4;
 
 /**
  * The scans a row of the activity menu is bound by, by the y its label is drawn at: the upper row across the two upper

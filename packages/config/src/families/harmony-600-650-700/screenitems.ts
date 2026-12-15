@@ -12,7 +12,7 @@ import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
 import { FOUR_SLOT_ITEMS, fourSlotCellAt } from './geometry.ts';
 import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
-import { DEVICE_PAGE_BACK_Y, DEVICES_KEY_TAG, FOUR_SLOT_TITLE_XY } from './chrome.ts';
+import { DEVICE_PAGE_BACK_Y, DEVICES_KEY_TAG, isFourSlotTitleAt } from './chrome.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
 import { pageBackgroundColour } from './backgrounds.ts';
 import { rgb565 } from '../../screens/png.ts';
@@ -34,8 +34,8 @@ export function fourSlotOpenedScreens(c: Container, mode: number): { label: stri
 
 /**
  * **The title each page of a mode draws**, page by page, read back where a device page and an activity's working screen
- * draw it, `FOUR_SLOT_TITLE_XY`; undefined for a page that draws none there. A device's own pages carry its name, a
- * subscreen's its own name.
+ * draw it, Logitech's place or ours, `isFourSlotTitleAt`; undefined for a page that draws none there. A device's own
+ * pages carry its name, a subscreen's its own name.
  */
 export function fourSlotPageTitles(c: Container, mode: number): (string | undefined)[] {
 
@@ -44,7 +44,7 @@ export function fourSlotPageTitles(c: Container, mode: number): (string | undefi
   const drawn = screenStrings(c, characterMap(c));
 
   return record.pages.map((page) => drawn.find((one) => one.program === page.program
-    && one.x === FOUR_SLOT_TITLE_XY[0] && one.y === FOUR_SLOT_TITLE_XY[1])?.text);
+    && isFourSlotTitleAt(one.x, one.y))?.text);
 
 }
 
