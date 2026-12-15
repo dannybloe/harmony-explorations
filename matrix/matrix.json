@@ -2474,7 +2474,7 @@
    "old": [
     "R27"
    ],
-   "notes": "650: draws no activity icons (reference/remotes/harmony-650/display.md). 600, 665, 700: no page says (R27). Dash 300, 350: no screen. 600 family: an activity's icon in front of its name in the list of activities, 14 pixels high on the 650, 6 before the name, in the name's colour."
+   "notes": "650: draws no activity icons (reference/remotes/harmony-650/display.md). 600, 665, 700: no page says (R27). Dash 300, 350: no screen. 600 family: an activity's icon in front of its name in the list of activities, 14 pixels high on the 650, 4 before the name, in the name's colour."
   },
   {
    "id": "the-activity-menu-is-in-the-configured-order",
@@ -6254,8 +6254,8 @@
    "remotes": {
     "harmony-one": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/work/one-a27/one-favzero.json.sync-2026-12-15T061826270Z.log: firmware 3.4. The spare Harmony One's own document, ../lab/work/one-a27/one-favzero.json, written with --no-record one_spare: model and firmware checked, the blocks the configurations reach read before the first erase, three blocks written and read back, the remote restarted itself, and an activity started on it ran."
     },
     "harmony-300": {
      "can": true,
