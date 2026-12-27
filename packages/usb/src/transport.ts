@@ -297,11 +297,18 @@ export interface HidDeviceLike {
  *
  * Separate from opening one so that the mapping from node-hid's synchronous, array based API onto
  * this async, byte based one is testable with an object literal.
+ *
+ * **`leadingReportId` is for Windows.** hidapi there takes the first byte of a write as the report id, so a
+ * remote whose reports are not numbered needs a zero in front of the 64 bytes, and the count it returns
+ * includes that byte. Without it the first write of a session throws `wrote 65 of 64 bytes`, after hidapi
+ * has sent the report with its command byte taken as the id. Seen on a Harmony 600 on Windows 11; with
+ * the zero in front the version, the configuration and the firmware read as they do elsewhere.
  */
-export function transportOver(device: HidDeviceLike): Transport {
+export function transportOver(device: HidDeviceLike, leadingReportId = false): Transport {
+  const extra = leadingReportId ? 1 : 0;
   return {
     async write(report: Uint8Array): Promise<void> {
-      const written = device.write(Array.from(report));
+      const written = device.write(leadingReportId ? [0, ...report] : Array.from(report)) - extra;
       if (written !== report.length) {
         throw new TransportError(`wrote ${written} of ${report.length} bytes`);
       }
@@ -489,5 +496,5 @@ export async function openHarmony(select: RemoteSelector = {}): Promise<Transpor
   if (found.path === undefined) throw new TransportError('the remote reported no device path');
   const hid = await import('node-hid');
   // Guarded, because this is the one function in the package that returns a path to real hardware.
-  return guardMutations(transportOver(new hid.HID(found.path)));
+  return guardMutations(transportOver(new hid.HID(found.path), process.platform === 'win32'));
 }
