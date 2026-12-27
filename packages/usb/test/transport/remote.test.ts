@@ -355,6 +355,30 @@ test('the transport adapter reports a short write rather than losing bytes', asy
   await assert.rejects(() => transport.write(new Uint8Array(64)), /wrote 32 of 64 bytes/);
 });
 
+test('the transport adapter puts the report id in front where the platform takes one', async () => {
+  // hidapi on Windows takes the first byte as the report id and counts it in what it returns.
+  const seen: number[][] = [];
+  const transport = transportOver({
+    write: (data) => {
+      seen.push(Array.from(data));
+      return Array.from(data).length;
+    },
+    readTimeout: () => [],
+    close: () => {},
+  }, true);
+  await transport.write(new Uint8Array([0x10, 2, 3]));
+  assert.deepEqual(seen, [[0, 0x10, 2, 3]]);
+});
+
+test('a short write is still reported with the report id in front', async () => {
+  const transport = transportOver({
+    write: () => 33,
+    readTimeout: () => [],
+    close: () => {},
+  }, true);
+  await assert.rejects(() => transport.write(new Uint8Array(64)), /wrote 32 of 64 bytes/);
+});
+
 test('the transport adapter passes reports through both ways', async () => {
   const seen: number[][] = [];
   const transport = transportOver({
